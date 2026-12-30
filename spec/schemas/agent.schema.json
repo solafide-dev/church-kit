@@ -61,6 +61,18 @@
      {
       "const": "browser-download",
       "description": "Save a file from a website to this computer"
+     },
+     {
+      "const": "start-by-itself",
+      "description": "Start on a schedule, with nobody in the chat"
+     },
+     {
+      "const": "keep-going",
+      "description": "Go on without someone pressing \"approve\" each time"
+     },
+     {
+      "const": "safe-storage",
+      "description": "Keep a key in storage of its own, and use it without showing it"
      }
     ]
    },
@@ -94,10 +106,41 @@
    },
    "x-key": "One of `mail` (its own mailbox), `gmail`, `drive`, `github`, `youtube`, `facebook` and `muse-network`"
   },
+  "keys_from": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 300,
+   "description": "If it has safe storage of its own: the command that puts a key on a request.",
+   "x-open": [
+    "keys"
+   ]
+  },
   "waits": {
    "$ref": "common.schema.json#/$defs/duration",
    "description": "How long it can wait for one command. After that, the command ends and says when to come back.",
    "default": "10 minutes"
+  },
+  "schedule": {
+   "type": "object",
+   "description": "If this church wants something on the required schedule at other times: how often.",
+   "propertyNames": {
+    "enum": [
+     "outbox",
+     "work",
+     "questions",
+     "providers"
+    ]
+   },
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[1-9][0-9]* (hour|day|week)s?$",
+    "x-write": "a number and `hours`, `days` or `weeks`, like `6 hours`"
+   },
+   "x-key": "Its name: `outbox`, `work`, `questions` or `providers`",
+   "x-open": [
+    "schedule-list"
+   ]
   },
   "helpers": {
    "type": "object",
@@ -122,7 +165,9 @@
    "can": [
     "browser",
     "browser-upload",
-    "browser-download"
+    "browser-download",
+    "start-by-itself",
+    "keep-going"
    ],
    "connected_to": {
     "mail": {},

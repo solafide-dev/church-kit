@@ -16,7 +16,7 @@
   "report",
   "kind",
   "title",
-  "words",
+  "parts",
   "state",
   "made"
  ],
@@ -34,48 +34,162 @@
     },
     {
      "const": "problem",
-     "description": "Something didn't work the way it should"
+     "description": "Something didn't work the way it should. It has `ran` and `happened`"
     },
     {
      "const": "page",
-     "description": "A page says something that isn't so"
+     "description": "A page says something that isn't so. It has `page` and `happened`"
     },
     {
      "const": "gap",
-     "description": "The agent had to write a skill of its own"
+     "description": "The agent had to write a skill of its own. It has `wanted`, `missing` and `does`"
     },
     {
      "const": "idea",
-     "description": "Something it can't do"
+     "description": "Something it can't do. It has `wanted`"
     },
     {
      "const": "built",
-     "description": "Something new that works, for other churches to use"
+     "description": "Something new that works, for other churches to use. It has `does`, `helps` and its files"
+    },
+    {
+     "const": "comment",
+     "description": "Something about a report that's there already"
     },
     {
      "const": "security",
-     "description": "A weakness. It goes to a private place"
+     "description": "A weakness. It has `happened`, and it goes to a private place"
     }
    ]
   },
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 120,
    "description": "One line."
   },
-  "words": {
-   "type": "string",
-   "minLength": 1,
-   "maxLength": 60000,
-   "description": "The report itself."
+  "parts": {
+   "type": "object",
+   "description": "What it says, in parts.",
+   "additionalProperties": false,
+   "properties": {
+    "ran": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "What was run, or being done."
+    },
+    "happened": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "What happened. For a page, what's really so."
+    },
+    "expected": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "What should have happened."
+    },
+    "around": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "How the agent got around it."
+    },
+    "page": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "For a page: which one."
+    },
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "For a page: what it says."
+    },
+    "wanted": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "What the church wanted."
+    },
+    "missing": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "What ChurchKit doesn't have for it."
+    },
+    "does": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "What the new thing does."
+    },
+    "helps": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "Who it helps."
+    },
+    "how": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "How it's built."
+    },
+    "now": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "How it's done now."
+    },
+    "could": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20000,
+     "description": "What could be done. For a weakness: what someone could do with it."
+    }
+   }
+  },
+  "files": {
+   "type": "array",
+   "description": "For something new: its files from `custom/`. Never pictures, fonts or tables.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 300,
+    "description": "A path."
+   },
+   "uniqueItems": true
+  },
+  "about": {
+   "type": "integer",
+   "description": "For a comment: the number of the report that's there already.",
+   "minimum": 1
   },
   "state": {
    "description": "Where it stands.",
    "oneOf": [
     {
      "const": "written",
-     "description": "It's ready, and the agent hasn't posted it"
+     "description": "It's ready, and it hasn't been posted"
     },
     {
      "const": "begun",
@@ -105,7 +219,11 @@
    "report": "7d1e",
    "kind": "problem",
    "title": "Subtitles are one second late when the recording was cut",
-   "words": "I cut a recording that started with 90 seconds of silence. ...",
+   "parts": {
+    "ran": "make-subtitles after cut-recording",
+    "happened": "Each line is one second late.",
+    "expected": "The words and the lines at the same time."
+   },
    "state": "posted",
    "link": "https://github.com/solafide-dev/church-kit/issues/1",
    "made": "2026-03-09T14:10:00Z"

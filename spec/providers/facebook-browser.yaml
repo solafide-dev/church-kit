@@ -2,25 +2,24 @@ name: facebook-browser
 title: Facebook by browser
 about: The agent posts to the church's page in Meta Business Suite, the way a person would.
 tools:
-  post-video: {done_by: agent, takes: use-a-browser, limits: {subtitles: {kinds: [srt], note: "The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way."}}}
-  post-message: {done_by: agent, takes: use-a-browser}
-  post-short: {done_by: agent, takes: use-a-browser, limits: {video: {note: It has to be upright.}}}
+  post-video: {done_by: agent, takes: use-a-browser, shows_within: 1 hour, limits: {subtitles: {kinds: [srt], note: "The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way."}}}
+  post-message: {done_by: agent, takes: use-a-browser, shows_within: 1 hour}
+  post-short: {done_by: agent, takes: use-a-browser, shows_within: 1 hour, limits: {video: {note: It has to be upright.}}}
   post-story: {done_by: agent, takes: use-a-browser, limits: {video: {long: 1 minute, note: "Facebook cuts a longer one into pieces."}}}
   find-post: {done_by: agent, takes: use-a-browser}
   read-post: {done_by: agent, takes: use-a-browser}
   change-post: {done_by: agent, takes: use-a-browser}
   hide-post: {done_by: agent, takes: use-a-browser}
 works_with: {agents: any, agent_can: [browser, browser-upload]}
+reaches: [business.facebook.com, facebook.com]
+account: The page's name, as Business Suite shows it at the top left.
 set_up:
   - {name: signed-in, kind: sign-in, what: "The browser is signed in to an account that manages the church's page", how: "Open business.facebook.com. A person types the password. Facebook also asks the account's owner to approve a computer that it hasn't seen."}
   - {name: test-post, kind: test, what: "The church has seen one sermon on its page", how: "Post a sermon that the church is glad to have there, since Facebook has no way to hide a test. Look at it while signed out.", for: [post-video]}
   - {name: test-message, kind: test, what: "The church has seen one message on its page", how: "Post one that the church is glad to have there. Look at it while signed out.", for: [post-message]}
   - {name: test-clip, kind: test, what: "The church has seen one clip on its page", how: "Post a clip that the church is glad to have there.", for: [post-short]}
   - {name: test-story, kind: test, what: "The church has seen one story", how: "Post one and look at it on the same day while signed in. Facebook doesn't show stories to people who are signed out.", for: [post-story]}
-settings:
-  page: {type: string, maxLength: 200, description: "The page's name, so that the agent can see that it posts as the page and not as a person."}
-must_set: [page]
-check: {done_by: agent, asks: "Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say, and when did it go up?"}
+check: {done_by: agent, asks: "Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say?", answers: {page: {about: The page's name., is: account}, newest: {about: "The first words of its newest post, or that there's none."}}}
 costs: {money: free}
 notes:
   - "A sermon goes through Create post and Add video. Create reel cuts off the words."
@@ -28,4 +27,5 @@ notes:
   - "The church's Instagram stays off, unless the church asked for it."
   - "A long video is worked on for some minutes, and the post exists already."
   - "Facebook can list an ordinary video among the reels by itself."
+  - "How long a title or the words can be isn't in Facebook's own documentation. Nobody has found the limit yet."
 was: [facebook/website]

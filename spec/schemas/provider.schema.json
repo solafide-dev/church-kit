@@ -3,7 +3,7 @@
  "$id": "provider.schema.json",
  "title": "Provider",
  "description": "One way to do certain tools.",
- "x-status": "decided",
+ "x-status": "partly",
  "x-kept": "providers/<name>/provider.yaml, or custom/providers/<name>/provider.yaml",
  "x-format": "yaml",
  "x-writer": "ChurchKit, or a church for a provider of its own",
@@ -11,7 +11,7 @@
   "A tool with a name from ChurchKit's list has no `contract` here, and a tool with any other name has one.",
   "Each name in `must_set` is one of its `settings`.",
   "A setting or a limit fits the tool's contract. A provider can take more than the contract, and never needs more.",
-  "A tool done by the agent has a runbook next to this file, `<tool>.md`.",
+  "A tool or a part done by the agent has a runbook next to this file, `<tool>.md` or `<tool>.<part>.md`.",
   "A setting is shaped by a JSON Schema."
  ],
  "type": "object",
@@ -32,12 +32,14 @@
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 60,
    "description": "What people call it."
   },
   "about": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 500,
    "description": "What it is, in a sentence or two."
   },
@@ -123,14 +125,20 @@
           },
           {
            "const": "use-a-connection",
-           "description": "A connection of the agent's own"
+           "description": "A connection of the agent's own, like its mailbox. No helper has that"
           }
          ]
+        },
+        "agent_only": {
+         "type": "boolean",
+         "description": "Whether only the agent may do it and no helper, because it's about what a person said.",
+         "default": false
         },
         "about": {
          "type": "string",
          "minLength": 1,
-         "maxLength": 200,
+         "pattern": "\\S",
+         "maxLength": 300,
          "description": "What it does."
         }
        }
@@ -147,12 +155,12 @@
        "description": "Its shape, as a JSON Schema.",
        "x-write": "A JSON Schema with a `description`"
       },
-      "x-key": "Its name",
+      "x-key": "its name",
       "x-is-schema": true
      },
      "limits": {
       "type": "object",
-      "description": "What this provider can't take.",
+      "description": "What this provider can't take. It's checked when the words are written, before anyone is asked to approve them.",
       "propertyNames": {
        "$ref": "common.schema.json#/$defs/field-name"
       },
@@ -191,12 +199,13 @@
         "note": {
          "type": "string",
          "minLength": 1,
+         "pattern": "\\S",
          "maxLength": 300,
          "description": "Anything else, in a sentence."
         }
        }
       },
-      "x-key": "The field"
+      "x-key": "the field"
      },
      "takes": {
       "description": "For an agent task: what it takes to do it.",
@@ -219,6 +228,11 @@
        }
       ]
      },
+     "agent_only": {
+      "type": "boolean",
+      "description": "Whether only the agent may do it and no helper, because it's about what a person said.",
+      "default": false
+     },
      "computer": {
       "type": "array",
       "description": "What the computer has to have for this tool.",
@@ -235,7 +249,7 @@
      },
      "uses_tools": {
       "type": "array",
-      "description": "Other tools that it uses, by their names.",
+      "description": "Other tools that it uses, by their names. Before a flow starts, their settings are checked too.",
       "items": {
        "$ref": "common.schema.json#/$defs/id"
       },
@@ -263,6 +277,7 @@
         "name": {
          "type": "string",
          "minLength": 1,
+         "pattern": "\\S",
          "maxLength": 60,
          "description": "Its name."
         },
@@ -270,9 +285,24 @@
          "type": "boolean",
          "description": "Whether ChurchKit gets it by itself when it's first needed.",
          "default": false
+        },
+        "how": {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "\\S",
+         "maxLength": 300,
+         "description": "If not: how to get it."
         }
        }
       }
+     },
+     "link_form": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 300,
+      "description": "For a tool that posts: what a link of its posts looks like, so that a link to another website is noticed.",
+      "x-write": "A pattern, with the id of the post in a group called `id`"
      },
      "shows_within": {
       "$ref": "common.schema.json#/$defs/duration",
@@ -284,7 +314,7 @@
      },
      "quiet_for": {
       "$ref": "common.schema.json#/$defs/duration",
-      "description": "For code: how long it can go without any progress before it counts as stuck.",
+      "description": "For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress.",
       "default": "10 minutes"
      },
      "heavy": {
@@ -294,7 +324,7 @@
      },
      "try_again": {
       "type": "array",
-      "description": "Which problems are worth another try.",
+      "description": "Which problems are worth another try. For a tool that sends, that's only until the last request. After that, it isn't clear whether it went out.",
       "items": {
        "description": "One problem.",
        "oneOf": [
@@ -320,7 +350,7 @@
      }
     }
    },
-   "x-key": "The tool, from ChurchKit's list or its own"
+   "x-key": "the tool, from ChurchKit's list or its own"
   },
   "works_with": {
    "type": "object",
@@ -411,14 +441,57 @@
     "agent-can"
    ]
   },
+  "reaches": {
+   "type": "array",
+   "description": "The addresses that it has to reach. Setup tries each one, because some agents ask their person first. A key is only ever sent to one of these.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\*\\.)?[a-z0-9.-]+$",
+    "description": "One address.",
+    "x-write": "An address without `https://`, like `graph.facebook.com`, or `*.googlevideo.com`"
+   },
+   "uniqueItems": true
+  },
   "several": {
    "type": "boolean",
    "description": "Whether a church can set it up more than once.",
    "default": true
   },
+  "account": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 300,
+   "description": "What `account` means in the configured provider, like the channel's name. If this is here, a church has to give it. Every check and every runbook goes by it."
+  },
+  "address": {
+   "type": "object",
+   "description": "For a provider that reaches people: what a person's `at` is there. Without it, there's none, like in the agent's chat.",
+   "additionalProperties": false,
+   "required": [
+    "about"
+   ],
+   "properties": {
+    "about": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "What it is."
+    },
+    "pattern": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "What it has to look like.",
+     "x-write": "A pattern"
+    }
+   }
+  },
   "set_up": {
    "type": "array",
-   "description": "What it takes to set it up, in order. Each one has to be done before the provider counts.",
+   "description": "What it takes to set it up, in order. Each one has to be done before the provider counts, except a test: that only holds its own tool. What's longer than `how` is in `set-up.md` next to this file.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -462,12 +535,14 @@
      "what": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 300,
       "description": "What has to be true."
      },
      "how": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 2000,
       "description": "How to do it."
      },
@@ -499,7 +574,7 @@
     "description": "Its shape, as a JSON Schema.",
     "x-write": "A JSON Schema with a `description`"
    },
-   "x-key": "Its name",
+   "x-key": "its name",
    "x-is-schema": true
   },
   "must_set": {
@@ -535,8 +610,40 @@
     "asks": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 500,
      "description": "What is looked at, or what the agent is asked. A yes or no isn't enough."
+    },
+    "answers": {
+     "type": "object",
+     "description": "What comes back, and what it has to match.",
+     "propertyNames": {
+      "$ref": "common.schema.json#/$defs/field-name"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "about"
+      ],
+      "description": "One answer.",
+      "properties": {
+       "about": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 200,
+        "description": "What it is."
+       },
+       "is": {
+        "type": "string",
+        "pattern": "^(account|setting\\.[a-z_]+)$",
+        "description": "What it has to match. Without it, any real answer will do: it only shows that someone looked.",
+        "x-write": "`account`, or `setting.` and the name of a setting"
+       }
+      }
+     },
+     "x-key": "its name"
     }
    }
   },
@@ -568,12 +675,14 @@
     "sends_to": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 100,
      "description": "If the church's words, pictures or recordings go to a company to be worked on: which one."
     },
     "about": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "Anything else, in a sentence."
     }
@@ -581,10 +690,11 @@
   },
   "notes": {
    "type": "array",
-   "description": "What anyone who uses it or fixes it has to know about the other side, like how long a video is worked on before it can be seen.",
+   "description": "What anyone who uses it or fixes it has to know about the other side, like how long a video is worked on before it can be seen. They're at the top of each of its agent tasks.",
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 700,
     "description": "One thing."
    }
@@ -595,12 +705,14 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 60,
     "description": "A name."
    },
    "uniqueItems": true
   }
  },
+ "x-explained": "tools.md",
  "examples": [
   {
    "name": "youtube-browser",
@@ -632,6 +744,7 @@
      "browser-upload"
     ]
    },
+   "account": "The channel's name, as Studio shows it at the top right.",
    "set_up": [
     {
      "name": "signed-in",
@@ -643,7 +756,10 @@
      "name": "test-post",
      "kind": "test",
      "what": "The church has seen one test video",
-     "how": "Post one sermon so that only people with the link can see it, and show the church."
+     "how": "Post one sermon so that only people with the link can see it, and show the church.",
+     "for": [
+      "post-video"
+     ]
     }
    ],
    "settings": {
@@ -659,7 +775,16 @@
    },
    "check": {
     "done_by": "agent",
-    "asks": "Open the channel. What's the title of the newest video, and when did it go up?"
+    "asks": "Open the channel. Which one is it, and what's the title of the newest video?",
+    "answers": {
+     "channel": {
+      "about": "The channel's name.",
+      "is": "account"
+     },
+     "newest": {
+      "about": "The title of the newest video."
+     }
+    }
    },
    "costs": {
     "money": "free"

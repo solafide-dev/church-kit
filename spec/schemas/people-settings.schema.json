@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "people-settings.schema.json",
- "title": "Titles and roles",
+ "title": "Titles",
  "description": "The titles that a church uses.",
  "x-status": "proposed",
  "x-kept": "config/people.yaml",
@@ -36,12 +36,13 @@
      "called": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 80,
       "description": "How the church writes it, like \"Elder\"."
      },
      "counts_as": {
       "type": "array",
-      "description": "Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor.",
+      "description": "Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor. It goes on through all of them.",
       "items": {
        "$ref": "common.schema.json#/$defs/id",
        "description": "Another title from this list.",

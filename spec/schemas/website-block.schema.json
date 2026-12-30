@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "website-block.schema.json",
+ "title": "A section on each sermon's page",
+ "description": "A section of the church's own on the website. A sermon that doesn't have the field has no such section.",
+ "x-status": "today",
+ "x-kept": "in the setting `blocks` of `make-website`",
+ "x-format": "yaml",
+ "x-writer": "The church",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "title",
+  "field"
+ ],
+ "properties": {
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 120,
+   "description": "The heading."
+  },
+  "field": {
+   "$ref": "common.schema.json#/$defs/field",
+   "description": "Which field it shows. Text, a list, a link or a list of links, and always as plain text."
+  },
+  "after": {
+   "description": "Which part of the page it comes after.",
+   "oneOf": [
+    {
+     "const": "player",
+     "description": "The player"
+    },
+    {
+     "const": "scripture",
+     "description": "The passage"
+    },
+    {
+     "const": "summary",
+     "description": "The summary"
+    },
+    {
+     "const": "transcript",
+     "description": "The transcript"
+    }
+   ],
+   "default": "summary"
+  }
+ },
+ "examples": [
+  {
+   "title": "About this sermon",
+   "field": "sermon.description",
+   "after": "summary"
+  }
+ ]
+}

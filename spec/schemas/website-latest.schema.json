@@ -1,0 +1,121 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "website-latest.schema.json",
+ "title": "The newest sermon",
+ "description": "One card for the church's main website: the newest sermon that's on the sermon website. Another program reads this, so its fields only change together with a version.",
+ "x-status": "today",
+ "x-kept": "on the website, `latest.json`",
+ "x-format": "json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "title",
+  "date",
+  "url",
+  "plays",
+  "action",
+  "count"
+ ],
+ "properties": {
+  "id": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The sermon's id."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200,
+   "description": "The title."
+  },
+  "speaker": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 120,
+   "description": "Who preached, or nothing."
+  },
+  "passage": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200,
+   "description": "The passage, or nothing."
+  },
+  "date": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 40,
+   "description": "The day, written out, like `March 8, 2026`."
+  },
+  "minutes": {
+   "type": "integer",
+   "description": "How long it is, in minutes.",
+   "minimum": 0
+  },
+  "summary": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 5000,
+   "description": "The summary, or nothing."
+  },
+  "topics": {
+   "type": "array",
+   "description": "Its topics.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 80,
+    "description": "One topic."
+   },
+   "uniqueItems": true
+  },
+  "url": {
+   "$ref": "common.schema.json#/$defs/address",
+   "description": "Its page."
+  },
+  "plays": {
+   "enum": [
+    "video",
+    "audio",
+    ""
+   ],
+   "description": "What can be played there."
+  },
+  "action": {
+   "enum": [
+    "Watch",
+    "Listen",
+    "Read"
+   ],
+   "description": "The word for a button."
+  },
+  "count": {
+   "type": "integer",
+   "description": "How many sermons the website has.",
+   "minimum": 0
+  }
+ },
+ "examples": [
+  {
+   "id": "2026-03-08-the-good-shepherd",
+   "title": "The Good Shepherd",
+   "speaker": "John Carter",
+   "passage": "John 10:1-18",
+   "date": "March 8, 2026",
+   "minutes": 40,
+   "summary": "John shows how Jesus knows, leads and lays down his life for his sheep.",
+   "topics": [
+    "Who Jesus Is"
+   ],
+   "url": "https://sermons.example.org/sermon/2026-03-08-the-good-shepherd/",
+   "plays": "video",
+   "action": "Watch",
+   "count": 212
+  }
+ ]
+}

@@ -23,6 +23,7 @@
    "group": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 80,
     "description": "The name of the group."
    },
@@ -40,12 +41,14 @@
       "name": {
        "type": "string",
        "minLength": 1,
+       "pattern": "\\S",
        "maxLength": 80,
        "description": "Its name."
       },
       "about": {
        "type": "string",
        "minLength": 1,
+       "pattern": "\\S",
        "maxLength": 300,
        "description": "What it means, in a sentence. The website shows it."
       },
@@ -55,6 +58,7 @@
        "items": {
         "type": "string",
         "minLength": 1,
+        "pattern": "\\S",
         "maxLength": 60,
         "description": "A word."
        },

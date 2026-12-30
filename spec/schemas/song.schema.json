@@ -8,7 +8,9 @@
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
-  "A song that was read from somewhere is found again by its id there, even if its title changed."
+  "A song that was read from somewhere is found again by its id there, even if its title changed. No two songs have the same id at the same place.",
+  "The parts and the arrangements each have their id once, and an order names only parts that are there.",
+  "`chords` has as many lines as `lines`."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -20,15 +22,18 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The title, like `holy-holy-holy`. A second song with the same title ends in `-2`."
+   "description": "The title, like `holy-holy-holy`. A second song with the same title ends in `-2`.",
+   "x-given": "churchkit"
   },
   "type": {
    "const": "song",
-   "description": "What kind of record this is."
+   "description": "What kind of record this is.",
+   "x-given": "churchkit"
   },
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "The title."
   },
@@ -38,6 +43,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 200,
     "description": "A title."
    },
@@ -78,6 +84,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 200,
     "description": "A name."
    },
@@ -86,6 +93,7 @@
   "copyright": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 400,
    "description": "The copyright line as its owner words it, or \"Public domain\"."
   },
@@ -147,6 +155,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 80,
     "description": "A theme."
    },
@@ -162,9 +171,9 @@
   },
   "language": {
    "type": "string",
-   "pattern": "^[a-z]{2,3}$",
+   "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
    "description": "The language it's in.",
-   "x-write": "A language code, like `en`"
+   "x-write": "A language code, like `en` or `pt-BR`"
   },
   "parts": {
    "type": "array",
@@ -356,6 +365,7 @@
   "notes": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 5000,
    "description": "Notes for those who lead it. They're never printed or shown."
   },
@@ -417,6 +427,7 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
@@ -426,16 +437,18 @@
   },
   "sources": {
    "type": "object",
-   "description": "For each field, where it came from. A field with no line here was typed into the file by hand, and counts as a person's.",
+   "description": "For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id.",
    "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field-name"
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)*$"
    },
    "additionalProperties": {
     "$ref": "source.schema.json"
    },
-   "x-key": "the field, like `summary`",
+   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`",
+   "x-given": "churchkit",
    "x-open": [
-    "versions"
+    "typed-by-hand"
    ]
   }
  },

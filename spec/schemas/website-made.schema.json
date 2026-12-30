@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "website-made.schema.json",
+ "title": "What the website was made from",
+ "description": "How ChurchKit knows which version of each page is up. It's written last, so a website that broke off doesn't have it.",
+ "x-status": "today",
+ "x-kept": "on the website, `made.json`",
+ "x-format": "json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "churchkit",
+  "at",
+  "of",
+  "sermons"
+ ],
+ "properties": {
+  "churchkit": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 20,
+   "description": "The version of ChurchKit that made it."
+  },
+  "at": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it was made."
+  },
+  "of": {
+   "$ref": "common.schema.json#/$defs/address",
+   "description": "The address it was made for."
+  },
+  "sermons": {
+   "type": "object",
+   "description": "Every sermon that's on it.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One sermon.",
+    "additionalProperties": false,
+    "required": [
+     "as"
+    ],
+    "properties": {
+     "as": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 80,
+      "description": "A mark of everything that its page shows."
+     },
+     "since": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "Since when the page has been there like that."
+     }
+    }
+   },
+   "x-key": "the sermon's id"
+  }
+ },
+ "examples": [
+  {
+   "churchkit": "0.12.0",
+   "at": "2026-03-08T22:41:00Z",
+   "of": "https://sermons.example.org",
+   "sermons": {
+    "2026-03-08-the-good-shepherd": {
+     "as": "b7f0c2",
+     "since": "2026-03-08T22:44:10Z"
+    }
+   }
+  }
+ ]
+}

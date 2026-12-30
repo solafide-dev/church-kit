@@ -1,0 +1,70 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "own-field.schema.json",
+ "title": "A field of the church's own",
+ "description": "One more field on a kind of record that ChurchKit has, like questions for small groups on every sermon.",
+ "x-status": "proposed",
+ "x-kept": "custom/fields/<name>.yaml",
+ "x-format": "yaml",
+ "x-writer": "A church, with its agent",
+ "x-open": [
+  "own-kinds"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "name",
+  "title",
+  "on",
+  "shape"
+ ],
+ "properties": {
+  "name": {
+   "$ref": "common.schema.json#/$defs/field-name",
+   "description": "Its name. In a flow, it's `sermon.own.` and this name."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 80,
+   "description": "What people call it."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 300,
+   "description": "What it's for, in a sentence."
+  },
+  "on": {
+   "type": "string",
+   "description": "Which kind of record has it.",
+   "x-refers-to": [
+    "kind"
+   ],
+   "x-write": "A kind of record, like `sermon`"
+  },
+  "shape": {
+   "type": "object",
+   "description": "Its shape.",
+   "x-write": "A JSON Schema with a `description`"
+  }
+ },
+ "examples": [
+  {
+   "name": "questions",
+   "title": "For small groups",
+   "about": "Five questions to talk about.",
+   "on": "sermon",
+   "shape": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "description": "The questions."
+   }
+  }
+ ]
+}

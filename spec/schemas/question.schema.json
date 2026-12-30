@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "question.schema.json",
  "title": "Question",
- "description": "Something that ChurchKit asked people, for as long as it's open.",
+ "description": "Something that ChurchKit asked people. The file stays until what it's about has gone out or the flow is finished, so that a late answer still counts.",
  "x-status": "proposed",
  "x-kept": "data/questions/<code>.json",
  "x-format": "json",
@@ -42,6 +42,14 @@
      "description": "Something that only a person can give, like a title"
     },
     {
+     "const": "choose",
+     "description": "Which one it is, like which of two recordings"
+    },
+    {
+     "const": "test",
+     "description": "Whether the first post of a provider looks right"
+    },
+    {
      "const": "change",
      "description": "Someone's yes to a changed flow, setting or person"
     },
@@ -61,7 +69,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
    "description": "Which run is waiting for it."
   },
   "step": {
@@ -69,19 +77,41 @@
    "description": "Which step is waiting for it."
   },
   "about": {
-   "type": "object",
-   "description": "The fields it's about, and which version people were shown.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field"
-   },
-   "additionalProperties": {
-    "$ref": "common.schema.json#/$defs/version"
-   },
-   "x-key": "The field"
+   "type": "array",
+   "description": "What it's about, one line for each thing. An answer can be different for each line.",
+   "items": {
+    "type": "object",
+    "description": "One thing.",
+    "additionalProperties": false,
+    "required": [
+     "thing"
+    ],
+    "properties": {
+     "thing": {
+      "$ref": "common.schema.json#/$defs/thing",
+      "description": "A record, a flow, a setting, a person or a provider, like `sermon/2026-03-08-the-good-shepherd` or `flow/sunday`."
+     },
+     "field": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "description": "Which field of it, if it's about one.",
+      "x-write": "The field without the kind of record, like `picture`"
+     },
+     "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "Which version people were shown. Left out if there's nothing there yet."
+     },
+     "print": {
+      "$ref": "common.schema.json#/$defs/fingerprint",
+      "description": "A mark of exactly what people were shown. If it's changed after that, their answer doesn't count for the new one."
+     }
+    }
+   }
   },
   "words": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 20000,
    "description": "Exactly what people were asked."
   },
@@ -91,6 +121,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 500,
     "description": "One note."
    }
@@ -101,6 +132,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 500,
     "description": "A path."
    },
@@ -112,6 +144,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 20000,
     "description": "One choice: a file, or the words."
    },
@@ -121,6 +154,22 @@
   "asking": {
    "$ref": "asking.schema.json",
    "description": "Who is asked, and what happens if they don't answer."
+  },
+  "people": {
+   "type": "array",
+   "description": "Everyone who the rule named when the question was asked. With `how_many: all`, these are all of them.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/person"
+   },
+   "uniqueItems": true
+  },
+  "has_to_say_yes": {
+   "type": "array",
+   "description": "People who said no to an earlier version, or wanted it different. Theirs is needed for this one too.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/person"
+   },
+   "uniqueItems": true
   },
   "asked": {
    "type": "array",
@@ -153,12 +202,35 @@
      "message": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 300,
       "description": "The id of the message, so that a reply can be found."
+     },
+     "why": {
+      "description": "Why they were asked.",
+      "oneOf": [
+       {
+        "const": "first",
+        "description": "They're the ones that the rule names"
+       },
+       {
+        "const": "next",
+        "description": "Nobody else answered"
+       },
+       {
+        "const": "find-out",
+        "description": "They should go and find out"
+       },
+       {
+        "const": "reminder",
+        "description": "They hadn't answered"
+       }
+      ]
      },
      "failed": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 500,
       "description": "Why it couldn't be sent, if it couldn't."
      }
@@ -177,7 +249,7 @@
      "by",
      "at",
      "words",
-     "means"
+     "says"
     ],
     "properties": {
      "person": {
@@ -198,48 +270,76 @@
      "words": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 20000,
       "description": "Exactly what they said."
      },
-     "means": {
-      "description": "What it counts as.",
-      "oneOf": [
-       {
-        "const": "yes",
-        "description": "A clear yes"
-       },
-       {
-        "const": "change",
-        "description": "They want something to be different"
-       },
-       {
-        "const": "no",
-        "description": "A clear no"
-       },
-       {
-        "const": "found",
-        "description": "They found out what was missing"
-       },
-       {
-        "const": "unclear",
-        "description": "Not an answer yet"
-       },
-       {
-        "const": "settled",
-        "description": "Someone who's allowed to settled it"
+     "says": {
+      "type": "array",
+      "description": "What it counts as, one line for each thing it's about.",
+      "items": {
+       "type": "object",
+       "description": "One line.",
+       "additionalProperties": false,
+       "required": [
+        "means"
+       ],
+       "properties": {
+        "about": {
+         "type": "integer",
+         "description": "Which line of `about`, counted from 1.",
+         "minimum": 1,
+         "default": 1
+        },
+        "means": {
+         "description": "What it counts as.",
+         "oneOf": [
+          {
+           "const": "yes",
+           "description": "A clear yes"
+          },
+          {
+           "const": "change",
+           "description": "They want something to be different"
+          },
+          {
+           "const": "no",
+           "description": "A clear no"
+          },
+          {
+           "const": "found",
+           "description": "They found out what was missing"
+          },
+          {
+           "const": "unclear",
+           "description": "Not an answer yet"
+          },
+          {
+           "const": "settled",
+           "description": "Someone who's allowed to settled it"
+          }
+         ]
+        },
+        "note": {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "\\S",
+         "maxLength": 5000,
+         "description": "What should be different, in their words. The tool gets this when it does it over."
+        },
+        "chose": {
+         "type": "array",
+         "description": "Which choices they took, counted from 1.",
+         "items": {
+          "type": "integer",
+          "description": "One choice.",
+          "minimum": 1
+         },
+         "uniqueItems": true
+        }
        }
-      ]
-     },
-     "note": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 5000,
-      "description": "What should be different, in their words. The tool gets this when it does it over."
-     },
-     "chose": {
-      "type": "integer",
-      "description": "Which choice they took, counted from 1.",
-      "minimum": 1
+      },
+      "minItems": 1
      }
     }
    }
@@ -267,7 +367,7 @@
   },
   "next": {
    "type": "object",
-   "description": "What happens next if nobody answers.",
+   "description": "What happens next if the answers don't come.",
    "additionalProperties": false,
    "required": [
     "at",
@@ -282,6 +382,10 @@
      "description": "What.",
      "oneOf": [
       {
+       "const": "remind",
+       "description": "Remind those who haven't answered"
+      },
+      {
        "const": "ask-next",
        "description": "Ask the next people"
       },
@@ -291,7 +395,7 @@
       },
       {
        "const": "tell-admin",
-       "description": "Tell an admin that nobody answered"
+       "description": "Tell an admin that nobody answered, and once a week after that"
       }
      ]
     }
@@ -308,9 +412,14 @@
    "kind": "approval",
    "run": "sunday/2026-03-08-the-good-shepherd",
    "step": "picture",
-   "about": {
-    "sermon.picture": 1
-   },
+   "about": [
+    {
+     "thing": "sermon/2026-03-08-the-good-shepherd",
+     "field": "picture",
+     "version": 1,
+     "print": "sha256:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2"
+    }
+   ],
    "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
    "files": [
     "data/pictures/2026-03-08-the-good-shepherd.jpg"
@@ -318,12 +427,17 @@
    "asking": {
     "who": "title.elder"
    },
+   "people": [
+    "person.john-carter",
+    "person.ruth-hale"
+   ],
    "asked": [
     {
      "person": "person.john-carter",
      "by": "gmail",
      "at": "2026-03-08T21:06:31Z",
-     "message": "18e2f0"
+     "message": "18e2f0",
+     "why": "first"
     }
    ],
    "answers": [
@@ -332,8 +446,13 @@
      "by": "gmail",
      "at": "2026-03-08T21:40:12Z",
      "words": "Can you use a lighter background?",
-     "means": "change",
-     "note": "Use a lighter background"
+     "says": [
+      {
+       "about": 1,
+       "means": "change",
+       "note": "Use a lighter background"
+      }
+     ]
     }
    ],
    "state": "withdrawn",

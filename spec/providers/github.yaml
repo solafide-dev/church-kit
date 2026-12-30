@@ -2,14 +2,16 @@ name: github
 title: GitHub
 about: Saves the church's work to its private repository, from a computer where git is signed in.
 tools:
-  save-work: {done_by: code, installed: [{name: git}], try_again: [no-connection]}
-  get-work: {done_by: code, installed: [{name: git}], try_again: [no-connection]}
+  save-work: {done_by: code, installed: [{name: git, how: "Install it from git-scm.com."}], try_again: [no-connection]}
+  get-work: {done_by: code, installed: [{name: git, how: "Install it from git-scm.com."}], try_again: [no-connection]}
 several: false
+reaches: [github.com, api.github.com]
 set_up:
-  - {name: signed-in, kind: sign-in, what: "`git push` works here without asking for anything", how: "Run `gh auth login` once."}
+  - {name: signed-in, kind: sign-in, what: "`git push` works here without asking for anything", how: "Run `gh auth login` once. That takes GitHub's program `gh`."}
 settings:
   repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The church's repository, as owner and name. Without it, it's the one that this folder came from."}
   branch: {type: string, default: main, description: "Which branch the church's files are on."}
+  paths: {type: array, items: {type: string}, default: [data, flows, config, custom, resources, design, agent, .github/workflows], description: "Which of the church's folders are saved."}
 check: {done_by: code, asks: "Can this computer save to the repository, and is it private?"}
 costs: {money: free}
 notes:

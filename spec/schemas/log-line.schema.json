@@ -3,7 +3,7 @@
  "$id": "log-line.schema.json",
  "title": "Log line",
  "description": "One thing that happened. A line is never changed or removed.",
- "x-status": "decided",
+ "x-status": "partly",
  "x-kept": "data/log/<year>-<month>/<computer>.jsonl",
  "x-format": "json",
  "x-writer": "ChurchKit",
@@ -32,7 +32,7 @@
    "type": "string",
    "pattern": "^[a-z][a-z0-9_.-]*$",
    "description": "Which field of it, if it's about one.",
-   "x-write": "The field without the kind of record, like `picture` or `posts.main-channel.post-video`"
+   "x-write": "The field without the kind of record, like `picture` or `posts.main-channel.post-video.words`"
   },
   "version": {
    "$ref": "common.schema.json#/$defs/version",
@@ -150,6 +150,10 @@
      "description": "ChurchKit was updated"
     },
     {
+     "const": "requested",
+     "description": "Someone asked the agent for something that takes a yes, or that it didn't do"
+    },
+    {
      "const": "noted",
      "description": "Someone added a note"
     }
@@ -158,8 +162,16 @@
   "who": {
    "type": "string",
    "description": "Who or what did it.",
-   "x-write": "A person like `person.john-carter`, `agent`, `churchkit`, or the id of a helper",
+   "x-write": "A person like `person.john-carter`, `agent`, `churchkit`, the id of a helper, or `makers` for the people who make ChurchKit",
    "pattern": "^(person\\.)?[a-z0-9]+(-[a-z0-9]+)*$"
+  },
+  "to": {
+   "$ref": "common.schema.json#/$defs/person",
+   "description": "For a question or a message: who it went to."
+  },
+  "tool": {
+   "$ref": "common.schema.json#/$defs/tool",
+   "description": "The tool that did it, if one did."
   },
   "by": {
    "$ref": "common.schema.json#/$defs/id",
@@ -171,12 +183,14 @@
   "words": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 20000,
    "description": "Exactly what someone said, or why something happened. An address or a phone number in it is replaced with `[left out]`."
   },
   "handed_in_by": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "How ChurchKit knows: like `agent task 91c0`, or `gmail 18e2f0`."
   },
@@ -190,12 +204,13 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
    "description": "The run it was part of, if there was one."
   },
   "churchkit": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 20,
    "description": "The version of ChurchKit that wrote the line."
   },
@@ -204,6 +219,7 @@
    "description": "A mark of the line before this one. If someone edits the log by hand, ChurchKit notices."
   }
  },
+ "x-explained": "log.md",
  "examples": [
   {
    "at": "2026-03-08T22:05:12Z",

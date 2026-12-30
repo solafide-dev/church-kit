@@ -25,12 +25,14 @@
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 120,
    "description": "What it says, in a few words."
   },
   "about": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 300,
    "description": "Why, in a sentence."
   },
@@ -61,8 +63,12 @@
     "description": "Its shape, as a JSON Schema.",
     "x-write": "A JSON Schema with a `description`"
    },
-   "x-key": "The field, like `sermon.title`",
+   "x-key": "the field, like `sermon.title`",
    "x-is-schema": true
+  },
+  "since": {
+   "$ref": "common.schema.json#/$defs/date",
+   "description": "Leave out records from before this day, so that old ones aren't held to a new rule."
   },
   "breaks": {
    "description": "What happens to a record that breaks it.",

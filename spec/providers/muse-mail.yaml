@@ -3,13 +3,16 @@ title: Muse's own mailbox
 about: Email from the mailbox that Muse has. It's only for Muse.
 tools:
   send-message: {done_by: agent, takes: use-a-connection}
-  read-replies: {done_by: agent, takes: use-a-connection}
+  read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
 works_with: {agents: [muse], connected_to: mail}
 several: false
+address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}
 set_up:
   - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat."}
 settings:
   subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them."}
 check: {done_by: agent, asks: "What's the newest message in the mailbox, who sent it, and when?"}
 costs: {money: free}
+notes:
+  - "Muse has a list of its own of verified senders. Whoever is on it can order anything that the owner can, whatever the church's settings say. So only the owner's own address should be on it."
 was: [email/built-in]

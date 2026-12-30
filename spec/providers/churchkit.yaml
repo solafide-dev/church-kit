@@ -3,11 +3,12 @@ title: ChurchKit itself
 about: ChurchKit's own tools. It's always there, and there's nothing to set up.
 several: false
 tools:
-  import-recordings: {done_by: code, installed: [{name: ffmpeg}]}
+  import-recordings: {done_by: code, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
   get-recording: {done_by: code, limits: {media: {note: "Only a copy with a `file_link`, the address of the file itself."}}}
-  cut-recording: {done_by: code, heavy: true, installed: [{name: ffmpeg}]}
-  level-audio: {done_by: code, heavy: true, installed: [{name: ffmpeg}]}
+  cut-recording: {done_by: code, heavy: true, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
+  level-audio: {done_by: code, heavy: true, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
   make-subtitles: {done_by: code}
+  find-sermon: {done_by: agent, takes: think}
   write-summary: {done_by: agent, takes: think}
   write-posts: {done_by: agent, takes: think}
   make-card:
@@ -17,8 +18,8 @@ tools:
       - {name: draw, done_by: code, about: "Draws it, and checks that every word is there and can be read."}
     installed: [{name: typst, gets_itself: true}]
   read-picture: {done_by: agent, takes: use-files}
-  grab-frame: {done_by: code, installed: [{name: ffmpeg}]}
-  make-video: {done_by: code, heavy: true, installed: [{name: ffmpeg}]}
+  grab-frame: {done_by: code, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
+  make-video: {done_by: code, heavy: true, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
   find-clips:
     done_by: both
     parts:
@@ -32,15 +33,14 @@ tools:
       - {name: shots, done_by: code, about: "Finds each camera change, takes one picture of each shot, and puts a number on every person in it."}
       - {name: look, done_by: agent, takes: use-files, about: Says which number is the preacher.}
       - {name: follow, done_by: code, about: Finds where that person is during the whole clip.}
-    installed: [{name: ffmpeg}, {name: onnxruntime, gets_itself: true}]
+    installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}, {name: onnxruntime, gets_itself: true}]
   make-clip:
     done_by: both
     heavy: true
     parts:
-      - {name: design, done_by: agent, takes: use-files, about: "Designs this clip. It's skipped if the church uses one design."}
-      - {name: draw, done_by: code, about: "Draws it, and checks that the words can be read."}
-    installed: [{name: ffmpeg}, {name: typst, gets_itself: true}]
-  clip-from-video: {done_by: code, heavy: true, installed: [{name: ffmpeg}, {name: typst, gets_itself: true}]}
+      - {name: design, done_by: agent, takes: use-files, about: "Designs this clip. It's skipped for one from the film, and if the church uses one design."}
+      - {name: draw, done_by: code, about: "Crops the film or draws the clip, and checks that the words can be read."}
+    installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}, {name: typst, gets_itself: true}]
   write-clip-posts: {done_by: agent, takes: think}
   write-down-service: {done_by: agent, takes: use-files}
   begin-service: {done_by: code}
@@ -71,8 +71,8 @@ tools:
     parts:
       - {name: send, done_by: code, about: "Sends the question to each person, in the way that they're reached."}
       - {name: answer, done_by: person, about: Answers it.}
-      - {name: understand, done_by: agent, takes: think, about: "Says whether it's an answer, or a question back."}
-check: {done_by: code, asks: "Are the programs there that its tools need, and which version is each?"}
+      - {name: understand, done_by: agent, takes: think, agent_only: true, about: "Says whether it's an answer, or a question back."}
+check: {done_by: code, asks: "Which of the programs that its tools need are there, and which version is each? If one is missing, only the tools that need it wait."}
 costs: {money: depends, about: "Where the agent does the work, it counts toward what the church pays for its agent."}
 notes:
   - "`churchkit.send-message` picks the way for each person: the first one in their `reach`. The other providers' `send-message` always goes their own way."

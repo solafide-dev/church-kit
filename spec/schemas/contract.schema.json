@@ -3,7 +3,7 @@
  "$id": "contract.schema.json",
  "title": "Contract",
  "description": "What a tool's name stands for: what goes in, and what comes out.",
- "x-status": "decided",
+ "x-status": "partly",
  "x-kept": "in ChurchKit's list of tools",
  "x-format": "yaml",
  "x-writer": "ChurchKit, or a church for a tool of its own",
@@ -14,6 +14,7 @@
   "Without `works_on` and `begins`, it names no field of a record."
  ],
  "x-open": [
+  "tool-names",
   "record-prefix"
  ],
  "type": "object",
@@ -31,35 +32,45 @@
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 80,
    "description": "What it does, in a few words."
   },
   "about": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 500,
    "description": "What it does, in a sentence or two."
   },
   "works_on": {
-   "type": "array",
    "description": "The kinds of record it can work on. Left out if it isn't about one record.",
-   "items": {
-    "type": "string",
-    "description": "A kind of record.",
-    "x-refers-to": [
-     "kind"
-    ],
-    "x-write": "`sermon`, `service`, `saved-order`, `song`, `clip`, `person`, `church`, or a kind of the church's own"
-   },
-   "minItems": 1,
-   "uniqueItems": true
+   "oneOf": [
+    {
+     "const": "any"
+    },
+    {
+     "type": "array",
+     "description": "Only these.",
+     "items": {
+      "type": "string",
+      "description": "A kind of record.",
+      "x-refers-to": [
+       "kind"
+      ]
+     },
+     "minItems": 1,
+     "uniqueItems": true
+    }
+   ],
+   "x-write": "A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `any`, which includes a church's own kinds"
   },
   "needs": {
    "type": "array",
    "description": "Fields it can't work without. A step with this tool doesn't run until they're there.",
    "items": {
     "type": "string",
-    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
      "contract-field"
@@ -73,12 +84,61 @@
    "description": "Fields it uses if they're there. A step doesn't wait for them, unless the church says so with `requires`.",
    "items": {
     "type": "string",
-    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
      "contract-field"
     ],
     "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true,
+   "x-open": [
+    "wait-for-optional"
+   ]
+  },
+  "reads": {
+   "type": "array",
+   "description": "What else it reads, apart from the record.",
+   "items": {
+    "description": "One thing.",
+    "oneOf": [
+     {
+      "const": "sermons",
+      "description": "Every sermon"
+     },
+     {
+      "const": "services",
+      "description": "Every service"
+     },
+     {
+      "const": "songs",
+      "description": "The library of songs"
+     },
+     {
+      "const": "clips",
+      "description": "Every clip"
+     },
+     {
+      "const": "people",
+      "description": "Who's who"
+     },
+     {
+      "const": "topics",
+      "description": "The church's list of topics"
+     },
+     {
+      "const": "look",
+      "description": "The church's look"
+     },
+     {
+      "const": "church",
+      "description": "The church's settings, like its name and its time zone"
+     },
+     {
+      "const": "files",
+      "description": "The files that the church keeps for this provider, in `resources/`"
+     }
+    ]
    },
    "uniqueItems": true
   },
@@ -87,7 +147,7 @@
    "description": "Fields it makes. Each one is there when the tool is done.",
    "items": {
     "type": "string",
-    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
      "contract-field"
@@ -98,10 +158,10 @@
   },
   "may_give": {
    "type": "array",
-   "description": "Fields it makes if it can, like a passage it found in the transcript.",
+   "description": "Fields it makes if it can, like a passage it found in the transcript. It only fills one that's empty, or one that it filled before.",
    "items": {
     "type": "string",
-    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
      "contract-field"
@@ -110,12 +170,31 @@
    },
    "uniqueItems": true
   },
+  "only_with": {
+   "type": "object",
+   "description": "Fields in `may_give` that it only looks for with a certain setting.",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "The setting and its value.",
+    "x-write": "the setting and its value, like `{ title_when_missing: write }`"
+   },
+   "x-key": "the field"
+  },
   "changes": {
    "type": "array",
-   "description": "Fields it takes and hands back changed. Every other step that needs one of them waits for the change.",
+   "description": "Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change.",
    "items": {
     "type": "string",
-    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
      "contract-field"
@@ -129,10 +208,10 @@
   },
   "adds": {
    "type": "array",
-   "description": "Lists that it adds a line to. Several tools can add to the same one.",
+   "description": "Lists that it adds a line to. Several tools can add to the same one. A line with the same id there, or the same address, is the same line.",
    "items": {
     "type": "string",
-    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
      "contract-field"
@@ -151,30 +230,38 @@
   },
   "remade_with": {
    "type": "array",
-   "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`.",
+   "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never.",
    "items": {
-    "type": "string",
-    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
-    "description": "A field of the record that the flow works on.",
-    "x-refers-to": [
-     "contract-field"
+    "anyOf": [
+     {
+      "type": "string",
+      "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+      "description": "A field of the record that the flow works on.",
+      "x-refers-to": [
+       "contract-field"
+      ],
+      "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+     },
+     {
+      "enum": [
+       "sermons",
+       "services",
+       "songs",
+       "clips",
+       "people",
+       "topics",
+       "look",
+       "church",
+       "files"
+      ]
+     }
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+    "x-write": "A field like in `needs`, or a word like in `reads`"
    },
-   "uniqueItems": true
-  },
-  "returns": {
-   "type": "object",
-   "description": "What it hands back that isn't saved with a record, like a list of files.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field-name"
-   },
-   "additionalProperties": {
-    "description": "Its shape, as a JSON Schema.",
-    "x-write": "A JSON Schema with a `description`"
-   },
-   "x-key": "Its name",
-   "x-is-schema": true
+   "uniqueItems": true,
+   "x-open": [
+    "out-of-date"
+   ]
   },
   "settings": {
    "type": "object",
@@ -186,16 +273,40 @@
     "description": "Its shape, as a JSON Schema.",
     "x-write": "A JSON Schema with a `description`"
    },
-   "x-key": "Its name",
+   "x-key": "its name",
    "x-is-schema": true
   },
   "must_set": {
    "type": "array",
-   "description": "Settings that have to be given each time, because there's no default that could be right.",
+   "description": "Settings that have to be given somewhere, because there's no default that could be right.",
    "items": {
     "$ref": "common.schema.json#/$defs/field-name"
    },
    "uniqueItems": true
+  },
+  "rules": {
+   "type": "array",
+   "description": "What always holds for the one who does it. They're in every agent task that's written from this contract, whoever offers the tool.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 300,
+    "description": "One rule, in a sentence."
+   }
+  },
+  "returns": {
+   "type": "object",
+   "description": "What it hands back that isn't saved with a record, like a list of files.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "its name",
+   "x-is-schema": true
   },
   "sends": {
    "type": "boolean",
@@ -211,7 +322,7 @@
     },
     {
      "const": "newest",
-     "description": "Send only the newest of its kind"
+     "description": "Send only the newest of its kind, and close the older ones with it"
     },
     {
      "const": "drop",
@@ -228,7 +339,7 @@
     },
     {
      "const": "replace",
-     "description": "Put the new one in its place"
+     "description": "Put the new one in its place. It's also sent again by itself when it's out of date"
     }
    ]
   },
@@ -240,6 +351,7 @@
   "question": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "What people are asked if the step has an `approval` line."
   },
@@ -253,6 +365,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 60,
     "description": "A name."
    },
@@ -264,7 +377,8 @@
    "if": {
     "properties": {
      "sends": {
-      "const": true
+      "const": true,
+      "description": "If it sends."
      }
     },
     "required": [
@@ -279,6 +393,7 @@
    }
   }
  ],
+ "x-explained": "tools.md#the-contract",
  "examples": [
   {
    "name": "make-card",
@@ -294,6 +409,10 @@
     "record.passage",
     "record.speaker",
     "record.date"
+   ],
+   "reads": [
+    "look",
+    "church"
    ],
    "gives": [
     "record.picture"

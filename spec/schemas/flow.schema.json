@@ -3,7 +3,7 @@
  "$id": "flow.schema.json",
  "title": "Flow",
  "description": "What a church wants done with one kind of record, as a list of steps.",
- "x-status": "decided",
+ "x-status": "partly",
  "x-kept": "flows/<name>.yaml",
  "x-format": "yaml",
  "x-writer": "The church, with its agent",
@@ -11,8 +11,8 @@
   "Every tool belongs to a provider that's set up, and the settings fit that tool.",
   "Every field in `requires` is a field of the record that the flow works on.",
   "Every step in `requires` is in the same flow, and no two steps wait for each other.",
-  "Everything a tool needs is made by a step, or is something a person can give.",
-  "No two steps make the same field.",
+  "What a tool needs and no step makes is something that a person can give.",
+  "No two steps always make the same field.",
   "Everyone in `approval` exists: a title from the church's list, a role, or a person."
  ],
  "x-open": [
@@ -29,12 +29,14 @@
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 120,
    "description": "What people call it."
   },
   "about": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 300,
    "description": "What it's for, in a sentence."
   },
@@ -51,6 +53,31 @@
    "oneOf": [
     {
      "$ref": "flow.schema.json#/$defs/days"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "at",
+      "for"
+     ],
+     "properties": {
+      "at": {
+       "$ref": "flow.schema.json#/$defs/days"
+      },
+      "for": {
+       "enum": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+       ],
+       "description": "The day that the record is for: the next one."
+      }
+     }
     },
     {
      "type": "object",
@@ -88,7 +115,7 @@
      }
     }
    ],
-   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each.<br>`{ new: clip }`: it starts for each new record of that kind",
+   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each. `settings` are for that tool.<br>`{ new: clip }`: it starts for each new record of that kind",
    "x-open": [
     "which-record"
    ]
@@ -123,7 +150,7 @@
       "description": "What this church wants to wait for, in addition to what the tool needs.",
       "items": {
        "description": "A field or a step.",
-       "oneOf": [
+       "anyOf": [
         {
          "$ref": "common.schema.json#/$defs/step"
         },
@@ -131,10 +158,13 @@
          "$ref": "common.schema.json#/$defs/field"
         }
        ],
-       "x-write": "A field like `sermon.subtitles`, or a step like `step.level`"
+       "x-write": "A field like `sermon.subtitles`, or a step like `step.save`"
       },
       "minItems": 1,
-      "uniqueItems": true
+      "uniqueItems": true,
+      "x-open": [
+       "requires"
+      ]
      },
      "approval": {
       "description": "Who has to say yes to what the step made before it's done. Without it, nobody is asked.",
@@ -160,6 +190,7 @@
    "description": "Days and a time, by the church's clock."
   }
  },
+ "x-explained": "flows.md",
  "examples": [
   {
    "title": "Sunday's sermon",

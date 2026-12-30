@@ -23,11 +23,12 @@ made:
 
 # The order of the list of providers.
 provider_groups:
-  - {title: On this computer, providers: [churchkit, whisper, folder, openlp]}
-  - {title: Where sermons are posted, providers: [youtube-browser, youtube-agent, youtube-public, facebook-browser, facebook-agent, facebook-token, spotify-browser, podcast-feed]}
+  - {title: On this computer, providers: [churchkit, whisper, cohere, folder, openlp]}
+  - {title: Where sermons are posted, providers: [youtube-browser, youtube-agent, youtube-public, facebook-browser, facebook-agent, facebook-token, spotify-browser, podcast-feed, by-hand]}
   - {title: Where files are, providers: [drive-browser, drive-agent, drive-script]}
   - {title: How people are reached, providers: [chat, muse-network, muse-mail, gmail, mail-server]}
   - {title: Where services and songs are planned, providers: [churchtrac-browser]}
   - {title: Where the church's work is saved, providers: [github, github-token, github-agent]}
   - {title: Where the website is, providers: [github-pages, github-pages-token, github-pages-action, church-website-key, church-website-hook]}
   - {title: Helpers, providers: [gemini]}
+  - {title: The people who make ChurchKit, providers: [github-reports]}

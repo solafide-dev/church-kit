@@ -3,16 +3,18 @@
  "$id": "worker-step.schema.json",
  "title": "Worker: what to do",
  "description": "What a worker is told before it starts. It never changes afterward.",
- "x-status": "decided",
+ "x-status": "proposed",
  "x-kept": "work/workers/<code>/step.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
+ "x-open": [
+  "background"
+ ],
  "type": "object",
  "additionalProperties": false,
  "required": [
   "worker",
   "tool",
-  "record",
   "settings",
   "data",
   "made"
@@ -28,7 +30,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
    "description": "Which run it's for. Left out when someone uses a tool by itself."
   },
   "step": {
@@ -45,7 +47,7 @@
   },
   "record": {
    "$ref": "common.schema.json#/$defs/record",
-   "description": "The record it works on."
+   "description": "The record it works on. Left out if the tool is there to begin records."
   },
   "settings": {
    "type": "object",
@@ -62,9 +64,6 @@
     "type": "object",
     "description": "One field.",
     "additionalProperties": false,
-    "required": [
-     "version"
-    ],
     "properties": {
      "version": {
       "$ref": "common.schema.json#/$defs/version",
@@ -77,12 +76,66 @@
      "file": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 500,
       "description": "The path of the file, if it's long or isn't text."
      }
     }
    },
-   "x-key": "The field"
+   "x-key": "the field"
+  },
+  "wanted": {
+   "type": "object",
+   "description": "If it's being done over because someone wanted something different.",
+   "additionalProperties": false,
+   "required": [
+    "words"
+   ],
+   "properties": {
+    "words": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 5000,
+     "description": "What should be different, in their words."
+    },
+    "version": {
+     "$ref": "common.schema.json#/$defs/version",
+     "description": "The version that they said it about."
+    },
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 500,
+     "description": "That version, if it's a file: its path."
+    }
+   }
+  },
+  "answer": {
+   "description": "If the tool asked a person to choose: what they chose.",
+   "x-write": "One of the choices"
+  },
+  "begun_before": {
+   "type": "object",
+   "description": "What the website said when the sending began. It's saved before the last step, so that a post that broke off can be asked about and gone on with.",
+   "additionalProperties": false,
+   "required": [
+    "at"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When."
+    },
+    "id_there": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "The id that the website gave it."
+    }
+   }
   },
   "made": {
    "$ref": "common.schema.json#/$defs/when",

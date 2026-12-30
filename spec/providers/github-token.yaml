@@ -1,19 +1,21 @@
 name: github-token
 title: GitHub with a token
-about: Saves the church's work with a key that opens only its repository. It's for an agent that keeps the key in its own safe storage, where git can't get it.
+about: Saves the church's work with a key that opens only its repository. It's for an agent that keeps the key in its own safe storage. ChurchKit sends each request through that storage, so git isn't used for saving, only for seeing what changed.
 tools:
-  save-work: {done_by: code, installed: [{name: git}], try_again: [no-connection]}
-  get-work: {done_by: code, installed: [{name: git}], try_again: [no-connection]}
+  save-work: {done_by: code, installed: [{name: git, how: "Install it from git-scm.com."}], try_again: [no-connection]}
+  get-work: {done_by: code, installed: [{name: git, how: "Install it from git-scm.com."}], try_again: [no-connection]}
 several: false
+reaches: [github.com, api.github.com]
 set_up:
   - {name: token, kind: key, key: GITHUB_TOKEN, what: "The key can read and write the church's repository", how: "Make a fine-grained token at GitHub for this one repository, with Contents set to read and write. For a version of ChurchKit that changes a workflow, it needs Workflows too. Write down the day it ends."}
 settings:
   repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The church's repository, as owner and name. Without it, it's the one that this folder came from."}
   branch: {type: string, default: main, description: "Which branch the church's files are on."}
+  paths: {type: array, items: {type: string}, default: [data, flows, config, custom, resources, design, agent, .github/workflows], description: "Which of the church's folders are saved."}
 check: {done_by: code, asks: "Can the key write to the repository, and is it private?"}
 costs: {money: free}
 notes:
-  - "401 means that the key was refused. 403 means that it can't write here. 404 means that it doesn't see the repository, or that the repository has another name."
+  - "401 means that the key was refused. 403 means that it can't write here. 404 means that it doesn't see the repository, or that the repository has another name. 422 means that someone else saved at the same moment: ChurchKit brings that in and saves again."
   - "The save is put together at GitHub, and the branch is moved last. If it stops before that, nothing has changed there."
   - "GitHub doesn't tell a token when it ends."
 was: [github/token]

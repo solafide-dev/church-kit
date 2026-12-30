@@ -1,9 +1,9 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "version-state.schema.json",
- "title": "ChurchKit's version here",
- "description": "Which version this church has, and which one its agent has taken in.",
- "x-status": "today",
+ "title": "What this church has taken in",
+ "description": "Which form the church's data is in, and what its agent has caught up with.",
+ "x-status": "proposed",
  "x-kept": "data/churchkit.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
@@ -13,34 +13,32 @@
  "type": "object",
  "additionalProperties": false,
  "required": [
-  "here",
-  "taken_in",
-  "form"
+  "form",
+  "taken_in"
  ],
  "properties": {
-  "here": {
-   "type": "string",
-   "minLength": 1,
-   "maxLength": 20,
-   "description": "The version that's installed."
+  "form": {
+   "type": "integer",
+   "description": "Which form the church's data is in. It's one higher each time the form changes.",
+   "minimum": 1
   },
   "taken_in": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 20,
-   "description": "The last version whose changes the agent has dealt with. Until it's the same, every command says what's still to do."
+   "description": "The last version of ChurchKit whose changes the agent has dealt with. Until it's the newest, every command says what's still to do."
   },
-  "form": {
-   "type": "integer",
-   "description": "Which form the church's data is in. A number, one higher each time the form changes.",
-   "minimum": 1
+  "read_up_to": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "How far the agent has read what others changed: other people, another computer, the makers of ChurchKit. What's newer is shown the next time."
   }
  },
  "examples": [
   {
-   "here": "0.12.0",
+   "form": 4,
    "taken_in": "0.12.0",
-   "form": 4
+   "read_up_to": "2026-03-08T21:00:05Z"
   }
  ]
 }

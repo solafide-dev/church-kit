@@ -17,12 +17,14 @@
   "name": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "The church's name. It's used in messages, posts and pictures."
   },
   "location": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "Where it is, like \"Springfield, Ohio\"."
   },
@@ -36,6 +38,61 @@
    "description": "The clock that every date and time goes by.",
    "x-write": "A name from the list of time zones, like `America/Chicago`"
   },
+  "contact": {
+   "type": "object",
+   "description": "The church's own address and number, as everyone can see them on its website. They don't count as private.",
+   "additionalProperties": false,
+   "properties": {
+    "email": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "Its email address."
+    },
+    "phone": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 60,
+     "description": "Its phone number, the way the church writes it."
+    },
+    "address": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 300,
+     "description": "Where people find it."
+    }
+   }
+  },
+  "quiet_hours": {
+   "type": "object",
+   "description": "When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over.",
+   "additionalProperties": false,
+   "properties": {
+    "from": {
+     "$ref": "common.schema.json#/$defs/clock",
+     "description": "When it begins.",
+     "default": "20:00"
+    },
+    "to": {
+     "$ref": "common.schema.json#/$defs/clock",
+     "description": "When it ends.",
+     "default": "08:00"
+    }
+   },
+   "x-open": [
+    "numbers"
+   ]
+  },
+  "bible": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 40,
+   "description": "The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own."
+  },
   "language": {
    "type": "string",
    "pattern": "^[a-z]{2,3}$",
@@ -45,7 +102,10 @@
   },
   "missing": {
    "$ref": "asking.schema.json",
-   "description": "Who is asked for something that's missing, like a title. Without it, an admin is."
+   "description": "Who is asked for something that's missing, like a title. Without it, an admin is.",
+   "x-open": [
+    "ask-when"
+   ]
   },
   "problems": {
    "$ref": "common.schema.json#/$defs/anyone",
@@ -62,10 +122,7 @@
      "provider"
     ]
    },
-   "uniqueItems": true,
-   "x-open": [
-    "trusted"
-   ]
+   "uniqueItems": true
   },
   "saves_with": {
    "$ref": "common.schema.json#/$defs/id",
@@ -135,6 +192,10 @@
    "location": "Springfield, Ohio",
    "website": "https://example.org",
    "time_zone": "America/Chicago",
+   "bible": "BSB",
+   "contact": {
+    "email": "office@example.org"
+   },
    "missing": {
     "who": "role.preacher",
     "if_nobody_answers": [

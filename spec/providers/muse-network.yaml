@@ -3,13 +3,19 @@ title: Muse Network
 about: Messages from the church's Muse to someone else's Muse. That person sees them in their own chat and answers there.
 tools:
   send-message: {done_by: agent, takes: use-a-connection}
-  read-replies: {done_by: agent, takes: use-a-connection}
+  read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
 works_with: {agents: [muse], connected_to: muse-network}
 several: false
+address: {about: "The name that their connection has in the church's Muse."}
 set_up:
   - {name: said, kind: person, what: "The owner has told the church's Muse whose answers count, and for what", how: "The owner says it in that Muse's own chat, with the person's name. A Muse doesn't take another Muse's word for it otherwise."}
   - {name: connected, kind: person, what: "The two are connected", how: "Muse sends an invitation, and both people confirm it. It's done once for each person."}
   - {name: round-trip, kind: test, what: "Someone answered a test message, and the agent read the answer", how: "Send one, and read the reply back to the owner."}
 check: {done_by: agent, asks: "Who's connected to this Muse, and what was the last message from each of them?"}
 costs: {money: free}
+notes:
+  - "The other Muse knows nothing about it. So the message begins by asking it to show the whole message to its owner, not to answer for them, and to send back what they say word for word."
+  - "What counts is what the person wrote. If their Muse only says \"Approved\", or tells it in its own words, the agent asks once more."
+  - "Two people can have the same first name. The connection says who it is."
+  - "An invitation works once, for a few days, for whoever has it. So it's never written in a file."
 was: [muse-network/built-in]

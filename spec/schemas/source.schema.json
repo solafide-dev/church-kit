@@ -3,10 +3,11 @@
  "$id": "source.schema.json",
  "title": "Where a field came from",
  "description": "What each field remembers next to its value: which version it is, who or what made it, from what, and who said yes.",
- "x-status": "decided",
+ "x-status": "partly",
  "x-kept": "in each record, under `sources`",
  "x-open": [
-  "versions"
+  "versions",
+  "typed-by-hand"
  ],
  "type": "object",
  "additionalProperties": false,
@@ -38,12 +39,14 @@
   "model": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 80,
    "description": "The AI model, if one was used."
   },
   "churchkit": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 20,
    "description": "The version of ChurchKit that saved it. After an update, that's how to find what an older one made."
   },
@@ -58,7 +61,7 @@
   },
   "made_from": {
    "type": "object",
-   "description": "What it was made from, and which version of each.",
+   "description": "What it was made from, and which version of each. Everything in the contract's `remade_with` is always here.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field"
    },
@@ -68,38 +71,59 @@
   },
   "approval": {
    "type": "object",
-   "description": "The yes it has. Left out if nobody was asked, or while they're still being asked.",
+   "description": "Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it.",
    "additionalProperties": false,
    "required": [
-    "by",
+    "state",
     "version",
     "at"
    ],
    "properties": {
+    "state": {
+     "description": "Where it stands.",
+     "oneOf": [
+      {
+       "const": "asked",
+       "description": "It needs a yes, and people are being asked"
+      },
+      {
+       "const": "yes",
+       "description": "It has every yes it needs"
+      },
+      {
+       "const": "change",
+       "description": "Someone wants it to be different"
+      },
+      {
+       "const": "no",
+       "description": "Someone said no"
+      }
+     ]
+    },
     "by": {
      "type": "array",
      "description": "Everyone whose yes counts for it.",
      "items": {
       "$ref": "common.schema.json#/$defs/person"
      },
-     "minItems": 1,
      "uniqueItems": true
     },
     "version": {
      "$ref": "common.schema.json#/$defs/version",
-     "description": "The version they said yes to."
+     "description": "The version that they were shown."
     },
     "at": {
      "$ref": "common.schema.json#/$defs/when",
-     "description": "When the last yes that was needed came in."
+     "description": "When this last changed."
     },
     "question": {
      "$ref": "common.schema.json#/$defs/code",
-     "description": "The question they answered. The log has their words."
+     "description": "The question. The log has everyone's words."
     }
    }
   }
  },
+ "x-explained": "data.md#what-a-field-remembers",
  "examples": [
   {
    "version": 2,
@@ -111,6 +135,7 @@
     "sermon.transcript": 1
    },
    "approval": {
+    "state": "yes",
     "by": [
      "person.ada-vale"
     ],

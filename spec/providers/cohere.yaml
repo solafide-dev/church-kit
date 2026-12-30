@@ -1,0 +1,18 @@
+name: cohere
+title: Cohere Transcribe
+about: A second transcriber that runs on the church's own computer. It made clearly fewer mistakes than Whisper when the two were compared. Nothing is sent anywhere.
+tools:
+  transcribe: {done_by: code, heavy: true, installed: [{name: transcribe-cpp, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
+  time-words: {done_by: code, heavy: true, installed: [{name: transcribe-cpp, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
+reaches: [huggingface.co, "*.hf.co"]
+settings:
+  device: {enum: [auto, gpu, cpu], default: auto, description: "What it runs on. `auto` takes a graphics card if there's one that works. An old one is enough."}
+set_up:
+  - {name: model, kind: program, what: "The model is on this computer", how: "It's downloaded by itself the first time, 2.35 GB."}
+check: {done_by: code, asks: "Is the program there, and the model, and what would it run on?"}
+costs: {money: free}
+notes:
+  - "It writes down the words of songs, partly wrong. In a recording of a whole service, those have to be left out."
+  - "It keeps \"uh\" and \"um\". ChurchKit takes them out."
+  - "It takes no `hint`."
+  - "It knows 14 languages."

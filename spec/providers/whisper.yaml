@@ -1,9 +1,10 @@
 name: whisper
 title: Whisper
-about: A transcriber that runs on the church's own computer. Nothing is sent anywhere.
+about: "A transcriber that runs on the church's own computer. Nothing is sent anywhere. It knows about 100 languages."
 tools:
-  transcribe: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg}]}
-  time-words: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg}]}
+  transcribe: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
+  time-words: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
+reaches: [huggingface.co, "*.hf.co"]
 settings:
   model: {type: string, default: large-v3-turbo, description: Which of Whisper's models to use.}
   device: {enum: [auto, cuda, cpu], default: auto, description: "What it runs on. `auto` takes a graphics card if there's one that works, and otherwise the processor."}

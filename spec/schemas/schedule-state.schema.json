@@ -2,11 +2,14 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "schedule-state.schema.json",
  "title": "The schedule: when each one ran",
- "description": "When each thing on the required schedule last ran.",
+ "description": "When each thing on the schedule last ran. That's how ChurchKit notices that one has stopped.",
  "x-status": "proposed",
  "x-kept": "data/schedule.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
+ "x-open": [
+  "schedule-list"
+ ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -30,11 +33,7 @@
     "properties": {
      "last": {
       "$ref": "common.schema.json#/$defs/when",
-      "description": "When it last ran."
-     },
-     "by_itself": {
-      "type": "boolean",
-      "description": "Whether it has run by itself, with nobody in the chat."
+      "description": "When the schedule last started it."
      },
      "every": {
       "type": "string",
@@ -44,7 +43,31 @@
      }
     }
    },
-   "x-key": "Its name, from [the list](lists.md#the-schedule)"
+   "x-key": "its name, from [the list](lists.md#the-schedule)"
+  },
+  "flows": {
+   "type": "object",
+   "description": "Every flow with `starts`.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The flow."
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One flow.",
+    "additionalProperties": false,
+    "properties": {
+     "last": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When the clock last started it, even if it found nothing."
+     },
+     "next": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When it should start next."
+     }
+    }
+   },
+   "x-key": "the flow"
   }
  },
  "examples": [
@@ -52,13 +75,17 @@
    "runs": {
     "outbox": {
      "last": "2026-03-15T13:00:12Z",
-     "by_itself": true,
      "every": "3 hours"
     },
     "providers": {
      "last": "2026-03-13T13:00:09Z",
-     "by_itself": true,
      "every": "1 week"
+    }
+   },
+   "flows": {
+    "sunday": {
+     "last": "2026-03-08T21:00:04Z",
+     "next": "2026-03-15T20:00:00Z"
     }
    }
   }

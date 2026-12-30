@@ -3,16 +3,18 @@
  "$id": "worker-status.schema.json",
  "title": "Worker: status",
  "description": "What a worker is doing right now.",
- "x-status": "decided",
+ "x-status": "proposed",
  "x-kept": "work/workers/<code>/status.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
+ "x-open": [
+  "background"
+ ],
  "type": "object",
  "additionalProperties": false,
  "required": [
   "worker",
   "tool",
-  "record",
   "try",
   "state",
   "started",
@@ -29,7 +31,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
    "description": "Which run it's for."
   },
   "step": {
@@ -66,7 +68,11 @@
     },
     {
      "const": "not-yet",
-     "description": "There's nothing there yet, like a recording that hasn't been uploaded. It's tried again at the next regular check"
+     "description": "There's nothing there yet, like a recording that hasn't been uploaded. It's looked for again at the next regular check"
+    },
+    {
+     "const": "asks",
+     "description": "It needs a person to choose. The result says what to ask"
     },
     {
      "const": "failed",
@@ -98,6 +104,10 @@
      "description": "What it was given can't be used, like a silent recording"
     },
     {
+     "const": "computer",
+     "description": "Something is missing on this computer, or its disk is full"
+    },
+    {
      "const": "churchkit",
      "description": "ChurchKit itself has a bug"
     },
@@ -116,8 +126,30 @@
   "doing": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "What it's doing, in a few words."
+  },
+  "begun": {
+   "type": "object",
+   "description": "What the website said when the sending began. It's saved before the last step, so that a post that broke off can be asked about and gone on with.",
+   "additionalProperties": false,
+   "required": [
+    "at"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When."
+    },
+    "id_there": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "The id that the website gave it."
+    }
+   }
   },
   "started": {
    "$ref": "common.schema.json#/$defs/when",
@@ -131,9 +163,14 @@
    "$ref": "common.schema.json#/$defs/when",
    "description": "When it ended."
   },
+  "saved": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When a command took in the result, all of it."
+  },
   "why": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 1000,
    "description": "What went wrong, in a sentence for a person."
   },

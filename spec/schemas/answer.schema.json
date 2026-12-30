@@ -2,18 +2,19 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "answer.schema.json",
  "title": "Agent task: answer",
- "description": "What the agent or a helper fills in. ChurchKit makes the file with every field empty.",
- "x-status": "decided",
+ "description": "What the agent or a helper fills in. ChurchKit makes the file with every field empty. A field that stays empty counts as left out.",
+ "x-status": "partly",
  "x-kept": "work/agent-tasks/<code>/answer.json",
  "x-format": "json",
  "x-writer": "The agent or a helper",
  "x-also": [
   "If it failed, `stopped_by` and `why` are filled in.",
-  "The tool's own fields fit the shape that the tool gave them."
+  "The tool's own fields fit the shape that the contract gives them.",
+  "A file is in the folder `files/` of the task, and the answer has its name."
  ],
  "type": "object",
  "additionalProperties": {
-  "description": "The fields that the tool asks for, like `link`. Each tool says what they are."
+  "description": "The fields that the tool asks for, like `link`. There's one for each thing in the contract's `gives`, `may_give` and `returns`, except what ChurchKit can work out by itself."
  },
  "required": [
   "task",
@@ -30,6 +31,10 @@
     {
      "const": "done",
      "description": "It's finished"
+    },
+    {
+     "const": "not-yet",
+     "description": "What the task looks for isn't there yet, like a recording. That isn't a failure"
     },
     {
      "const": "failed",
@@ -57,6 +62,7 @@
   "why": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 2000,
    "description": "If it failed: which step you were on, and what you saw."
   },
@@ -66,6 +72,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 60,
     "description": "The name of a field."
    },
@@ -74,8 +81,9 @@
   "noticed": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 2000,
-   "description": "Anything that looked wrong while you did it, like a different preacher than the one who's named. It's told to a person. Don't correct it."
+   "description": "Anything that looked wrong while you did it, like a different preacher than the one who's named. A person gets to see it. Don't correct it."
   }
  },
  "allOf": [
@@ -83,7 +91,8 @@
    "if": {
     "properties": {
      "result": {
-      "const": "failed"
+      "const": "failed",
+      "description": "If it failed."
      }
     },
     "required": [
@@ -98,6 +107,7 @@
    }
   }
  ],
+ "x-explained": "agent-tasks.md",
  "examples": [
   {
    "task": "4f2a",

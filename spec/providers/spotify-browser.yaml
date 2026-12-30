@@ -3,8 +3,11 @@ title: Spotify by browser
 about: The agent posts episodes of the church's podcast in Spotify for Creators. Spotify lets no program do it.
 tools:
   post-audio:
-    done_by: agent
-    takes: use-a-browser
+    done_by: both
+    parts:
+      - {name: prepare, done_by: code, about: "Makes a square copy of the picture, 1400 by 1400."}
+      - {name: post, done_by: agent, takes: use-a-browser, about: Posts the episode.}
+    link_form: "^https://open\\.spotify\\.com/episode/(?P<id>[A-Za-z0-9]+)"
     shows_within: 1 hour
     limits:
       recording: {kinds: [mp3, m4a, wav]}
@@ -13,19 +16,20 @@ tools:
   find-post: {done_by: agent, takes: use-a-browser}
   read-post: {done_by: agent, takes: use-a-browser}
 works_with: {agents: any, agent_can: [browser, browser-upload]}
+reaches: [creators.spotify.com, accounts.spotify.com]
+account: The podcast's name.
 set_up:
   - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's Spotify account", how: "Open creators.spotify.com. Use a password. The codes that Spotify sends by email often come too late."}
   - {name: confirmed, kind: person, what: "The account's email address is confirmed", how: "Open the email that Spotify sent. Until then, nothing is published."}
   - {name: test-post, kind: test, what: "The church has seen one episode", how: "Post one as a draft, and show the church.", for: [post-audio]}
 settings:
-  show: {type: string, maxLength: 200, description: "The podcast's name, so that the agent can see that it's in the right one."}
   send: {enum: [audio, video], default: audio, description: "What to send. With `video`, Spotify shows it where it can, and plays only the sound everywhere else."}
-must_set: [show]
-check: {done_by: agent, asks: "Open creators.spotify.com. Which podcast is it? What's the title of the newest episode, and when did it go up?"}
+check: {done_by: agent, asks: "Open creators.spotify.com. Which podcast is it? What's the title of the newest episode?", answers: {show: {about: The podcast's name., is: account}, newest: {about: "The title of the newest episode, or that there's none."}}}
 costs: {money: free}
 notes:
   - "An episode is published only after Spotify has worked on the file."
   - "Spotify takes a day that has passed only after the episode is published, in its details."
-  - "Spotify's page can't be played on the church's website. The sound file's own address can, and it's in the podcast's feed, up to an hour later. So `looks_with` should name a `podcast-feed`."
+  - "Spotify's page can't be played on the church's website. The sound file's own address can, and it's in the podcast's feed, up to an hour later. So `looks_with` should name a `podcast-feed`. What the feed has becomes a line of its own in `sermon.media`, and the post keeps Spotify's link."
+  - "How long a title or the words can be isn't in Spotify's own documentation. Nobody has found the limit yet."
   - "A show has no feed until its first episode is out."
 was: [spotify/website]

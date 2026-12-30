@@ -2,16 +2,22 @@ name: podcast-feed
 title: A podcast's feed
 about: Reads the public list of a podcast's episodes, from any podcast company. It can only read.
 tools:
-  import-sermons: {done_by: code, try_again: [no-connection]}
+  import-sermons:
+    done_by: code
+    try_again: [no-connection]
+    settings:
+      feed_file: {type: string, description: "Read the feed from this file, and not from its address. It's for trying something out."}
   get-recording: {done_by: code, try_again: [no-connection, stopped]}
   find-post: {done_by: code, try_again: [no-connection]}
   read-post: {done_by: code, try_again: [no-connection]}
+account: The podcast's name. It's the same as at the provider that posts there.
 settings:
   feed: {type: string, pattern: "^https://", description: "The feed's address. It's in the podcast's settings as \"RSS feed\"."}
 must_set: [feed]
-check: {done_by: code, asks: "What's the podcast called, how many episodes are in the feed, and what's the newest one?"}
+check: {done_by: code, asks: "What's the podcast called, how many episodes are in the feed, and what's the newest one?", answers: {show: {about: The podcast's name., is: account}, newest: {about: The title of the newest episode.}}}
 costs: {money: free}
 notes:
   - "An episode is found by its title. If several have it, it's the one closest to the sermon's date."
+  - "It shows no drafts."
   - "It's the only place where the address of the sound file is. The website plays the sermon from there."
 was: [podcast/feed]

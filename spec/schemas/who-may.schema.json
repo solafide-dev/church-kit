@@ -21,7 +21,7 @@
   },
   "change_settings": {
    "$ref": "common.schema.json#/$defs/anyone",
-   "description": "Who can say yes to a changed setting, a provider that's set up, or something new in `custom/`.",
+   "description": "Who can say yes to a changed setting, a provider that's set up, anything that changed in `custom/`, or a new version of ChurchKit.",
    "default": "title.admin"
   },
   "change_people": {
@@ -46,7 +46,7 @@
   },
   "correct": {
    "$ref": "common.schema.json#/$defs/anyone",
-   "description": "Who can correct a sermon, a service or a song. Without it, anyone the agent listens to can."
+   "description": "Who can correct a sermon, a service or a song. Without it, that's the owner, and everyone who has a title."
   },
   "requests": {
    "type": "object",

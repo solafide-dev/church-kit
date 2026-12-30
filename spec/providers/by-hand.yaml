@@ -1,0 +1,16 @@
+name: by-hand
+title: A person posts it
+about: "For a website that nothing else here can post to, like Instagram. Someone gets the clip, its cover and its words on their phone, posts it, and says so."
+tools:
+  post-short:
+    done_by: both
+    uses_tools: [send-message, read-replies]
+    parts:
+      - {name: send, done_by: code, about: "Sends the video, the cover and the words to the person."}
+      - {name: post, done_by: person, about: "Posts it, and answers with the link or that it's up."}
+account: What it's for, like "Instagram".
+settings:
+  who: {$ref: "common.schema.json#/$defs/person", description: Who posts it.}
+must_set: [who]
+check: {done_by: code, asks: "Can that person be reached in a way that brings an answer back?"}
+costs: {money: free}

@@ -9,9 +9,9 @@
  "x-writer": "ChurchKit",
  "x-also": [
   "No two sermons have the same recording, or the same id at the same provider.",
-  "Every topic is on the church's list.",
   "A start comes before its end.",
-  "`posts.….media` and the transcript's times name a copy that's there."
+  "`posts.….media` and the transcript's `timed_on` name a copy that's there.",
+  "Only pointed out: a topic that isn't on the church's list, a passage from a book that isn't one of the 66, and two copies that differ in length by more than 2 seconds."
  ],
  "x-open": [
   "ids"
@@ -26,15 +26,18 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The date and the title, like `2026-03-08-the-good-shepherd`. A sermon that begins without a title is `2026-03-08-sermon`. It never changes, even if the title does. A second one with the same id gets `-2`."
+   "description": "The date and the title, like `2026-03-08-the-good-shepherd`. A sermon that begins without a title is `2026-03-08-sermon`. It never changes, even if the title does. A second one with the same id gets `-2`.",
+   "x-given": "churchkit"
   },
   "type": {
    "const": "sermon",
-   "description": "What kind of record this is."
+   "description": "What kind of record this is.",
+   "x-given": "churchkit"
   },
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "The title, as the church words it."
   },
@@ -45,6 +48,7 @@
   "speaker": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 120,
    "description": "Who preached, as the church writes the name.",
    "x-open": [
@@ -63,12 +67,14 @@
   "description": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 20000,
    "description": "The church's own words about the sermon, as they were posted."
   },
   "summary": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 5000,
    "description": "A short description of what the sermon teaches. It comes only from the transcript."
   },
@@ -78,6 +84,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 80,
     "description": "A topic from the church's list.",
     "x-refers-to": [
@@ -100,6 +107,7 @@
      "topic": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 80,
       "description": "The topic. It's one from the church's list.",
       "x-refers-to": [
@@ -117,6 +125,7 @@
      "note": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 300,
       "description": "What's said there, in a few words."
      }
@@ -126,21 +135,47 @@
   },
   "picture": {
    "type": "object",
-   "description": "The sermon's picture. It has one of the two.",
+   "description": "The sermon's picture. It has either `file` or `link`.",
    "additionalProperties": false,
    "properties": {
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "A copy in `data/pictures/`, made smaller so that it fits in the repository."
     },
     "link": {
      "$ref": "common.schema.json#/$defs/address",
      "description": "Where the picture is, if ChurchKit has no copy."
+    },
+    "from": {
+     "description": "Where it's from.",
+     "oneOf": [
+      {
+       "const": "agent",
+       "description": "The agent made it"
+      },
+      {
+       "const": "church",
+       "description": "It's the church's own"
+      },
+      {
+       "const": "found",
+       "description": "Someone else made it. `license` says why it may be used"
+      }
+     ]
+    },
+    "license": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 500,
+     "description": "For one that was found: whose it is, and why it may be used."
     }
    },
-   "x-kept": "own file"
+   "x-kept": "own file",
+   "minProperties": 1
   },
   "ai_content": {
    "type": "boolean",
@@ -162,18 +197,19 @@
    "description": "The last part of its web address. It's made from the date and the title when the sermon is first shown, and never changes after that.",
    "x-open": [
     "ids"
-   ]
+   ],
+   "x-given": "churchkit"
   },
   "note": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 500,
    "description": "A note to show under the transcript, like \"The recording ends early.\""
   },
   "public": {
    "type": "boolean",
-   "description": "Whether the website may show it.",
-   "default": false,
+   "description": "Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: nothing more of it goes out.",
    "x-open": [
     "when-shown"
    ]
@@ -181,18 +217,17 @@
   "goes_out": {
    "type": "string",
    "format": "day-and-hour",
-   "description": "The day it goes out, and from what time on. Steps that send it wait for that.",
+   "description": "The day its posts go out, and from what time on. The website doesn't wait for it.",
    "x-write": "A date, or a date and a time, like `2026-03-08 18:00`"
   },
   "goes_to": {
    "type": "array",
-   "description": "Where it goes, if that isn't everywhere the flow says. A step that sends it anywhere else is skipped.",
+   "description": "Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped.",
    "items": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "The id of a configured provider.",
-    "x-refers-to": [
-     "provider"
-    ]
+    "type": "string",
+    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)?$",
+    "description": "Where.",
+    "x-write": "The id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story`"
    },
    "minItems": 1,
    "uniqueItems": true,
@@ -291,12 +326,14 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in `data/transcripts/`."
     },
     "model": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 80,
      "description": "The model that made it."
     },
@@ -363,12 +400,14 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the sermon's folder in `work/`."
     },
     "original": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name it arrived with."
     },
@@ -424,6 +463,7 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     },
@@ -436,12 +476,13 @@
    "x-kept": "this computer",
    "x-open": [
     "leveled"
-   ]
+   ],
+   "x-given": "churchkit"
   },
   "loudness": {
    "type": "number",
    "description": "How loud the recording was when it was measured, in LUFS.",
-   "x-kept": "unfinished work"
+   "x-given": "churchkit"
   },
   "video": {
    "type": "object",
@@ -453,6 +494,7 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
@@ -470,6 +512,7 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
@@ -490,20 +533,47 @@
      "description": "When."
     }
    },
-   "x-kept": "unfinished work"
+   "x-given": "churchkit"
+  },
+  "passed_over": {
+   "type": "array",
+   "description": "Parts that were proposed as clips and that nobody wanted, so that they aren't proposed again.",
+   "items": {
+    "type": "object",
+    "description": "One part.",
+    "additionalProperties": false,
+    "required": [
+     "start",
+     "end"
+    ],
+    "properties": {
+     "start": {
+      "$ref": "common.schema.json#/$defs/seconds",
+      "description": "Where it starts."
+     },
+     "end": {
+      "$ref": "common.schema.json#/$defs/seconds",
+      "description": "Where it ends."
+     }
+    }
+   },
+   "uniqueItems": true,
+   "x-given": "churchkit"
   },
   "sources": {
    "type": "object",
-   "description": "For each field, where it came from. A field with no line here was typed into the file by hand, and counts as a person's.",
+   "description": "For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id.",
    "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field-name"
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)*$"
    },
    "additionalProperties": {
     "$ref": "source.schema.json"
    },
-   "x-key": "the field, like `summary`",
+   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`",
+   "x-given": "churchkit",
    "x-open": [
-    "versions"
+    "typed-by-hand"
    ]
   }
  },
@@ -579,6 +649,7 @@
       "sermon.transcript": 1
      },
      "approval": {
+      "state": "yes",
       "by": [
        "person.ada-vale"
       ],

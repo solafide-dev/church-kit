@@ -19,11 +19,13 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The sermon's id and a number, like `2026-03-08-the-good-shepherd-1`."
+   "description": "The sermon's id and a number, like `2026-03-08-the-good-shepherd-1`.",
+   "x-given": "churchkit"
   },
   "type": {
    "const": "clip",
-   "description": "What kind of record this is."
+   "description": "What kind of record this is.",
+   "x-given": "churchkit"
   },
   "sermon": {
    "$ref": "common.schema.json#/$defs/id",
@@ -35,6 +37,7 @@
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "Its own title."
   },
@@ -57,6 +60,7 @@
     "said": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 20000,
      "description": "What the transcript says there. That's how ChurchKit notices if the transcript changes under it."
     },
@@ -70,7 +74,8 @@
   "why": {
    "type": "string",
    "minLength": 1,
-   "maxLength": 1000,
+   "pattern": "\\S",
+   "maxLength": 2000,
    "description": "Why this part was chosen, for the person who approves it."
   },
   "misheard": {
@@ -79,7 +84,8 @@
    "items": {
     "type": "string",
     "minLength": 1,
-    "maxLength": 500,
+    "pattern": "\\S",
+    "maxLength": 1000,
     "description": "One thing, in a sentence."
    },
    "uniqueItems": true
@@ -172,24 +178,24 @@
   "notes": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 5000,
    "description": "Notes about it. They're never shown."
   },
   "goes_out": {
    "type": "string",
    "format": "day-and-hour",
-   "description": "The day it goes out, and from what time on. Steps that send it wait for that.",
+   "description": "The day its posts go out, and from what time on. The website doesn't wait for it.",
    "x-write": "A date, or a date and a time, like `2026-03-08 18:00`"
   },
   "goes_to": {
    "type": "array",
-   "description": "Where it goes, if that isn't everywhere the flow says. A step that sends it anywhere else is skipped.",
+   "description": "Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped.",
    "items": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "The id of a configured provider.",
-    "x-refers-to": [
-     "provider"
-    ]
+    "type": "string",
+    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)?$",
+    "description": "Where.",
+    "x-write": "The id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story`"
    },
    "minItems": 1,
    "uniqueItems": true,
@@ -229,12 +235,14 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
    },
    "description": "Its sound: that part of the recording, at a set volume.",
-   "x-kept": "this computer"
+   "x-kept": "this computer",
+   "x-given": "churchkit"
   },
   "heard": {
    "type": "object",
@@ -246,12 +254,14 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
    },
    "description": "What the transcriber hears when it listens to the clip by itself, word by word.",
-   "x-kept": "this computer"
+   "x-kept": "this computer",
+   "x-given": "churchkit"
   },
   "video": {
    "type": "object",
@@ -263,6 +273,7 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
@@ -280,6 +291,7 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
@@ -289,16 +301,18 @@
   },
   "sources": {
    "type": "object",
-   "description": "For each field, where it came from. A field with no line here was typed into the file by hand, and counts as a person's.",
+   "description": "For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id.",
    "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field-name"
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)*$"
    },
    "additionalProperties": {
     "$ref": "source.schema.json"
    },
-   "x-key": "the field, like `summary`",
+   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`",
+   "x-given": "churchkit",
    "x-open": [
-    "versions"
+    "typed-by-hand"
    ]
   }
  },

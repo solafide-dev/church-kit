@@ -25,30 +25,35 @@
   "id": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 40,
    "description": "A mark made from the version, the kind of error and where it was. The same bug twice is one file."
   },
   "churchkit": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 20,
    "description": "The version."
   },
   "ran": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 80,
    "description": "The command, without anything that was typed after it."
   },
   "kind": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 80,
    "description": "The kind of error."
   },
   "where": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "Which file of ChurchKit, and which function."
   },
@@ -58,6 +63,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 300,
     "description": "One place."
    },

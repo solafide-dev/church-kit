@@ -2,13 +2,16 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "worker-result.schema.json",
  "title": "Worker: result",
- "description": "What came out. It's written at the end, just before the status says `done`.",
- "x-status": "decided",
+ "description": "What came out. It's written at the end, just before the status says how it ended.",
+ "x-status": "proposed",
  "x-kept": "work/workers/<code>/result.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
   "Everything in `gives` is in the tool's contract, and fits the schema of its field."
+ ],
+ "x-open": [
+  "background"
  ],
  "type": "object",
  "additionalProperties": false,
@@ -30,7 +33,100 @@
     "description": "What it says. A file is given by its name in the worker's folder `files/`.",
     "x-write": "Whatever that field holds"
    },
-   "x-key": "The field"
+   "x-key": "the field"
+  },
+  "choices": {
+   "type": "object",
+   "description": "If there's something to choose from, like three pictures. The record has none of them until someone has chosen.",
+   "additionalProperties": false,
+   "required": [
+    "field",
+    "from"
+   ],
+   "properties": {
+    "field": {
+     "$ref": "common.schema.json#/$defs/field",
+     "description": "Which field."
+    },
+    "from": {
+     "type": "array",
+     "description": "The choices.",
+     "items": {
+      "description": "One of them. A file is given by its name.",
+      "x-write": "Whatever that field holds"
+     },
+     "minItems": 2
+    }
+   }
+  },
+  "begins": {
+   "type": "array",
+   "description": "For a tool that begins records: one line for each. If the step has an `approval` line, they only begin after the yes, and only the ones that were chosen.",
+   "items": {
+    "type": "object",
+    "description": "One new record.",
+    "additionalProperties": false,
+    "required": [
+     "fields"
+    ],
+    "properties": {
+     "fields": {
+      "type": "object",
+      "description": "Its fields.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "description": "What it says.",
+       "x-write": "Whatever that field holds"
+      },
+      "x-key": "the field, like `title`"
+     },
+     "id_there": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "Its id where it was found, if it has one. That's how the same one never begins twice."
+     }
+    }
+   }
+  },
+  "returns": {
+   "type": "object",
+   "description": "What it hands back that isn't saved with a record.",
+   "x-write": "What the contract has under `returns`"
+  },
+  "asks": {
+   "type": "object",
+   "description": "If it needs a person to choose.",
+   "additionalProperties": false,
+   "required": [
+    "words",
+    "choices"
+   ],
+   "properties": {
+    "words": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 2000,
+     "description": "What to ask."
+    },
+    "choices": {
+     "type": "array",
+     "description": "What there is to choose from.",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "One choice."
+     },
+     "minItems": 2,
+     "uniqueItems": true
+    }
+   }
   },
   "not_found": {
    "type": "array",
@@ -42,32 +138,30 @@
   },
   "notes": {
    "type": "array",
-   "description": "What a person should know before they say yes, like \"The recording is silent for 40 seconds near the start.\" They're shown with the next question.",
+   "description": "What a person should know before they say yes.",
    "items": {
-    "type": "string",
-    "minLength": 1,
-    "maxLength": 500,
-    "description": "One note, in a sentence."
-   }
-  },
-  "sent": {
-   "type": "object",
-   "description": "For a tool that sends.",
-   "additionalProperties": false,
-   "properties": {
-    "link": {
-     "$ref": "common.schema.json#/$defs/address",
-     "description": "The address, if there is one."
-    },
-    "id_there": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 200,
-     "description": "The id that the website gave it."
-    },
-    "at": {
-     "$ref": "common.schema.json#/$defs/when",
-     "description": "When it went up."
+    "type": "object",
+    "description": "One note.",
+    "additionalProperties": false,
+    "required": [
+     "words"
+    ],
+    "properties": {
+     "words": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "What a person should know, in a sentence."
+     },
+     "field": {
+      "$ref": "common.schema.json#/$defs/field",
+      "description": "Which field it's about."
+     },
+     "step": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which step it came from."
+     }
     }
    }
   }

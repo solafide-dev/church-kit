@@ -1,0 +1,296 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "bulletin-block.schema.json",
+ "title": "A block of the bulletin",
+ "description": "One thing that's printed on the bulletin. They're printed in the order they're listed.",
+ "x-status": "today",
+ "x-kept": "in the setting `blocks` of `make-bulletin`",
+ "x-format": "yaml",
+ "x-writer": "The church",
+ "x-open": [
+  "services"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "block"
+ ],
+ "properties": {
+  "block": {
+   "description": "Which one.",
+   "oneOf": [
+    {
+     "const": "cover",
+     "description": "The logo, the church's name, the service, its date, its season and its theme"
+    },
+    {
+     "const": "order",
+     "description": "Every line of the service, with what the leader says and what everyone says told apart"
+    },
+    {
+     "const": "text",
+     "description": "The church's own words, a picture, or a code to scan"
+    },
+    {
+     "const": "serving",
+     "description": "Who does what that day"
+    },
+    {
+     "const": "notes",
+     "description": "Lines to write on"
+    },
+    {
+     "const": "field",
+     "description": "One field of the service or of its sermon"
+    },
+    {
+     "const": "records",
+     "description": "A list from any kind of record, like the events of the next weeks"
+    },
+    {
+     "type": "string",
+     "pattern": "^own\\.[a-z0-9-]+$",
+     "description": "One of the church's own, from `custom/blocks/`, like `own.map`"
+    }
+   ],
+   "x-write": "`cover`, `order`, `text`, `serving`, `notes`, `field`, `records`, or `own.` and the name of one of the church's own"
+  },
+  "title": {
+   "type": "string",
+   "description": "The heading over it."
+  },
+  "page": {
+   "enum": [
+    "new",
+    "back",
+    "side"
+   ],
+   "description": "Where it goes. `new` begins a page with it. `back` puts it on the last page of all. `side` puts it in a panel down the side. Without it, it follows what's before it."
+  },
+  "columns": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 4,
+   "description": "How many columns its page has. Without it, it's what the look says."
+  },
+  "across": {
+   "type": "boolean",
+   "default": false,
+   "description": "On a page with columns, whether it goes across all of them, at the top."
+  },
+  "box": {
+   "type": "boolean",
+   "default": false,
+   "description": "Whether it's in a tinted box."
+  },
+  "cover": {
+   "type": "object",
+   "description": "Only for `cover`.",
+   "additionalProperties": false,
+   "properties": {
+    "size": {
+     "enum": [
+      "head",
+      "page"
+     ],
+     "default": "head",
+     "description": "`head`: at the top of the first page. `page`: a page of its own."
+    },
+    "logo": {
+     "type": "boolean",
+     "default": true,
+     "description": "Whether the church's logo is on it."
+    },
+    "picture": {
+     "type": "string",
+     "description": "A picture for it: a file in `resources/churchkit/`."
+    },
+    "picture_place": {
+     "enum": [
+      "under",
+      "across",
+      "top"
+     ],
+     "default": "under",
+     "description": "Where the picture is: under the words, across the whole page, or in the upper half."
+    },
+    "text": {
+     "type": "string",
+     "description": "Words of the church's own under the rest."
+    },
+    "qr": {
+     "type": "string",
+     "description": "An address to print as a code to scan."
+    }
+   }
+  },
+  "order": {
+   "type": "object",
+   "description": "Only for `order`.",
+   "additionalProperties": false,
+   "properties": {
+    "songs": {
+     "enum": [
+      "title",
+      "number",
+      "first-line",
+      "words"
+     ],
+     "description": "How songs are printed in this block, if not like the tool's setting `songs`."
+    },
+    "readings": {
+     "enum": [
+      "reference",
+      "words"
+     ],
+     "description": "The same for readings."
+    },
+    "before": {
+     "type": "string",
+     "default": "Before the service",
+     "description": "The heading over the lines that come before the service."
+    },
+    "after": {
+     "type": "string",
+     "default": "After the service",
+     "description": "The heading over the lines that come after it."
+    },
+    "outside": {
+     "type": "boolean",
+     "default": true,
+     "description": "Whether what comes before and after the service is printed."
+    }
+   }
+  },
+  "text": {
+   "type": "object",
+   "description": "Only for `text`.",
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string",
+     "description": "The words. An empty line begins a paragraph, `**two stars**` are bold, `*one*` is italic, `- ` begins an item of a list, and `# ` a small heading."
+    },
+    "file": {
+     "type": "string",
+     "description": "The words, in a file in `resources/churchkit/`, like `news.md`. A change to the file takes no yes."
+    },
+    "picture": {
+     "type": "string",
+     "description": "A picture under the words: a file in `resources/churchkit/`."
+    },
+    "picture_width": {
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 1,
+     "default": 0.7,
+     "description": "How wide the picture is, from 0.1 to 1."
+    },
+    "qr": {
+     "type": "string",
+     "description": "An address to print as a code to scan."
+    },
+    "qr_words": {
+     "type": "string",
+     "description": "What's next to the code, like \"Scan to give\"."
+    }
+   }
+  },
+  "notes": {
+   "type": "object",
+   "description": "Only for `notes`.",
+   "additionalProperties": false,
+   "properties": {
+    "sermon": {
+     "type": "boolean",
+     "default": true,
+     "description": "Whether the sermon's title, passage and preacher are over the lines."
+    },
+    "lines": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "How many lines. Without it, as many as the page has room for."
+    }
+   }
+  },
+  "field": {
+   "type": "object",
+   "description": "Only for `field`.",
+   "additionalProperties": false,
+   "properties": {
+    "field": {
+     "$ref": "common.schema.json#/$defs/field",
+     "description": "Which field it shows, of the service or of its sermon, like `service.theme` or `sermon.own.questions`."
+    },
+    "label": {
+     "type": "string",
+     "description": "For a list: what's on the left of each line, with its fields in braces, like `{role}`."
+    },
+    "detail": {
+     "type": "string",
+     "description": "What's next to that, like `{names}`."
+    }
+   }
+  },
+  "records": {
+   "type": "object",
+   "description": "Only for `records`.",
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "type": "string",
+     "x-refers-to": [
+      "kind"
+     ],
+     "description": "Which kind of record it lists, like `event`."
+    },
+    "label": {
+     "type": "string",
+     "description": "What's on the left of each, with its fields in braces, like `{title}`."
+    },
+    "detail": {
+     "type": "string",
+     "description": "What's next to that, like `{date}, {where}`."
+    },
+    "words": {
+     "type": "string",
+     "description": "What's printed under it, like `{description}`."
+    },
+    "by": {
+     "type": "string",
+     "default": "date",
+     "description": "Which field they're in order by."
+    },
+    "days": {
+     "type": "integer",
+     "description": "How many days from the service's day are looked at. 7 is the week after, and -7 the week before. Without it, all of them."
+    },
+    "many": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "How many are printed at most."
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "block": "text",
+   "title": "This week",
+   "page": "new",
+   "text": {
+    "file": "news.md"
+   }
+  },
+  {
+   "block": "records",
+   "title": "Coming up",
+   "records": {
+    "kind": "retreat",
+    "label": "{title}",
+    "detail": "{date}",
+    "days": 21
+   }
+  }
+ ]
+}

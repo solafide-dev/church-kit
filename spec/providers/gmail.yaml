@@ -3,9 +3,11 @@ title: Gmail through the agent's own connection
 about: Email from a Gmail account that's connected in the agent's app.
 tools:
   send-message: {done_by: agent, takes: use-a-connection}
-  read-replies: {done_by: agent, takes: use-a-connection}
+  read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
 works_with: {agents: any, connected_to: gmail}
 several: false
+account: What the church calls the mailbox, never its address.
+address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}
 set_up:
   - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own Gmail account", how: "Connect it in the agent's app."}
   - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat."}

@@ -5,6 +5,7 @@ tools:
   post-video:
     done_by: agent
     takes: use-a-browser
+    link_form: "^https://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)(?P<id>[A-Za-z0-9_-]{11})"
     limits:
       title: {characters: 100}
       words: {characters: 5000}
@@ -13,6 +14,7 @@ tools:
   post-short:
     done_by: agent
     takes: use-a-browser
+    link_form: "^https://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)(?P<id>[A-Za-z0-9_-]{11})"
     limits:
       title: {characters: 100}
       words: {characters: 5000}
@@ -22,17 +24,24 @@ tools:
   change-post: {done_by: agent, takes: use-a-browser}
   hide-post: {done_by: agent, takes: use-a-browser}
 works_with: {agents: any, agent_can: [browser, browser-upload]}
+reaches: [studio.youtube.com, youtube.com, accounts.google.com]
+account: The channel's name, as Studio shows it at the top right.
 set_up:
   - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's own channel", how: "Open studio.youtube.com. A person types the password, and approves it on their phone."}
-  - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. Someone types in the code that YouTube sends to a phone."}
-  - {name: test-post, kind: test, what: "The church has seen one whole sermon on its channel, posted by this provider", how: "Post one with `visibility` set to `unlisted`, and show the church. Then set it back.", for: [post-video]}
-  - {name: test-clip, kind: test, what: "The church has seen one clip on its channel, posted by this provider", how: "Post one with `visibility` set to `unlisted`, and show the church.", for: [post-short]}
+  - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. Someone types in the code that YouTube sends to a phone.", for: [post-video]}
+  - {name: test-post, kind: test, what: "The church has seen one whole sermon on its channel, posted by this provider", how: "It's posted so that only people with the link can see it. When the church has seen it, it's made public or taken down.", for: [post-video]}
+  - {name: test-clip, kind: test, what: "The church has seen one clip on its channel, posted by this provider", how: "The same way as the sermon.", for: [post-short]}
 settings:
-  channel: {type: string, maxLength: 200, description: "The channel's name, so that the agent can see that it's in the right one."}
   visibility: {enum: [public, unlisted, private], default: public, description: "Who can see a new video. With `unlisted`, it's people who have the link."}
   playlist: {type: string, maxLength: 300, description: "A playlist to add each new sermon to, by its name or address. Clips never go into it."}
   made_for_kids: {type: boolean, default: false, description: "What to answer when YouTube asks whether the video is made for kids."}
-check: {done_by: agent, asks: "Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video, and when did it go up?"}
+check:
+  done_by: agent
+  asks: "Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? If a playlist is named: is it there?"
+  answers:
+    channel: {about: The channel's name., is: account}
+    newest: {about: "The title of the newest video, or that there's none."}
+    playlist: {about: "The playlist's name, if one is set.", is: setting.playlist}
 costs: {money: free}
 notes:
   - "YouTube asks two things about every video: whether it's made for kids, and whether it was altered or made with AI. The second answer is `sermon.ai_content`."
@@ -43,5 +52,6 @@ notes:
   - "If YouTube says that something is copyrighted, the agent tells the church and doesn't argue with YouTube."
   - "Studio can open as someone who has no channel, and then offers to make one. The agent never does."
   - "A video that nobody knows is left alone. It can be made private if the church says so. It's never deleted."
-  - "Links in the words of a Short don't open."
+  - "Links in the words of a Short don't open. The one link that works is \"Related video\", if the channel has it: the whole sermon goes there."
+  - "A post that's there already and has no subtitles gets them."
 was: [youtube/website]

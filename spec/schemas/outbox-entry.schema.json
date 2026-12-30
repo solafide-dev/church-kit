@@ -2,14 +2,17 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "outbox-entry.schema.json",
  "title": "Outbox entry",
- "description": "One thing on its way to one configured provider.",
- "x-status": "decided",
+ "description": "One thing on its way to one configured provider, or one message to one person.",
+ "x-status": "partly",
  "x-kept": "data/outbox/<code>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
   "It has either `sends` or `message`.",
   "No address or phone number is in it."
+ ],
+ "x-open": [
+  "shows-late"
  ],
  "type": "object",
  "additionalProperties": false,
@@ -32,6 +35,11 @@
    "$ref": "common.schema.json#/$defs/tool",
    "description": "The tool that sends it."
   },
+  "settings": {
+   "type": "object",
+   "description": "The tool's settings, as they were when it was put in. A later change of the flow doesn't change what's on its way.",
+   "x-write": "The tool's settings"
+  },
   "about": {
    "$ref": "common.schema.json#/$defs/thing",
    "description": "What it's about: a sermon, or anything else that ChurchKit keeps."
@@ -42,12 +50,12 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
-   "description": "Which run is waiting for it, if one is."
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
+   "description": "Which run it came from, if one did."
   },
   "step": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "Which step is waiting for it."
+   "description": "Which step."
   },
   "sends": {
    "type": "object",
@@ -58,7 +66,7 @@
    "additionalProperties": {
     "$ref": "common.schema.json#/$defs/version"
    },
-   "x-key": "The field"
+   "x-key": "the field"
   },
   "message": {
    "type": "object",
@@ -70,17 +78,13 @@
    ],
    "properties": {
     "to": {
-     "type": "array",
-     "description": "Who gets it. Their address isn't here; it's looked up when it's sent.",
-     "items": {
-      "$ref": "common.schema.json#/$defs/person"
-     },
-     "minItems": 1,
-     "uniqueItems": true
+     "$ref": "common.schema.json#/$defs/person",
+     "description": "Who gets it. Their address isn't here. It's looked up when it's sent."
     },
     "words": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 20000,
      "description": "Exactly what it says."
     },
@@ -90,6 +94,7 @@
      "items": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 500,
       "description": "A path."
      },
@@ -114,7 +119,7 @@
     },
     {
      "const": "there",
-     "description": "ChurchKit found it there, and it's right"
+     "description": "ChurchKit found it there, and people can see it"
     },
     {
      "const": "not-sure",
@@ -122,7 +127,7 @@
     },
     {
      "const": "failed",
-     "description": "It was refused"
+     "description": "It was refused, or they took it and never showed it"
     },
     {
      "const": "dropped",
@@ -133,12 +138,18 @@
   "why": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 1000,
-   "description": "Why it's waiting, not sure, failed or dropped."
+   "description": "Why it's waiting, not sure, failed or dropped, or what's wrong with it there."
+  },
+  "test": {
+   "type": "boolean",
+   "description": "Whether this is the first one of its kind, that the church looks at before any other goes out.",
+   "default": false
   },
   "tries": {
    "type": "integer",
-   "description": "How often it was tried.",
+   "description": "How often it was tried. Waiting for a provider isn't a try.",
    "minimum": 0
   },
   "added": {
@@ -166,7 +177,7 @@
     },
     {
      "const": "newest",
-     "description": "Send only the newest of its kind"
+     "description": "Send only the newest of its kind. The older ones are closed together with it"
     },
     {
      "const": "drop",
@@ -189,7 +200,7 @@
   },
   "begun": {
    "type": "object",
-   "description": "What the provider said when the sending began. It's saved before the last step, so that a post that broke off can be asked about.",
+   "description": "What the website said when the sending began. It's saved before the last step, so that a post that broke off can be asked about and gone on with.",
    "additionalProperties": false,
    "required": [
     "at"
@@ -202,13 +213,15 @@
     "id_there": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 200,
      "description": "The id that the website gave it."
     }
-   },
-   "x-open": [
-    "shows-late"
-   ]
+   }
+  },
+  "print": {
+   "$ref": "common.schema.json#/$defs/fingerprint",
+   "description": "For a file that was put somewhere: a mark of it. If the one that's there has another mark, someone else changed it, and it's never replaced."
   },
   "link": {
    "$ref": "common.schema.json#/$defs/address",
@@ -217,27 +230,33 @@
   "id_there": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "The id that the website gave it."
   }
  },
+ "x-explained": "outbox.md",
  "examples": [
   {
    "entry": "c2d8",
    "tool": "main-channel.post-video",
+   "settings": {
+    "visibility": "public",
+    "playlist": "Sermons"
+   },
    "about": "sermon/2026-03-08-the-good-shepherd",
    "run": "sunday/2026-03-08-the-good-shepherd",
    "step": "youtube",
    "sends": {
-    "sermon.title": 1,
+    "sermon.posts.main-channel.post-video.title": 1,
+    "sermon.posts.main-channel.post-video.words": 1,
     "sermon.video": 1,
     "sermon.subtitles": 1
    },
    "state": "waiting",
    "why": "YouTube is signed out",
-   "tries": 2,
+   "tries": 0,
    "added": "2026-03-08T22:20:05Z",
-   "last_try": "2026-03-15T13:00:12Z",
    "late": "send",
    "there_already": "once"
   }

@@ -3,6 +3,7 @@ title: OpenLP
 about: Brings in songs that were exported from OpenLP, or from any other program that writes OpenLyrics files.
 tools:
   import-songs: {done_by: code}
+several: false
 settings:
   folder: {type: string, minLength: 1, description: "The folder that the songs were exported to. In OpenLP, it's File, Export, Song."}
 must_set: [folder]

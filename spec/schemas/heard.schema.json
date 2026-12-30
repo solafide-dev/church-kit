@@ -1,0 +1,117 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "heard.schema.json",
+ "title": "What was heard in a clip",
+ "description": "What a transcriber hears when it listens to a clip by itself. One tool writes it, and another one reads it.",
+ "x-status": "today",
+ "x-kept": "work/clip/<id>/heard.json",
+ "x-format": "json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "words",
+  "quiet",
+  "differ",
+  "transcript",
+  "stretch"
+ ],
+ "properties": {
+  "words": {
+   "type": "array",
+   "description": "Each word.",
+   "items": {
+    "type": "array",
+    "description": "One word."
+   },
+   "x-write": "A list. Each word is `[start, end, \"word\"]`, in seconds from the start of the clip"
+  },
+  "quiet": {
+   "type": "array",
+   "description": "Each silence.",
+   "items": {
+    "type": "array",
+    "description": "One silence."
+   },
+   "x-write": "A list. Each one is `[start, end]`"
+  },
+  "differ": {
+   "type": "array",
+   "description": "Each place where it isn't what the transcript says.",
+   "items": {
+    "type": "object",
+    "description": "One place.",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "heard",
+     "transcript"
+    ],
+    "properties": {
+     "at": {
+      "$ref": "common.schema.json#/$defs/seconds",
+      "description": "Where."
+     },
+     "heard": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "What was heard."
+     },
+     "transcript": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "What the transcript says."
+     }
+    }
+   }
+  },
+  "transcript": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 20000,
+   "description": "What the transcript says for the whole clip."
+  },
+  "stretch": {
+   "type": "array",
+   "description": "Which part of the sermon was listened to.",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "x-write": "`[start, end]`, in seconds of the sermon's transcript",
+   "maxItems": 2
+  }
+ },
+ "examples": [
+  {
+   "words": [
+    [
+     0.15,
+     0.42,
+     "The"
+    ],
+    [
+     0.42,
+     0.9,
+     "shepherd"
+    ]
+   ],
+   "quiet": [
+    [
+     0,
+     0.15
+    ]
+   ],
+   "differ": [],
+   "transcript": "The shepherd",
+   "stretch": [
+    1412,
+    1455.5
+   ]
+  }
+ ]
+}

@@ -2,8 +2,8 @@ name: chat
 title: The agent's own chat
 about: The chat that the owner writes to the agent in. It's how the owner is reached, and nobody else.
 tools:
-  send-message: {done_by: agent, takes: think}
-  read-replies: {done_by: agent, takes: think}
+  send-message: {done_by: agent, takes: use-a-connection}
+  read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
 several: false
 check: {done_by: code, asks: "Nothing has to be checked. The chat is there whenever the agent is."}
 costs: {money: free}

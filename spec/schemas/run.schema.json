@@ -28,7 +28,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
    "description": "The flow and the record."
   },
   "flow": {
@@ -52,15 +52,15 @@
     },
     {
      "const": "waiting",
-     "description": "Everything that's left waits for a person, a date, or a provider"
+     "description": "Everything that's left waits for a person, a day, a file or a provider"
     },
     {
      "const": "finished",
-     "description": "Every step is done or skipped"
+     "description": "Every step is done, skipped or in the outbox, and nothing waits for what's in the outbox"
     },
     {
      "const": "stopped",
-     "description": "Somebody took the record off the flow"
+     "description": "Someone took the record off the flow"
     }
    ]
   },
@@ -80,8 +80,9 @@
     "by": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 90,
-     "description": "Who or what started it: `schedule`, or a person, like `person.ada-vale`."
+     "description": "Who or what started it: `schedule`, `finds`, `new`, or a person, like `person.ada-vale`."
     }
    }
   },
@@ -110,7 +111,7 @@
        },
        {
         "const": "waiting",
-        "description": "It's waiting for someone's yes, an answer, a date, or a provider"
+        "description": "It's waiting for someone's yes, an answer, a day, a file that hasn't arrived, or a provider"
        },
        {
         "const": "outbox",
@@ -147,6 +148,13 @@
       "$ref": "common.schema.json#/$defs/code",
       "description": "The worker, agent task, question or outbox entry that has it now."
      },
+     "computer": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The computer that has it, if a worker or the agent does. Another computer leaves it alone.",
+      "x-refers-to": [
+       "computer"
+      ]
+     },
      "made": {
       "type": "object",
       "description": "What it made, and which version.",
@@ -156,17 +164,47 @@
       "additionalProperties": {
        "$ref": "common.schema.json#/$defs/version"
       },
-      "x-key": "The field"
+      "x-key": "the field"
      },
      "why": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 500,
       "description": "Why it's waiting, skipped or failed, in a sentence for a person."
      }
     }
    },
-   "x-key": "The step's name"
+   "x-key": "the step's name"
+  },
+  "notes": {
+   "type": "array",
+   "description": "What tools and the agent noticed. Each one is shown with every question about something that was made from its field.",
+   "items": {
+    "type": "object",
+    "description": "One note.",
+    "additionalProperties": false,
+    "required": [
+     "words"
+    ],
+    "properties": {
+     "words": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "What a person should know, in a sentence."
+     },
+     "field": {
+      "$ref": "common.schema.json#/$defs/field",
+      "description": "Which field it's about."
+     },
+     "step": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which step it came from."
+     }
+    }
+   }
   },
   "finished": {
    "$ref": "common.schema.json#/$defs/when",
@@ -208,7 +246,14 @@
      "code": "c2d8",
      "why": "YouTube is signed out"
     }
-   }
+   },
+   "notes": [
+    {
+     "words": "The recording is silent for 40 seconds near the start.",
+     "field": "sermon.recording",
+     "step": "transcript"
+    }
+   ]
   }
  ]
 }

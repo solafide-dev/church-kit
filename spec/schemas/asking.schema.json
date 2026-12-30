@@ -38,7 +38,7 @@
   },
   "if_nobody_answers": {
    "type": "array",
-   "description": "What happens when nobody has answered. Each line starts counting when the one before it was asked.",
+   "description": "What happens as long as the yeses that are needed aren't there. Each line starts counting when the one before it was asked.",
    "items": {
     "type": "object",
     "description": "One line.",
@@ -62,7 +62,7 @@
      },
      "can_approve": {
       "type": "boolean",
-      "description": "Whether their yes counts. If not, they're asked to go and find out.",
+      "description": "Whether their yes counts. If not, they're asked to go and find out, and what they bring back is shown to those who can approve.",
       "default": true
      }
     }
@@ -79,8 +79,13 @@
   }
  },
  "x-status": "today",
+ "x-open": [
+  "who-asked"
+ ],
  "x-also": [
-  "Everyone who's named can be reached by a provider that also brings replies back."
+  "Everyone who's named can be reached by a provider that also brings replies back.",
+  "A line in `if_nobody_answers` has `ask` or `another_way`, and not both.",
+  "There are at least as many people as yeses that are needed. If not, ChurchKit says so when the flow is checked."
  ],
  "examples": [
   {

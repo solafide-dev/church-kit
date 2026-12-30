@@ -1,0 +1,111 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "website-bible.schema.json",
+ "title": "The Bible on the website",
+ "description": "Which Bible is shown there, and which ones are used to notice Scripture that's read aloud.",
+ "x-status": "today",
+ "x-kept": "in the setting `bible` of `make-website`",
+ "x-format": "yaml",
+ "x-writer": "The church",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [],
+ "properties": {
+  "display": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 40,
+   "description": "Which translation is shown. `bsb`, `kjv` and `asv` come with ChurchKit. Any other one is a file that the church has the right to publish. It's never the ESV.",
+   "default": "bsb"
+  },
+  "display_name": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 120,
+   "description": "Its name.",
+   "default": "Berean Standard Bible"
+  },
+  "display_abbreviation": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 20,
+   "description": "Its short name.",
+   "default": "BSB"
+  },
+  "display_url": {
+   "$ref": "common.schema.json#/$defs/address",
+   "description": "Where it's from.",
+   "default": "https://berean.bible"
+  },
+  "display_license": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200,
+   "description": "Its license.",
+   "default": "public domain"
+  },
+  "match": {
+   "type": "array",
+   "description": "Translations that are compared with the transcript. They aren't shown.",
+   "items": {
+    "enum": [
+     "bsb",
+     "kjv",
+     "asv"
+    ]
+   },
+   "uniqueItems": true,
+   "default": [
+    "bsb",
+    "kjv",
+    "asv"
+   ]
+  },
+  "link": {
+   "type": "object",
+   "description": "A link to read the passage somewhere else, for a church that reads another translation. Never to YouVersion or bible.com.",
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 80,
+     "description": "What the link says."
+    },
+    "url": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 300,
+     "description": "The address, with `{ref}` where the passage goes, like `John+3:16`."
+    },
+    "note": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "A line next to it."
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "display": "bsb",
+   "match": [
+    "bsb",
+    "kjv",
+    "asv"
+   ],
+   "link": {
+    "label": "Read it in the ESV",
+    "url": "https://www.esv.org/{ref}"
+   }
+  }
+ ]
+}

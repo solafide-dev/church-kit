@@ -28,18 +28,20 @@
   "title": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 80,
    "description": "What people call one."
   },
   "about": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 300,
    "description": "What it is, in a sentence."
   },
   "fields": {
    "type": "object",
-   "description": "Its fields. A field can point to one that ChurchKit has, or have a shape of its own.",
+   "description": "Its fields. A field can point to one that ChurchKit has, but not to a recording, a transcript or a picture, or have a shape of its own.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field-name"
    },
@@ -47,7 +49,7 @@
     "description": "Its shape, as a JSON Schema.",
     "x-write": "A JSON Schema with a `description`"
    },
-   "x-key": "The field",
+   "x-key": "the field",
    "x-is-schema": true
   },
   "needs": {
@@ -73,11 +75,11 @@
    "oneOf": [
     {
      "const": "repository",
-     "description": "With everything else, in `data/`"
+     "description": "With everything else, in `data/own/`"
     },
     {
      "const": "computer",
-     "description": "Only on this computer, in `work/`"
+     "description": "Only on this computer, in `private/`. Its runs and questions are there too, and its lines in the log have no words"
     }
    ],
    "default": "repository"

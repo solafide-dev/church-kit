@@ -6,15 +6,17 @@ groups:
     tools:
       - name: take-in-recording
         title: Take in the recording
-        about: Finds the sermon's recording in the folder where the church puts recordings, and copies it to this computer.
+        about: "Finds the sermon's recording in the folder where the church puts recordings, and copies it to this computer. It only takes a file that was put there since the sermon's day began, or that has that date in its name. If two fit, it asks."
         works_on: [sermon]
         begins: sermon
+        reads: [sermons]
         gives: [record.recording]
         may_give: [record.title, record.speaker, record.passage]
         adds: [record.media]
         remade_with: []
         settings:
           date_when_missing: {enum: [ask, last-sunday, today], default: ask, description: "If it begins a sermon and the file's name has no date: ask someone, take the last Sunday, or take today."}
+          name_pattern: {type: string, description: "If the names of the files say more than the date: how they're put together, with `{date}`, `{title}`, `{speaker}` and `{passage}`. Without it, only a date is read from a name."}
           speaker: {type: string, maxLength: 120, description: "The preacher, if nobody names one. Without it, the sermon has no speaker."}
           kinds: {type: array, items: {type: string, pattern: "^[a-z0-9]+$"}, default: [mp3, m4a, wav, aac, flac, ogg, mp4, mov, m4v, mkv, webm], description: Which kinds of file are recordings. Anything else in the folder is left alone.}
         was: [take-from-storage]
@@ -22,6 +24,7 @@ groups:
         title: Bring in old recordings
         about: Begins a sermon for each recording in a folder. It reads the date, title, speaker and passage from the names of the files.
         begins: sermon
+        reads: [sermons]
         gives: [new.recording, new.date, new.title]
         may_give: [new.speaker, new.passage]
         settings:
@@ -37,8 +40,9 @@ groups:
         was: [import-archive]
       - name: import-sermons
         title: Bring in sermons that are posted already
-        about: Looks at where the church posts its sermons, and begins a sermon for each one that ChurchKit doesn't have.
+        about: Looks at where the church posts its sermons, and begins a sermon for each one that ChurchKit doesn't have. One with the same date and title is taken for the same sermon.
         begins: sermon
+        reads: [sermons]
         gives: [new.title, new.date, new.media]
         may_give: [new.speaker, new.passage, new.description, new.picture]
         settings:
@@ -62,7 +66,7 @@ groups:
         was: [fetch-recording]
       - name: cut-recording
         title: Cut the recording to the sermon
-        about: Cuts away what comes before and after the sermon, and moves every time that was based on the longer recording.
+        about: "Cuts away what comes before and after the sermon, and moves every time that was based on the longer recording. The longer one is kept, so that it can be cut again."
         works_on: [sermon]
         needs: [record.recording, record.sermon_bounds]
         uses: [record.transcript, record.sections]
@@ -72,6 +76,17 @@ groups:
           lead_out: {type: number, minimum: 0, default: 0, description: How many seconds to keep after it ends.}
           quick: {type: boolean, default: false, description: "For a video: cut without converting it again. It's much faster, but the video can start a few seconds early."}
         was: [cut-recording]
+      - name: find-sermon
+        title: Find the sermon in a whole service
+        about: Reads the transcript of a whole service, and says where the sermon starts and ends. An answer of under 5 minutes isn't taken.
+        works_on: [sermon]
+        needs: [record.transcript]
+        uses: [record.speaker, record.passage]
+        gives: [record.sermon_bounds]
+        remade_with: [record.recording]
+        people_see_it: true
+        question: Is this where the sermon starts and ends?
+        was: [read-transcript]
       - name: level-audio
         title: Even out the volume
         about: Makes a copy of the recording's sound with the volume evened out, at a set loudness.
@@ -86,7 +101,7 @@ groups:
         was: [level-audio]
       - name: file-recording
         title: Put the recording away
-        about: Moves the original from the folder for new recordings to the folder for finished ones. It never copies or deletes it.
+        about: "Moves the original from the folder for new recordings to the folder for finished ones. It never copies or deletes it. If it's in neither folder, or two have its name, it says so and moves nothing."
         works_on: [sermon]
         needs: [record.recording]
         gives: [record.filed]
@@ -104,13 +119,13 @@ groups:
         about: Writes down what was said, sentence by sentence, with the time of each one.
         works_on: [sermon]
         needs: [record.recording]
-        uses: [record.title, record.speaker, record.passage]
         gives: [record.transcript]
         may_give: [record.loudness]
         remade_with: [record.recording]
         settings:
           language: {type: string, pattern: "^[a-z]{2,3}$", description: "The language that's spoken. Without it, it's the church's."}
           hint: {type: string, maxLength: 200, description: "A word that it gets wrong every week, like a name. It makes the transcriber more likely to skip a sentence, so try it on one sermon first."}
+          much: {type: number, minimum: 0, maximum: 100, default: 5, description: "If a sermon is transcribed again: how many words in 100 have to be different before what was written from the transcript is written again. 100 different words in one place are always enough."}
         was: [transcribe]
       - name: make-subtitles
         title: Make subtitles
@@ -125,19 +140,28 @@ groups:
         was: [make-subtitles]
       - name: write-summary
         title: Read the transcript and write a summary
-        about: Reads the whole transcript once, and writes a short summary. It also picks topics from the church's list, and finds the passage and where the sermon starts and ends. All of it comes from the transcript. What isn't there is left out.
+        about: Reads the whole transcript once, and writes a short summary. It also picks topics from the church's list, marks which parts are about which topic, and finds the passage.
         works_on: [sermon]
         needs: [record.transcript]
-        uses: [record.title, record.speaker, record.passage, record.picture]
+        uses: [record.title, record.speaker, record.passage]
+        reads: [topics]
         gives: [record.summary]
-        may_give: [record.topics, record.sections, record.passage, record.topical, record.title, record.sermon_bounds]
+        may_give: [record.topics, record.sections, record.passage, record.topical, record.title]
+        only_with: {record.title: {title_when_missing: write}}
         remade_with: [record.recording]
         settings:
           preacher: {type: string, maxLength: 300, default: "by first name only, and never use a title such as Pastor, Elder, Brother or Dr.", description: "How the summary speaks of the preacher. It completes the sentence \"Refer to the preacher …\"."}
-          whole_service: {type: boolean, default: false, description: "Whether the recording is of the whole service. Then it says where the sermon starts and ends."}
-          title_from: {enum: [details, picture], default: details, description: "Where the title comes from. `details` cleans up the title that the sermon has. `picture` reads it from the sermon's picture, for a church whose recordings are all called \"Sunday Service\"."}
+          shortest: {type: integer, minimum: 10, default: 45, description: The fewest words.}
+          longest: {type: integer, minimum: 20, maximum: 800, default: 90, description: The most words.}
           title_when_missing: {enum: [leave, write], default: leave, description: "What to do if there's no title: wait for someone to give one, or write one from the sermon."}
-          new_topics: {type: boolean, default: true, description: "Whether it can add a topic to the church's list if none of them fits."}
+          new_topics: {type: boolean, default: true, description: "Whether it can add a topic to the church's list if none of them fits. A new one goes into the group \"Other\"."}
+        rules:
+          - Only what's in the transcript. No teaching, quote or detail that the preacher didn't say.
+          - What was taught is said as it was taught. Don't correct it, soften it or remark on it.
+          - What isn't there is left out, and never guessed.
+          - Announcements, greetings and prayers aren't in the summary.
+          - Usually 1 to 3 topics. At most 4 sections, each about 2 minutes or longer, on something that isn't a main topic.
+          - If nobody is named as the preacher, nobody is named.
         people_see_it: true
         question: Is this summary okay?
         was: [read-transcript]
@@ -154,8 +178,15 @@ groups:
           voice: {type: string, maxLength: 1000, default: "Plain and warm. Say what the sermon is about and invite people to listen. No hype, no emoji, no hashtags.", description: "How the posts sound, in the church's words."}
           title: {type: string, maxLength: 200, default: "{title} | {passage}", description: "The pattern for a title, with `{title}`, `{speaker}`, `{passage}` and `{date}`. What a sermon doesn't have is left out, with the sign next to it."}
           per_post: {type: object, x-key: "The tool that posts it, like `main-channel.post-video`", additionalProperties: {type: object, additionalProperties: false, properties: {voice: {type: string, maxLength: 1000}, title: {type: string, maxLength: 200}}}, default: {}, description: "For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it."}
+          ai_note: {type: string, maxLength: 300, default: This video contains AI-generated or altered content., description: "If the recording was made or changed with AI: the line at the end of the words."}
           from_transcript: {type: boolean, default: false, description: "Whether to read the whole transcript and not only the summary. The posts get better, and it reads about fifty times as much."}
         must_set: [for]
+        rules:
+          - Only what's in the transcript. No teaching, quote or detail that the preacher didn't say.
+          - What was taught is said as it was taught. Don't correct it, soften it or remark on it.
+          - The passage is named and not quoted.
+          - If nobody is named as the preacher, nobody is named.
+          - If the recording was made or changed with AI, the last line says so.
         people_see_it: true
         question: Are these posts okay?
         was: [write-posts]
@@ -165,6 +196,7 @@ groups:
         works_on: [sermon]
         needs: [record.title]
         uses: [record.passage, record.speaker, record.date]
+        reads: [look, church]
         gives: [record.picture]
         remade_with: [record.title, record.passage, record.speaker, record.date]
         settings:
@@ -212,10 +244,10 @@ groups:
         about: Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip.
         works_on: [sermon]
         needs: [record.transcript]
-        uses: [record.title, record.sermon_bounds, record.recording]
+        uses: [record.title, record.sermon_bounds, record.recording, record.passed_over]
         begins: clip
         gives: [new.sermon, new.title, new.stretch]
-        may_give: [new.why, new.misheard]
+        may_give: [new.why, new.misheard, record.passed_over]
         remade_with: []
         settings:
           look_for: {type: string, maxLength: 1000, description: "What makes a good clip, in the church's words. Without it, a part that says one thing and makes sense by itself."}
@@ -224,15 +256,19 @@ groups:
           longest: {type: integer, minimum: 10, maximum: 180, default: 60, description: "The longest one, in seconds, with the closing screen."}
           start: {type: number, minimum: 0, description: "If someone knows which part they want: where it starts, in seconds. It's one clip then, and nobody has to look."}
           end: {type: number, minimum: 0, description: Where it ends.}
+          title: {type: string, maxLength: 200, description: "And its title. Without it, it has the first words that are said."}
+        rules:
+          - Each one is one stretch, and never two joined together.
+          - Never choose a part to make the preacher say something else. Say in `misheard` what someone who didn't hear the sermon could take the wrong way.
         people_see_it: true
         question: Should these clips be made?
         was: [find-clips]
       - name: time-words
         title: Time a clip's words
-        about: Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment.
+        about: Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment. If the recording isn't on this computer, it's gotten from where the sermon is posted.
         works_on: [clip]
-        needs: [record.stretch, record.sermon.recording]
-        uses: [record.sermon.leveled]
+        needs: [record.stretch]
+        uses: [record.sermon.recording, record.sermon.leveled, record.sermon.media]
         gives: [record.sound, record.heard]
         changes: [record.stretch]
         remade_with: [record.stretch]
@@ -250,48 +286,40 @@ groups:
         settings:
           longest_line: {type: integer, minimum: 10, maximum: 60, default: 24, description: "About how many characters fit on a line."}
           most_lines: {type: integer, minimum: 1, maximum: 8, default: 4, description: "About how many lines to show at one time."}
+        rules:
+          - Every word that was said, in order, and no other.
+          - Where what was heard and the transcript differ, take one of the two, and say which.
         was: [words-in-lines]
       - name: find-preacher
         title: Find the preacher in the video
-        about: Takes one picture of each shot in the clip's part of the video, and asks which person is preaching. The frame can then follow them.
+        about: Takes one picture of each shot in the clip's part of the video, and asks which person is preaching. The frame can then follow them. If there's no video of the sermon, it says so and is done.
         works_on: [clip]
         needs: [record.stretch]
         uses: [record.sermon.recording, record.sermon.media]
-        gives: [record.preacher]
+        may_give: [record.preacher]
         remade_with: [record.stretch]
         settings:
           height: {type: integer, minimum: 240, default: 1080, description: "If the video isn't on this computer, it's downloaded from where the sermon is posted: the most lines."}
         was: [who-is-preaching]
       - name: make-clip
-        title: Make a clip from the sound
-        about: Makes an upright video from the sound, with the words lighting up as they're said, in the church's look, and with a closing screen.
+        title: Make the clip
+        about: "Makes an upright video with the words lighting up as they're said, the church's look, and a closing screen. If the sermon was filmed, it's cropped around the preacher. Otherwise, it's drawn from the sound."
         works_on: [clip]
         needs: [record.title, record.stretch, record.timed_words, record.sound]
-        uses: [record.sermon.title, record.sermon.speaker, record.sermon.passage]
+        uses: [record.preacher, record.sermon.recording, record.sermon.media, record.sermon.title, record.sermon.speaker, record.sermon.passage]
+        reads: [look, church]
         gives: [record.video]
         may_give: [record.cover]
+        remade_with: [record.title, record.stretch, record.timed_words, record.sound, record.preacher, record.sermon.title, record.sermon.speaker, record.sermon.passage]
         settings:
-          way: {enum: [new, template], description: "Whether the agent makes a new design each time, or ChurchKit fills in one that the church approved. Without it, the church's look says."}
+          from: {enum: [film-if-there, sound], default: film-if-there, description: "Whether to use the film if there is one, or always the sound."}
+          way: {enum: [new, template], description: "For one from the sound: whether the agent makes a new design each time, or ChurchKit fills in one that the church approved. Without it, the church's look says."}
+          camera: {enum: [follow, still], default: follow, description: "For one from the film: whether the frame moves with a preacher who walks, or never moves."}
+          closer: {type: number, minimum: 1, maximum: 4, default: 1, description: "For one from the film: how far to zoom in. 1 is the full height."}
+          height: {type: integer, minimum: 240, default: 1080, description: "If the film isn't on this computer: the most lines to download."}
         people_see_it: true
         question: Is this clip okay?
-        was: [make-clip]
-      - name: clip-from-video
-        title: Make a clip from the video
-        about: Crops the sermon's video upright around the preacher, and adds the words, the closing screen and the church's look.
-        works_on: [clip]
-        needs: [record.title, record.stretch, record.timed_words, record.sound, record.preacher]
-        uses: [record.sermon.recording, record.sermon.media, record.sermon.title, record.sermon.speaker, record.sermon.passage]
-        gives: [record.video]
-        may_give: [record.cover]
-        remade_with: [record.title, record.stretch, record.timed_words, record.sound, record.preacher]
-        settings:
-          camera: {enum: [follow, still], default: follow, description: "Whether the frame moves with a preacher who walks, or never moves."}
-          closer: {type: number, minimum: 1, maximum: 3, default: 1, description: How far to zoom in. 1 is the full height of the video.}
-          height: {type: integer, minimum: 240, default: 1080, description: "If the video isn't on this computer: the most lines to download."}
-        people_see_it: true
-        question: Is this clip okay?
-        was: [clip-from-video]
-
+        was: [make-clip, clip-from-video]
       - name: write-clip-posts
         title: Write the words for a clip's posts
         about: Writes a title and a few words for each post of a clip, from what's said in it. It says nothing that the preacher didn't say.
@@ -299,14 +327,22 @@ groups:
         needs: [record.title, record.timed_words]
         uses: [record.why, record.misheard, record.sermon.title, record.sermon.speaker, record.sermon.passage, record.sermon.ai_content]
         gives: ["record.posts.{for}.title", "record.posts.{for}.words"]
-        remade_with: [record.title, record.timed_words]
+        remade_with: [record.title, record.timed_words, record.sermon.title, record.sermon.speaker, record.sermon.passage]
         settings:
           for: {type: array, minItems: 1, uniqueItems: true, items: {$ref: "common.schema.json#/$defs/tool"}, description: "Which posts to write for, by the tool that posts them, like `main-channel.post-short`."}
           voice: {type: string, maxLength: 1000, default: "Plain and warm. One or two short lines that make somebody want to hear it, then the sermon it is from. No hype, no emoji, no hashtags.", description: "How the posts sound, in the church's words."}
           title: {type: string, maxLength: 200, default: "{clip}", description: "The pattern for a title, with `{clip}` for the clip's own title, and `{title}`, `{speaker}` and `{passage}` of the sermon."}
           whole_sermon: {type: string, maxLength: 300, description: "A sentence that says where the whole sermon is. Links under a clip don't work, so it's in words. Without it, nothing is said about it."}
+          ai_note: {type: string, maxLength: 300, default: This video contains AI-generated or altered content., description: "If the recording was made or changed with AI: the line at the end of the words."}
           per_post: {type: object, x-key: "The tool that posts it, like `main-channel.post-video`", additionalProperties: {type: object, additionalProperties: false, properties: {voice: {type: string, maxLength: 1000}, title: {type: string, maxLength: 200}}}, default: {}, description: "For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it."}
         must_set: [for]
+        rules:
+          - Only what's in the transcript. No teaching, quote or detail that the preacher didn't say.
+          - What was taught is said as it was taught. Don't correct it, soften it or remark on it.
+          - The passage is named and not quoted.
+          - If nobody is named as the preacher, nobody is named.
+          - If the recording was made or changed with AI, the last line says so.
+          - The words promise no more than the clip says.
         people_see_it: true
         question: Are these posts okay?
         was: [write-clip-posts]
@@ -315,7 +351,7 @@ groups:
     tools:
       - name: read-service
         title: Read the order of service
-        about: Reads an order of service from the church's planning program. If ChurchKit has that service already, it brings in what changed, and keeps what a person corrected here.
+        about: Reads an order of service from the church's planning program. If ChurchKit has that service already, it brings in what changed, and keeps what a person corrected here. The words of a translation that isn't free are left out, and the reference is kept.
         works_on: [service]
         begins: service
         gives: [record.lines, record.from]
@@ -340,6 +376,9 @@ groups:
           name: {type: string, maxLength: 200, description: "If it begins a service: what the church calls it."}
           file: {type: string, description: "The document or photo, as a path on this computer."}
           text: {type: string, maxLength: 20000, description: "The order of service, if it was typed."}
+        rules:
+          - A line's label is the church's own words, exactly.
+          - Copy what's there and nothing else. Never write a song's words, a prayer or a creed from memory.
         was: [service-from-a-person]
       - name: begin-service
         title: Begin a service from a saved order
@@ -347,7 +386,7 @@ groups:
         works_on: [service]
         begins: service
         gives: [record.lines]
-        may_give: [record.time, record.also_at, record.place, record.notes]
+        may_give: [record.time, record.also_at, record.place]
         remade_with: []
         settings:
           date: {$ref: "common.schema.json#/$defs/date", description: "If it begins a service: the day."}
@@ -366,6 +405,7 @@ groups:
         title: Bring in songs
         about: Brings songs into the church's library. A song that's here already is recognized, and only what's new comes in.
         begins: song
+        reads: [songs]
         gives: [new.title]
         may_give: [new.other_titles, new.authors, new.performers, new.copyright, new.ccli, new.hymnals, new.tune, new.themes, new.scripture, new.language, new.parts, new.arrangements, new.links, new.files, new.notes, new.copies]
         settings:
@@ -376,6 +416,7 @@ groups:
         about: Finds each song of the service in the church's library.
         works_on: [service]
         needs: [record.lines]
+        reads: [songs]
         may_give: [record.songs]
         remade_with: [record.lines]
         was: [songs-from-library]
@@ -391,11 +432,12 @@ groups:
         was: [words-for-service]
       - name: details-from-service
         title: Take the sermon's details from the order of service
-        about: "Takes the title, passage and speaker from the sermon's line in the order of service of the same day."
+        about: "Takes the title, passage and speaker from the sermon's line in the order of service of the same day. It waits until that service is there."
         works_on: [sermon]
         needs: [record.date]
-        uses: [record.service]
+        uses: [record.service, record.service.lines]
         may_give: [record.title, record.passage, record.speaker, record.service]
+        remade_with: [record.service.lines]
         settings:
           service: {type: string, description: "If there are several services on one day: the name of the one to use. Without it, ChurchKit asks if they don't agree."}
         was: [details-from-service]
@@ -404,14 +446,15 @@ groups:
         about: Makes the printed order of service as a PDF, flat or folded, in the church's look. Notes for those who lead are never printed.
         works_on: [service]
         needs: [record.date, record.name, record.lines]
-        uses: [record.time, record.also_at, record.place, record.season, record.theme, record.serving, record.passage_words, record.songs, record.song_words]
+        uses: [record.time, record.also_at, record.place, record.season, record.theme, record.serving, record.passage_words, record.songs, record.song_words, record.songs.*.song.title, record.songs.*.song.parts, record.songs.*.song.arrangements, record.songs.*.song.authors, record.songs.*.song.copyright]
+        reads: [look, church, files, sermons]
         gives: [record.bulletin]
-        remade_with: [record.date, record.name, record.time, record.also_at, record.place, record.season, record.theme, record.serving, record.lines, record.passage_words, record.songs, record.song_words]
+        remade_with: [record.date, record.name, record.time, record.also_at, record.place, record.season, record.theme, record.serving, record.lines, record.passage_words, record.songs, record.song_words, record.songs.*.song.title, record.songs.*.song.parts, record.songs.*.song.arrangements, record.songs.*.song.authors, record.songs.*.song.copyright, look, files]
         settings:
           way: {enum: [new, template], description: "Whether the agent designs it, or ChurchKit fills in one design that the church approved. Without it, the church's look says."}
           layout: {enum: [flat, folded, threefold, half], default: flat, description: "`flat`: full pages. `folded`: a booklet, two pages on each side. `threefold`: one sheet folded in thirds. `half`: the same small page twice on a sheet, to cut in two."}
           paper: {type: string, default: letter, description: "`letter`, `legal`, `tabloid`, `half-letter`, `a3`, `a4`, `a5`, or a width and a height like `8.5in x 14in`."}
-          blocks: {type: array, items: {type: object, required: [block], properties: {block: {type: string, description: Which block.}}}, default: [{block: cover}, {block: order}], description: "What to print, in order. Each one names its block: `cover`, `text`, `order`, `serving`, `notes`, or one of the church's own."}
+          blocks: {type: array, items: {$ref: bulletin-block.schema.json}, default: [{block: cover}, {block: order}], description: "What to print, in order: [blocks](made-files.md#a-block-of-the-bulletin)."}
           songs: {enum: [title, number, first-line, words], default: number, description: "How much of each song to print. The words need a license for songs that aren't in the public domain."}
           hymnal: {type: string, description: "The hymnal whose numbers to print. Without it, all of them."}
           readings: {enum: [words, reference], default: words, description: Whether to print a reading in full. A responsive reading always is.}
@@ -426,9 +469,10 @@ groups:
         about: Makes the slides for a service, with the songs in the order they're sung, the readings, and the parts that everyone says. Each slide is a picture, so the words can't be edited in them.
         works_on: [service]
         needs: [record.date, record.name, record.lines]
-        uses: [record.time, record.also_at, record.season, record.theme, record.passage_words, record.songs, record.song_words]
+        uses: [record.time, record.also_at, record.season, record.theme, record.passage_words, record.songs, record.song_words, record.songs.*.song.title, record.songs.*.song.parts, record.songs.*.song.arrangements, record.songs.*.song.authors, record.songs.*.song.copyright]
+        reads: [look, church]
         gives: [record.presentation]
-        remade_with: [record.date, record.name, record.time, record.also_at, record.season, record.theme, record.lines, record.passage_words, record.songs, record.song_words]
+        remade_with: [record.date, record.name, record.time, record.also_at, record.season, record.theme, record.lines, record.passage_words, record.songs, record.song_words, record.songs.*.song.title, record.songs.*.song.parts, record.songs.*.song.arrangements, record.songs.*.song.authors, record.songs.*.song.copyright, look]
         settings:
           way: {enum: [new, template], description: "Whether the agent designs them, or ChurchKit fills in one design that the church approved. Without it, the church's look says."}
           hand_on: {enum: [powerpoint, pdf, pictures], default: powerpoint, description: "What later steps send. `pictures` is all of them in one zip file. All three are made."}
@@ -437,10 +481,11 @@ groups:
         was: [make-presentation]
       - name: keep-what-was-sung
         title: Keep what was sung
-        about: "After the service, saves which songs were sung, which parts of them, and in which key."
+        about: "Saves which songs were sung, which parts of them, and in which key. It waits until the day is over."
         works_on: [service]
         needs: [record.lines]
-        changes: [record.songs]
+        uses: [record.songs]
+        gives: [record.sung]
         remade_with: []
         was: [keep-what-was-sung]
       - name: make-openlp
@@ -490,13 +535,13 @@ groups:
       - name: post-message
         title: Post a message
         about: Posts words, with a picture and a link if there are any.
-        works_on: [sermon]
-        needs: [record.posts.this.words]
+        works_on: any
+        needs: [record.posts.this.words, "record.posts.{links_to}.link"]
         uses: [record.picture, record.goes_out]
         gives: [record.posts.this.link, record.posts.this.id_there, record.posts.this.went_out]
         remade_with: []
         settings:
-          links_to: {$ref: "common.schema.json#/$defs/tool", description: "Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link."}
+          links_to: {$ref: "common.schema.json#/$defs/tool", description: "Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link. With it, the message waits until that post is up."}
         sends: true
         late: send
         there_already: once
@@ -532,7 +577,7 @@ groups:
         was: [post-story]
       - name: find-post
         title: Find a post
-        about: Looks whether a post is up, and saves its link. It never posts anything.
+        about: Looks whether a post is up, and saves its link. It never posts anything. A post that ChurchKit knows as something else, like the livestream or a clip, isn't this one.
         works_on: [sermon, clip]
         needs: [record.title]
         uses: ["record.posts.{of}.title", "record.posts.{of}.words", "record.posts.{of}.id_there", sermon.date, sermon.media]
@@ -541,9 +586,11 @@ groups:
         remade_with: []
         settings:
           of: {$ref: "common.schema.json#/$defs/tool", description: "Whose post to look for: the tool that would have posted it, like `main-channel.post-video`."}
+          wait: {type: boolean, default: false, description: "For a step, if people post by hand: whether to look again at each regular check until it's there."}
         must_set: [of]
         returns:
-          there: {enum: [true, false, null], description: "`true` if it's up, `false` if it isn't, and empty if nobody could look."}
+          there: {enum: [true, false, null], description: "`true` if it's there, `false` if it isn't, and empty if nobody could look, or not far enough back."}
+          seen_by: {enum: [everyone, people-with-the-link, only-the-church, null], description: "Who can see it. A draft is `only-the-church`. Empty if that can't be told."}
         was: [find-post]
       - name: read-post
         title: Read a post
@@ -557,17 +604,18 @@ groups:
         returns:
           title: {type: string, description: Its title.}
           words: {type: string, description: Its words.}
-          seen_by: {enum: [everyone, people-with-the-link, only-the-church], description: Who can see it.}
+          seen_by: {enum: [everyone, people-with-the-link, only-the-church, null], description: "Who can see it. Empty if that can't be told."}
       - name: change-post
         title: Change a post
-        about: Changes the title, words, picture or subtitles of a post that's up.
+        about: "Changes the title, words, picture or subtitles of a post that's up, or who can see it."
         works_on: [sermon, clip]
         needs: ["record.posts.{of}.id_there"]
         uses: ["record.posts.{of}.title", "record.posts.{of}.words", sermon.picture, sermon.subtitles, clip.cover]
         remade_with: []
         settings:
           of: {$ref: "common.schema.json#/$defs/tool", description: "Whose post: the tool that posted it."}
-          change: {type: array, minItems: 1, uniqueItems: true, items: {enum: [title, words, picture, subtitles]}, description: What to change. The rest stays.}
+          change: {type: array, minItems: 1, uniqueItems: true, items: {enum: [title, words, picture, subtitles, seen_by]}, description: What to change. The rest stays.}
+          seen_by: {enum: [everyone, people-with-the-link, only-the-church], description: "Who can see it from now on, if that's what changes."}
         must_set: [of, change]
         sends: true
         late: send
@@ -576,19 +624,20 @@ groups:
         finds: read-post
       - name: hide-post
         title: Hide a post
-        about: Hides a post, or takes it down. It's for a livestream that isn't needed once the sermon's own video is up.
+        about: Hides a post, or takes it down. It doesn't hide the last place where a sermon can be played, unless someone says so.
         works_on: [sermon, clip]
-        needs: [sermon.media]
+        uses: [sermon.media, "record.posts.{of}.id_there"]
         changes: [sermon.media]
         remade_with: []
         settings:
-          copy: {type: string, description: "Which one, by its id in `sermon.media`."}
+          of: {$ref: "common.schema.json#/$defs/tool", description: "Whose post: the tool that posted it."}
+          copy: {type: string, description: "For a livestream, or anything else that ChurchKit didn't post: which one, by its id in `sermon.media`."}
           action: {enum: [unlist, private, delete], default: unlist, description: "`unlist`: people with the link can still open it. `private`: only the church can. `delete`: it's gone."}
-        must_set: [copy]
         sends: true
         late: send
         there_already: once
         question: Can this be hidden?
+        finds: read-post
         was: [hide-stream]
 
   - title: The website
@@ -597,7 +646,9 @@ groups:
         title: Make the website
         about: Makes the church's sermon website from everything that may be on it. It changes nothing online.
         works_on: [church]
+        reads: [sermons, topics, look, church]
         gives: [record.website]
+        remade_with: [sermons, topics, look, church]
         settings:
           title: {type: string, minLength: 1, maxLength: 120, description: "The website's name."}
           url: {type: string, pattern: "^https://", description: "Its full address, like `https://sermons.example.org`."}
@@ -610,19 +661,21 @@ groups:
           listen_label: {type: string, maxLength: 60, description: "Where people can follow the sermons, like \"Spotify\". Without it, nothing is said about it."}
           listen_url: {type: string, pattern: "^https://", description: The address for `listen_label`.}
           credit: {type: boolean, default: true, description: "Whether the bottom of the page says what made it."}
-          bible: {type: object, description: "Which Bible is shown, and which ones are used to notice Scripture that's read aloud. See the page about the website."}
-          blocks: {type: array, items: {type: object}, default: [], description: "Sections of the church's own on each sermon's page. See the page about the website."}
+          bible: {$ref: website-bible.schema.json, description: "Which Bible is shown, and which ones are used to notice Scripture that's read aloud: [the fields](made-files.md#the-bible-on-the-website)."}
+          blocks: {type: array, items: {$ref: website-block.schema.json}, default: [], description: "Sections of the church's own on each sermon's page: [the fields](made-files.md#a-section-on-each-sermons-page)."}
+          quick: {type: boolean, default: false, description: "Make it without the search, for a quick look on this computer. Such a website is never published."}
         must_set: [title, url]
         people_see_it: true
         question: Is the website okay?
         was: [make-website]
       - name: publish-website
         title: Publish the website
-        about: "Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon."
+        about: "Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online."
         works_on: [sermon, church]
         needs: [sermon.title, sermon.date]
-        uses: [sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.sermon_bounds, sermon.media, sermon.picture, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note]
-        gives: [sermon.public, sermon.page, church.website]
+        uses: [sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.sermon_bounds, sermon.media, sermon.picture, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, church.website]
+        gives: [sermon.public, sermon.page]
+        remade_with: [sermon.title, sermon.date, sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.sermon_bounds, sermon.media, sermon.picture, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, topics, look]
         settings:
           fewer: {type: boolean, default: false, description: "Whether to publish even if the new website has far fewer sermons than the one that's up. It's for one time, when that's on purpose."}
         sends: true
@@ -632,9 +685,10 @@ groups:
         was: [send, make-website]
       - name: rebuild-website
         title: Have the church's main website built again
-        about: Tells the program that makes the church's main website to run again, so that new sermon pages show up there.
+        about: Tells the program that makes the church's main website to run again, so that new sermon pages show up there. It's there when the main website serves the same `made.json`.
         works_on: [sermon, church]
-        needs: [church.website]
+        needs: [sermon.page, church.website]
+        remade_with: [church.website]
         sends: true
         late: newest
         there_already: replace
@@ -644,7 +698,7 @@ groups:
       - name: put-file
         title: Put a file somewhere
         about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The date and what it's for are in the file's name.
-        works_on: [sermon, service, song, clip, church]
+        works_on: any
         needs: ["{what}"]
         remade_with: ["{what}"]
         settings:
@@ -676,13 +730,13 @@ groups:
       - name: send-message
         title: Send a message
         about: Sends someone a message, with files if there are any.
-        works_on: [sermon, service, song, clip, church]
-        uses: ["{file}"]
+        works_on: any
+        needs: ["{file}"]
         remade_with: []
         settings:
           to: {$ref: "common.schema.json#/$defs/anyone", description: Who gets it.}
-          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in."}
-          file: {$ref: "common.schema.json#/$defs/field", description: "A file that goes with it, by its field, like `service.bulletin`."}
+          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`."}
+          file: {$ref: "common.schema.json#/$defs/field", description: "A file that goes with it, by its field, like `service.bulletin`. The message waits for it."}
         must_set: [to, words]
         returns:
           message: {type: string, description: "The id of the message, so that a reply to it can be found."}
@@ -697,18 +751,29 @@ groups:
         settings:
           who: {$ref: "common.schema.json#/$defs/anyone", description: Who is asked.}
           words: {type: string, minLength: 1, maxLength: 20000, description: The question.}
+          decides: {$ref: asking.schema.json, description: "If it's a decision: who decides, in the same form as an `approval`. Everyone sees the exact words, and a yes covers only those. Without it, it's only a question."}
           choose_from: {type: array, minItems: 2, items: {type: string}, description: "If there's something to choose from: the choices."}
         must_set: [who, words]
         returns:
           answers: {type: array, items: {type: object, additionalProperties: false, required: [person, words], properties: {person: {$ref: "common.schema.json#/$defs/person"}, words: {type: string}}}, description: "Who answered, and exactly what they said."}
       - name: read-replies
         title: Read the replies
-        about: Reads what people answered to a message.
+        about: Reads everything new that came in since the last time, all at once. ChurchKit sorts it by the message that it answers, and otherwise by who sent it.
         settings:
-          message: {type: string, description: "The id that `send-message` gave."}
-        must_set: [message]
+          since: {$ref: "common.schema.json#/$defs/when", description: "From when on. Without it, since the last time."}
         returns:
-          replies: {type: array, items: {type: object, additionalProperties: false, required: [from, words, at, id_there], properties: {from: {type: string}, words: {type: string}, at: {$ref: "common.schema.json#/$defs/when"}, id_there: {type: string}}}, description: "Each reply: the address it came from, the words exactly as they are, when it came, and its id."}
+          replies: {type: array, items: {type: object, additionalProperties: false, required: [from, words, at, id_there], properties: {from: {type: string}, words: {type: string}, at: {$ref: "common.schema.json#/$defs/when"}, id_there: {type: string}, answers: {type: string}}}, description: "Each one: the address it came from, the words exactly as they are, when it came, its id, and which message it answers, if that can be told."}
+      - name: post-report
+        title: Tell the people who make ChurchKit
+        about: Posts a report on GitHub, or a comment under one, from the church's own account. It looks first whether someone has reported the same thing.
+        settings:
+          report: {$ref: "common.schema.json#/$defs/code", description: "Which report, by its code."}
+        must_set: [report]
+        returns:
+          link: {$ref: "common.schema.json#/$defs/address", description: Where it is.}
+        sends: true
+        late: send
+        there_already: once
 
   - title: The church's work
     tools:

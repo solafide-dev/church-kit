@@ -8,7 +8,8 @@
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
-  "Two services on one day are told apart by their names."
+  "Two services on one day are told apart by their names.",
+  "No words in it are from the ESV."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -21,11 +22,13 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The date and the name, like `2026-03-08-morning-worship`."
+   "description": "The date and the name, like `2026-03-08-morning-worship`.",
+   "x-given": "churchkit"
   },
   "type": {
    "const": "service",
-   "description": "What kind of record this is."
+   "description": "What kind of record this is.",
+   "x-given": "churchkit"
   },
   "date": {
    "$ref": "common.schema.json#/$defs/date",
@@ -34,6 +37,7 @@
   "name": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "What the service is called, like \"Morning worship\"."
   },
@@ -52,25 +56,29 @@
   "place": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "Where it's held, if that's worth saying."
   },
   "season": {
    "type": "string",
    "minLength": 1,
-   "maxLength": 200,
+   "pattern": "\\S",
+   "maxLength": 120,
    "description": "The day or season of the church year, in the church's own words, like \"Second Sunday of Advent\"."
   },
   "theme": {
    "type": "string",
    "minLength": 1,
-   "maxLength": 300,
+   "pattern": "\\S",
+   "maxLength": 200,
    "description": "What the service is about, in the church's own words."
   },
   "notes": {
    "type": "string",
    "minLength": 1,
-   "maxLength": 5000,
+   "pattern": "\\S",
+   "maxLength": 4000,
    "description": "Notes for those who prepare it. They're never printed or shown."
   },
   "from": {
@@ -84,19 +92,38 @@
    "properties": {
     "at": {
      "$ref": "common.schema.json#/$defs/id",
-     "description": "The configured provider."
+     "description": "The configured provider.",
+     "x-refers-to": [
+      "provider"
+     ]
     },
     "id_there": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 200,
      "description": "Its id there."
     },
     "fetched": {
      "$ref": "common.schema.json#/$defs/when",
-     "description": "When it was read."
+     "description": "When it was last read."
+    },
+    "seen": {
+     "type": "array",
+     "description": "A mark of each line as it was there the last time, in order. That's how ChurchKit takes only what changed there, and keeps what a person corrected here.",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 80,
+      "description": "The mark of one line."
+     }
     }
-   }
+   },
+   "x-given": "churchkit",
+   "x-open": [
+    "read-again"
+   ]
   },
   "serving": {
    "type": "array",
@@ -113,6 +140,7 @@
      "role": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 120,
       "description": "What they do, in the church's words, like \"slides\"."
      },
@@ -122,6 +150,7 @@
       "items": {
        "type": "string",
        "minLength": 1,
+       "pattern": "\\S",
        "maxLength": 200,
        "description": "A name."
       },
@@ -229,32 +258,6 @@
       "maxLength": 20,
       "description": "The key it is sung in on the day, where that is not the arrangement's."
      },
-     "sung": {
-      "type": "object",
-      "minProperties": 1,
-      "additionalProperties": false,
-      "description": "What was really sung, once the day is past.",
-      "properties": {
-       "order": {
-        "type": "array",
-        "minItems": 1,
-        "items": {
-         "$ref": "common.schema.json#/$defs/id"
-        },
-        "description": "The parts that were sung, in order, by their ids."
-       },
-       "key": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 20,
-        "description": "The key."
-       },
-       "arrangement": {
-        "$ref": "common.schema.json#/$defs/id",
-        "description": "The arrangement."
-       }
-      }
-     },
      "chosen": {
       "type": "boolean",
       "description": "Whether a person said which song it is, so that no tool says otherwise."
@@ -346,6 +349,37 @@
    "description": "The words of the service's songs, and whose they are, by the song's title.",
    "x-key": "the song's title"
   },
+  "sung": {
+   "type": "object",
+   "description": "What was really sung, once the day is over, by the song's title. When a song was last sung is read from here.",
+   "additionalProperties": {
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "description": "How one song was sung.",
+    "properties": {
+     "order": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "The parts that were sung, in order, by their ids."
+     },
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "The key."
+     },
+     "arrangement": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The arrangement, by its id."
+     }
+    }
+   },
+   "x-key": "the song's title"
+  },
   "bulletin": {
    "type": "object",
    "additionalProperties": false,
@@ -356,6 +390,7 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
@@ -373,25 +408,28 @@
     "file": {
      "type": "string",
      "minLength": 1,
+     "pattern": "\\S",
      "maxLength": 300,
      "description": "The name of the file, in the record's own folder in `work/`."
     }
    },
-   "description": "The slides, as a PowerPoint file.",
+   "description": "The slides, in the form that the setting `hand_on` says.",
    "x-kept": "this computer"
   },
   "sources": {
    "type": "object",
-   "description": "For each field, where it came from. A field with no line here was typed into the file by hand, and counts as a person's.",
+   "description": "For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id.",
    "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field-name"
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)*$"
    },
    "additionalProperties": {
     "$ref": "source.schema.json"
    },
-   "x-key": "the field, like `summary`",
+   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`",
+   "x-given": "churchkit",
    "x-open": [
-    "versions"
+    "typed-by-hand"
    ]
   }
  },

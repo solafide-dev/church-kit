@@ -2,13 +2,16 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "agreed.schema.json",
  "title": "What was agreed",
- "description": "A flow, a setting or a person as it was when someone who may said yes. It's what counts until there's a new yes.",
- "x-status": "today",
+ "description": "A flow, a setting, a person or something in `custom/` as it was when someone who may said yes. It's what counts until there's a new yes.",
+ "x-status": "proposed",
  "x-kept": "data/agreed/<kind>/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
   "If this folder is gone, nothing runs until it's back. Otherwise, anyone could make themselves an admin."
+ ],
+ "x-open": [
+  "changes-waiting"
  ],
  "type": "object",
  "additionalProperties": false,
@@ -21,10 +24,10 @@
  "properties": {
   "thing": {
    "$ref": "common.schema.json#/$defs/thing",
-   "description": "What it is, like `flow/sunday`."
+   "description": "What it is, like `flow/sunday`, `person/john-carter` or `custom/vimeo`."
   },
   "value": {
-   "description": "All of it, as it was. For a person, only their titles, and a mark of each address.",
+   "description": "All of it, as it was. For code in `custom/`, it's a mark of the whole folder.",
    "x-write": "Whatever that thing holds"
   },
   "by": {
@@ -38,6 +41,7 @@
   "words": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 5000,
    "description": "What they said."
   }

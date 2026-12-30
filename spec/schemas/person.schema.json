@@ -12,6 +12,9 @@
   "A way is listed once. For a second address, use the one they read.",
   "There's always at least one person with the title `admin`, and exactly one `owner`."
  ],
+ "x-open": [
+  "person-known"
+ ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -31,6 +34,7 @@
   "name": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 200,
    "description": "Their name, as it appears next to anything they approve."
   },
@@ -40,6 +44,7 @@
    "items": {
     "type": "string",
     "minLength": 1,
+    "pattern": "\\S",
     "maxLength": 200,
     "description": "A name."
    },
@@ -81,19 +86,20 @@
      "at": {
       "type": "string",
       "minLength": 1,
+      "pattern": "\\S",
       "maxLength": 300,
-      "description": "Their address or name there. Left out for the agent's own chat."
+      "description": "Their address or name there. The provider says what it has to look like. Left out for the agent's own chat."
      },
      "answered": {
       "$ref": "common.schema.json#/$defs/when",
-      "description": "When an answer first came back this way. Until then, ChurchKit says that it hasn't been tried."
+      "description": "When an answer first came back this way. Until then, ChurchKit says that it hasn't been tried. It's taken off when the church changes its agent or its mailbox."
      }
     }
    }
   },
   "at_once": {
    "type": "boolean",
-   "description": "Whether to ask by every way at the same time. The first answer counts, and the other ways are told that it's settled.",
+   "description": "Whether to ask by every way at the same time. It's still one question. When it's settled, the other ways are told.",
    "default": false
   },
   "owner": {

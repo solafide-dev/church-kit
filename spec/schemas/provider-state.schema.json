@@ -38,15 +38,28 @@
     },
     {
      "const": "off",
-     "description": "The church turned it off"
+     "description": "The church turned it off, or a change to it waits for a yes"
     }
    ]
   },
   "why": {
    "type": "string",
    "minLength": 1,
+   "pattern": "\\S",
    "maxLength": 1000,
    "description": "What's wrong, if something is."
+  },
+  "missing": {
+   "type": "array",
+   "description": "Programs that aren't on this computer. Only the tools that need them wait.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 60,
+    "description": "A program, like `ffmpeg`."
+   },
+   "uniqueItems": true
   },
   "last_worked": {
    "$ref": "common.schema.json#/$defs/when",
@@ -69,7 +82,7 @@
   },
   "set_up": {
    "type": "object",
-   "description": "Who set it up.",
+   "description": "Who set it up, and how.",
    "additionalProperties": false,
    "required": [
     "at"
@@ -82,6 +95,13 @@
     "by": {
      "$ref": "common.schema.json#/$defs/person",
      "description": "Who said yes to it."
+    },
+    "how": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 5000,
+     "description": "What this church did that the provider's own steps don't say: which account, which choices. Never a password or a key."
     }
    }
   },
@@ -89,14 +109,29 @@
    "type": "object",
    "description": "What was done to set it up, and when each thing was last seen to be true.",
    "propertyNames": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "The name of the thing, from the provider's `set_up`."
+    "type": "string",
+    "pattern": "^[a-z0-9-]+/[a-z0-9-]+$"
    },
    "additionalProperties": {
     "$ref": "common.schema.json#/$defs/when",
     "description": "When."
    },
-   "x-key": "The thing"
+   "x-key": "the provider and the thing, like `youtube-browser/test-post`. A new way under the same id needs new ones"
+  },
+  "keys_end": {
+   "type": "object",
+   "description": "When a key ends, if it does. The admin hears two weeks before.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The key."
+   },
+   "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/date"
+   },
+   "x-key": "the key, like `token`",
+   "x-open": [
+    "keys"
+   ]
   }
  },
  "examples": [
@@ -108,11 +143,12 @@
    "computer": "agent",
    "set_up": {
     "at": "2026-01-14T15:30:00Z",
-    "by": "person.ada-vale"
+    "by": "person.ada-vale",
+    "how": "The church's own Google account. The second person who gets the code is Ruth Hale."
    },
    "proofs": {
-    "signed-in": "2026-01-14T15:21:00Z",
-    "test-post": "2026-01-14T15:30:00Z"
+    "youtube-browser/signed-in": "2026-01-14T15:21:00Z",
+    "youtube-browser/test-post": "2026-01-14T15:30:00Z"
    }
   }
  ]

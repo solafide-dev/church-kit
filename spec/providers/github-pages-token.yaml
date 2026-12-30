@@ -2,7 +2,9 @@ name: github-pages-token
 title: GitHub Pages with a token
 about: Puts the website online for free, from a computer where git isn't signed in, with a key for the website's repository.
 tools:
-  publish-website: {done_by: code, uses_tools: [make-website], installed: [{name: git}], shows_within: 10 minutes, try_again: [no-connection]}
+  publish-website: {done_by: code, uses_tools: [make-website], installed: [{name: git, how: "Install it from git-scm.com."}], shows_within: 10 minutes, try_again: [no-connection]}
+reaches: [github.com, api.github.com]
+account: The website's name.
 set_up:
   - {name: token, kind: key, key: WEBSITE_TOKEN, what: "The key can write to the website's repository", how: "Make a fine-grained token at GitHub for this one repository, with Contents set to read and write."}
   - {name: made, kind: person, what: "The website's public repository is there", how: "Someone who owns the church's organization on GitHub runs `churchkit setup website`."}
