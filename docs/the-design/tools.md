@@ -299,6 +299,20 @@ A setting can be given in four places. The closest one wins:
 3. **with the configured provider, for everything it does,** under `settings`,
 4. **the default** in the contract or the provider.
 
+This is `config/providers/churchkit.yaml` at a church that wants the same voice in every post, and a louder recording:
+
+```yaml as=configured-provider
+id: churchkit
+provider: churchkit
+tools:
+  write-posts:
+    voice: Short and friendly. Always end with our service times.
+  level-audio:
+    target: -14
+```
+
+`churchkit tool show write-posts` shows every setting that counts right now, and where each one comes from. A setting that the tool doesn't have is a mistake, and ChurchKit says so.
+
 Changing one later takes a yes ([Who may do what](people.md#who-may-do-what)).
 
 Two settings are the same for many tools:

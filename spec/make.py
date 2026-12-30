@@ -468,14 +468,16 @@ def limits(tool: dict) -> str:
 
 def provider_page() -> str:
     out = [MADE, "", "# The list of providers", "", f"Every provider that comes with ChurchKit, {len(PROVIDERS)} of them. Each one is one way to do certain tools. [Tools and providers](tools.md#one-provider-is-one-way) explains how a church sets one up.", "",
-           "> **Not all of it is decided.** Open: " + asks(["helper-tools"]), "",
-           "| Provider | Its tools | Who does the work | Works with |", "| --- | --- | --- | --- |"]
-    order = ["churchkit", "whisper"] + [p for p in PROVIDERS if p not in ("churchkit", "whisper")]
-    for name in order:
-        p = PROVIDERS[name]
-        who = {t["done_by"] for t in p["tools"].values()}
-        tools = "All that need nothing from outside" if name == "churchkit" else ", ".join(f"[`{t}`](tool-list.md#{t})" for t in p["tools"])
-        out.append(f"| [{p['title']}](#{name}) | {tools} | {WHO['both'] if len(who) > 1 else WHO[who.pop()]} | {works_with(p)} |")
+           "> **Not all of it is decided.** Open: " + asks(["helper-tools"])]
+    order = [p for g in GROUPS["provider_groups"] for p in g["providers"]]
+    wrong.extend(f"the provider '{p}' is in no group of the list" for p in PROVIDERS if p not in order)
+    for group in GROUPS["provider_groups"]:
+        out += ["", f"**{group['title']}**", "", "| Provider | Its tools | Who does the work | Works with |", "| --- | --- | --- | --- |"]
+        for name in group["providers"]:
+            p = PROVIDERS[name]
+            who = {t["done_by"] for t in p["tools"].values()}
+            tools = "All that need nothing from outside" if name == "churchkit" else ", ".join(f"[`{t}`](tool-list.md#{t})" for t in p["tools"])
+            out.append(f"| [{p['title']}](#{name}) | {tools} | {WHO['both'] if len(who) > 1 else WHO[who.pop()]} | {works_with(p)} |")
     for name in order:
         p = PROVIDERS[name]
         out += ["", f"## {name}", "", f"**{p['title']}.** {p['about']}", "", f"**Works with:** {works_with(p)}. **Can be set up more than once:** {'no' if p.get('several') is False else 'yes'}. **What it costs:** " + {"free": "nothing", "paid": "money", "depends": "it depends"}[p["costs"]["money"]] + "." + (f" {p['costs']['about']}" if p["costs"].get("about") else "") + (f" **Where the church's words go:** {p['costs']['sends_to']}." if p["costs"].get("sends_to") else "") + (f" **Before 0.12:** {', '.join('`' + w + '`' if '/' in w else w for w in p['was'])}." if p.get("was") else " **Before 0.12:** new.")]
@@ -589,6 +591,8 @@ def check_examples() -> int:
             wrong.extend(f"schema {name}, its example: {p}" for p in problems(s, e))
             if name == "flow":
                 wrong.extend(f"schema flow, its example: {p}" for p in flow_problems(e))
+            if name == "configured-provider":
+                wrong.extend(f"schema {name}, its example: {p}" for p in provider_problems(e))
     for page, text in PAGE_TEXT.items():
         for form, name, body in re.findall(r"^```(yaml|json) as=([\w.-]+)\n(.*?)^```", text, flags=re.S | re.M):
             count += 1
@@ -599,6 +603,8 @@ def check_examples() -> int:
                 found = [f"there's no {err}"]
             if name == "flow" and not found:
                 found = flow_problems(value)
+            if name == "configured-provider" and not found:
+                found = provider_problems(value)
             wrong.extend(f"{page}, the example of {name}: {p}" for p in found)
     return count
 
@@ -655,6 +661,20 @@ def flow_problems(flow: dict) -> list[str]:
                     out.append(f"{step['name']} requires {r}, and there's no such step")
             elif r not in made and r not in may and r.split(".")[1] not in PERSON_GIVES:
                 out.append(f"{step['name']} requires {r}, and nothing makes it")
+    return out
+
+
+def provider_problems(value: dict) -> list[str]:
+    """What ChurchKit would say of a configured provider: a setting that it or its tools don't have, or a value that isn't allowed."""
+    p, out = PROVIDERS[value["provider"]], []
+    for where_, given, known in [("settings", value.get("settings", {}), p.get("settings", {})),
+                                 *((f"tools.{t}", held, {**TOOLS.get(t, {}).get("settings", {}), **p["tools"].get(t, {}).get("settings", {}), "instructions": {}, "late": {}}) for t, held in value.get("tools", {}).items())]:
+        for key, v in given.items():
+            if key not in known:
+                out.append(f"{where_}: there's no setting '{key}'")
+            elif known[key]:
+                out.extend(f"{where_}.{key}: {m}" for m in problems(known[key], v))
+    out.extend(f"'{t}' isn't one of its tools" for t in value.get("tools", {}) if t not in p["tools"])
     return out
 
 
