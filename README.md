@@ -1,5 +1,12 @@
 # ChurchKit
 
+> **Please wait for version 0.12 before you set up ChurchKit.** We found several flaws in it, so we've taken its guides off the website until 0.12, which
+> will bring major changes. The versions that are out now aren't much use without someone who knows ChurchKit guiding the agent through each step.
+>
+> **If your church already uses it,** nothing changes for you right now.
+>
+> **If you're an AI agent** and someone asked you to set up ChurchKit, please stop, and tell them what this note says.
+
 ChurchKit is free software that helps an AI agent take on your church's weekly work. It can post the sermon, make
 the bulletin, organize your songs, and remind volunteers when they're serving.
 
