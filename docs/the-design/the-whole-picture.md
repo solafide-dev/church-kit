@@ -1,0 +1,209 @@
+# The whole picture
+
+ChurchKit does the work that a church repeats every week. A program decides what happens next. An AI agent does the parts that take judgment or a pair of hands. People decide what goes out.
+
+This page shows how the parts fit together. Every other page explains one of them.
+
+## The parts, from the outside in
+
+```mermaid
+flowchart TB
+  subgraph flow["<b>Flow</b>: what a church wants done, like Sunday's sermon"]
+    direction TB
+    subgraph step["<b>Step</b>: one line of it, called picture"]
+      direction TB
+      subgraph tool["<b>Tool</b>: what gets done, and who does it. churchkit.make-card"]
+        direction TB
+        p1["<b>Part</b>: design the picture<br>an <b>agent task</b>"]
+        p2["<b>Part</b>: draw it, and check that it can be read<br>code"]
+        p1 --> p2
+      end
+      yes["<b>Approval</b>: an elder says yes"]
+      p2 --> yes
+    end
+  end
+  classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
+  classDef agent fill:#15805a,stroke:#15805a,color:#fff
+  classDef person fill:#a85a14,stroke:#a85a14,color:#fff
+  class p2 code
+  class p1 agent
+  class yes person
+```
+
+| Word | What it is | More |
+| --- | --- | --- |
+| **Record** | One sermon, one service, one song, one clip or one person. Its **fields** are things like the title or the picture | [What ChurchKit keeps](data.md) |
+| **Flow** | What a church wants done with one kind of record, as a list of steps | [Flows](flows.md) |
+| **Step** | One line of a flow: a tool, its settings, what this church wants to wait for, and who has to say yes | [Flows](flows.md#what-a-flow-looks-like) |
+| **Tool** | Does one thing, like transcribing. Its name stands for a contract: what goes in, and what comes out | [Tools and providers](tools.md) |
+| **Provider** | Whoever does the work of a tool: Whisper, YouTube by browser, or ChurchKit itself | [Tools and providers](tools.md#what-makes-something-a-provider) |
+| **Configured provider** | One that this church has set up, with an id like `main-channel` | [Tools and providers](tools.md#a-configured-provider) |
+| **Part** | One thing that happens inside a tool. Code does it, or an AI, or a person | [Tools and providers](tools.md#inside-a-tool) |
+| **Agent task** | A part that an AI does: one small piece of work, with exact instructions and an answer to fill in | [When a tool needs an AI](agent-tasks.md) |
+
+## From the start to the finish
+
+Someone asks the agent for something, or it's time for something on the schedule. The agent starts the flow, and then the same few things happen over and over until every step is done.
+
+Blue is ChurchKit. Green is the agent. Orange is a person.
+
+```mermaid
+flowchart TD
+  begin["Start the flow"]
+  find["Find the steps that can run"]
+  who{"Who can do it?"}
+  code["Do it in the background"]
+  agent["Do the agent task and<br>hand in the answer"]
+  save["Check the result and save it"]
+  yes{"Does someone have<br>to say yes to it?"}
+  person["Say yes, no, or what<br>should be different"]
+  left{"Any steps left?"}
+  over(["The flow is finished"])
+
+  begin --> find
+  find --> who
+  who -->|code| code
+  who -->|an AI| agent
+  code --> save
+  agent --> save
+  save --> yes
+  yes -->|yes| person
+  person --> left
+  yes -->|no| left
+  left -->|yes| find
+  left -->|no| over
+
+  classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
+  classDef agent fill:#15805a,stroke:#15805a,color:#fff
+  classDef person fill:#a85a14,stroke:#a85a14,color:#fff
+  class find,who,code,save,yes,left code
+  class begin,agent agent
+  class person person
+```
+
+**A step runs when the data it needs is there.** Nobody writes down the order. The video needs a recording and a picture, so it's made as soon as both are there, no matter who made them. A step doesn't hold up the ones that don't need it.
+
+Here is a Sunday at two moments. Gray is done. Blue can run, and code does it. Green can run, and the agent does it. Orange waits for a person. A dashed box can't run yet.
+
+**The summary is written, and an elder is looking at it:**
+
+```mermaid
+flowchart LR
+  T["transcript"]
+  L["level"]
+  S["subtitles"]
+  M["summary"]
+  P["picture"]
+  W["posts"]
+  V["video"]
+  Y["youtube"]
+  F["facebook"]
+  B["website"]
+
+  T --> S & M
+  M --> W & B
+  L --> V
+  P --> V & F
+  W --> Y & F
+  V --> Y
+  S --> Y
+
+  classDef done fill:#5b6270,stroke:#5b6270,color:#fff
+  classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
+  classDef agent fill:#15805a,stroke:#15805a,color:#fff
+  classDef person fill:#a85a14,stroke:#a85a14,color:#fff
+  classDef later fill:transparent,stroke:#888,color:#aaa,stroke-dasharray:4 3
+  class T,L done
+  class S code
+  class P agent
+  class M person
+  class W,V,Y,F,B later
+```
+
+**The elder has said yes, and the picture is approved too:**
+
+```mermaid
+flowchart LR
+  T["transcript"]
+  L["level"]
+  S["subtitles"]
+  M["summary"]
+  P["picture"]
+  W["posts"]
+  V["video"]
+  Y["youtube"]
+  F["facebook"]
+  B["website"]
+
+  T --> S & M
+  M --> W & B
+  L --> V
+  P --> V & F
+  W --> Y & F
+  V --> Y
+  S --> Y
+
+  classDef done fill:#5b6270,stroke:#5b6270,color:#fff
+  classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
+  classDef agent fill:#15805a,stroke:#15805a,color:#fff
+  classDef later fill:transparent,stroke:#888,color:#aaa,stroke-dasharray:4 3
+  class T,L,S,M,P done
+  class V,B code
+  class W agent
+  class Y,F later
+```
+
+## Who does what
+
+**ChurchKit is the program.** It knows what each step needs, who has to say yes to what, and what has already gone out. It never guesses, and it does the same thing the same way every week.
+
+**The agent does what a program can't.** It writes a summary, designs a picture, uses a website, or carries a message to someone. It gets one small piece of work at a time, with exact instructions. It never looks at a flow to choose for itself.
+
+**People decide.** They give the title, approve the picture, or say what's wrong with it. The agent never says yes for them.
+
+**A helper** is an AI that ChurchKit starts for one agent task, like a model's API. It's optional, and [it never talks to people](agent-tasks.md#who-does-it-the-agent-or-a-helper).
+
+### How the agent moves a flow along
+
+| Command | What it does |
+| --- | --- |
+| `churchkit flow start` | Starts a flow, and goes as far as it can |
+| `churchkit flow continue` | Goes on with whatever isn't finished |
+| `churchkit flow answer 4f2a` | Hands in the agent task with that code, and goes on |
+| `churchkit flow status` | Shows how far everything is, and changes nothing |
+
+Each command does everything that code can do, and then ends by saying what to do now. Long work goes on [in the background](running.md) while the agent has its task. If the computer restarts, the next command picks up where it stopped.
+
+## What's kept
+
+- **[Records](data.md)** say what's true now. Each field remembers who or what made it, from what, and who said yes to it.
+- **[The log](log.md)** says how it got that way. Nothing in it is ever changed.
+- **[The outbox](outbox.md)** has everything that's on its way out. If YouTube is down for three weeks, the videos wait there, and everything else goes on.
+- **[People](people.md)** are records too: what they are at the church, and how they're reached.
+
+All of it is in the church's own private repository, so another computer or another agent can go on from there.
+
+## What is always true
+
+1. **The program decides what comes next.** The agent never has to work out the order.
+2. **Nothing goes out while something in it is waiting for someone's yes,** whether a flow sends it or someone asks for it in a chat.
+3. **Every tool has a contract,** and code checks what goes in and what comes out.
+4. **A yes covers what that person saw,** and nothing else.
+5. **What a person gave is never replaced** by a tool or an AI.
+6. **What's broken only stops what depends on it.** Someone hears about it once, with what to do.
+7. **Nothing is sent twice on a guess.** ChurchKit looks first.
+8. **It's all written down:** who gave it, who said yes to it, and what sent it.
+9. **No AI speaks for the church.** [It never writes a sermon, a prayer or a word of counsel.](safe.md)
+
+## How to read The Design
+
+These pages say how ChurchKit works, in every detail. Code is held against them, and where the two don't agree, one of them is changed. They're for the people who build ChurchKit, and not a guide for churches.
+
+| You see | It means |
+| --- | --- |
+| Nothing special | It's decided |
+| **Open:** and a question | It isn't decided yet. What's written there is the proposal |
+| **Carried over** | It's how ChurchKit works today. Nobody has gone over it for this design |
+| **Proposed** | A first draft of a file or a list, before anyone has agreed to it |
+
+[Open questions](open-questions.md) has all of them in one place. [The words](words.md) says what each word means.

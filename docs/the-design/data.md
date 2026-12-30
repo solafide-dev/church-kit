@@ -105,7 +105,7 @@ Old versions of words and pictures are kept, so that people can see what was app
 
 ## The rules for every field
 
-1. **What a person gave stays.** No tool replaces it. If a tool finds something different, ChurchKit says so and leaves it.
+1. **What a person gave stays.** No tool replaces it. If a tool finds something different, ChurchKit says so and leaves it. The one exception is a tool that's there to change a field, like `cut-recording`. It can do that with a recording that a person gave, and the recording still counts as theirs.
 2. **"Not there" is an answer.** If a tool looks for the passage and nobody named one, it says so. The field stays empty, and nobody looks again until the transcript changes. Nothing is ever guessed.
 3. **Everything that's written is checked.** Each field has a [schema](#the-schemas) that says what can be written in it. A result that doesn't fit isn't saved.
 4. **Only one thing writes:** the ChurchKit command that's running. Tools and agents hand in results, and the command saves them.

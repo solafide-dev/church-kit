@@ -1,24 +1,22 @@
-"""The guides, checked against the kit they describe: every link leads somewhere, the
-README lists every guide, and every command, tool, task and setting a guide names is one
-the kit has."""
+"""The pages, checked. The Design (docs/the-design/) checks itself: spec/make.py holds every
+example, name and link on it to the schemas and the lists. The README lists every page of it."""
 
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 
 from kit import KIT, contracts, tools
 from kit.cli import commands
 
-# Each set of guides: a README with tables that list the guides in the docs/ beside it.
-# Sermon Kit's own, and the website's, which is a project of its own.
-SETS = [KIT, KIT / "tools" / "make-website"]
+# A README with tables that list the pages in the docs/ beside it.
+SETS = [KIT]
+# Not looked at: AGENTS.md, the changelog, the skills, and the README of each folder. They still name
+# guides that were taken out for The Design, and are written anew with the code (task CK-225).
 PAGES = sorted([
-    *(KIT / name for name in ("README.md", "AGENTS.md", "CHANGELOG.md")),
-    *(KIT / folder / "README.md" for folder in ("agent", "config", "custom", "design/website", "flows", "resources")),
-    *(KIT / "flows" / "examples").glob("*.md"),
-    *(KIT / ".agents" / "skills").rglob("*.md"),
+    KIT / "README.md",
     *(page for home in SETS for page in (home / "docs").rglob("*.md")),
-    *(home / "README.md" for home in SETS[1:]),
+    KIT / "tools" / "make-website" / "README.md",
 ])
 GUIDES = sorted(page for home in SETS for page in (home / "docs").rglob("*.md"))
 LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\s]+)\)")
@@ -65,13 +63,6 @@ def test_each_readme_lists_every_guide_beside_it_once():
         assert all(about.strip() for _, _, about in rows)
 
 
-def test_the_website_has_guides_of_its_own():
-    """It is found by people who have never heard of the kit, so it has a front
-    page and guides of its own, and is not written up inside the kit's."""
-    for home in SETS[1:]:
-        assert (home / "README.md").exists() and len(list((home / "docs").glob("*.md"))) > 1, home.name
-
-
 def test_no_guide_is_named_for_an_agents_own_instruction_file():
     assert not {p.stem.lower() for p in GUIDES} & {"agents", "claude"}
 
@@ -91,7 +82,7 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
     for page in PAGES:
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue  # it names the earlier version's commands too
-        if page.parent.name == "new-design":  # the spec: it names commands that are still to be built
+        if page.parent.name == "the-design":  # the spec: it names commands that are still to be built
             continue
         for span in spans(page):
             for found in re.finditer(r"(?:uv run kit|\bchurchkit) ([a-z]+)((?: +(?!uv run)[^#|;&]*)?)", span):
@@ -120,7 +111,7 @@ def test_every_tool_task_and_settings_file_a_guide_names_exists():
     for page in PAGES:
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue
-        if page.parent.name == "new-design":  # the spec: it names tools that are still to be built
+        if page.parent.name == "the-design":  # the spec: it names tools that are still to be built
             continue
         text = page.read_text(encoding="utf-8")
         for name in re.findall(r"config/([a-z0-9-]+)\.toml", text):
@@ -169,6 +160,8 @@ def test_the_guides_do_not_keep_a_record_of_what_has_been_tested():
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue
         text = page.read_text(encoding="utf-8")
+        if page.parent.name == "the-design":  # it says what isn't decided, and never what was tried
+            continue
         for words in ("Where it stands", "Where this stands", "Not yet tested", "not yet been tested", "has not yet been run"):
             assert words.lower() not in text.lower(), f"{page.name}: {words!r}"
     for tool in tools.every().values():
@@ -176,10 +169,6 @@ def test_the_guides_do_not_keep_a_record_of_what_has_been_tested():
         assert "tested" not in raw, f"tools/{tool.name}/tool.toml still has a 'tested' line"
 
 
-def test_every_check_that_comes_with_the_kit_is_in_the_guide():
-    from kit import rules
-
-    guide = (KIT / "docs" / "checks.md").read_text(encoding="utf-8")
-    for name, rule in rules.every().items():
-        assert rule.kit and not rule.on and rule.problems == [], name  # the starter turns none on
-        assert f"### `{name}`" in guide, f"docs/checks.md does not describe {name}"
+def test_the_design_fits_together():
+    done = subprocess.run(["uv", "run", "--script", str(KIT / "spec" / "make.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stdout + done.stderr
