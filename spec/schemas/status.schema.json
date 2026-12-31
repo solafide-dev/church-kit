@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "status.schema.json",
+  "title": "Where things stand",
+  "description": "What the agent sees. It's the same form for one run and for everything that's open, so a new chat can go on from it.",
+  "x-from": "d128 d120",
+  "x-kept": "printed by every flow command",
+  "x-format": "json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runs"
+  ],
+  "properties": {
+    "runs": {
+      "description": "The runs that were asked for, or every open one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "flow",
+          "record",
+          "state",
+          "done",
+          "waiting",
+          "can_do"
+        ],
+        "properties": {
+          "id": {
+            "description": "Names the run.",
+            "$ref": "common.schema.json#/$defs/id",
+            "x-from": "d120"
+          },
+          "flow": {
+            "description": "Which flow.",
+            "$ref": "common.schema.json#/$defs/name",
+            "x-from": "d120"
+          },
+          "record": {
+            "description": "What it works on.",
+            "$ref": "common.schema.json#/$defs/record",
+            "x-from": "d85"
+          },
+          "state": {
+            "description": "As in [the run](#a-run).",
+            "enum": [
+              "running",
+              "held",
+              "done",
+              "stopped"
+            ],
+            "x-from": "d78 d159"
+          },
+          "why": {
+            "description": "Why it's held or was stopped.",
+            "$ref": "common.schema.json#/$defs/text",
+            "x-from": "d159"
+          },
+          "done": {
+            "description": "The steps that are done.",
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "x-from": "d61"
+          },
+          "working": {
+            "description": "The steps that are running in the background now.",
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "x-from": "d155"
+          },
+          "waiting": {
+            "description": "The steps that can't go on now, each with what it's waiting for.",
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "x-from": "d120"
+          },
+          "failed": {
+            "description": "The steps that failed, each with why.",
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            "x-from": "d128"
+          },
+          "can_do": {
+            "description": "What the agent can do now, each with its command. What comes first is up to the agent.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step",
+                "command"
+              ],
+              "properties": {
+                "step": {
+                  "description": "Which step.",
+                  "$ref": "common.schema.json#/$defs/name",
+                  "x-from": "d128"
+                },
+                "command": {
+                  "description": "The command, ready to run.",
+                  "$ref": "common.schema.json#/$defs/text",
+                  "x-from": "d128"
+                }
+              }
+            },
+            "x-from": "d128"
+          }
+        }
+      },
+      "x-from": "d128"
+    },
+    "send": {
+      "description": "Messages that the agent has to send now.",
+      "type": "array",
+      "items": {
+        "$ref": "message.schema.json"
+      },
+      "x-from": "d132"
+    },
+    "asked": {
+      "description": "Messages whose answer is still open. Someone may have answered in another way.",
+      "type": "array",
+      "items": {
+        "$ref": "message.schema.json"
+      },
+      "x-from": "d120 d132"
+    },
+    "outbox": {
+      "description": "What's waiting to go out.",
+      "type": "array",
+      "items": {
+        "$ref": "outbox-entry.schema.json"
+      },
+      "x-from": "d53"
+    }
+  },
+  "examples": [
+    {
+      "runs": [
+        {
+          "id": "7c31",
+          "flow": "post-sermon",
+          "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+          "state": "running",
+          "done": [
+            "recording",
+            "transcript"
+          ],
+          "working": [
+            "sound"
+          ],
+          "waiting": {
+            "video": "sermon.leveled"
+          },
+          "can_do": [
+            {
+              "step": "texts",
+              "command": "churchkit flow do 7c31 --step texts"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

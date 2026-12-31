@@ -1,0 +1,12 @@
+# The providers that the core and its examples name. The others come over from before/ one by one, each held to this form.
+providers:
+  churchkit: {from: d69, tools: [level-audio, make-subtitles, write-summary, make-title-card, make-video, ask, ask-agent, notify], costs: "Free. It's ChurchKit itself."}
+  whisper: {from: d41, tools: [transcribe], costs: "Free. It runs on the church's own computer."}
+  cohere: {from: d41, tools: [transcribe], costs: "Free. It runs on the church's own computer."}
+  folder: {from: d77, tools: [ingest-recording, put-file], costs: "Free. It takes a folder that this computer can reach."}
+  podcast-feed: {from: d77, tools: [ingest-recording], costs: "Free. It takes the address of the podcast's feed."}
+  youtube-browser: {from: d49 d57, tools: [post-video, change-video], costs: "Free. It takes a browser that stays signed in to the church's channel."}
+  github-pages: {from: d83, tools: [publish-website], costs: "Free. It takes a GitHub account that belongs to the church."}
+  gmail: {from: d54, tools: [send-message], costs: "Free. It takes a Gmail account that belongs to the church.", reads_replies: true}
+  muse-network: {from: d54, tools: [send-message], costs: "Free. It only works if the agent is Muse.", reads_replies: true}
+  chat: {from: d115, tools: [send-message], costs: "Free. It's the agent's own chat.", reads_replies: true}

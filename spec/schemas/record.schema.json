@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "record.schema.json",
+  "title": "Any record",
+  "description": "What every record has, whatever its kind.",
+  "x-from": "d74 d9",
+  "x-kept": "data/<kind>/<id>.json",
+  "x-format": "json",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "description": "Names it everywhere. It's a UUID, apart from a person's, which is their name, and the church's, which is `church`.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-from": "d76"
+    },
+    "sources": {
+      "description": "For each field, where it came from.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/field"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "by",
+          "version"
+        ],
+        "properties": {
+          "by": {
+            "description": "Who gave it or which tool made it.",
+            "type": "string",
+            "x-from": "d47"
+          },
+          "version": {
+            "description": "Goes up by one with each change.",
+            "$ref": "common.schema.json#/$defs/version",
+            "x-from": "d45"
+          },
+          "made_from": {
+            "description": "What a tool made it from, each with its version. If one of these changes, it's made again.",
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/field"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "x-from": "d102"
+          }
+        }
+      },
+      "x-from": "d44 d102"
+    },
+    "meta": {
+      "description": "About the file itself.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "churchkit",
+        "updated"
+      ],
+      "properties": {
+        "churchkit": {
+          "description": "The version of ChurchKit that wrote it.",
+          "type": "string",
+          "x-from": "d136"
+        },
+        "updated": {
+          "description": "When it was last changed.",
+          "$ref": "common.schema.json#/$defs/when",
+          "x-from": "d136"
+        },
+        "comment": {
+          "description": "A comment.",
+          "$ref": "common.schema.json#/$defs/text",
+          "x-from": "d136"
+        }
+      },
+      "x-from": "d136"
+    }
+  },
+  "examples": [
+    {
+      "id": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "sources": {
+        "sermon.title": {
+          "by": "person.john-carter",
+          "version": 1
+        }
+      },
+      "meta": {
+        "churchkit": "0.12.0",
+        "updated": "2026-03-08T13:01:00-05:00"
+      }
+    }
+  ]
+}
