@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 83 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 82 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**13 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 70, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
+**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 70, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -15,14 +15,13 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 3. [How does an agent set up a provider, and show that it works?](#test-post)
 4. [What exactly does each message say?](#messages)
 5. [What are the commands called?](#commands)
-6. [Which form does a line of the log have?](#log-shape)
-7. [Which skills are there, and what are they cut by?](#skills)
-8. [How does the flag about the creeds fit with a log of everything?](#creeds)
-9. [What's still missing about recordings and clips?](#recordings)
-10. [What's still missing about services, songs, bulletins and slides?](#services)
-11. [What's still missing about the look?](#look)
-12. [What's still missing about the website?](#website)
-13. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+6. [Which skills are there, and what are they cut by?](#skills)
+7. [How does the flag about the creeds fit with a log of everything?](#creeds)
+8. [What's still missing about recordings and clips?](#recordings)
+9. [What's still missing about services, songs, bulletins and slides?](#services)
+10. [What's still missing about the look?](#look)
+11. [What's still missing about the website?](#website)
+12. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -562,21 +561,6 @@ There are more than 50 today, and many have names from before this design. [The 
 **Proposed:** The first one. Every church's agent has to learn the new flows anyway, and one way of naming is easier to learn than two.
 
 *This one has to be talked over.* On [Lists](lists.md), [Running](running.md).
-
-<a id="log-shape"></a>
-
-### Which form does a line of the log have?
-
-Everyone who wants to know who did what reads these lines.
-
-**Decided before:** The maintainer's own idea was ""main-data-type": "sermon", "data-ref": "2027-01-03-saved-by-grace" or something", and "make sure that logs rotate out somehow".
-
-- **Two fields,** `main-data-type` and `data-ref`, as it was said.
-- **One field,** `about`, like `sermon/` and its id. Since then, every other name has gotten this form.
-
-**Proposed:** One field. The rest, too: a folder for each month, a file in it for each computer, and in each line a mark of the one before it, so that an edit shows.
-
-*This one has to be talked over.* On [The log](log.md), [What ChurchKit writes while it works](work-files.md).
 
 <a id="background"></a>
 

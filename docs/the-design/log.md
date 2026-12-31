@@ -4,6 +4,7 @@ ChurchKit keeps two things: what's true now, and how it got that way. The first 
 
 **Decided on this page:**
 
+- One field, `about`, says what a line is about: the kind, a slash and which one, like `sermon/` and its id, or `flow/sunday`.
 - Everything that's asked, given, approved and sent is kept, with who did it, and can be followed back.
 - It's JSON that a program can search, and each line points to the data that it's about.
 - Tools use the same log, for example to see whether something has been answered already.
@@ -44,8 +45,6 @@ A line can be about anything that ChurchKit keeps: a sermon, a person, a flow, a
 | **Changes** | A flow, a setting, a person or something in `custom/`, and who said yes. An update of ChurchKit |
 | **Requests** | What someone asked the agent for that takes a yes, or that it didn't do |
 | **Notes** | What someone wants to be remembered |
-
-> **Open:** [Which form does a line of the log have?](open-questions.md#log-shape)
 
 ## It answers questions
 

@@ -330,16 +330,6 @@ questions:
       - "**A thing and what to do with it,** for all of them: `churchkit outbox send`, `churchkit people add`. For the most common ones, only the verb: `churchkit set`, `churchkit show`."
       - "**Keep the old names,** and only add the new ones."
     proposed: "The first one. Every church's agent has to learn the new flows anyway, and one way of naming is easier to learn than two."
-  log-shape:
-    group: running
-    talk: true
-    title: Which form does a line of the log have?
-    why: "Everyone who wants to know who did what reads these lines."
-    decided: "The maintainer's own idea was \"\"main-data-type\": \"sermon\", \"data-ref\": \"2027-01-03-saved-by-grace\" or something\", and \"make sure that logs rotate out somehow\"."
-    choices:
-      - "**Two fields,** `main-data-type` and `data-ref`, as it was said."
-      - "**One field,** `about`, like `sermon/` and its id. Since then, every other name has gotten this form."
-    proposed: "One field. The rest, too: a folder for each month, a file in it for each computer, and in each line a mark of the one before it, so that an edit shows."
   background:
     group: running
     title: Is work in the background right, the way the page has it?

@@ -8,9 +8,6 @@
  "x-kept": "data/log/<year>-<month>/<computer>.jsonl",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "log-shape"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [

@@ -414,7 +414,7 @@ What the website said when the sending began. It's saved before the last step, s
 
 One thing that happened. A line is never changed or removed.
 
-> **Partly decided.** [This page](log.md) says which parts are. Open: [Which form does a line of the log have?](open-questions.md#log-shape)
+> **Partly decided.** [This page](log.md) says which parts are.
 
 **Where it is:** `data/log/<year>-<month>/<computer>.jsonl`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/log-line.schema.json`
 
