@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 76 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 75 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 64, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 39 are new, and say so.
+**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 63, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 39 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -50,16 +50,6 @@ The passage can come from the order of service, from the name of the file, or fr
 **Proposed:** Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays.
 
 *A yes is enough. It isn't how it works today.* On [Flows](flows.md), [What tools and providers say about themselves](tool-files.md).
-
-<a id="several-flows"></a>
-
-### How does an older sermon get on a flow, and off it again?
-
-200 old sermons have no summary. And some sermon will never be finished, because its recording is lost.
-
-**Proposed:** `churchkit flow start sunday --missing sermon.summary` puts them on it, and `churchkit flow stop` takes one off, together with what it still has in the outbox. `max_copies` keeps an elder from getting 200 questions at once. A sermon can be on two flows, and nothing is made twice. A summary that's there but has no yes isn't made again. People are asked about it.
-
-*A yes is enough.* On [Flows](flows.md).
 
 <a id="new-ones"></a>
 

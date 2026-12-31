@@ -22,6 +22,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - `requires` is one plain list of fields and steps, like `[sermon.subtitles, step.songs]`. It only adds to what the tool needs.
 - If two steps both always make the same field, the flow is refused, and ChurchKit says which two.
 - If a flow is changed while a sermon is on it, the sermon follows the new version. What is done stays done, and a new step that posts skips a sermon that has already gone out.
+- `flow start` is for one record. For many, the agent lists them and starts the flow for each one.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -279,13 +280,19 @@ If there are 200 of them, each one goes through the flow by itself, as many at a
 
 > **Open:** [How does a flow begin for sermons that nobody planned?](open-questions.md#new-ones)
 
-### A flow for sermons that are there already
+### For one certain sermon
 
-`churchkit flow start sunday sermon/2024-05-12` puts an older sermon on a flow. `--missing sermon.summary` takes every sermon that has none.
+The record comes after the flow:
+
+```text
+churchkit flow start sunday sermon/2026-03-08
+```
+
+[A date, a title or the first characters of the id](data.md#the-id-of-a-record) will do. If two fit, ChurchKit asks. Without a record, it's the one that [the routine](#which-record-it-works-on) would take.
 
 What a sermon already has isn't made again. If its summary is there but has no yes, and the flow asks for one, people are shown the summary that's there.
 
-> **Open:** [How does an older sermon get on a flow, and off it again?](open-questions.md#several-flows)
+**`flow start` is for one record.** Working through 200 old sermons is a job that comes up once, when a church moves in. The agent does it with what's there: it writes a small flow, lists the sermons with `churchkit find sermon --missing summary`, and starts the flow for each one with a short script. `max_copies` and `when_full: wait` make the rest of them wait in line.
 
 ## When something isn't there yet
 
