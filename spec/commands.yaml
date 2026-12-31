@@ -2,14 +2,15 @@
 groups:
   - title: Flows
     commands:
-      - {use: "flow start FLOW [RECORD] [--FIELD VALUE]", does: "Starts a flow. With `--scheduled`, it's for a routine on the agent's schedule. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. The record can be given by its date, its title or the first characters of its id. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one.", was: [start, run, join]}
-      - {use: "flow continue [FLOW or RECORD]", does: "Goes on with whatever can go on. With one record, it also looks again right away for what wasn't there yet, like its recording.", was: [next, go, do]}
-      - {use: flow answer CODE, does: "Hands in an agent task, and goes on with whatever it came from: a flow or the outbox", was: [do]}
-      - {use: "flow status [FLOW, RECORD or CODE]", does: "Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed.", was: [next, map]}
-      - {use: "flow show FLOW [--changed]", does: "Shows a flow as a table and a picture. With `--changed`, what a change would do.", was: [map, flows]}
+      - {use: "flow start FLOW [RECORD] [--FIELD VALUE] [--by PERSON]", does: "Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it says where it stands, and if that was over, it goes on from there. The record can be given by its date, its title or the first characters of its id. If too many runs of that flow are going on, it waits until there's room, or [the oldest one ends](flows.md#how-many-copies-and-for-how-long). With `--replace`, the oldest one always ends. `--by` says who asked for it.", was: [start, run, join]}
+      - {use: "flow status [FLOW RECORD or CODE]", does: "Says where a flow stands, and what can be done now. Without a name, it's everything that's open. With the code of a worker or an agent task, it's that one, and with `--log` what the worker printed.", was: [next, go, map]}
+      - {use: flow do FLOW RECORD STEP, does: "Opens what the agent has to do for a step, and hands it over: an agent task, or messages to send", was: [do]}
+      - {use: flow answer CODE, does: "Hands in an agent task. If something doesn't fit, it says what, and the task stays open.", was: [do]}
+      - {use: "flow wait [FLOW RECORD or CODE]", does: "Answers as soon as there's something for the agent, or when it's over. It never takes longer than `waits` in `config/agent.yaml`. If a step looks for something again and again, it looks right away."}
+      - {use: "flow show FLOW [RECORD] [--changed]", does: "Shows a flow as a table and a picture. With a record, it draws where that one stands. With `--changed`, it shows what a change would do.", was: [map, flows]}
       - {use: flow list, does: "Lists the church's flows: when each one starts, when it last ran, and what's on it", was: [flows]}
-      - {use: "flow again RECORD STEP [--flow FLOW] [--note WORDS]", does: "Does a step over. The note says what should be different.", was: [do]}
-      - {use: "flow stop RECORD [FLOW]", does: "Takes a record off a flow, and takes what it still has in the outbox out of it", was: [leave]}
+      - {use: "flow again FLOW RECORD STEP [--by PERSON] [--note WORDS]", does: "Does a step over. The note says what should be different, in that person's own words. Without `--by`, it's the owner.", was: [do]}
+      - {use: flow stop FLOW RECORD, does: "Takes a record off a flow, and takes what it still has in the outbox out of it", was: [leave]}
       - {use: flow rename FLOW NAME, does: "Gives a flow another name. Everything that's on it moves along."}
       - {use: flow put-away FLOW, does: "Moves a flow that nobody needs to `flows/put-away/`. `flow bring-back` takes it out again.", was: [flows]}
   - title: The church's data
@@ -38,7 +39,8 @@ groups:
       - {use: "provider check [ID]", does: "Checks one, or all that are due", was: [provider]}
       - {use: provider off ID, does: "Turns one off. `provider on` turns it on again.", was: [place]}
       - {use: "outbox show [CODE]", does: "Shows what's waiting to be sent, and why"}
-      - {use: "outbox send [CODE] [--test]", does: "Checks what's broken, and sends what can be sent. What takes an AI goes to a helper that can do it, or it's handed over as an agent task, one after the other. With a code, one thing that failed and is fixed now. With `--test`, the first one of a new provider."}
+      - {use: "outbox send [CODE] [--test]", does: "Sends what can be sent now. What code or a helper can send goes out in the background. For the rest, it hands over the messages, or opens one agent task. With a code, it's that one, also if it failed and is fixed now. With `--test`, it's the first one of a new provider."}
+      - {use: "outbox sent CODE [--failed WHY]", does: "Says that the agent has sent a message, or that it couldn't"}
       - {use: outbox drop CODE, does: Takes something out before it goes}
   - title: People
     commands:
@@ -49,15 +51,17 @@ groups:
       - {use: people find WORDS, does: "Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it", was: [people]}
       - {use: "may ACTION --by PERSON [--from ADDRESS]", does: "Says whether someone may do or ask for something. For a request that came in a message, `--from` is the address it came from.", was: [may, requests]}
       - {use: "question list [--for PERSON]", does: "Lists what's open, and who's asked", was: [asked]}
-      - {use: "question answer CODE --by PERSON --means yes --words WORDS", does: "Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--override` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in.", was: [answer, pass]}
-      - {use: question check, does: "Reads replies, reminds people, asks the next person, and goes on with whatever got its answer"}
+      - {use: question ask CODE, does: "Hands over the messages that ask people. The agent sends them. If a program can send one, it's sent by itself."}
+      - {use: "question sent CODE --to PERSON [--message ID] [--failed WHY]", does: "Says that the agent has asked someone. `--message` is the id that the message has there, if there is one. With `--failed`, it couldn't be sent, and ChurchKit takes the next way to reach them."}
+      - {use: "question answer CODE --by PERSON --means MEANS --words WORDS", does: "Hands in an answer. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If the question asked for something, like a title, each thing has a place of its own: `--title \"The Good Shepherd\"`. If the answer is only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--override` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in.", was: [answer, pass]}
       - {use: ask WHO WORDS, does: "Asks someone what they think. It's never a yes to anything.", was: [ask]}
       - {use: tell WHO WORDS, does: "Sends someone a message, in the way they're reached", was: [tell]}
       - {use: change list, does: "Lists changes to flows, settings, people and `custom/` that wait for a yes. `change show` has the details.", was: [agree]}
   - title: ChurchKit itself
     commands:
-      - {use: schedule show, does: "Lists everything that should be on the agent's schedule: when, and what it runs. It says first what's new or has changed, and what didn't run."}
+      - {use: schedule show, does: "Lists everything that should be on the agent's schedule: when, and with which words. It says first what's new or has changed, and what didn't start."}
       - {use: "schedule set-up [NAME]", does: "Says that the agent has it on its schedule now, one task or all of them"}
+      - {use: schedule started NAME, does: "Says that a task on the schedule has started. That's how ChurchKit notices one that didn't."}
       - {use: check, does: "Reads everything, says what's wrong, and changes nothing", was: [check, checks]}
       - {use: "save [WORDS]", does: "Saves to the church's repository now", was: [save]}
       - {use: get, does: "Brings in what was saved from another computer, and says what's new since this agent last worked here", was: [pull]}
@@ -67,7 +71,7 @@ groups:
       - {use: "report KIND [WORDS]", does: "Tells the people who make ChurchKit about something. `report look WORDS` searches what others wrote, and `report remove CODE` takes a report down again.", was: [report]}
 gone:
   build: "What `make-website` was called before 0.8"
-  remind: "A reminder is a step with `churchkit.send-message`, in a flow for services."
+  remind: "A reminder is a step with `churchkit.notify`, in a flow for services."
   plan: "Nobody has to work out the order of the steps anymore. The agent writes the list."
   edges: "Showing the words at each end is part of the question about a cut."
   reference: "It writes pages for the people who make ChurchKit. It isn't for churches."

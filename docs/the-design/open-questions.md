@@ -2,45 +2,36 @@
 
 # Open questions
 
-What isn't decided yet: 75 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 77 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**13 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 62, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 38 are new, and say so.
+**16 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 61, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 39 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [If several steps may find the same thing, which one counts?](#who-fills-it)
-2. [How does a clip get onto its flow?](#new-ones)
-3. [Which tools are there, and what are they called?](#tool-names)
-4. [Which providers should ChurchKit come with?](#helper-tools)
-5. [How does an agent set up a provider, and show that it works?](#test-post)
-6. [What exactly does each message say?](#messages)
-7. [What are the commands called?](#commands)
-8. [Which skills are there exactly, and what does each one say?](#skills)
-9. [What's still missing about recordings and clips?](#recordings)
-10. [What's still missing about services, songs, bulletins and slides?](#services)
-11. [What's still missing about the look?](#look)
-12. [What's still missing about the website?](#website)
-13. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+1. [How do a sermon's clips get made, approved, and sent out on their days?](#new-ones)
+2. [Do `retry_every`, `ask_after` and `give_up_after` stay fields of a flow?](#waiting-fields)
+3. [Is a flow finished if someone can't be told yet?](#told-later)
+4. [Which tools are there, and what are they called?](#tool-names)
+5. [Which providers should ChurchKit come with?](#helper-tools)
+6. [How does an agent set up a provider, and show that it works?](#test-post)
+7. [What exactly does each message say?](#messages)
+8. [What are the commands called?](#commands)
+9. [Which skills are there exactly, and what does each one say?](#skills)
+10. [What has to be on the schedule: one look a day, or a check for each thing?](#schedule-list)
+11. [What does a task on the schedule say?](#schedule-task)
+12. [What's still missing about recordings and clips?](#recordings)
+13. [What's still missing about services, songs, bulletins and slides?](#services)
+14. [What's still missing about the look?](#look)
+15. [What's still missing about the website?](#website)
+16. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
 
 ## Flows
-
-<a id="who-fills-it"></a>
-
-### If several steps may find the same thing, which one counts?
-
-The passage can come from the order of service, from the name of the file, or from the transcript. Right now, the first one to find it fills it in. Nothing in a flow says that the order of service should come before the transcript, because no lines are drawn between the steps.
-
-**Decided before:** Two steps that both always make the same field are refused (99). For what a step only may find: "we could potentially have a priority for outputs in cases where it *may* carry data. This is the singular place where not having direct lines drawn between tasks might bite us. This should be a larger follow up discussion I imagine."
-
-**Proposed:** Nothing yet. To bring to that talk: a priority on the step, or an order for each field in the church's settings. And the other case like it, a step that changes a field which others are using, [which is a question of its own](open-questions.md#changed-fields).
-
-*This one has to be talked over.* On [Flows](flows.md).
 
 <a id="changed-fields"></a>
 
@@ -54,15 +45,41 @@ The passage can come from the order of service, from the name of the file, or fr
 
 <a id="new-ones"></a>
 
-### How does a clip get onto its flow?
+### How do a sermon's clips get made, approved, and sent out on their days?
 
-Three clips are chosen from Sunday's sermon, and each one goes through a flow of its own. ChurchKit never starts a flow by itself. So something has to tell the agent which flow each clip goes through.
+Three clips are chosen from Sunday's sermon. Each one is approved or changed by itself, and they go out on Monday, Wednesday and Friday. The pages have a flow of its own for each clip, and nothing says who starts it.
 
 **Decided before:** "ChurchKit doesn't 'start flows' autonomously" (87), and a flow doesn't say when it runs (105).
 
-**Proposed:** `find-clips` has a setting that names the flow. When the clips have their yes, the command prints one `flow start` for each, and the agent runs them.
+**Proposed:** The sermon's own flow makes all of its clips, and each one has a yes of its own. Sending them out is a task on the agent's schedule, on Monday, Wednesday and Friday: post the next clip that has its yes and isn't out yet. Then no clip has to have a day, and one that isn't approved in time is simply not the next one. Another task can pick an older sermon and make clips of that one.
 
-*This one has to be talked over.* *The proposal isn't on the pages yet.* On [Flows](flows.md).
+Two things are missing for that: how a step like `make-clip` works on all the clips of a sermon, and how `churchkit find clip` asks for the ones that are approved and not posted yet.
+
+*This one has to be talked over.* *The proposal isn't on the pages yet.* On [Flows](flows.md), [The outbox](outbox.md).
+
+<a id="waiting-fields"></a>
+
+### Do `retry_every`, `ask_after` and `give_up_after` stay fields of a flow?
+
+The agent drives the flow now. So a flow could also say it in a sentence, like "If there's no recording after two hours, ask Ada Vale." An agent understands that.
+
+**Decided before:** The three came with (78) and (79), before it was said that "the agent its self must remain the motor" (110).
+
+**Proposed:** They stay fields. Code can only look again by itself if it knows how often, and ChurchKit can only tell the agent when to come back if it knows the times. The agent would have to work a sentence out again each time.
+
+*This one has to be talked over.* On [What a church writes](church-files.md), [Flows](flows.md).
+
+<a id="told-later"></a>
+
+### Is a flow finished if someone can't be told yet?
+
+The last step tells Ada Vale that the video is up. YouTube has been signed out for a month, so it isn't up.
+
+**Decided before:** What has to happen is a step, and "the flow is not finished before it is done" (111). But what needs the link of a post waits in the outbox, so that no flow stays open for it (78).
+
+**Proposed:** The message waits in the outbox right behind the video, and goes out when the video is up. The flow is finished then, and says that both are still on their way. In every other case, a flow isn't finished before everyone has been told.
+
+*This one has to be talked over.* On [Approvals and questions](approvals.md).
 
 <a id="goes-out"></a>
 
@@ -120,18 +137,6 @@ There are eleven today, all in the old form. ChurchKit doesn't start a church of
 
 ## What ChurchKit keeps
 
-<a id="file-format"></a>
-
-### Which files are YAML, and which are JSON?
-
-TOML turned out to be odd for a flow. Every page now shows YAML for what a church writes, and JSON for what ChurchKit writes. Settings and providers are TOML today, and nobody has said yes to changing those.
-
-**Decided before:** "`church.toml` stays the church's own" (4). It still is. It would only have another form and another place, `config/church.yaml`.
-
-**Proposed:** YAML for everything that people and agents write: flows, settings, providers, rules. JSON for everything that ChurchKit writes. YAML is read strictly, so that `10:30` stays a time.
-
-*A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [What ChurchKit keeps](data.md), [Flows](flows.md).
-
 <a id="versions"></a>
 
 ### Where are old versions kept, and for how long?
@@ -174,7 +179,7 @@ Today, agents write down decisions, problems with their solutions, and how each 
 
 **Decided before:** "A change we make in a church's repository is written in that church's `agent/decisions.md`" (12). Today, every command also shows it to the agent until it's read.
 
-**Proposed:** Decisions go in the log. How each provider was set up is kept with the provider, and notes about a website are in `resources/`. What the makers change gets lines in the log as `makers`, and the next command shows them. Two pages stay: `agent/notes.md`, for what fits nowhere else, like accounts and whose they are, what was offered and turned down, and what to do when something is lost. And `agent/for-the-church.md`, which tells the people at the church how it all works here.
+**Proposed:** Decisions go in the log. How each provider was set up is kept with the provider, and notes about a website are in `resources/`. What the makers change gets lines in the log as `makers`, and it's in `do_now` until the agent has seen it. Two pages stay: `agent/notes.md`, for what fits nowhere else, like accounts and whose they are, what was offered and turned down, and what to do when something is lost. And `agent/for-the-church.md`, which tells the people at the church how it all works here.
 
 *A yes is enough. It isn't how it works today.* On [The agent](agent.md), [What ChurchKit keeps](data.md).
 
@@ -352,20 +357,6 @@ The agent sends messages exactly as they're written. So every one has to be writ
 
 *This one has to be talked over.* On [Approvals and questions](approvals.md), [Lists](lists.md).
 
-<a id="confirm-what"></a>
-
-### What is confirmed before it's done, and what isn't?
-
-If ChurchKit asks "Is that right?" about everything, people stop reading. If it asks too little, the wrong sermon gets the recording.
-
-**Decided before:** "any 'raw' request coming in deserves a confirmation before action", and a change is answered "with a diff or something similar" (80).
-
-**Proposed:** Everything that someone asks for and that changes something. Not confirmed again: an answer to something that ChurchKit asked, looking something up, and what a routine starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, and nothing was done.
-
-The rule is in the command, in the line in the agent's own instructions, and at the top of the skills. Which of those an agent has in front of it when an email wakes it still has to be found out.
-
-*A yes is enough. It isn't how it works today.* On [Approvals and questions](approvals.md).
-
 <a id="person-known"></a>
 
 ### What does ChurchKit know about a person, and how does it know that they can be reached?
@@ -409,18 +400,6 @@ With `approval: {who: [title.eldar]}`, nobody would ever be asked. ChurchKit can
 **Proposed:** A name, and ChurchKit looks for the person it fits. If nobody fits, that person isn't asked, and the next one is. A church can write down other names for someone, like "Pastor John".
 
 *A yes is enough. It isn't how it works today.* On [People](people.md), [Records, field by field](records.md).
-
-<a id="admin-yes"></a>
-
-### Can an admin always say yes?
-
-If a church wants two elders to approve, can an admin say yes instead of both?
-
-**Decided before:** "The owner in the chat may approve every piece unless the church says otherwise" (44).
-
-**Proposed:** Yes, the same for every admin, unless the step says `only: true`. Otherwise, one sick elder holds up a sermon.
-
-*A yes is enough.* On [Approvals and questions](approvals.md), [What a church writes](church-files.md).
 
 <a id="who-may"></a>
 
@@ -472,6 +451,18 @@ Say every elder has to agree to a change in what the church believes. The pages 
 
 *A yes is enough. It isn't how it works today.* On [Approvals and questions](approvals.md).
 
+<a id="exact-words"></a>
+
+### Is it a yes if someone gives the exact words?
+
+John is shown the text for Facebook and writes "It's Shepherd, not Shephard. The rest is good." Today, that's a wish for a change: the text is written again, and John is asked again about one letter.
+
+**Decided before:** Whoever may approve something approves it by giving it, if it's "the words that were given" (44). A yes counts only for the version that someone saw (45).
+
+**Proposed:** Yes. The agent puts exactly those words in and changes nothing else. John has seen the rest and has said what the new version is. If the agent has to choose any word by itself, it's a change like any other, and John sees the new one.
+
+*A yes is enough. It isn't how it works today.* On [Approvals and questions](approvals.md).
+
 <a id="question-file"></a>
 
 ### What is kept of a question?
@@ -490,7 +481,7 @@ Reminders, the next person, and a restart all read this file. It has a first dra
 
 **Decided before:** "Suggested and not decided": a church that connects a mailbox lets code send and read the mail (46).
 
-**Proposed:** The agent, and never a helper. The person's own words go into the log, so anyone can check. What counts is what the person wrote. If their own AI says "Approved" for them, they're asked once more.
+**Proposed:** The agent, in whichever chat of its own the answer came in, and never an outside helper. The person's own words go into the log, so anyone can check. What counts is what the person wrote. If their own AI says "Approved" for them, they're asked once more.
 
 *A yes is enough.* On [Approvals and questions](approvals.md).
 
@@ -502,14 +493,14 @@ Reminders, the next person, and a restart all read this file. It has a first dra
 
 There are more than 50 today, and many have names from before this design. [The list](lists.md#commands) has every one of them, with its new name or the reason that it's gone. Most of them would get another name.
 
-**Decided before:** "The commands stay, for work asked for in talk" (42), and "`do`, `pass` and the others stay" (51). For flows, it's `churchkit flow start`, `continue` and `answer` (66).
+**Decided before:** "The commands stay, for work asked for in talk" (42), and "`do`, `pass` and the others stay" (51). For flows, it was `churchkit flow start`, `continue` and `answer` (66). `flow continue` is gone since the agent drives, and isn't there to push "a giant button" (110).
 
 - **A thing and what to do with it,** for all of them: `churchkit outbox send`, `churchkit people add`. For the most common ones, only the verb: `churchkit set`, `churchkit show`.
 - **Keep the old names,** and only add the new ones.
 
-**Proposed:** The first one. Every church's agent has to learn the new flows anyway, and one way of naming is easier to learn than two.
+**Proposed:** The first one. Every church's agent has to learn the new flows anyway, and one way of naming is easier to learn than two. Under `flow`, it's always the flow, then the record, then the step. New are `flow do`, `flow wait`, `question ask`, `question sent`, `outbox sent` and `schedule started`. The agent seldom has to know one by heart, because each answer has the exact command.
 
-*This one has to be talked over.* On [Lists](lists.md), [Running](running.md).
+*This one has to be talked over.* On [Lists](lists.md), [Running](running.md), [What ChurchKit writes while it works](work-files.md).
 
 <a id="background"></a>
 
@@ -517,17 +508,39 @@ There are more than 50 today, and many have names from before this design. [The 
 
 What was agreed is that code works in the background, in one standard way, with a log and a status on disk, and that nothing is concluded from a file that just happens to be there. The rest was written down afterward.
 
-**Decided before:** The details are "drafted by the agent, for the maintainer to read" and "not yet agreed" (65).
+**Decided before:** The details are "drafted by the agent, for the maintainer to read" and "not yet agreed" (65). What an agent has to do is never begun in the background, "or else an AI question coming in would not get flagged to it" (78).
 
-**Proposed:** As on the page: a folder for each worker with what to do, status, log and result, a lock that shows whether it's still running, every part that's code in a worker, and one heavy one at a time.
+**Proposed:** As on the page: a folder for each worker with what to do, status, log and result, a lock that shows whether it's still running, every part that's code in a worker, and one heavy one at a time. When a worker is finished, it saves its own result and starts the next step that's code. Whatever is for the agent or a person waits in `do_now`.
 
 *A yes is enough.* On [Running](running.md), [What ChurchKit writes while it works](work-files.md).
+
+<a id="come-back"></a>
+
+### When does the agent look again if nobody has answered yet?
+
+On a plain agent, nothing tells anyone that John has answered. The reply is in the agent's own mailbox, and someone has to look there. Each look costs a part of what the church pays for its AI.
+
+**Proposed:** After 15 minutes, then after 30, then after an hour, and so on, up to once a day. Never at night, and never later than something that's due, like a reminder. If someone tells the agent that they've answered, it looks right away.
+
+*A yes is enough. It isn't how it works today.* On [Running](running.md), [What ChurchKit writes while it works](work-files.md).
+
+<a id="long-gap"></a>
+
+### What happens when nothing has run for a long time?
+
+The agent was gone for two months. When it's back, eight Sundays were missed, videos are waiting in the outbox, and people have questions in their mailbox that nobody remembers.
+
+**Decided before:** When something looks off, ChurchKit holds it and asks (95).
+
+**Proposed:** If nothing has run for more than 7 days, ChurchKit sends nothing and asks nobody at first. The owner gets one list: what's waiting to go out, what has ended, and what was missed. What they pick goes on, and the rest is dropped. A flow that was missed is never made up by itself, no matter how long it was.
+
+*A yes is enough. It isn't how it works today.* On [The agent](agent.md).
 
 <a id="states"></a>
 
 ### Which states and endings are there?
 
-A step, a worker, an agent task, an outbox entry, a question and a provider each have a few words that say where they stand.
+A flow, a step, a worker, an agent task, an outbox entry, a question and a provider each have a few words that say where they stand.
 
 **Proposed:** The ones in the tables on the pages. A tool can end in ten ways. Two are new: `asks`, for when a person has to choose, and `computer`, for a full disk or a missing program. An outbox entry has a new end, too: `unchecked`, when they took it and nobody can look.
 
@@ -603,7 +616,7 @@ Most numbers on these pages are a first guess.
 
 **Decided before:** Three answers that don't fit, and then a task has failed (61).
 
-**Proposed:** Three tries for a worker, too. An hour for an agent task. A regular check every 3 hours, and every hour for questions. One reminder, after a day. A flow or a schedule that's more than 20 hours late. An admin hears after 3 days without an answer, and then once a week. No messages between 8 in the evening and 8 in the morning. Work folders stay for 30 days.
+**Proposed:** Three tries for a worker, too: the second one right away, and the third one after an hour. An hour for an agent task. One reminder, after a day. A task on the schedule that's more than 20 hours late. An admin hears after 3 days without an answer, and then once a week. No messages between 8 in the evening and 8 in the morning. Work folders stay for 30 days.
 
 *A yes is enough.* On [Approvals and questions](approvals.md), [What a church writes](church-files.md), [Running](running.md), [What ChurchKit writes while it works](work-files.md).
 
@@ -611,9 +624,9 @@ Most numbers on these pages are a first guess.
 
 ### How long does an agent have for a task?
 
-ChurchKit can't see that an agent has disappeared. Too short, and two agents post the same video. Too long, and Sunday's sermon waits until Monday.
+ChurchKit can't see that an agent has disappeared. Too short, and two of its chats post the same video. Too long, and Sunday's sermon waits until Monday.
 
-**Proposed:** An hour, unless the tool says something else. For something that sends, ChurchKit always looks first.
+**Proposed:** An hour, unless the tool says something else. A task that sends nothing can be picked up again right away. For one that sends, ChurchKit waits until the hour is over, and always looks first whether it's there.
 
 *A yes is enough. It isn't how it works today.* On [When a tool needs an AI](agent-tasks.md), [What tools and providers say about themselves](tool-files.md), [What ChurchKit writes while it works](work-files.md).
 
@@ -635,7 +648,7 @@ Something has to know that a step failed, or that a reminder was sent, because t
 
 ### Which skills are there exactly, and what does each one say?
 
-The idea is agreed: one skill for each kind of command. [The list](lists.md#skills) has a first draft of which ones there are. None of them is written.
+The idea is agreed: one skill for each kind of command. [The list](lists.md#skills) has a first draft of which ones there are. Only [the one for flows](agent.md#the-skill-for-flows) is written.
 
 **Decided before:** Skills are cut by what the commands do, and not by kinds of church work (97). A skill holds nothing that a flow would define (33).
 
@@ -655,15 +668,29 @@ Each agent looks for skills in a folder of its own, and has a page of its own fo
 
 <a id="schedule-list"></a>
 
-### What has to be on the schedule, and what can a church change?
+### What has to be on the schedule: one look a day, or a check for each thing?
 
-Some work goes on with nobody there, like reading replies and trying again.
+Something has to look after what got stuck when nobody is there. With a check for each thing every few hours, the agent is woken about 40 times a day, and most of the time, there's nothing to do. Each time costs a part of what the church pays for its AI.
 
-**Decided before:** The outbox, open agent tasks and unanswered questions are on it, and each one starts a skill (62). A weekly look at the providers is new.
+**Decided before:** The outbox, open agent tasks and unanswered questions have to be on it (62). The agent's schedule empties the outbox, with a check that looks only at that (81).
 
-**Proposed:** Those four. A church can change how often each one runs. It can't leave one out, because something would stop, and nobody would notice.
+**Proposed:** One look each morning at everything that's open, the outbox too. It's only the safety net: whoever has a flow stays with it, and sets a reminder when it stops. So the outbox has no round of its own. A church can change the time. It can't leave it out, because something would stop, and nobody would notice.
 
-*A yes is enough.* On [The agent](agent.md), [What a church writes](church-files.md), [Lists](lists.md), [What ChurchKit writes while it works](work-files.md).
+What it costs: something that a person sends without being asked is noticed up to a day later, unless the agent's own app tells it. And what only the agent can send, and couldn't, is tried again the next morning.
+
+*This one has to be talked over.* On [The agent](agent.md), [What a church writes](church-files.md), [Lists](lists.md), [The outbox](outbox.md), [What ChurchKit writes while it works](work-files.md).
+
+<a id="schedule-task"></a>
+
+### What does a task on the schedule say?
+
+It said which command to run and which skill to open. That made it one more button to push.
+
+**Decided before:** The agent does the scheduling, and ChurchKit keeps a list of what should be there (88). The agent "must remain the motor" (110).
+
+**Proposed:** A name, a time and a prompt. The prompt says in words what the agent is responsible for, and names the skill. ChurchKit can't look into the agent's schedule. So that it notices a task that didn't start, `churchkit schedule show` puts one sentence at the front of each prompt: "First run `churchkit schedule started sunday`."
+
+*This one has to be talked over.* On [The agent](agent.md), [What a church writes](church-files.md).
 
 <a id="agent-can"></a>
 
@@ -671,7 +698,7 @@ Some work goes on with nobody there, like reading replies and trying again.
 
 A provider says what it needs, and the agent says what it has. Only then can ChurchKit show a church what works for it.
 
-**Proposed:** What its browser can do, whether it can start on a schedule and go on by itself, whether it has safe storage for keys, and which services it's connected to. Each one is tried at setup, and not only claimed. A connection that asks someone to press a button each time is offered with that said, and a flow that starts by itself can't count on it.
+**Proposed:** What its browser can do, whether it can start on a schedule and go on by itself, whether a program goes on after the command that started it has ended, whether it has safe storage for keys, and which services it's connected to. Each one is tried at setup, and not only claimed. A connection that asks someone to press a button each time is offered with that said, and a flow that starts by itself can't count on it.
 
 *A yes is enough. It isn't how it works today.* On [The agent](agent.md), [What a church writes](church-files.md), [What tools and providers say about themselves](tool-files.md), [Tools and providers](tools.md).
 

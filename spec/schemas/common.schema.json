@@ -165,6 +165,16 @@
    ],
    "x-write": "The id of a configured provider, a dot and one of its tools, like `whisper.transcribe`"
   },
+  "command": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "A command, word by word. What stands in capitals is filled in.",
+   "x-write": "A list of words, like `[\"churchkit\", \"flow\", \"status\"]`"
+  },
   "by": {
    "description": "Who or what did it.",
    "oneOf": [

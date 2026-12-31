@@ -36,7 +36,7 @@ check: {done_by: code, asks: "Which page does the key open, and what are its fiv
 costs: {money: free}
 notes:
   - "Facebook gives a video its id before the last request, the one that puts it out. ChurchKit saves that id first, so that a post that broke off can be asked about."
-  - "Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. Each regular check tries them again."
+  - "Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. They're tried again each morning."
   - "If the last request never arrived, only that one is made again, for the same upload. For that, the program keeps the number of the upload with the entry."
   - "A post can take an hour to show up in the page's list. Until then, \"it isn't there\" doesn't count."
   - "To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. If the list doesn't reach back to the sermon's date, the answer is that it couldn't look far enough. A clip is found by its words alone, since Facebook gives back no title for a reel."

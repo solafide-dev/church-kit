@@ -10,13 +10,13 @@ made:
   - page: church-files
     title: What a church writes
     about: |
-      The files that a church has decided something in: its flows, its settings, and what it built itself. The agent writes them, and [a change counts after a yes](people.md#how-a-change-waits-for-its-yes).
+      The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. [A change counts after a yes](people.md#how-a-change-waits-for-its-yes).
     schemas: [flow, asking, schedule, church-settings, people-settings, who-may, agent, configured-provider, own-kind, own-field, rule]
   - page: work-files
     title: What ChurchKit writes while it works
     about: |
-      The files in `data/` and `work/` that ChurchKit writes by itself. Nobody edits them. They're here so that everyone who builds or fixes ChurchKit knows exactly what's in them.
-    schemas: [run, question, outbox-entry, log-line, provider-state, worker-step, worker-status, worker-result, agent-task, answer, agreed, schedule-state, computers, this-computer, version-state, fault, report]
+      What a flow command answers comes first, because everything that an agent does begins with it. The rest are the files in `data/` and `work/` that ChurchKit writes by itself. Nobody edits them. They're here so that everyone who builds or fixes ChurchKit knows exactly what's in them.
+    schemas: [flow-answer, run, question, outbox-entry, log-line, provider-state, worker-step, worker-status, worker-result, agent-task, answer, agreed, schedule-state, computers, this-computer, version-state, fault, report]
   - page: tool-files
     title: What tools and providers say about themselves
     about: |

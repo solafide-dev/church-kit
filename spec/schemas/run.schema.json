@@ -19,6 +19,7 @@
   "record",
   "state",
   "started",
+  "changed",
   "steps"
  ],
  "properties": {
@@ -87,16 +88,19 @@
     },
     "by": {
      "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 90,
-     "description": "Who or what started it: `schedule`, `new`, or a person, like `person.ada-vale`."
+     "pattern": "^(schedule|person\\.[a-z0-9]+(-[a-z0-9]+)*)$",
+     "description": "`schedule` if it was time for it, or the person who asked for it.",
+     "x-write": "`schedule`, or a person like `person.ada-vale`"
     }
    }
   },
+  "changed": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows."
+  },
   "steps": {
    "type": "object",
-   "description": "Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out again each time, and never saved.",
+   "description": "Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out each time, and never saved.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/id",
     "description": "The step's name."
@@ -273,9 +277,10 @@
    "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "state": "waiting",
    "started": {
-    "at": "2026-03-08T21:00:04Z",
+    "at": "2026-03-08T20:00:04Z",
     "by": "schedule"
    },
+   "changed": "2026-03-08T22:20:05Z",
    "steps": {
     "transcript": {
      "state": "done",

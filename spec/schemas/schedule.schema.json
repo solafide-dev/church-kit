@@ -4,17 +4,17 @@
  "title": "The schedule",
  "description": "Every task that the agent should have on its own schedule. It's a reference: the agent does the scheduling, and compares what it has with this.",
  "x-status": "partly",
- "x-explained": "agent.md",
+ "x-explained": "agent.md#the-schedule",
  "x-kept": "config/schedule.yaml",
  "x-format": "yaml",
  "x-writer": "The church, with its agent",
  "x-also": [
   "Each task has `cron` or `at`, and not both.",
   "Each name is there once.",
-  "The four tasks that every church needs are there: `outbox`, `work`, `questions` and `providers`.",
-  "The command is one that ChurchKit has, and what it names exists."
+  "The task that every church needs is there: `every-morning`."
  ],
  "x-open": [
+  "schedule-task",
   "schedule-list"
  ],
  "type": "object",
@@ -32,7 +32,7 @@
     "additionalProperties": false,
     "required": [
      "name",
-     "skill"
+     "prompt"
     ],
     "properties": {
      "name": {
@@ -41,27 +41,18 @@
      },
      "cron": {
       "$ref": "common.schema.json#/$defs/cron",
-      "description": "When it runs, if it runs again and again."
+      "description": "When it starts, if it starts again and again."
      },
      "at": {
       "$ref": "common.schema.json#/$defs/moment",
-      "description": "When it runs, if it runs once."
+      "description": "When it starts, if it starts once."
      },
-     "command": {
-      "type": "array",
-      "description": "What it runs: the words after `churchkit`, one by one. Without it, the skill says what to do.",
-      "items": {
-       "type": "string",
-       "minLength": 1,
-       "pattern": "\\S",
-       "maxLength": 200,
-       "description": "One word."
-      },
-      "minItems": 1
-     },
-     "skill": {
-      "$ref": "common.schema.json#/$defs/id",
-      "description": "The skill that the agent opens for it."
+     "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 2000,
+      "description": "What the agent is told when it starts. It has to make sense to an agent that knows nothing else yet."
      }
     },
     "oneOf": [
@@ -83,40 +74,24 @@
   {
    "tasks": [
     {
-     "name": "sunday",
-     "cron": "0 15 * * 0",
-     "command": [
-      "flow",
-      "start",
-      "sunday",
-      "sermon/today"
-     ],
-     "skill": "flows"
+     "name": "every-morning",
+     "cron": "0 9 * * *",
+     "prompt": "Look after everything that ChurchKit has open, until there's nothing left that you can do now. Use the skill churchkit-flows."
     },
     {
-     "name": "outbox",
-     "cron": "0 */3 * * *",
-     "command": [
-      "outbox",
-      "send"
-     ],
-     "skill": "outbox"
+     "name": "sunday",
+     "cron": "0 15 * * 0",
+     "prompt": "Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over. Use the skill churchkit-flows."
     },
     {
      "name": "clips-from-an-older-sermon",
      "cron": "0 9 * * 1",
-     "skill": "clips-from-an-older-sermon"
+     "prompt": "It's time for clips from an older sermon. Use the skill clips-from-an-older-sermon."
     },
     {
      "name": "retreat-reminder",
      "at": "2026-05-01T09:00:00-05:00",
-     "command": [
-      "flow",
-      "start",
-      "retreat-reminder",
-      "retreat/2026-05-29"
-     ],
-     "skill": "flows"
+     "prompt": "Run ChurchKit's flow retreat-reminder for the retreat on May 29. Use the skill churchkit-flows."
     }
    ]
   }

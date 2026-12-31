@@ -10,7 +10,7 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 - There's one entry for each thing and each configured provider that it goes to, with where it stands: waiting, sent, seen there, failed, or not sure.
 - A flow can finish while an entry is open, and says so.
 - What needs the link of a post that's still waiting waits for it. Everything else goes on.
-- A regular check looks only at the outbox, and sends the oldest first.
+- What's waiting goes out oldest first.
 - If it isn't clear whether something went out, ChurchKit looks before it sends anything again.
 - A yes stays good while an entry waits, unless something changed.
 - Each tool that sends says two things: what to do if it's late, and what to do if it's there already. A church can change the first one.
@@ -78,8 +78,8 @@ flowchart TD
 | State | What it means | What happens next |
 | --- | --- | --- |
 | `waiting` | It hasn't been sent, the provider can't be reached, or it needs the link of another post that isn't up yet | It's sent as soon as nothing is in the way |
-| `sending` | A worker or the agent is doing it now | If it ends without an answer, it's `not-sure` |
-| `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and each regular check tries them again |
+| `sending` | A worker or the agent is doing it now | If it ends without an answer, or [its time is up](agent-tasks.md#where-a-task-can-be), it's `not-sure` |
+| `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and they're tried again each morning |
 | `there` | ChurchKit found it, with everything on it, and those who are meant to can see it | It's finished. The link is saved. If something about it is wrong and can't be corrected, the admin hears what |
 | `unchecked` | The provider took it, and nobody can look, like at an email | It's finished, and ChurchKit says that it couldn't check |
 | `not-sure` | The sending broke off, so it could have gone out or not | ChurchKit looks before it does anything else. If it can't tell, it asks the admin |
@@ -204,37 +204,36 @@ An email can't be replaced. If a bulletin that went out by email is corrected on
 
 ## Who empties it
 
-A flow tries to send right away. Whatever is left is picked up by the agent. [Its schedule](agent.md#the-schedule) wakes it a few times a day, and it runs `churchkit outbox send`. No program has to run in the background all day for that. If something has a time to go out, like Wednesday at noon, there's a round soon after it.
+A flow sends what it can right away: code in the background, and the agent with what's in [`do_now`](running.md#what-can-be-in-do_now). What couldn't go out stays here, and the flow can finish without it.
 
-A round goes like a flow, but it has no steps. It works through a list, the oldest first:
+**What's left is part of [the look each morning](agent.md#the-look-each-morning).** It has no round of its own.
 
 ```mermaid
 flowchart TD
-  wake["The schedule wakes the agent.<br>It runs <b>churchkit outbox send</b>"]
-  code["ChurchKit sends everything<br>that code can send"]
-  left{"Is there something left<br>that takes an AI?"}
-  helper{"Is there a helper<br>that can do it?"}
-  does["The helper sends it"]
-  agent["The agent gets a task,<br>and hands it in"]
-  look["ChurchKit looks<br>whether it's there"]
-  over(["The round is over"])
+  wake["The schedule starts the agent.<br>It looks at everything that's open"]
+  check{"Does the provider<br>work again?"}
+  waits(["It goes on waiting"])
+  who{"Who can<br>send it?"}
+  code["ChurchKit sends it<br>in the background"]
+  agent["It's in <b>do_now</b>,<br>and the agent sends it"]
+  look(["ChurchKit looks<br>whether it's there"])
 
-  wake --> code
-  code --> left
-  left -->|no| over
-  left -->|yes| helper
-  helper -->|yes| does
-  helper -->|no| agent
-  does --> look
+  wake --> check
+  check -->|no| waits
+  check -->|yes| who
+  who -->|code or a helper| code
+  who -->|the agent| agent
+  code --> look
   agent --> look
-  look --> left
 ```
 
-[Who does it](agent-tasks.md#who-does-it-the-agent-or-a-helper) is decided the same way as in a flow. A new session of the agent itself can send. An outside helper never does. What still can't go out, because YouTube is signed out, waits for the next round.
+[Who does it](agent-tasks.md#who-does-it-the-agent-or-a-helper) is decided the same way as in a flow. A new session of the agent itself can send. An outside helper never does.
 
-A round starts no flow, and it ends right away if nothing is waiting.
+- **A provider that's broken is checked first,** if something waits for it. Otherwise, nobody would notice that YouTube is back. If code does the check, any command does it, once an hour at most. If the agent has to, it's once a day.
+- **If someone says that it's fixed,** nobody waits for the morning. The agent runs `churchkit provider check main-channel`, and if it passes, everything that waited for it goes out.
+- **If something has a time to go out,** like Wednesday at noon, that's a task on the agent's schedule that runs once, a few minutes after noon. ChurchKit says so in `do_now` when it gets its time.
 
-**It first checks every broken provider that something waits for.** Otherwise, nobody would notice that YouTube is back. If code does the check, that's each time. If the agent has to, it's once a day.
+> **Open:** [What has to be on the schedule: one look a day, or a check for each thing?](open-questions.md#schedule-list) · [How do a sermon's clips get made, approved, and sent out on their days?](open-questions.md#new-ones)
 
 When a link comes in late, whatever waited for it in the outbox is sent next. No flow has to be open for that. A page on the website gets its video then, even weeks later.
 
@@ -252,7 +251,7 @@ That way, two computers never post the same sermon or ask the pastor twice.
 
 ## What doesn't go through it
 
-- **A question to someone,** like asking the pastor for a yes. [The question](approvals.md) keeps track of that itself. A message that doesn't need an answer does go through the outbox, like telling an admin that something broke.
+- **A question to someone,** like asking the pastor for a yes. [The question](approvals.md#the-question) keeps track of that itself. A message that doesn't need an answer does go through the outbox, like telling an admin that something broke.
 - **Saving to the church's own repository.**
 - **Anything that's only fetched or made,** like a transcript or a picture.
 

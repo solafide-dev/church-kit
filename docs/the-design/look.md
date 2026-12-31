@@ -79,6 +79,6 @@ A picture that a person sends instead is taken too, if it's at least 1920 by 108
 
 ## What people say about it
 
-If someone says "The title is too small," that's about more than one picture. The agent writes it into `language.md` in that person's own words, with the day and the name, so that next month's agent doesn't make the same picture again. It only does that for what's meant to last. "A little to the left" is about one picture. If it isn't clear, it asks: "Should I remember this for the next ones?"
+If someone says "The title is too small," that's about more than one picture. The agent saves it with `churchkit look remember`, in that person's own words, with the day and the name. It's in `language.md` from then on, so that next month's agent doesn't make the same picture again. It only does that for what's meant to last. "A little to the left" is about one picture. If it isn't clear, it asks: "Should I remember this for the next ones?"
 
 > **Open:** [Should ChurchKit remember what people say when they approve something?](open-questions.md#learning)

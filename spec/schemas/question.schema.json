@@ -487,7 +487,7 @@
          "minLength": 1,
          "pattern": "\\S",
          "maxLength": 5000,
-         "description": "What should be different, in their words. The tool gets this when it does it over."
+         "description": "What should be different, in their words. It's added to `wanted` on the record, and the tool finds it there."
         },
         "chose": {
          "type": "array",

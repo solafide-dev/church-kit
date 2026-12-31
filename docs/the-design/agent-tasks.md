@@ -10,7 +10,7 @@ Some parts of a tool take judgment or a pair of hands: writing a summary, design
 - Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong, up to three times. After that, the task has failed, and the admin hears why.
 - What the agent did is looked up afterward, if that's possible.
 - For a website, the instructions come with the provider. The agent can keep notes about how the website works, and never about what was posted.
-- The agent runs ChurchKit. A helper is started by ChurchKit for one task, is optional, and never talks to people. Before a church turns one on, it hears what that costs, and that its words go to another company.
+- The agent drives. A helper is started by ChurchKit for one task, is optional, and never talks to people. Before a church turns one on, it hears what that costs, and that its words go to another company.
 - Every tool uses this same kind of task.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -36,31 +36,45 @@ Checking a provider and reading someone's reply are agent tasks too, because tho
 
 ```mermaid
 sequenceDiagram
-  participant T as The tool that's running
-  participant K as ChurchKit
   participant A as The agent
-  T->>K: This part takes an AI
+  participant K as ChurchKit
+  participant T as The tool
+  A->>K: flow do, for the step youtube
+  K->>T: What's next?
+  T->>K: A part that takes an AI
   K->>K: Writes the folder 4f2a
-  K->>A: Do agent task 4f2a. Start with task.md
+  K->>A: What to read, what to fill in, and what to run then
   A->>A: Follows the steps
   A->>A: Fills in answer.json
-  A->>K: churchkit flow answer 4f2a
+  A->>K: flow answer 4f2a
   K->>K: Checks the form of the answer
   alt Something is missing
     K->>A: What's wrong, and how to fix it
   else It fits
     K->>T: The answer
-    T->>T: Goes on with its next part
-    K->>A: Your next task, or what happens now
+    T->>T: Goes on with its next part in the background
+    K->>A: Where the flow stands now
   end
+```
+
+What the agent gets when it opens the task is in the field `task`:
+
+```json as=flow-answer.task
+{
+  "code": "4f2a",
+  "read": "/home/agent/church/work/agent-tasks/4f2a/task.md",
+  "write": "/home/agent/church/work/agent-tasks/4f2a/answer.json",
+  "then": ["churchkit", "flow", "answer", "4f2a"],
+  "until": "2026-03-08T18:20:05-05:00"
+}
 ```
 
 ## Who does it: the agent or a helper
 
 There are two kinds of AI in ChurchKit. The difference isn't which product it is. It's who starts whom.
 
-- **The agent runs ChurchKit.** A church has one, like Muse or GrokBot. It's always there, and it's the one that talks to people.
-- **ChurchKit runs a helper.** A helper gets one task and is gone when the task is done. It never talks to people. A church can have none, one or several.
+- **The agent drives ChurchKit.** A church has one, like Muse or GrokBot. It's always there, and it's the one that talks to people.
+- **ChurchKit starts a helper.** A helper gets one task and is gone when the task is done. It never talks to people. A church can have none, one or several.
 
 **There are two kinds of helpers:**
 
@@ -70,7 +84,7 @@ There are two kinds of AI in ChurchKit. The difference isn't which product it is
 | What it gets | Everything, if the church wants that | Only the tools that the church names |
 | Whether it sends | Yes, also from [the outbox](outbox.md#who-empties-it) | Never. That's a rule, and no setting changes it |
 
-When a tool gets to a part that takes an AI, ChurchKit asks: **is there a helper that can do this?** It goes down the church's list and takes the first one. If there is, the helper gets the task, and the work goes on. If not, the command stops and hands the task to the agent.
+When a tool gets to a part that takes an AI, ChurchKit asks: **is there a helper that can do this?** It goes down the church's list and takes the first one. If there is, the helper gets the task, in the background, as if it were code. If not, it's the agent's: the step is in [`do_now`](running.md#what-can-be-in-do_now), and the agent opens the task when it gets to it.
 
 ```mermaid
 flowchart TD
@@ -78,7 +92,7 @@ flowchart TD
   allowed{"Is there a helper<br>on the list for this tool?"}
   can{"Can the helper<br>do this kind of task?"}
   helper["The helper does it<br>in the background"]
-  agent["The command stops,<br>and the agent does it"]
+  agent["The step is in <b>do_now</b>,<br>and the agent does it"]
 
   task --> allowed
   allowed -->|no| agent
@@ -88,7 +102,7 @@ flowchart TD
   helper -->|it failed| agent
 ```
 
-The church writes the list in [`config/agent.yaml`](church-files.md#the-agent):
+The church's list is in [`config/agent.yaml`](church-files.md#the-agent):
 
 ```yaml as=agent.helpers
 - use: agent-session
@@ -97,7 +111,7 @@ The church writes the list in [`config/agent.yaml`](church-files.md#the-agent):
   tools: [churchkit.write-summary]
 ```
 
-It's the same in a flow, in the outbox, and when someone uses a tool by itself. Without a list, the agent does everything, one task after the other.
+It's the same in a flow, in the outbox, and when someone uses a tool by itself. Without a list, the agent does everything.
 
 This works with every agent, because all it takes is running a command, following instructions and running another command.
 
@@ -114,7 +128,7 @@ Every agent task says what it takes, and every helper says what it can do:
 
 **Only one task at a time uses the browser.** Otherwise, the agent and its session could get in each other's way.
 
-**A task about what a person said is only for the agent that talks to people,** even if it's only words. Whether a reply was a yes is [never up to a helper](approvals.md#how-an-answer-finds-its-question). A session of the agent can send a message that ChurchKit has written, word for word. The one thing that it writes in its own words is [a flag about the creeds](safe.md#the-two-rules-about-teaching), to the admins.
+**What a person said is only for the agent.** Whether a reply was a yes is [never up to an outside helper](approvals.md#how-the-answer-comes-back). A session that was started for one task doesn't write to anyone, apart from [a flag about the creeds](safe.md#the-two-rules-about-teaching) to the admins. But if someone answers there, it hands the answer in like every other chat of the agent.
 
 ### Kinds of helpers
 
@@ -212,7 +226,7 @@ What every task has in common:
 - **Every path is written out in full,** and each step says what the agent should see.
 - **Short text is in the task. Long text has a file of its own,** so nothing gets retyped. For a long text that the agent writes, there's an empty file.
 - **There's one way to finish and one way to say it didn't work.** Both use the same command.
-- **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again at the next regular check.
+- **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again later, and `come_back` says when.
 - **If a person has to choose,** like between two recordings that could both be right, `result` is `asks`, with the choices. ChurchKit asks, and the agent gets the task again with the answer.
 - **It says nothing about the rest of the flow.** The agent doesn't need to know, and it can't get ahead of itself.
 - **What isn't there isn't guessed.** If a task asks for the passage and nobody named one, the answer says so in `not_found`.
@@ -221,11 +235,27 @@ What every task has in common:
 
 The tool brings the steps and the fields. ChurchKit makes the rest, the same way every time.
 
-**When something is done over,** the task has the version from before and what should be different, word for word: "Can you use a lighter background?" So the agent changes that picture, and doesn't begin a new one. That doesn't count as one of the three tries.
-
-**A task that sends a message has the person's address in it,** because the agent needs it. `work/` is never saved to the repository, and ChurchKit takes the address out when the task ends.
+**A message to a person isn't an agent task.** The agent gets it [in the answer of a command](approvals.md#how-a-message-goes-out), with the address if it takes one. So no address is in a file.
 
 **What the agent makes can be a program.** A design for a picture, the slides or a bulletin is a Typst file, and for a clip it's a Python file. ChurchKit runs those in a worker that has no keys and no internet.
+
+### When something is done over
+
+Then the instructions have two more things in them: the version from before, and [what people wanted](approvals.md#when-someone-wants-it-different), word for word.
+
+```text
+This is version 3. Go on from version 2, and don't begin a new one. It was drawn from:
+  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/card.typ
+  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/art.jpg
+
+People wanted this. All of it counts, and what was changed already stays:
+  John Carter, about version 1: "Can you use a lighter background?"
+  Ruth Hale, about version 2: "The title is too small."
+```
+
+ChurchKit puts that in, for every tool. It comes from the record, where [everything about the field](data.md#what-a-field-remembers) is. So it doesn't matter who heard it, or in which chat. Being done over doesn't count as one of the three tries.
+
+**If something that it was made from has changed,** like the title, the task has the version from before, too. Then the picture gets the new title and otherwise stays as people approved it.
 
 ## Checking the answer
 
@@ -257,9 +287,11 @@ If the agent was signed out, the step hasn't failed. ChurchKit marks the provide
 | `failed` | It couldn't be done, or the answer didn't fit three times |
 | `withdrawn` | What it was based on changed, or its time ran out. An answer isn't used, and a new task takes its place |
 
-**If the agent disappears partway,** ChurchKit can't see that. It only sees that there's no answer. So each task has a time limit that the tool sets. An agent that runs `churchkit flow continue` before then gets the task it already had.
+**If the agent disappears partway,** ChurchKit can't see that. It only sees that there's no answer. So each task has a time limit that the tool sets.
 
-After that, the task is `withdrawn`, and a new one with a new code takes its place. If the task was to send something, ChurchKit first looks whether it's there. Only when it isn't does anyone get a new task.
+- **Until then,** the step is still in `do_now`, with `begun`, and its command gives the same task again. Whoever wakes up next goes on with it.
+- **If the task sends something,** it isn't there until the time is up. Another chat of the agent could be posting the video at that very moment.
+- **After that,** the task is `withdrawn`, and the step can be done again, with a new code. If the task was to send something, ChurchKit first has someone look whether it's there. Only when it isn't does anyone get a new task.
 
 > **Open:** [How long does an agent have for a task?](open-questions.md#task-time)
 

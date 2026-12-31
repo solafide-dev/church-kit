@@ -568,7 +568,7 @@ groups:
         remade_with: []
         settings:
           of: {$ref: "common.schema.json#/$defs/tool", description: "Whose post to look for: the tool that would have posted it, like `main-channel.post-video`."}
-          wait: {type: boolean, default: false, description: "For a step, if people post by hand: whether to look again at each regular check until it's there."}
+          wait: {type: boolean, default: false, description: "For a step, if people post by hand: whether to look again and again until it's there."}
         must_set: [of]
         returns:
           there: {enum: [true, false, null], description: "`true` if it's there, `false` if it isn't, and empty if nobody could look, or not far enough back."}
@@ -714,25 +714,38 @@ groups:
         must_set: [id_there]
         returns:
           file: {type: string, description: "The path of the copy on this computer."}
-      - name: send-message
-        title: Send a message
-        about: Sends someone a message, with files if there are any.
+      - name: notify
+        title: Tell people something
+        about: "Tells people something: that a sermon is online, or that they serve on Sunday. Nobody has to answer. Each person gets a message of their own, in the way that they're reached. The step is done when every message is sent."
         works_on: [any]
         needs: ["{files}"]
         remade_with: []
         settings:
-          to: {$ref: "common.schema.json#/$defs/anyone", description: Who gets it.}
-          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`."}
+          to: {$ref: "common.schema.json#/$defs/anyone", description: Who hears it.}
+          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The message waits for each field that it names."}
           subject: {type: string, maxLength: 200, description: "The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words."}
           files: {type: array, items: {anyOf: [{$ref: "common.schema.json#/$defs/field"}, {type: string, pattern: "^(data|work)/", description: A path.}], x-write: "A field like `service.bulletin`, or a path in the church's folder"}, description: "Files that go with it. The message waits for each field that's named."}
         must_set: [to, words]
-        returns:
-          message: {type: string, description: "The id of the message, so that a reply to it can be found."}
         sends: true
         late: drop
         there_already: once
         question: Can this message go out?
-        was: [remind, send]
+        was: [remind]
+      - name: send-message
+        title: Carry a message
+        about: "Carries one message to one person: a question, or something that they should hear. No flow uses it. ChurchKit does, for `notify`, for `ask`, and for every `approval`. If it takes the agent's own connection, the agent gets [a message to send](approvals.md#how-a-message-goes-out), and not an agent task."
+        settings:
+          to: {$ref: "common.schema.json#/$defs/person", description: Who gets it.}
+          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says, word for word."}
+          subject: {type: string, maxLength: 200, description: "The subject, for a mailbox."}
+          files: {type: array, items: {type: string}, description: "The paths of files that go with it."}
+        must_set: [to, words]
+        returns:
+          message: {type: string, description: "The id of the message there, if there is one, so that a reply to it can be found."}
+        sends: true
+        late: drop
+        there_already: once
+        was: [send]
       - name: ask
         title: Ask people something
         about: "Asks someone for something, like the title or the recording, and saves it with the record. It can also ask what people think, or for a decision. It's never a yes to something that goes out. For that, a step has an `approval` line."

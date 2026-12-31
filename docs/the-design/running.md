@@ -1,121 +1,173 @@
 # Running
 
-A flow says what a church wants. This page is about how it gets done: what a command does, what goes on in the background, how many things happen at one time, and what's left if the computer stops in the middle.
+A flow says what a church wants. This page is about how it gets done: what a command does and what it answers, what goes on in the background, how many things happen at one time, and what's left if the computer stops in the middle.
 
 **Decided on this page:**
 
-- Steps that are code run in the background, while the agent has its task.
+- **The agent drives.** It starts a flow, does its own part, asks people, and stays with the flow until it's over. A person can drive one, too. ChurchKit is what they do it with.
+- ChurchKit doesn't run by itself all day, and nothing watches over it.
+- Every command about a flow answers with where the flow stands now, what can be done now, and the exact command for it.
+- Steps that are code run in the background. Each one starts as soon as what it needs is there, also right after another one has finished. Nothing in the background ever starts something that's for the agent or for a person.
 - Every worker works in the same standard way. It logs its output to disk, and it has a status in one form.
 - Tools ask for that status. Nothing is concluded from a file that just happens to be there.
-- Nothing in the background decides what comes next, and nothing watches over it all day. Only the command that the agent runs decides and saves.
-- If a helper can do a task, the work goes on. If not, the command stops, and the agent does it.
+- If a helper can do a task, it does it in the background. If not, it's for the agent.
 - Big files are deleted seven days after everything from a sermon has been posted, and earlier if the disk gets full. If ChurchKit may have the only copy, it asks first.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
 > **Open:** [Is work in the background right, the way the page has it?](open-questions.md#background)
 
-## The command and its workers
-
-ChurchKit doesn't run all the time. It runs when the agent types a command, and it does as much as it can before that command ends.
+## The agent, the commands and the workers
 
 ```mermaid
 sequenceDiagram
   participant A as The agent
-  participant K as The command
+  participant K as ChurchKit
   participant W as In the background
-  A->>K: churchkit flow start sunday
+  A->>K: flow start sunday
   K->>W: Start the transcript
-  K->>A: Your task: design the picture
+  K->>A: You can design the picture now
   Note over A,W: The agent designs the picture while the sermon is being transcribed
-  W-->>W: The transcript is done
-  A->>K: churchkit flow answer 4f2a
-  Note over K: Saves the picture and the transcript, and asks an elder about the picture
-  K->>W: Start the subtitles
-  K->>A: Your task: write the summary
+  A->>K: flow answer 4f2a
+  K->>A: Ask John Carter about the picture
+  Note over A: The agent sends John the picture
+  W-->>W: The transcript is done, so the subtitles start
+  A->>K: flow wait
+  K->>A: You can write the summary now
   Note over A,W: The agent writes while the subtitles are being made
-  A->>K: churchkit flow answer 91c0
-  Note over K: Saves the summary, and asks an elder about it. No task is left, so it waits
-  W-->>W: The subtitles are done
-  Note over K: Saves the subtitles and goes on
+  A->>K: flow answer 5b07
+  Note over A: The agent looks in its mailbox. John has answered
+  A->>K: question answer 91c0
+  K->>W: Start the video
 ```
 
-**The command decides.** It works out which steps are ready, starts workers, saves what they made, sends what's in the outbox, reads replies, and hands the agent its next task.
+**A command does one thing and answers.** That takes seconds. Only `churchkit flow wait` waits, because that's what it's for.
 
-**A worker does one thing.** It's a program that does one part of one tool, saves the result in its own folder, and ends. It doesn't decide what comes next, doesn't change the church's records, and doesn't talk to the agent or to a person.
+**A worker does one thing in the background.** It's a program that does one part of one tool, puts what came out in a folder of its own, and ends. It never talks to the agent or to a person.
 
-A command can end while workers are still going. The next command finds them by their folders.
+**When a worker is finished, it saves what came out,** the same way a command would. If another step that's code can run now, it starts a worker for that one. So the sound, the transcript and the subtitles get done one after another with nobody there. It goes on like that until everything that's left takes the agent or a person.
 
-### What a command does each time
+### What each command does
 
-`flow continue` and `flow answer` do nearly the same thing. There are three differences: `flow answer` hands in a task first. `flow continue` begins by bringing in what others saved, and says what's new. And it ends by saving what couldn't be saved before, looking for a new version once a day, and cleaning up. `question answer` and `question check` go on the same way after an answer has come in, so nobody waits three hours for the picture that they just asked for.
+1. **It catches up.** If a worker was cut off, because the computer restarted, it saves what's finished and starts the rest over. It ends the flows whose time is up, and sees which questions are due. If it's been more than ten minutes, it brings in what another computer saved.
+2. **It does its own thing,** like checking an agent task that's handed in.
+3. **It starts every step that's code and can run now.**
+4. **It answers** with where the flow stands.
 
-```mermaid
-flowchart TD
-  first["<b>flow continue:</b> bring in what others saved.<br><b>flow answer:</b> check the answer"]
-  save["Save the results that are finished,<br>and send what's in the outbox"]
-  start["Start a worker for each step that's ready"]
-  task{"Is a task ready<br>for the agent?"}
-  hand(["Hand it over and end"])
-  busy{"Is a worker<br>still going?"}
-  wait["Wait until one finishes"]
-  last["<b>flow continue:</b> save again,<br>look for a new version, clean up"]
-  over(["End: everything is done,<br>or waiting on a person"])
+Once a day, the first command also starts a worker that cleans up `work/`, looks for a new version, and tries a save again that didn't work.
 
-  first --> save
-  save --> start
-  start --> task
-  task -->|yes| hand
-  task -->|no| busy
-  busy -->|yes| wait
-  wait --> save
-  busy -->|no| last
-  last --> over
-```
-
-The agent never waits for a worker while there's something it could be doing.
-
-### A step that looks again
-
-A step with `retry_every` looks for something that may not be there yet, like the recording. Its worker stays: it looks, waits, and looks again, until it finds something or the flow ends. Its status is `waiting`, and says when it looks the next time. That never counts as stuck. It's a worker like any other, so the rest of the flow goes on next to it, and the command waits for it when nothing else is left. While it's only waiting, it doesn't count as one of the steps that [run at the same time](#how-many-at-once).
-
-**Only the agent runs `churchkit flow continue`.** A worker never does, because the next step may be a task for the agent, and then nobody would hear about it.
-
-- **If the agent does the looking,** or the step has no `retry_every`, it answers `not-yet`, and the step is looked at again at each regular check. That's `flow continue` with `--scheduled`, the way the schedule runs it. Otherwise, an agent that hands in "nothing there yet" would get the same task again at once.
-- **If someone says that it's there now,** `churchkit flow continue` with that sermon's name looks right away. If a worker is waiting, that ends its wait.
-
-### If the agent can't wait that long
-
-Some agents can't wait long for a command. [`config/agent.yaml`](church-files.md#the-agent) says how long this one can. When that time is up, the command ends, and says what's still going and when to come back. The workers aren't affected. If all that's left is a step that looks again, the command says to come back at the next regular check, and not every few minutes. A church whose agent is like that can have [a regular check](agent.md#the-schedule) more often.
-
-### What a command prints
-
-It says what happened, and then what to do now. The agent does what the last line says.
-
-```text
-Saved the picture for The Good Shepherd. Asked John Carter about it.
-Still going: the transcript, 62 percent, about 9 more minutes.
-
-NOW  Do agent task 5b07. Start with /home/agent/church/work/agent-tasks/5b07/task.md
-```
-
-| The last line | What it means |
+| Command | What it does |
 | --- | --- |
-| `NOW  Do agent task 5b07 …` | There's a task |
-| `NOW  Run churchkit flow continue again in about 9 minutes` | Nothing to do until a worker is done. If a tool can't tell how far it is, it's ten minutes |
-| `NOW  Nothing. Waiting for a yes from an elder` | Only people can go on. Nobody has to wait here |
-| `NOW  When they answer, run churchkit question answer 7d1f …` | Someone asked for something. [Nothing is done before their yes](approvals.md#what-comes-in-without-being-asked) |
-| `NOW  Nothing. Everything is finished` | |
+| `churchkit flow start sunday sermon/today` | Starts the flow |
+| `churchkit flow status sunday sermon/6f1c` | Says where it stands. Without a name, it's everything that's open |
+| `churchkit flow do sunday sermon/6f1c picture` | Opens what the agent has to do for a step |
+| `churchkit flow answer 4f2a` | Hands in an agent task |
+| `churchkit flow wait sunday sermon/6f1c` | Answers as soon as there's something for the agent |
+| `churchkit question ask 91c0` | Hands over the messages that ask people |
+| `churchkit question sent 91c0` | Says that one of them was sent |
+| `churchkit question answer 91c0` | Hands in what someone answered |
 
-Everything that the agent should read is in the ordinary output, also why something was refused. Some agents never see what a program prints as an error.
-
-A command ends with the number 0 if it did what it was asked, even if something is now waiting. It ends with 1 if something failed or was refused, and with 2 if it was typed wrong.
-
-`churchkit flow` by itself starts nothing. It lists the commands that begin with it.
+[All of them](lists.md#commands) are in the lists. `churchkit flow` by itself starts nothing. It lists the commands that begin with it.
 
 **To try something on a copy** of a church's folder, every command takes `--church FOLDER`. A copy never sends anything. ChurchKit knows [from a file outside the folder](outbox.md#only-one-computer-sends) which one is the original.
 
 > **Open:** [What are the commands called?](open-questions.md#commands)
+
+## What a command answers
+
+Each of these commands answers with the same JSON object. It's always the newest state. An agent that has forgotten everything has all that it needs after one command.
+
+```json as=flow-answer
+{
+  "flow": "sunday",
+  "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+  "name": "The Good Shepherd, March 8",
+  "state": "running",
+  "do_now": [
+    {
+      "step": "summary",
+      "instructions": "Write the summary. The transcript is there.",
+      "command": ["churchkit", "flow", "do", "sunday", "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6", "summary"]
+    }
+  ],
+  "steps": [
+    { "name": "recording", "who": "code", "state": "done" },
+    { "name": "transcript", "who": "code", "state": "done" },
+    { "name": "subtitles", "who": "code", "state": "working", "expected": "2026-03-08T16:46:00-05:00" },
+    { "name": "summary", "who": "agent", "state": "ready" },
+    { "name": "picture", "who": "agent", "state": "done" },
+    { "name": "video", "who": "code", "state": "working", "expected": "2026-03-08T17:10:00-05:00" },
+    { "name": "website", "who": "code", "state": "not-yet", "needs": ["sermon.summary"] }
+  ],
+  "wait": ["churchkit", "flow", "wait", "sunday", "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6"],
+  "come_back": {
+    "at": "2026-03-08T16:46:00-05:00",
+    "prompt": "Go on with ChurchKit's flow sunday for sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 until it's over. Use the skill churchkit-flows."
+  },
+  "watch": "/home/agent/church/data/runs/sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.json"
+}
+```
+
+| Field | What it's for |
+| --- | --- |
+| `do_now` | Everything that the agent can do now, each with instructions and the exact command. It picks what to do first |
+| `steps` | Every step, who does it, where it stands, and what it's missing |
+| `asked` | Everyone whose answer is still needed, and what to run with it |
+| `wait` | What to run when there's nothing to do now |
+| `come_back` | When to look again if the agent stops waiting, and the words for its reminder |
+| `watch` | The file that changes when something changes. It's for an agent that can be told about that, and no agent needs it |
+
+Three more are only there after a command that has something to hand over:
+
+| Field | What it means | What the agent does |
+| --- | --- | --- |
+| `task` | `flow do` opened [an agent task](agent-tasks.md) | It reads the file in `read`, does that, fills in the file in `write`, and runs `then` |
+| `send` | There are [messages to send](approvals.md#how-a-message-goes-out) | It sends each one word for word, and runs its `then` |
+| `refused` | The command did nothing, and this is why | It fixes that and tries again. It never gets around it another way |
+
+[Every field](work-files.md#what-a-flow-command-answers) is in the details. Commands that have something else to say, like `churchkit show`, print it to be read. Those that leave something to do, like `churchkit set` or `churchkit use`, answer in the form on this page.
+
+**With `--plain`,** a command says the same thing in plain text. That's for a person who's driving.
+
+**Whatever is still to do is there the next time, too.** If the agent stops after `flow do`, the step is in `do_now` again, with `begun`, and its command gives the same task. A task that sends something is different, because another chat of the same agent could post it twice. It comes back when [its time is up](agent-tasks.md#where-a-task-can-be), and then the first thing to do is to look whether it's there.
+
+**Everything that the agent should read is in the ordinary output,** also why something was refused. Some agents never see what a program prints as an error. A command ends with the number 0 if it did what it was asked, with 1 if something failed or was refused, and with 2 if it was typed wrong.
+
+### What can be in `do_now`
+
+It's in this order:
+
+1. **What holds up everything,** like a new version whose changes the agent hasn't dealt with.
+2. **Messages to people,** because people take the longest: a question to send, a reminder that's due, someone who should be told something. At night, they aren't there yet.
+3. **What someone answered,** if ChurchKit can read the mailbox by itself. The words are filled in, and the agent only says what they mean.
+4. **Agent tasks,** in the order of the list in the flow. Only one that uses the browser is there at a time.
+5. **Everything else:** a sign-in that has to be checked, something for the agent's schedule, a save that takes the agent.
+
+Without a name, `churchkit flow status` has all of this for everything that's open, the newest sermon first.
+
+### Waiting
+
+`churchkit flow wait` answers when there's something in `do_now`, or when the flow is over. If neither happens, it answers when its time is up, and says so with `nothing_new`. [`waits`](church-files.md#the-agent) says how long that is for this agent. ChurchKit looks at its own files for that, so there's nothing to install, and it's the same on every computer.
+
+**One thing it can't notice:** an answer that lands in the agent's own mailbox. If `asked` says `answer_comes_to: you`, only the agent can see the reply. So it looks there each time `wait` comes back.
+
+**When to look again.** If the agent has waited twice and there's nothing new, it sets a reminder on its own schedule and stops. `come_back` has the time and the words. It's the next moment that something is due: a step that looks again, a reminder to someone, the end of the night, or the end of the flow. If only the agent can see an answer, it's sooner: 15 minutes after the question, then 30 minutes later, then an hour, and so on, up to once a day.
+
+If a reminder gets lost, [the look each morning](agent.md#the-schedule) finds what's open.
+
+> **Open:** [When does the agent look again if nobody has answered yet?](open-questions.md#come-back)
+
+### A step that looks again
+
+A step with `retry_every` looks for something that may not be there yet, like the recording. Its worker stays: it looks, waits, and looks again, until it finds something or the flow ends. Its status is `waiting`, and says when it looks the next time. That never counts as stuck. While it's only waiting, it doesn't count as one of the steps that [run at the same time](#how-many-at-once).
+
+- **When it finds something,** it saves it and starts what can run now, like the transcript. Nobody has to be there for that.
+- **If someone says that it's there now,** `churchkit flow wait` for that sermon makes it look right away.
+- **If the agent does the looking,** or the step has no `retry_every`, there's no worker. The step is in `do_now` when it's time to look, and `come_back` says when that is. An agent that has just answered "nothing there yet" doesn't get the same task again at once.
+
+### If nothing can go on in the background
+
+Some agents end every program together with the command that started it. ChurchKit tries that at setup, and `background` in [`config/agent.yaml`](church-files.md#the-agent) says what came out. Without it, a worker only runs for as long as `churchkit flow wait` does. That's enough for a picture, and not for an hour of transcribing. ChurchKit says so at setup, before a church counts on it.
 
 ## The worker's folder
 
@@ -124,7 +176,7 @@ Every worker has a short code and a folder, `work/workers/7c31/`. It looks the s
 | File | What's in it | Who writes it |
 | --- | --- | --- |
 | [`step.json`](work-files.md#worker-what-to-do) | What to do: the tool, the record, the settings, and the version of each field it works from | ChurchKit, before the worker starts. It never changes |
-| [`status.json`](work-files.md#worker-status) | What the worker is doing right now | The worker. At the end, ChurchKit notes there that it took in the result |
+| [`status.json`](work-files.md#worker-status) | What the worker is doing right now | The worker. At the end, it notes there that the result was saved |
 | `log.txt` | Everything the tool printed, with the time of each line | The worker |
 | [`result.json`](work-files.md#worker-result) | What came out, in the form that the contract asks for | The worker, at the end |
 | `files/` | The files it made, like a video | The tool |
@@ -147,19 +199,19 @@ Keys and passwords are taken out of the log before it's written.
 }
 ```
 
-| State | What it means | What ChurchKit does |
+| State | What it means | What happens then |
 | --- | --- | --- |
-| `working` | The worker is running | Leaves it alone |
-| `waiting` | It looks for something that isn't there yet, and `looks_again` says when | Leaves it alone |
-| `done` | The result is complete | Checks it against the contract and saves it |
-| `not-yet` | There's nothing there yet, and the step has no `retry_every` | The step waits, and it's tried again at the next regular check |
-| `asks` | A person has to choose | Asks, and starts a new worker with the answer |
-| `failed` | The tool ended with a problem, and says [which kind](tools.md#how-a-tool-can-end) | Tries again if that could help. Otherwise, the step has failed |
-| `stopped` | The worker ended without a result, because the computer restarted or something shut it down | Does it over |
+| `working` | The worker is running | Nothing. It's left alone |
+| `waiting` | It looks for something that isn't there yet, and `looks_again` says when | The same |
+| `done` | The result is complete | It's checked against the contract and saved, and the next steps that are code start |
+| `not-yet` | There's nothing there yet, and the step has no `retry_every` | The step waits, and it's tried again when the agent comes back |
+| `asks` | A person has to choose | The question is in `do_now`. After the answer, a new worker starts with it |
+| `failed` | The tool ended with a problem, and says [which kind](tools.md#how-a-tool-can-end) | It's tried again if that could help. Otherwise, the step has failed |
+| `stopped` | The worker ended without a result, because the computer restarted or something shut it down | It's done over |
 
 **The status is the only thing that counts.** A video file in the folder doesn't mean that the video is finished. It's finished when the status says `done` and the result passes the check. The worker writes `done` last, after everything else is in place.
 
-`churchkit flow status` shows every worker, and the log of any of them. Tools and checks ask ChurchKit the same way and get the same answer. Nothing works it out from something else.
+`churchkit flow status` with a worker's code shows that worker, and its log. Tools and checks ask ChurchKit the same way and get the same answer. Nothing works it out from something else.
 
 ## When a worker doesn't finish
 
@@ -167,15 +219,15 @@ Keys and passwords are taken out of the log before it's written.
 
 A worker that's shut down suddenly can't write that down. So each worker holds a **lock** on its folder for as long as it runs, and so does any program it starts, like the one that makes the video. The computer lets go of the lock when the last of them ends, no matter how it ended.
 
-If the status says `working` and nobody holds the lock, the worker is gone. ChurchKit writes `stopped`. It doesn't have to guess from the time or look through the computer's list of programs.
+If the status says `working` and nobody holds the lock, the worker is gone. The next command writes `stopped`. It doesn't have to guess from the time or look through the computer's list of programs.
 
-A worker can also be running and stuck. Each tool says how long it can go without any progress, in `quiet_for`. Looking again whether a website is done with a video counts as progress. After that time, ChurchKit ends the worker and counts it as `stopped`.
+A worker can also be running and stuck. Each tool says how long it can go without any progress, in `quiet_for`. Looking again whether a website is done with a video counts as progress. After that time, the next command ends the worker and counts it as `stopped`.
 
 A lock only shows something on the computer that it's on. So the run says which computer has a step. Another one leaves it alone. If another computer takes over the sending, because the old one is gone, everything that the old one had counts as `stopped`.
 
 ### Tries
 
-A step gets **three tries**. A worker that stopped, and a problem that the tool says could go away, are tried again: right away the first time, and at the next regular check the second time. After that, the step has failed, and the admin hears why.
+A step gets **three tries**. A worker that stopped, and a problem that the tool says could go away, are tried again: right away the first time, and an hour later the second time. A worker that's still there does that by itself. If it's gone, the next command starts a new one. After the third try, the step has failed, and the admin hears why.
 
 A step that failed is tried again when someone says so with `churchkit flow again`, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If it failed because a provider was broken, it's tried again as soon as the provider works. Waiting for that isn't a try.
 
@@ -193,18 +245,19 @@ Making a video twice only wastes time. Posting it twice is a real problem. So fo
 **On a computer with four processors or more, two steps run at the same time. Otherwise, it's one.** A church can change that with `at_once` in its settings. In a container, it's the container's own limit that counts, and not what the computer has.
 
 - A step that needs most of the computer, like transcribing, says so with `heavy`. Only one of those runs at a time, with lighter ones next to it.
-- **The agent gets one task at a time.** So does each helper. And only one task at a time uses the browser.
+- **The agent can open more than one task** if it has chats of its own to give them to. Only one task at a time uses the browser. A helper gets one at a time.
 - Two steps that work on the same sermon can run at the same time. When one is saved, only the fields that it made are written, so the other one's aren't lost.
+- **The same field is never made twice at the same time,** even if two flows on one sermon both have a step for it. The second one waits, and takes what comes out.
 
 **When several things are ready, the newest sermon comes first.** So bringing in 200 old ones doesn't hold up this Sunday's. In a sermon, it's the order of the list. Things in the outbox go oldest first.
 
-## Two commands at the same time
+## Two at the same time
 
-The agent can type a command in a chat while one from its schedule is still running. That's fine:
+The agent can type a command in a chat while another chat of it is driving a flow, and a worker can finish at that same moment. That's fine:
 
-- **One lock for the church.** A command holds it while it reads, decides and saves. That takes seconds. It lets go of it while it waits for a worker. A second command waits for its turn, and after ten seconds it says why.
+- **One lock for the church.** Whoever reads, decides and saves holds it, a command or a worker. That takes seconds. A second one waits for its turn, and after ten seconds it says why.
 - **A step that has a worker, a task or an entry in the outbox never gets a second one.** That's written down before anything begins.
-- **Whoever comes second gets what's left.** If the only task is taken, it says so.
+- **Whoever comes second gets what's left.** What another chat has begun says so, with `begun`.
 
 A lock only works on one computer. [Only one computer sends](outbox.md#only-one-computer-sends) says what happens with two.
 
@@ -220,15 +273,15 @@ When a result is saved, several files change. They're written in this order:
 2. **the line in the log,**
 3. **the run,** where the step is now done or waiting,
 4. **what follows,** like a question to an elder,
-5. **the worker's or the task's `status.json`,** which now says that the result was taken in.
+5. **the worker's or the task's `status.json`,** which now says that the result was saved.
 
-If the computer stops in between, the next command finds a result that hasn't been taken in all the way, and does the rest. For each one, it looks first whether it's there already. So nothing is saved twice, and nothing is left out.
+If the computer stops in between, the next command finds a result that hasn't been saved all the way, and does the rest. For each one, it looks first whether it's there already. So nothing is saved twice, and nothing is left out.
 
 A person's answer has no worker and no task that could show that it's half saved. So for an answer, the line in the log is written first.
 
-**If it stopped while it was asking someone,** and nobody can tell whether the message went out, they're asked again. Two emails do no harm, and a sermon that waits for an answer to no question does.
+**If it stopped while the agent was sending a message,** nobody has said that it's sent. So the message is handed over again, with `look_first`: the agent looks in that connection whether it went out already, and only sends it if it didn't.
 
-Everything else can be worked out again. An agent that wakes up knowing nothing runs `churchkit flow continue` and gets the task it had.
+Everything else can be worked out again. An agent that wakes up knowing nothing runs `churchkit flow status` and sees everything that's open, and what it had begun.
 
 > **Open:** [Is there a file for each run?](open-questions.md#run-file)
 
@@ -252,7 +305,7 @@ Big files are only there for the work. **Seven days after everything from a serm
 
 ## Helpers
 
-A helper is run by a worker too, with the same folder, the same states and the same log.
+A helper is run by a worker too, with the same folder, the same states and the same log. So its task can start in the background like code, with nobody there.
 
 ```mermaid
 flowchart TD
@@ -260,7 +313,7 @@ flowchart TD
   does["The helper does it<br>and fills in the answer"]
   check{"Is the answer in<br>the right form?"}
   done(["done"])
-  failed(["failed: the task goes<br>to the agent"])
+  failed(["failed: now it's a task<br>for the agent"])
 
   worker --> does
   does --> check
@@ -273,7 +326,7 @@ flowchart TD
 
 ## What is always true
 
-1. **A worker does one thing and ends.**
-2. **Only the command saves to the church's records** and decides what's next.
+1. **A command does one thing and answers with the newest state.**
+2. **A worker does one thing and ends.** What it can start is code, and never something for the agent or a person.
 3. **Every worker can be looked at the same way,** while it runs and afterward.
-4. **Losing a worker loses time, and nothing else.**
+4. **Losing a worker loses time, and nothing else.** It's the same if the agent is gone: what it had begun is in `do_now` for the next one.

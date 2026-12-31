@@ -137,13 +137,13 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`keep-what-was-sung`](tool-list.md#keep-what-was-sung) | Code |  |
 | [`make-openlp`](tool-list.md#make-openlp) | Code |  |
 | [`make-website`](tool-list.md#make-website) | Code |  |
-| [`send-message`](tool-list.md#send-message) | Code |  |
+| [`notify`](tool-list.md#notify) | Code |  |
 | [`list-people`](tool-list.md#list-people) | Code | `people`: `csv`. A table with a column for the name. Columns for a title and an email address are read too, and no others. |
 | [`ask-agent`](tool-list.md#ask-agent) | The agent, with only words |  |
 | [`ask`](tool-list.md#ask) | Code and the agent |  |
-| ↳ `send` | Code | Makes a question of it. ChurchKit sends it to each person, in the way that they're reached. |
+| ↳ `send` | Code | Makes a question of it. It goes to each person in the way that they're reached. |
 | ↳ `answer` | A person | Answers it. |
-| ↳ `understand` | The agent, with only words. No helper can do it | Says whether it's an answer, or a question back. It hands on `means`: what it is. |
+| ↳ `understand` | The agent, with only words. No helper can do it | Hands the answer in: the person's own words, what they mean, and each thing that was asked for. |
 
 **Programs:** `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg` `typst`: ChurchKit gets it by itself. `onnxruntime`: ChurchKit gets it by itself.
 
@@ -158,7 +158,7 @@ Only for `ingest-recording` with this provider:
 **What else to know:**
 
 - ffmpeg 9.1 can search forever while it writes AAC sound. Give it `-aac_coder fast`.
-- `churchkit.send-message` picks the way for each person: the first one in their `reach`. The other providers' `send-message` always goes their own way.
+- `churchkit.notify` picks the way for each person: the first one in their `reach`. That provider's `send-message` carries it.
 
 ## whisper
 
@@ -543,7 +543,7 @@ Only for `ingest-recording` with this provider:
 **What else to know:**
 
 - Facebook gives a video its id before the last request, the one that puts it out. ChurchKit saves that id first, so that a post that broke off can be asked about.
-- Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. Each regular check tries them again.
+- Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. They're tried again each morning.
 - If the last request never arrived, only that one is made again, for the same upload. For that, the program keeps the number of the upload with the entry.
 - A post can take an hour to show up in the page's list. Until then, "it isn't there" doesn't count.
 - To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. If the list doesn't reach back to the sermon's date, the answer is that it couldn't look far enough. A clip is found by its words alone, since Facebook gives back no title for a reel.
@@ -646,7 +646,7 @@ Only for `ingest-recording` with this provider:
 | [`post-short`](tool-list.md#post-short) | Code and the agent |  |
 | ↳ `send` | Code | Makes a question of it, with the video, the cover and the words. ChurchKit sends it to the person. |
 | ↳ `post` | A person | Posts it, and answers with the link or that it's up. |
-| ↳ `understand` | The agent, with only words. No helper can do it | Reads the answer: is it up, and is there a link? It hands on `up`: whether it's up. |
+| ↳ `understand` | The agent, with only words. No helper can do it | Hands the answer in: is it up, and is there a link? |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |

@@ -60,13 +60,14 @@ flowchart TD
 | A worker stops | Does the step over | Nobody, unless it happens three times |
 | What a tool was given can't be used, like a silent recording | The step has failed | The admin |
 | The disk is full, or a program is missing | Only what needs it waits | The admin, with what to do |
-| The agent stops partway | Waits until the task's time is up, looks whether it was done, and hands it over again if it wasn't | Nobody, unless it keeps failing |
+| The agent stops partway | The step is in `do_now` again, and whoever wakes up next goes on with it. If it was sending something, ChurchKit waits until the task's time is up, and looks first whether it's there | Nobody, unless it keeps failing |
 | The agent can't do a task | The step has failed, with what the agent saw. If it was only signed out, it's the provider that isn't working | The admin |
 | Nobody answers a question | Asks the next person | The admin, when nobody's left, and then once a week |
 | The computer restarts | The next command goes on from the last finished step | Nobody |
 | The computer is gone | A new one starts from the church's repository | The admin sets it up |
 | Saving to the repository doesn't work | Everything goes on, and it's tried again | The admin, after a day |
-| Something on the schedule didn't run | Says so with the next command, and the agent runs it | The admin, if it's more than 20 hours late |
+| Something on the schedule didn't start | Says so in `do_now`. A flow that was missed isn't made up by itself. The agent asks whether it should still run | The admin, if it's more than 20 hours late |
+| Nothing has run for more than 7 days | Sends nothing and asks nobody, until the owner has said [what still matters](agent.md#after-a-long-time) | The owner |
 | A flow or a setting was changed and has a mistake | Goes on with the version that was agreed to, and says which line of the new one is wrong. It only stops if the agreed one doesn't work anymore | Whoever changed it, and the admin |
 | A record's file can't be read | Leaves out what needs it. The website shows its last version that could be read | The admin |
 | Something the church built has a bug | Stops that step | The agent, who can fix it, and the admin |
@@ -92,7 +93,7 @@ flowchart TD
   own["<b>The church's own tool</b><br>Correct it, try it,<br>and ask for a yes"]
   kit["<b>ChurchKit is wrong</b><br>Report it. Don't change it"]
   check{"Does the check<br>pass?"}
-  on(["ChurchKit goes on by itself"])
+  on(["What was waiting goes on"])
   admin["Tell the admin what was tried"]
 
   problem --> read
@@ -125,7 +126,7 @@ flowchart TD
 - go around an approval, or take the `approval` line off a step, because something is late,
 - post something in another way without telling ChurchKit.
 
-**It's fixed when the check passes,** not when the agent says so. Then ChurchKit goes on with whatever was waiting.
+**It's fixed when the check passes,** not when the agent says so. Then whatever was waiting can go on.
 
 ChurchKit can tell when its own files were changed. It says which ones, and an update puts them back.
 
@@ -143,21 +144,25 @@ This is how it works today.
 
 If ChurchKit's own code breaks, the agent shouldn't look for the mistake in the church's files. So it gets this instead of a page of code:
 
-```text
-ChurchKit itself broke here (KeyError in kit/runner.py, take_in).
-It isn't you, and it isn't the church's data. What happened is kept as 0-12-0-keyerror-3f9a.
-The step "picture" has failed. Everything that doesn't need it goes on.
-
-NOW  Run churchkit report bug 0-12-0-keyerror-3f9a
+```json as=flow-answer
+{
+  "refused": "ChurchKit itself broke here (KeyError in kit/runner.py, take_in). It isn't you, and it isn't the church's data. What happened is kept as 0-12-0-keyerror-3f9a. The step picture has failed. Everything that doesn't need it goes on.",
+  "do_now": [
+    {
+      "instructions": "Tell the people who make ChurchKit about the bug. The church has said yes to that.",
+      "command": ["churchkit", "report", "bug", "0-12-0-keyerror-3f9a"]
+    }
+  ]
+}
 ```
 
-At a church that said no to reports, the last line is `NOW  Go on with what you were asked to do`.
+At a church that said no to reports, `do_now` doesn't have that.
 
 [What's kept](work-files.md#a-bug-that-happened) is the version, the command without anything that was typed after it, the kind of error, and the last places in ChurchKit's own code. Nothing that belongs to the church is in it. The same bug twice is one file with a higher number.
 
 A program that failed, a website that didn't answer, or a full disk isn't a bug in ChurchKit. An error in `custom/` is the church's own.
 
-**If the makers of ChurchKit ever change something in a church's folder,** the log says so, with `makers` as who did it. The next command shows it to the agent.
+**If the makers of ChurchKit ever change something in a church's folder,** the log says so, with `makers` as who did it. It's in `do_now` until the agent has seen it.
 
 ## Reporting a problem
 

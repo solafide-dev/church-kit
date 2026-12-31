@@ -82,7 +82,7 @@ flowchart TD
 8. **[The look](look.md)**, before anyone sees something that ChurchKit made. Until then, everything has the example's look.
 9. **The first flow,** from [the closest example](lists.md#example-flows). The agent asks who should approve what people will see.
 10. **One sermon from start to end.** It has to be the real thing: a whole sermon that isn't posted yet, and every way that a person is reached. Its posts are [the tests](tools.md#the-test) of the providers. What wasn't tried is said.
-11. **The schedule.** Each thing on it starts once by itself, a few minutes from now, with nobody in the chat.
+11. **[The schedule](agent.md#the-schedule).** Each task on it starts once by itself, a few minutes from now, with nobody in the chat.
 12. **A short page for the church:** the addresses, what happens each week, what they do, how to ask for something, and what ends when, like a key that lasts a year. The agent writes it from the flows and the people, keeps it in `agent/for-the-church.md`, and writes it again when one of those changes.
 
 At the end, the church is asked about [reports](trouble.md#reporting-a-problem), and whether someone else should be able to decide when the owner is away.
@@ -133,7 +133,7 @@ Some agents stop before they run new code from somewhere else. Then ChurchKit sh
 
 ### What the agent has to do
 
-Each version comes with an entry in the changelog. It has three parts: what the church has to do, what the agent has to do, and what changed. Until the agent has done its part, every command says so first. If a church skipped versions, it gets all of the entries, the oldest first.
+Each version comes with an entry in the changelog. It has three parts: what the church has to do, what the agent has to do, and what changed. Until the agent has done its part, it's the first thing in `do_now`, whatever command it runs. If a church skipped versions, it gets all of the entries, the oldest first.
 
 - **It looks through the church's flows** for something that would be better now, and offers it.
 - **If the new version has a tool that does what the church's own does,** the church's goes on. The agent says which one it would take, and why.

@@ -17,9 +17,6 @@
   "A step with `ask` has `ask_after`, and `ask_after` isn't longer than `give_up_after`.",
   "Everyone in `approval` and `ask` exists: a title from the church's list, a role, or a person."
  ],
- "x-open": [
-  "file-format"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -62,7 +59,7 @@
    "oneOf": [
     {
      "const": "replace",
-     "description": "If a scheduled task starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way"
+     "description": "The oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way. If the new one is for an earlier day, it waits instead"
     },
     {
      "const": "wait",
@@ -72,7 +69,10 @@
   },
   "give_up_after": {
    "$ref": "common.schema.json#/$defs/duration",
-   "description": "How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced."
+   "description": "How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced.",
+   "x-open": [
+    "waiting-fields"
+   ]
   },
   "ahead": {
    "type": "boolean",
@@ -124,11 +124,17 @@
      },
      "retry_every": {
       "$ref": "common.schema.json#/$defs/duration",
-      "description": "If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. Without it, it looks again at each regular check. If the agent does the looking, it's never more often than that."
+      "description": "If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow.",
+      "x-open": [
+       "waiting-fields"
+      ]
      },
      "ask_after": {
       "$ref": "common.schema.json#/$defs/duration",
-      "description": "If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked."
+      "description": "If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked.",
+      "x-open": [
+       "waiting-fields"
+      ]
      },
      "ask": {
       "$ref": "asking.schema.json",

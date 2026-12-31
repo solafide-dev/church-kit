@@ -4,7 +4,7 @@ groups:
     files:
       - {path: flows/<name>.yaml, what: A flow, schema: flow}
       - {path: flows/put-away/<name>.yaml, what: A flow that nobody needs anymore, schema: flow}
-      - {path: config/schedule.yaml, what: "What the agent should have on its own schedule", schema: schedule}
+      - {path: config/schedule.yaml, what: "What the agent should have on its own schedule, and what it's told each time", schema: schedule}
       - {path: config/church.yaml, what: The church's settings, schema: church-settings}
       - {path: config/people.yaml, what: "Its titles, and where its own list of people is", schema: people-settings}
       - {path: config/who-may.yaml, what: Who may do what, schema: who-may}
@@ -43,7 +43,7 @@ groups:
       - {path: data/questions/<code>.json, what: "A question, until what it's about has gone out", schema: question}
       - {path: data/outbox/<code>.json, what: "Something on its way out", schema: outbox-entry}
       - {path: data/log/<year>-<month>/<computer>.jsonl, what: "The log, one line for each thing that happened", schema: log-line}
-      - {path: data/versions/<kind>/<id>/<field>/, what: "Older versions of words and pictures, and what people are choosing from right now"}
+      - {path: data/versions/<kind>/<id>/<field>/, what: "Older versions of words and pictures, like `picture/1.jpg`, and what each one was drawn from, like `picture/2/card.typ`. Also what people are choosing from right now"}
       - {path: data/providers/<computer>/<id>.json, what: "How a provider is doing on one computer", schema: provider-state}
       - {path: data/agreed/<kind>/<id>.json, what: "A flow, a setting, a person, a design or something in `custom/`, as someone said yes to it", schema: agreed}
       - {path: data/agreed/custom/, what: "The files in `custom/` as they were when someone said yes to them. These are the ones that run"}

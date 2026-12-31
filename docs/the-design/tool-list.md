@@ -4,7 +4,7 @@
 
 > **Proposed.** What a contract is, is decided. Which tools there are, and what's in each contract, isn't. Open: [Which tools are there, and what are they called?](open-questions.md#tool-names)
 
-Every tool that comes with ChurchKit, 60 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
+Every tool that comes with ChurchKit, 61 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
 
 **Getting a recording**
 
@@ -86,7 +86,8 @@ Every tool that comes with ChurchKit, 60 of them, each with its contract. A prov
 | [`put-file`](#put-file) | Put a file somewhere | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`folder`](provider-list.md#folder) |
 | [`list-files`](#list-files) | List the files in a folder | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder) |
 | [`get-file`](#get-file) | Get a file | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder) |
-| [`send-message`](#send-message) | Send a message | [`chat`](provider-list.md#chat), [`churchkit`](provider-list.md#churchkit), [`gmail`](provider-list.md#gmail), [`mail-server`](provider-list.md#mail-server), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
+| [`notify`](#notify) | Tell people something | [`churchkit`](provider-list.md#churchkit) |
+| [`send-message`](#send-message) | Carry a message | [`chat`](provider-list.md#chat), [`gmail`](provider-list.md#gmail), [`mail-server`](provider-list.md#mail-server), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
 | [`ask`](#ask) | Ask people something | [`churchkit`](provider-list.md#churchkit) |
 | [`ask-agent`](#ask-agent) | Ask the agent for something | [`churchkit`](provider-list.md#churchkit) |
 | [`read-replies`](#read-replies) | Read the replies | [`chat`](provider-list.md#chat), [`gmail`](provider-list.md#gmail), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
@@ -906,7 +907,7 @@ Looks whether a post is up, and saves its link. It never posts anything. A post 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `of` | Whose post to look for: the tool that would have posted it, like `main-channel.post-video`. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | It has to be given |
-| `wait` | For a step, if people post by hand: whether to look again at each regular check until it's there. | `true` or `false` | `false` |
+| `wait` | For a step, if people post by hand: whether to look again and again until it's there. | `true` or `false` | `false` |
 
 | It hands back | What that is |
 | --- | --- |
@@ -1109,9 +1110,9 @@ Copies one file to this computer.
 | --- | --- |
 | `file` | The path of the copy on this computer. |
 
-### send-message
+### notify
 
-Sends someone a message, with files if there are any.
+Tells people something: that a sermon is online, or that they serve on Sunday. Nobody has to answer. Each person gets a message of their own, in the way that they're reached. The step is done when every message is sent.
 
 | | |
 | --- | --- |
@@ -1120,19 +1121,37 @@ Sends someone a message, with files if there are any.
 | **If it's late** | `drop`: Drop it once its time is over |
 | **If it's there already** | `once`: Never send it twice |
 | **What people are asked** | "Can this message go out?" |
-| **Offered by** | [`chat`](provider-list.md#chat), [`churchkit`](provider-list.md#churchkit), [`gmail`](provider-list.md#gmail), [`mail-server`](provider-list.md#mail-server), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
-| **Before 0.12** | `remind`, `send` |
+| **Offered by** | [`churchkit`](provider-list.md#churchkit) |
+| **Before 0.12** | `remind` |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `to` | Who gets it. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | It has to be given |
-| `words` | What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. | Text, up to 20,000 characters | It has to be given |
+| `to` | Who hears it. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | It has to be given |
+| `words` | What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The message waits for each field that it names. | Text, up to 20,000 characters | It has to be given |
 | `subject` | The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words. | Text, up to 200 characters | Nothing |
 | `files` | Files that go with it. The message waits for each field that's named. | A list. Each one: a field like `service.bulletin`, or a path in the church's folder | Nothing |
 
+### send-message
+
+Carries one message to one person: a question, or something that they should hear. No flow uses it. ChurchKit does, for `notify`, for `ask`, and for every `approval`. If it takes the agent's own connection, the agent gets [a message to send](approvals.md#how-a-message-goes-out), and not an agent task.
+
+| | |
+| --- | --- |
+| **If it's late** | `drop`: Drop it once its time is over |
+| **If it's there already** | `once`: Never send it twice |
+| **Offered by** | [`chat`](provider-list.md#chat), [`gmail`](provider-list.md#gmail), [`mail-server`](provider-list.md#mail-server), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
+| **Before 0.12** | `send` |
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `to` | Who gets it. | `person.` and their id, like `person.john-carter` | It has to be given |
+| `words` | What it says, word for word. | Text, up to 20,000 characters | It has to be given |
+| `subject` | The subject, for a mailbox. | Text, up to 200 characters | Nothing |
+| `files` | The paths of files that go with it. | A list. Each one: text | Nothing |
+
 | It hands back | What that is |
 | --- | --- |
-| `message` | The id of the message, so that a reply to it can be found. |
+| `message` | The id of the message there, if there is one, so that a reply to it can be found. |
 
 ### ask
 

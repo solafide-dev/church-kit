@@ -65,6 +65,10 @@
    "$ref": "common.schema.json#/$defs/when",
    "description": "When it last did something, or when its check last passed."
   },
+  "read_up_to": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "For a mailbox or a chat: up to when everything in it has been read. The next look goes on from there."
+  },
   "last_check": {
    "$ref": "common.schema.json#/$defs/when",
    "description": "When it was last checked."

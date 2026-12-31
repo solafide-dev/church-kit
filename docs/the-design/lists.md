@@ -10,20 +10,21 @@ The commands, the files, the schedule, the skills, the example flows and the mes
 
 > **Open:** [What are the commands called?](open-questions.md#commands)
 
-Each one is typed after `churchkit`. `--help` after any of them says more. [Every command](running.md#what-a-command-prints) also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on, and `--json`.
+Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on.
 
 ### Flows
 
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
-| `flow start FLOW [RECORD] [--FIELD VALUE]` | Starts a flow. With `--scheduled`, it's for a routine on the agent's schedule. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. The record can be given by its date, its title or the first characters of its id. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one. | `start`, `run`, `join` |
-| `flow continue [FLOW or RECORD]` | Goes on with whatever can go on. With one record, it also looks again right away for what wasn't there yet, like its recording. | `next`, `go`, `do` |
-| `flow answer CODE` | Hands in an agent task, and goes on with whatever it came from: a flow or the outbox | `do` |
-| `flow status [FLOW, RECORD or CODE]` | Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed. | `next`, `map` |
-| `flow show FLOW [--changed]` | Shows a flow as a table and a picture. With `--changed`, what a change would do. | `map`, `flows` |
+| `flow start FLOW [RECORD] [--FIELD VALUE] [--by PERSON]` | Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it says where it stands, and if that was over, it goes on from there. The record can be given by its date, its title or the first characters of its id. If too many runs of that flow are going on, it waits until there's room, or [the oldest one ends](flows.md#how-many-copies-and-for-how-long). With `--replace`, the oldest one always ends. `--by` says who asked for it. | `start`, `run`, `join` |
+| `flow status [FLOW RECORD or CODE]` | Says where a flow stands, and what can be done now. Without a name, it's everything that's open. With the code of a worker or an agent task, it's that one, and with `--log` what the worker printed. | `next`, `go`, `map` |
+| `flow do FLOW RECORD STEP` | Opens what the agent has to do for a step, and hands it over: an agent task, or messages to send | `do` |
+| `flow answer CODE` | Hands in an agent task. If something doesn't fit, it says what, and the task stays open. | `do` |
+| `flow wait [FLOW RECORD or CODE]` | Answers as soon as there's something for the agent, or when it's over. It never takes longer than `waits` in `config/agent.yaml`. If a step looks for something again and again, it looks right away. | New |
+| `flow show FLOW [RECORD] [--changed]` | Shows a flow as a table and a picture. With a record, it draws where that one stands. With `--changed`, it shows what a change would do. | `map`, `flows` |
 | `flow list` | Lists the church's flows: when each one starts, when it last ran, and what's on it | `flows` |
-| `flow again RECORD STEP [--flow FLOW] [--note WORDS]` | Does a step over. The note says what should be different. | `do` |
-| `flow stop RECORD [FLOW]` | Takes a record off a flow, and takes what it still has in the outbox out of it | `leave` |
+| `flow again FLOW RECORD STEP [--by PERSON] [--note WORDS]` | Does a step over. The note says what should be different, in that person's own words. Without `--by`, it's the owner. | `do` |
+| `flow stop FLOW RECORD` | Takes a record off a flow, and takes what it still has in the outbox out of it | `leave` |
 | `flow rename FLOW NAME` | Gives a flow another name. Everything that's on it moves along. | New |
 | `flow put-away FLOW` | Moves a flow that nobody needs to `flows/put-away/`. `flow bring-back` takes it out again. | `flows` |
 
@@ -58,7 +59,8 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | `provider check [ID]` | Checks one, or all that are due | `provider` |
 | `provider off ID` | Turns one off. `provider on` turns it on again. | `place` |
 | `outbox show [CODE]` | Shows what's waiting to be sent, and why | New |
-| `outbox send [CODE] [--test]` | Checks what's broken, and sends what can be sent. What takes an AI goes to a helper that can do it, or it's handed over as an agent task, one after the other. With a code, one thing that failed and is fixed now. With `--test`, the first one of a new provider. | New |
+| `outbox send [CODE] [--test]` | Sends what can be sent now. What code or a helper can send goes out in the background. For the rest, it hands over the messages, or opens one agent task. With a code, it's that one, also if it failed and is fixed now. With `--test`, it's the first one of a new provider. | New |
+| `outbox sent CODE [--failed WHY]` | Says that the agent has sent a message, or that it couldn't | New |
 | `outbox drop CODE` | Takes something out before it goes | New |
 
 ### People
@@ -72,8 +74,9 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | `people find WORDS` | Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it | `people` |
 | `may ACTION --by PERSON [--from ADDRESS]` | Says whether someone may do or ask for something. For a request that came in a message, `--from` is the address it came from. | `may`, `requests` |
 | `question list [--for PERSON]` | Lists what's open, and who's asked | `asked` |
-| `question answer CODE --by PERSON --means yes --words WORDS` | Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--override` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
-| `question check` | Reads replies, reminds people, asks the next person, and goes on with whatever got its answer | New |
+| `question ask CODE` | Hands over the messages that ask people. The agent sends them. If a program can send one, it's sent by itself. | New |
+| `question sent CODE --to PERSON [--message ID] [--failed WHY]` | Says that the agent has asked someone. `--message` is the id that the message has there, if there is one. With `--failed`, it couldn't be sent, and ChurchKit takes the next way to reach them. | New |
+| `question answer CODE --by PERSON --means MEANS --words WORDS` | Hands in an answer. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If the question asked for something, like a title, each thing has a place of its own: `--title "The Good Shepherd"`. If the answer is only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--override` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
 | `ask WHO WORDS` | Asks someone what they think. It's never a yes to anything. | `ask` |
 | `tell WHO WORDS` | Sends someone a message, in the way they're reached | `tell` |
 | `change list` | Lists changes to flows, settings, people and `custom/` that wait for a yes. `change show` has the details. | `agree` |
@@ -82,8 +85,9 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
-| `schedule show` | Lists everything that should be on the agent's schedule: when, and what it runs. It says first what's new or has changed, and what didn't run. | New |
+| `schedule show` | Lists everything that should be on the agent's schedule: when, and with which words. It says first what's new or has changed, and what didn't start. | New |
 | `schedule set-up [NAME]` | Says that the agent has it on its schedule now, one task or all of them | New |
+| `schedule started NAME` | Says that a task on the schedule has started. That's how ChurchKit notices one that didn't. | New |
 | `check` | Reads everything, says what's wrong, and changes nothing | `check`, `checks` |
 | `save [WORDS]` | Saves to the church's repository now | `save` |
 | `get` | Brings in what was saved from another computer, and says what's new since this agent last worked here | `pull` |
@@ -97,7 +101,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | Before 0.12 | Why it's gone |
 | --- | --- |
 | `build` | What `make-website` was called before 0.8 |
-| `remind` | A reminder is a step with `churchkit.send-message`, in a flow for services. |
+| `remind` | A reminder is a step with `churchkit.notify`, in a flow for services. |
 | `plan` | Nobody has to work out the order of the steps anymore. The agent writes the list. |
 | `edges` | Showing the words at each end is part of the question about a cut. |
 | `reference` | It writes pages for the people who make ChurchKit. It isn't for churches. |
@@ -112,7 +116,7 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | --- | --- | --- |
 | `flows/<name>.yaml` | A flow | [Flow](church-files.md#flow) |
 | `flows/put-away/<name>.yaml` | A flow that nobody needs anymore | [Flow](church-files.md#flow) |
-| `config/schedule.yaml` | What the agent should have on its own schedule | [The schedule](church-files.md#the-schedule) |
+| `config/schedule.yaml` | What the agent should have on its own schedule, and what it's told each time | [The schedule](church-files.md#the-schedule) |
 | `config/church.yaml` | The church's settings | [The church's settings](church-files.md#the-churchs-settings) |
 | `config/people.yaml` | Its titles, and where its own list of people is | [Titles](church-files.md#titles) |
 | `config/who-may.yaml` | Who may do what | [Who may do what](church-files.md#who-may-do-what) |
@@ -157,7 +161,7 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `data/questions/<code>.json` | A question, until what it's about has gone out | [Question](work-files.md#question) |
 | `data/outbox/<code>.json` | Something on its way out | [Outbox entry](work-files.md#outbox-entry) |
 | `data/log/<year>-<month>/<computer>.jsonl` | The log, one line for each thing that happened | [Log line](work-files.md#log-line) |
-| `data/versions/<kind>/<id>/<field>/` | Older versions of words and pictures, and what people are choosing from right now |  |
+| `data/versions/<kind>/<id>/<field>/` | Older versions of words and pictures, like `picture/1.jpg`, and what each one was drawn from, like `picture/2/card.typ`. Also what people are choosing from right now |  |
 | `data/providers/<computer>/<id>.json` | How a provider is doing on one computer | [How a provider is doing](work-files.md#how-a-provider-is-doing) |
 | `data/agreed/<kind>/<id>.json` | A flow, a setting, a person, a design or something in `custom/`, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
 | `data/agreed/custom/` | The files in `custom/` as they were when someone said yes to them. These are the ones that run |  |
@@ -187,16 +191,13 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 
 ## The schedule
 
-> **Open:** [What has to be on the schedule, and what can a church change?](open-questions.md#schedule-list)
+> **Open:** [What has to be on the schedule: one look a day, or a check for each thing?](open-questions.md#schedule-list)
 
-What has to run regularly. Each line starts the agent with a skill, and the skill says which command to run, with `--scheduled` after it. [The agent](agent.md#the-schedule) explains it.
+What has to run regularly, whatever flows a church has. [The agent](agent.md#the-schedule) explains it.
 
-| Name | Cron | The skill | What it runs | What it does |
-| --- | --- | --- | --- | --- |
-| `outbox` | `0 */3 * * *` | `outbox` | `churchkit outbox send` | Checks providers that something waits for, and sends what can be sent |
-| `work` | `30 */3 * * *` | `flows` | `churchkit flow continue` | Goes on with every flow that can go on, and hands over agent tasks that nobody finished. It also saves what couldn't be saved, looks once a day for a new version, and cleans up `work/` |
-| `questions` | `15 * * * *` | `questions` | `churchkit question check` | Reads replies, reminds people, and asks the next person. It writes to nobody during the church's quiet hours |
-| `providers` | `0 9 * * 3` | `providers` | `churchkit provider check` | Checks the ones that haven't been used, so that a problem shows up before Sunday |
+| Name | Cron | What the agent is told | What it's for |
+| --- | --- | --- | --- |
+| `every-morning` | `0 9 * * *` | Look after everything that ChurchKit has open, until there's nothing left that you can do now. Use the skill churchkit-flows. | Finds what got stuck or was forgotten: a flow that nobody went on with, a question without an answer, something in the outbox, a reply in the mailbox, a sign-in that has to be checked, a save that didn't work, a new version |
 
 ## Skills
 
@@ -206,16 +207,16 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 
 | Skill | When the agent uses it | Its commands |
 | --- | --- | --- |
-| `flows` | A flow has to start or go on, a command hands over an agent task, or someone asks how far something is | `flow start`, `flow continue`, `flow answer`, `flow status`, `flow again`, `flow stop` |
-| `writing-flows` | Someone wants something done every week, or done differently. It asks who should approve what people will see, and what a step should wait for | `flow list`, `flow show`, `flow rename`, `flow put-away`, `tool list`, `tool show`, `change list` |
+| `flows` | A flow has to run, one that the agent is responsible for is still open, or someone answers something that ChurchKit asked. [It's written out](agent.md#the-skill-for-flows) | `flow start`, `flow status`, `flow do`, `flow answer`, `flow wait`, `flow again`, `flow stop`, `question ask`, `question sent`, `question answer` |
+| `writing-flows` | Someone wants something done every week, or done differently. First, it has the agent read what each tool needs and makes, and notice if the same piece of information can come from two steps. It asks who should approve what people will see, and what a step should wait for | `flow list`, `flow show`, `flow rename`, `flow put-away`, `tool list`, `tool show`, `change list` |
 | `correcting` | Someone gives something, or says that a title, a name or a post is wrong. It shows what it is now and what it would be, and waits for a yes | `new`, `set`, `unset`, `transcript correct`, `topic rename`, `use` |
-| `scheduling` | A command says that something has to go on the schedule, or someone asks whether everything is on it. It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once | `schedule show`, `schedule set-up` |
+| `scheduling` | A command says that something has to go on the schedule, or someone asks whether everything is on it. It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once | `schedule show`, `schedule set-up`, `schedule started` |
 | `ingesting` | Someone hands over a recording, or old ones should be brought in. ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer | `use`, `tool show`, `provider list`, `question answer` |
 | `finding` | "When did we last preach on Romans?" "Who approved that?" | `find`, `show`, `log`, `note` |
 | `using-tools` | Someone wants one thing done, like one clip or this week's bulletin. What there is to know about each tool is in the tool itself | `use`, `tool list`, `tool show` |
-| `outbox` | Something hasn't gone out, or the schedule started it | `outbox show`, `outbox send`, `outbox drop` |
+| `outbox` | Something hasn't gone out, or shouldn't | `outbox show`, `outbox send`, `outbox sent`, `outbox drop` |
 | `providers` | A website, a mailbox or a key has to be connected, or has stopped working | `provider list`, `provider add`, `provider check`, `provider off` |
-| `questions` | Someone answered, someone should be asked something, or the schedule started it | `question list`, `question answer`, `question check`, `ask`, `tell` |
+| `questions` | Someone should be asked or told something, or a message has come in | `question list`, `question answer`, `ask`, `tell`, `use` |
 | `people` | Someone new, a new address, a title, or "Can Ruth ask for that?" | `people`, `people add`, `may`, `change list` |
 | `look` | How something looks | `look` |
 | `building` | The church needs something that ChurchKit doesn't have, or asks what else it can do. It looks first at what others have shared | `report`, `tool show`, `check` |
@@ -693,7 +694,7 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > I stopped working on {record}, because {why}. This wasn't finished: {each step, and what it was waiting for}.
 >
-> What's done is saved, and what was already on its way still goes out. If you still want the rest, tell me and I'll go on with it.
+> What's done is saved, and what was already on its way still goes out. If you still want the rest, or if something that was missing turns up, tell me and I'll go on with it.
 
 ### only-copy
 
@@ -819,7 +820,19 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 > **Something on my schedule didn't run**
 >
-> {what} should have started {when}, and it didn't. I've started it now. If this happens again, my schedule has to be looked at.
+> {what} should have started {when}, and it didn't. I haven't made up for it. If you still want it, tell me for which day. If this happens again, my schedule has to be looked at.
+
+### long-gap
+
+**When:** Nothing has run for more than 7 days. **To:** the owner.
+
+> **What still matters?**
+>
+> I haven't worked on anything since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
+>
+> {a list with numbers: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
+>
+> Reply with the numbers that I should still do, or in your own words. I'll drop the rest.
 
 ### key-got-out
 
@@ -922,7 +935,7 @@ Every setting that isn't here kept its name.
 | `drive.kinds` | The setting `kinds` of `ingest-recording` |
 | `email.to` | `problems` and `missing` in the church's settings, and `approval` in a flow |
 | `email.answers_from` | The same. An answer counts if it comes from someone who was asked |
-| `email.made_to` | The setting `to` of `send-message` |
+| `email.made_to` | The setting `to` of `notify` |
 | `facebook.credential` | `keys` in the configured provider |
 | `folder.path` | `made` |
 | `gemini.credential` | `keys` in the configured provider |
@@ -994,7 +1007,7 @@ Every setting that isn't here kept its name.
 | `after` | `requires: [step.level]`. Most of the time, it isn't needed anymore |
 | `with` | `settings` |
 | `what` | The setting `what` of `put-file` |
-| `to` | The provider in front of the tool, or the setting `to` of `send-message` |
+| `to` | The provider in front of the tool, or the setting `to` of `notify` |
 | `gives` | Gone. The tools are smaller now, like `find-sermon` for just the start and the end |
 | `only_when_named` | Gone. `goes_to` on a sermon or a clip says where it's posted |
 | `says` | Gone. The picture of a flow uses the names of the steps and the titles of the tools |
@@ -1043,4 +1056,5 @@ These are used in many places. They're in `spec/schemas/common.schema.json`.
 | `field` | A field, with the kind of record in front. | The kind of record, a dot and the field, like `sermon.passage` |
 | `step` | A step of the same flow. | `step.` and its name, like `step.level` |
 | `tool` | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
+| `command` | A command, word by word. What stands in capitals is filled in. | A list of words, like `["churchkit", "flow", "status"]` |
 | `by` | Who or what did it. | `person`: Somebody at the church<br>`agent`: The church's agent<br>`helper`: A helper<br>`tool`: Code, with no AI and no person<br>`hand`: Someone changed the file, and ChurchKit doesn't know who |

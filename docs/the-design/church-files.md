@@ -2,7 +2,7 @@
 
 # What a church writes
 
-The files that a church has decided something in: its flows, its settings, and what it built itself. The agent writes them, and [a change counts after a yes](people.md#how-a-change-waits-for-its-yes).
+The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. [A change counts after a yes](people.md#how-a-change-waits-for-its-yes).
 
 A field with a star has to be there. Where a field is open, it links to the question.
 
@@ -10,7 +10,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 What a church wants done with one kind of record, as a list of steps.
 
-> **Partly decided.** [This page](flows.md) says which parts are. Open: [Which files are YAML, and which are JSON?](open-questions.md#file-format)
+> **Partly decided.** [This page](flows.md) says which parts are.
 
 **Where it is:** `flows/<name>.yaml`. **Who writes it:** The church, with its agent. **Its schema:** `spec/schemas/flow.schema.json`
 
@@ -43,8 +43,8 @@ steps:
 | `about` | What it's for, in a sentence. | Text, up to 300 characters |  |
 | `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |  |
 | `max_copies` * | How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count. | A whole number, 1 or more |  |
-| `when_full` * | What happens when it starts and that many are running already. | `replace`: If a scheduled task starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
-| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
+| `when_full` * | What happens when it starts and that many are running already. | `replace`: The oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way. If the new one is for an earlier day, it waits instead<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
+| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. [Open](open-questions.md#waiting-fields) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
 | `ahead` | For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday. | `true` or `false` | `false` |
 | `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
 
@@ -60,8 +60,8 @@ One step.
 | `tool` * | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
-| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. Without it, it looks again at each regular check. If the agent does the looking, it's never more often than that. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
-| `ask_after` | If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
+| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow. [Open](open-questions.md#waiting-fields) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
+| `ask_after` | If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked. [Open](open-questions.md#waiting-fields) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
 | `ask` | Who is asked for help. Without it, it's whoever `missing` in the church's settings names. | [Fields of its own](church-files.md#who-is-asked) |
 | `approval` | Who has to say yes to what the step made before it's done. Without it, nobody is asked. | [Fields of its own](church-files.md#who-is-asked) |
 
@@ -96,7 +96,6 @@ Who is asked for a yes or an answer, and what happens if none comes.
 | `how_many` | With the rule `how-many`: how many have to say yes. | A whole number, 1 or more | `1` |
 | `in_turn` | Ask one person at a time, and wait this long before asking the next. Without it, everyone is asked at once. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
 | `if_nobody_answers` | What happens as long as the yeses that are needed aren't there. Each line starts counting when the one before it was asked. After the last one, whoever it asked has a day, and then an admin hears about it. | A list. [Each line has fields of its own](#who-is-asked-if-nobody-answers) |  |
-| `only` | Whether nobody else can say yes, not even an admin. [Open](open-questions.md#admin-yes) | `true` or `false` | `false` |
 
 <a id="who-is-asked-if-nobody-answers"></a>
 
@@ -121,37 +120,25 @@ One line.
 
 Every task that the agent should have on its own schedule. It's a reference: the agent does the scheduling, and compares what it has with this.
 
-> **Partly decided.** [This page](agent.md) says which parts are. Open: [What has to be on the schedule, and what can a church change?](open-questions.md#schedule-list)
+> **Partly decided.** [This page](agent.md#the-schedule) says which parts are. Open: [What does a task on the schedule say?](open-questions.md#schedule-task), [What has to be on the schedule: one look a day, or a check for each thing?](open-questions.md#schedule-list)
 
 **Where it is:** `config/schedule.yaml`. **Who writes it:** The church, with its agent. **Its schema:** `spec/schemas/schedule.schema.json`
 
 ```yaml
 tasks:
+  - name: every-morning
+    cron: 0 9 * * *
+    prompt: Look after everything that ChurchKit has open, until there's nothing left that you can do now. Use the
+      skill churchkit-flows.
   - name: sunday
     cron: 0 15 * * 0
-    command:
-      - flow
-      - start
-      - sunday
-      - sermon/today
-    skill: flows
-  - name: outbox
-    cron: 0 */3 * * *
-    command:
-      - outbox
-      - send
-    skill: outbox
+    prompt: Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over. Use the skill churchkit-flows.
   - name: clips-from-an-older-sermon
     cron: 0 9 * * 1
-    skill: clips-from-an-older-sermon
+    prompt: It's time for clips from an older sermon. Use the skill clips-from-an-older-sermon.
   - name: retreat-reminder
     at: '2026-05-01T09:00:00-05:00'
-    command:
-      - flow
-      - start
-      - retreat-reminder
-      - retreat/2026-05-29
-    skill: flows
+    prompt: Run ChurchKit's flow retreat-reminder for the retreat on May 29. Use the skill churchkit-flows.
 ```
 
 | Field | What it's for | What you can write |
@@ -167,17 +154,15 @@ One task.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
-| `cron` | When it runs, if it runs again and again. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
-| `at` | When it runs, if it runs once. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
-| `command` | What it runs: the words after `churchkit`, one by one. Without it, the skill says what to do. | A list. Each one: text, up to 200 characters |
-| `skill` * | The skill that the agent opens for it. | Small letters, digits and hyphens, like `main-channel` |
+| `cron` | When it starts, if it starts again and again. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
+| `at` | When it starts, if it starts once. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `prompt` * | What the agent is told when it starts. It has to make sense to an agent that knows nothing else yet. | Text, up to 2,000 characters |
 
 **What else is checked:**
 
 - Each task has `cron` or `at`, and not both.
 - Each name is there once.
-- The four tasks that every church needs are there: `outbox`, `work`, `questions` and `providers`.
-- The command is one that ChurchKit has, and what it names exists.
+- The task that every church needs is there: `every-morning`.
 
 ## The church's settings
 
@@ -364,6 +349,7 @@ can:
   - browser-download
   - start-by-itself
   - keep-going
+  - background
 connected_to:
   mail: {}
   muse-network: {}
@@ -379,10 +365,10 @@ helpers:
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `kind` * | Which agent it is. | `muse`: Muse, by Meta<br>`grokbot`: GrokBot, by xAI<br>`claude`: Claude Code<br>`codex`: Codex<br>`other`: Any other agent |  |
-| `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer<br>`browser-copy`: Copy text out of a website, which it takes to make a key<br>`start-by-itself`: Start on a schedule, with nobody in the chat<br>`keep-going`: Go on without someone pressing "approve" each time<br>`safe-storage`: Keep a key in storage of its own, and use it without showing it |  |
+| `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer<br>`browser-copy`: Copy text out of a website, which it takes to make a key<br>`start-by-itself`: Start on a schedule, with nobody in the chat<br>`keep-going`: Go on without someone pressing "approve" each time<br>`background`: Leave a program running after the command that started it has ended<br>`safe-storage`: Keep a key in storage of its own, and use it without showing it |  |
 | `connected_to` | Services it has a connection of its own to. | A table: one of `mail` (its own mailbox), `gmail`, `drive`, `github`, `youtube`, `facebook` and `muse-network`, with [fields of its own](#the-agent-connected-to) |  |
 | `keys_from` | If it has safe storage of its own: the command that puts a key on a request. [Open](open-questions.md#keys) | Text, up to 300 characters |  |
-| `waits` | How long it can wait for one command. After that, the command ends and says when to come back. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
+| `waits` | How long it can wait for one command. `churchkit flow wait` never takes longer than that. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
 | `helpers` | Who does agent tasks instead of the agent. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it. | A list. [Each line has fields of its own](#the-agent-helpers) |  |
 
 <a id="the-agent-connected-to"></a>

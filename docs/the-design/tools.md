@@ -132,7 +132,7 @@ flowchart TB
 - **It remembers where it was.** After a restart, a tool goes on from the part it was at. It doesn't ask or post again.
 - **A tool can use other tools.** `folder.publish-website` uses `make-website`. A tool that's used that way gets its settings from the church's own file for that provider.
 - **A tool never asks for approval,** and doesn't know whether anyone will. That's up to the step.
-- **A tool never contacts anyone.** If it needs something from a person, it says so and ends, and [ChurchKit asks](approvals.md#the-question). That's true for `churchkit.ask` as well: it only says what to ask, and whom.
+- **A tool never contacts anyone.** If it needs something from a person, it says so and ends, and [ChurchKit asks](approvals.md#asking-and-telling). That's true for `churchkit.ask` and `churchkit.notify` as well: they only say what a person is asked or told, and whom.
 
 Not every part is always needed. If a church uses one design for all of its pictures, there's nothing to design, and that part is skipped.
 
@@ -310,7 +310,7 @@ It only counts after its check has passed. Nobody can just say that it works.
 **A check never posts or changes anything,** apart from a small file that it puts in a folder and takes away again. It's done:
 
 - before a flow, if the flow's own work needs that provider and code can do the check,
-- before the outbox sends something with a provider that's `broken`: each time if code does the check, and once a day if the agent has to,
+- when something waits for a provider that's `broken`: once an hour at most if code does the check, and once a day if the agent has to,
 - once a week for the ones that haven't been used.
 
 **A tool can have a look of its own,** for the settings that it's used with: is the playlist there, or the folder for finished recordings? That's done when the setting is new or has changed, and once a week.
@@ -344,7 +344,7 @@ Each provider lists what it takes, in order: a sign-in, a key, a program, someth
 
 **What this agent can do decides which providers work here.** A browser that can choose a file from the disk isn't the same as one that only shows pages. ChurchKit tries each of these once at setup, and writes the result into [`config/agent.yaml`](church-files.md#the-agent). A provider also needs the computer to reach certain addresses, and some websites turn away computers in a data center. Setup tries that, too.
 
-**If an agent's connection asks someone to press a button each time,** ChurchKit says so when the church chooses. Its tasks are only handed over while someone is in the chat.
+**If an agent's connection asks someone to press a button each time,** ChurchKit says so when the church chooses. In a flow that the schedule has started, its tasks wait until someone is in the chat.
 
 > **Open:** [What does ChurchKit have to know about an agent?](open-questions.md#agent-can)
 
@@ -410,7 +410,7 @@ People ask for things that aren't in a flow: "Make me another picture for last w
 churchkit use churchkit.make-picture sermon/2026-03-08
 ```
 
-It goes the same way as in a flow. The contract is checked, the work is done by a worker or as an agent task, and the person who asked is shown the result. It's kept in `data/versions/` until they say yes, and only then is it saved with the sermon. If the step that made this field has an `approval` line, it's that yes that counts. A tool that sends goes through the outbox.
+It goes the same way as in a flow, and the command answers [in the same form](running.md#what-a-command-answers), with `tool` in the place of `flow`. The contract is checked, the work is done by a worker or as an agent task, and the person who asked is shown the result. It's kept in `data/versions/` until they say yes, and only then is it saved with the sermon. If the step that made this field has an `approval` line, it's that yes that counts. A tool that sends goes through the outbox.
 
 `churchkit flow again sermon/2026-03-08 picture` [does a step of a flow over](flows.md#doing-a-step-again), with everything that's set there.
 
@@ -488,14 +488,15 @@ def run(work):
 | `church`, `look`, `resources` | The church's settings, its folder `design/`, and the files for this provider |
 | `read(what)` | What else the contract names under `reads`, like all sermons or the topics |
 | `folder` | Where it puts its files |
-| `before` | For a tool with several parts: what the part before it handed on, by the names in its `returns` |
+| `handed_on` | For a tool with several parts: what the part before it handed on, by the names in its `returns` |
 | `send(method, address, key=…)` | Sends a request. ChurchKit puts the key on it. The code never sees one |
 | `mail(…)`, `git(…)` | The same for a mail server, and for `git` |
 | `use(tool, …)` | Uses another tool |
 | `progress(percent, doing)` | What it's doing right now |
 | `log(text)` | Something for whoever has to find a mistake |
 | `note(text, field=…)` | Something a person should know |
-| `wanted` | If it's being done over: what should be different, in the person's words, and the version from before |
+| `wanted` | [What people wanted different](approvals.md#when-someone-wants-it-different) since the last yes. Each one has the person, their words, and the version that they saw. It's empty if nobody wanted anything |
+| `before` | If there was a version before: which one, its file, and the files that it was drawn from |
 | `begun(id_there, …)` | For a tool that sends: the id that the website gave, before the last request, and whatever else it takes to go on with that one |
 | `begun_before` | If it broke off the last time: what `begun` said then, so that it can go on with that one |
 | `answer` | If it asked a person to choose: what they chose |

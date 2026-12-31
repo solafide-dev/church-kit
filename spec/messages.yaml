@@ -346,7 +346,7 @@ messages:
     words: |
       I stopped working on {record}, because {why}. This wasn't finished: {each step, and what it was waiting for}.
 
-      What's done is saved, and what was already on its way still goes out. If you still want the rest, tell me and I'll go on with it.
+      What's done is saved, and what was already on its way still goes out. If you still want the rest, or if something that was missing turns up, tell me and I'll go on with it.
   - name: only-copy
     subject: "This may be the only copy: {record}"
     to: An admin
@@ -444,7 +444,17 @@ messages:
     to: Whoever `problems` names
     when: A task in `config/schedule.yaml` is more than 20 hours late
     words: |
-      {what} should have started {when}, and it didn't. I've started it now. If this happens again, my schedule has to be looked at.
+      {what} should have started {when}, and it didn't. I haven't made up for it. If you still want it, tell me for which day. If this happens again, my schedule has to be looked at.
+  - name: long-gap
+    subject: "What still matters?"
+    to: The owner
+    when: Nothing has run for more than 7 days
+    words: |
+      I haven't worked on anything since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
+
+      {a list with numbers: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
+
+      Reply with the numbers that I should still do, or in your own words. I'll drop the rest.
   - name: key-got-out
     subject: "Please make a new key for {provider}"
     to: An admin

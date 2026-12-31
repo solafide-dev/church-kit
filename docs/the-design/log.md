@@ -70,7 +70,7 @@ Mar 8  5:20 PM  version 2  sent with main-channel.post-video
 
 **The log says how it knows.** If the agent brought back an answer, the line says that it's the agent's word, and points to the message it came from if there is one.
 
-**It also shows what the people who make ChurchKit changed** in a church's folder, if they ever do. Those lines are from `makers`, and the next command shows them to the agent.
+**It also shows what the people who make ChurchKit changed** in a church's folder, if they ever do. Those lines are from `makers`, and they're in `do_now` until the agent has seen them.
 
 ## What's never in it
 

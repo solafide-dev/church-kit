@@ -34,7 +34,7 @@
      },
      "last": {
       "$ref": "common.schema.json#/$defs/when",
-      "description": "When it last ran."
+      "description": "When it last started. The agent says so with `churchkit schedule started`."
      }
     }
    },
@@ -44,9 +44,13 @@
  "examples": [
   {
    "tasks": {
+    "every-morning": {
+     "set_up": "2026-01-14T15:30:00Z",
+     "last": "2026-03-08T14:00:06Z"
+    },
     "sunday": {
      "set_up": "2026-01-14T15:30:00Z",
-     "last": "2026-03-08T21:00:04Z"
+     "last": "2026-03-08T20:00:02Z"
     },
     "retreat-reminder": {}
    }

@@ -65,7 +65,7 @@ tools:
   keep-what-was-sung: {done_by: code}
   make-openlp: {done_by: code}
   make-website: {done_by: code}
-  send-message:
+  notify:
     done_by: code
     uses_tools: [send-message]
   list-people: {done_by: code, limits: {people: {kinds: [csv], note: "A table with a column for the name. Columns for a title and an email address are read too, and no others."}}}
@@ -74,12 +74,12 @@ tools:
     done_by: both
     uses_tools: [send-message, read-replies]
     parts:
-      - {name: send, done_by: code, about: "Makes a question of it. ChurchKit sends it to each person, in the way that they're reached."}
+      - {name: send, done_by: code, about: "Makes a question of it. It goes to each person in the way that they're reached."}
       - {name: answer, done_by: person, about: Answers it.}
-      - {name: understand, done_by: agent, takes: think, agent_only: true, returns: {means: {enum: [answer, question, unclear], description: What it is.}}, about: "Says whether it's an answer, or a question back."}
+      - {name: understand, done_by: agent, takes: think, agent_only: true, about: "Hands the answer in: the person's own words, what they mean, and each thing that was asked for."}
 check: {done_by: code, asks: "Which of the programs that its tools need are there, and which version is each? If one is missing, only the tools that need it wait."}
 costs: {money: depends, about: "Where the agent does the work, it counts toward what the church pays for its agent."}
 notes:
   - "ffmpeg 9.1 can search forever while it writes AAC sound. Give it `-aac_coder fast`."
-  - "`churchkit.send-message` picks the way for each person: the first one in their `reach`. The other providers' `send-message` always goes their own way."
+  - "`churchkit.notify` picks the way for each person: the first one in their `reach`. That provider's `send-message` carries it."
 was: ["its own tools"]

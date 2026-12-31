@@ -86,32 +86,76 @@
    "x-key": "the field"
   },
   "wanted": {
+   "type": "array",
+   "description": "What people wanted different since the last version that had its yes, the oldest first. When a new version has its yes, this is empty again, and the log keeps it.",
+   "items": {
+    "type": "object",
+    "description": "What one person wanted.",
+    "additionalProperties": false,
+    "required": [
+     "person",
+     "words",
+     "version"
+    ],
+    "properties": {
+     "person": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "Who."
+     },
+     "words": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 5000,
+      "description": "What they said, word for word. If they only picked an answer, it's the words of that answer."
+     },
+     "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "The version that they were looking at."
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "before": {
    "type": "object",
-   "description": "If it's being done over because someone wanted something different.",
+   "description": "If there was a version before: the newest one. The next one goes on from it and isn't begun anew.",
    "additionalProperties": false,
    "required": [
-    "words"
+    "version",
+    "file"
    ],
    "properties": {
-    "words": {
-     "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 5000,
-     "description": "What should be different, in their words."
-    },
     "version": {
      "$ref": "common.schema.json#/$defs/version",
-     "description": "The version that they said it about."
+     "description": "Which version it is."
     },
     "file": {
      "type": "string",
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 500,
-     "description": "That version, if it's a file: its path."
+     "description": "The path of that version."
+    },
+    "source_files": {
+     "type": "array",
+     "description": "What it was drawn from, like the design of a picture and the art in it. That's what gets changed.",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "A path."
+     },
+     "minItems": 1,
+     "uniqueItems": true
     }
    }
+  },
+  "handed_on": {
+   "type": "object",
+   "description": "For a tool with several parts: what the part before it handed on, by the names in its `returns`.",
+   "x-write": "What the part before has under `returns`"
   },
   "answer": {
    "description": "If the tool asked a person to choose: what they chose.",

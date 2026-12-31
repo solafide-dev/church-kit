@@ -6,6 +6,9 @@
  "x-status": "partly",
  "x-explained": "data.md#what-a-field-remembers",
  "x-kept": "in each record, under `sources`",
+ "x-also": [
+  "If someone said more after the yes, `wanted` begins again with what they said."
+ ],
  "x-open": [
   "versions",
   "typed-by-hand"
@@ -81,6 +84,51 @@
    },
    "x-key": "the field, like `sermon.transcript`, or a word like `look`"
   },
+  "source_files": {
+   "type": "array",
+   "description": "If it was drawn from a design: the files of that design. They're kept in `data/versions/`, so that the next version can go on from them.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 500,
+    "description": "A path."
+   },
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "wanted": {
+   "type": "array",
+   "description": "What people wanted different since the last version that had its yes, the oldest first. When a new version has its yes, this is empty again, and the log keeps it.",
+   "items": {
+    "type": "object",
+    "description": "What one person wanted.",
+    "additionalProperties": false,
+    "required": [
+     "person",
+     "words",
+     "version"
+    ],
+    "properties": {
+     "person": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "Who."
+     },
+     "words": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 5000,
+      "description": "What they said, word for word. If they only picked an answer, it's the words of that answer."
+     },
+     "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "The version that they were looking at."
+     }
+    }
+   },
+   "minItems": 1
+  },
   "approval": {
    "type": "object",
    "description": "Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it.",
@@ -148,6 +196,9 @@
     "sermon.speaker": 1,
     "sermon.date": 1
    },
+   "source_files": [
+    "data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/card.typ"
+   ],
    "approval": {
     "state": "yes",
     "by": [

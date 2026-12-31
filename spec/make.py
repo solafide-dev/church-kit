@@ -619,15 +619,15 @@ def table(head: list[str], rows) -> list[str]:
 def lists_page() -> str:
     M, K, moved = lists("messages")["messages"], lists("skills"), lists("moved")
     out = [MADE, "", "# Lists", "", "The commands, the files, the schedule, the skills, the example flows and the messages, what became of everything from before 0.12, and the small shapes that are used everywhere.", "",
-           "> **Proposed.** All of these lists are a first draft.", "", "## Commands", "", "> **Open:** " + asks(["commands"]), "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Every command](running.md#what-a-command-prints) also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on, and `--json`."]
+           "> **Proposed.** All of these lists are a first draft.", "", "## Commands", "", "> **Open:** " + asks(["commands"]), "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on."]
     for g in COMMANDS["groups"]:
         out += ["", f"### {g['title']}"] + table(["Command", "What it does", "Before 0.12"], ((f"`{c['use']}`", c["does"], code(c["was"]) if c.get("was") else "New") for c in g["commands"]))
     out += ["", "### What became of the others"] + table(["Before 0.12", "Why it's gone"], ((f"`{n}`", w) for n, w in COMMANDS["gone"].items()))
     out += ["", "## Files", "", "Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-everything-is) says which folders are saved to the church's repository."]
     for g in FILES["groups"]:
         out += ["", f"### {g['title']}"] + table(["File", "What it is", "Its fields"], ((f"`{f['path']}`", f["what"], f"[{SCHEMAS[f['schema']]['title']}]({where(f['schema'])})" if f.get("schema") else "") for f in g["files"]))
-    out += ["", "## The schedule", "", "> **Open:** " + asks(["schedule-list"]), "", "What has to run regularly. Each line starts the agent with a skill, and the skill says which command to run, with `--scheduled` after it. [The agent](agent.md#the-schedule) explains it."]
-    out += table(["Name", "Cron", "The skill", "What it runs", "What it does"], ((f"`{r['name']}`", f"`{r['cron']}`", f"`{r['skill']}`", f"`{r['runs']}`", r["does"]) for r in SCHEDULE["required"]))
+    out += ["", "## The schedule", "", "> **Open:** " + asks(["schedule-list"]), "", "What has to run regularly, whatever flows a church has. [The agent](agent.md#the-schedule) explains it."]
+    out += table(["Name", "Cron", "What the agent is told", "What it's for"], ((f"`{r['name']}`", f"`{r['cron']}`", r["prompt"], r["does"]) for r in SCHEDULE["required"]))
     out += ["", "## Skills", "", "> **Open:** " + asks(["skills"]), "", "The names have `churchkit-` in front of them where the agent sees them, so that they don't get mixed up with skills of its own."]
     out += table(["Skill", "When the agent uses it", "Its commands"], ((f"`{k['name']}`", k["when"] + (". " + k["also"] if k.get("also") else ""), code(k["commands"]) or "None") for k in K["skills"]))
     out += ["", "### Where the old skills went"] + table(["Before 0.12", "What it said is now in"], ((f"`{n}`", w) for n, w in K["gone"].items()))
@@ -847,11 +847,21 @@ def check_contracts() -> None:
                 wrong.append(f"provider {name}: '{u['name']}' is a key without a name, or a name without a key")
 
 
+def commands_in(value) -> list[list[str]]:
+    """Every command that an answer tells the agent to run."""
+    if isinstance(value, list):
+        return [c for v in value for c in commands_in(v)]
+    if not isinstance(value, dict):
+        return []
+    return [v for k, v in value.items() if k in ("command", "then", "if_it_fails", "when_answered", "wait")] + [c for v in value.values() for c in commands_in(v)]
+
+
 def check_words() -> None:
     """Every command, field and tool that a page names has to be there."""
     use = {re.sub(r"[^a-z -].*", "", re.split(r" (?=[A-Z\[(-])", c["use"])[0]).strip() for g in COMMANDS["groups"] for c in g["commands"]}
     names_ = {k["name"] for k in lists("skills")["skills"]}
-    wrong.extend(f"the schedule starts the skill '{r['skill']}', which isn't one" for r in SCHEDULE["required"] if r["skill"] not in names_)
+    prompts = [r["prompt"] for r in SCHEDULE["required"]] + [t["prompt"] for t in SCHEMAS["schedule"]["examples"][0]["tasks"]]
+    wrong.extend(f"the schedule names the skill '{n}', which isn't one" for p in prompts for n in re.findall(r"\bchurchkit-([a-z-]+)", p) if n not in names_)
     more = {m for g in COMMANDS["groups"] for c in g["commands"] for m in re.findall(r"`((?:flow|transcript|people|song|look|setup|update|report|change|provider|service|outbox|question)(?: [a-z][a-z-]*)+)[^`]*`", c["does"])}
     known = use | more | {k.split()[0] for k in use | more}
     for page, text in PAGE_TEXT.items():
@@ -873,9 +883,12 @@ def check_words() -> None:
                     wrong.append(f"{page}: `{name}`: {m}")
     for k in lists("skills")["skills"]:
         wrong.extend(f"skill {k['name']}: there's no command '{c}'" for c in k["commands"] if c not in known)
-    for r in SCHEDULE["required"]:
-        if r["runs"].removeprefix("churchkit ") not in known:
-            wrong.append(f"the schedule runs '{r['runs']}', which is no command")
+    shown = [("the schema flow-answer", e) for e in SCHEMAS["flow-answer"]["examples"]]
+    shown += [(page, json.loads(body)) for page, text in PAGE_TEXT.items() for body in re.findall(r"^```json as=flow-answer\n(.*?)^```", text, flags=re.S | re.M)]
+    for page, answer in shown:
+        for words in commands_in(answer):
+            if words[0] != "churchkit" or not any(" ".join(words[1:n]) in known for n in (3, 2)):
+                wrong.append(f"{page}: an answer says to run '{' '.join(words)[:60]}', which is no command")
 
 
 def check_links() -> int:

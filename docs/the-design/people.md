@@ -9,7 +9,7 @@ ChurchKit asks people for a yes, for something that's missing, or for a decision
 - Who approves something goes by title. A church says who it is, step by step.
 - A flow says `title.elder`, `role.preacher` or `person.john-carter`.
 - If nobody answers, a church can say what happens then. One of the choices is a person who goes and asks.
-- The owner in the agent's chat can approve everything, unless the church says otherwise.
+- An admin can always say yes. So can the owner, in the agent's chat.
 - Each way to reach someone says what it can do: send, read replies, or both. One that only sends isn't used for a question.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design). Most of it is how ChurchKit works today, and nobody has gone over it for this design.
@@ -42,7 +42,7 @@ Each person has a record, like `data/people/john-carter.json`:
 
 [Every field](records.md#person) is in the details.
 
-**Whoever ChurchKit has to contact has to be saved here.** That's a requirement: it doesn't write to anyone that it doesn't have as a person. They're kept in the church's private repository, so that nobody is lost if a computer breaks. A church that doesn't want that can write `kept: computer` in `config/people.yaml`. Then they're only on the computer that sends, in `private/`, and backing that up is the church's own job. ChurchKit says so once.
+**Whoever ChurchKit has to contact has to be saved here.** That's a requirement: it doesn't write to anyone that it doesn't have as a person. They're kept in the church's private repository, so that nobody is lost if a computer breaks. A church that doesn't want that can choose `kept: computer` in `config/people.yaml`. Then they're only on the computer that sends, in `private/`, and backing that up is the church's own job. ChurchKit says so once.
 
 **A church can have a list of its whole congregation somewhere else.** ChurchKit doesn't need it, because it only contacts people who do something in its flows. If someone from that list has to be asked, `churchkit people find "lee"` looks them up there and keeps nothing, and `churchkit people add` saves that one person. `look_up_in` in `config/people.yaml` names the list: a file, or a provider that has the tool `list-people`. `churchkit people import` brings in several at once.
 
@@ -98,7 +98,7 @@ A message that isn't a question, like a reminder, has nobody next. There, each n
 - **A way that can't bring an answer back isn't used for questions.** A mail server that only sends is fine for a reminder.
 - **Each message goes to one person.** If five people serve on Sunday, that's five messages with five names in them, and one that can't be sent doesn't hold up the others.
 
-**An address is only in the person's record,** and in what was agreed about them. It isn't in a flow, a setting, the log or the outbox. When something is sent, ChurchKit looks it up at that moment. If the agent sends it, the address is in [its task](agent-tasks.md#the-folder) for as long as that's open.
+**An address is only in the person's record,** and in what was agreed about them. It isn't in a flow, a setting, the log or the outbox. When something is sent, ChurchKit looks it up at that moment. If the agent sends it, the address is in [what the command answers](approvals.md#how-a-message-goes-out), and in no file.
 
 ### The first hello
 

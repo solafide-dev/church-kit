@@ -73,14 +73,6 @@
     }
    },
    "minItems": 1
-  },
-  "only": {
-   "type": "boolean",
-   "description": "Whether nobody else can say yes, not even an admin.",
-   "default": false,
-   "x-open": [
-    "admin-yes"
-   ]
   }
  },
  "x-status": "today",

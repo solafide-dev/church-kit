@@ -76,6 +76,10 @@
       "description": "Go on without someone pressing \"approve\" each time"
      },
      {
+      "const": "background",
+      "description": "Leave a program running after the command that started it has ended"
+     },
+     {
       "const": "safe-storage",
       "description": "Keep a key in storage of its own, and use it without showing it"
      }
@@ -123,7 +127,7 @@
   },
   "waits": {
    "$ref": "common.schema.json#/$defs/duration",
-   "description": "How long it can wait for one command. After that, the command ends and says when to come back.",
+   "description": "How long it can wait for one command. `churchkit flow wait` never takes longer than that.",
    "default": "PT10M"
   },
   "helpers": {
@@ -184,7 +188,8 @@
     "browser-upload",
     "browser-download",
     "start-by-itself",
-    "keep-going"
+    "keep-going",
+    "background"
    ],
    "connected_to": {
     "mail": {},

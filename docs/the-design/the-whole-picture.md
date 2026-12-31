@@ -1,10 +1,10 @@
 # The whole picture
 
-ChurchKit does the work that a church repeats every week. A program decides what happens next. An AI agent does the parts that take judgment or a pair of hands. People decide what goes out.
+ChurchKit is a toolkit that an AI agent uses to do the work that a church repeats every week. The agent drives. ChurchKit does everything that's code, and keeps track of the rest. People decide what goes out.
 
 This page shows how the parts fit together. Every other page explains one of them.
 
-**Decided on this page:** what each word in the table means, except for "part". Who does what. The commands `flow start`, `flow continue` and `flow answer`. And the nine things that are always true. [The last part](#how-to-read-the-design) says what that means for the other pages.
+**Decided on this page:** what each word in the table means, except for "part". Who does what, and that the agent drives. And the nine things that are always true. [The last part](#how-to-read-the-design) says what that means for the other pages.
 
 ## The parts, from the outside in
 
@@ -45,14 +45,14 @@ flowchart TB
 
 ## From the start to the finish
 
-Someone asks the agent for something, or it's time for something on the schedule. The agent starts the flow, and then the same few things happen over and over until every step is done.
+Someone asks the agent for something, or it's time for something on its schedule. The agent starts the flow and stays with it. The same few things happen over and over until every step is done.
 
 Blue is ChurchKit. Green is the agent. Orange is a person.
 
 ```mermaid
 flowchart TD
   begin["Start the flow"]
-  find["Find the steps that can run"]
+  find["Say what can be done now"]
   who{"Who can do it?"}
   code["Do it in the background"]
   agent["Do the agent task and hand in the answer"]
@@ -159,22 +159,23 @@ flowchart LR
 
 **ChurchKit is the program.** It knows what each step needs, who has to say yes to what, and what has already gone out. It never guesses, and it does the same thing the same way every week.
 
-**The agent does what a program can't.** It writes a summary, designs a picture, uses a website, or carries a message to someone. It gets one small piece of work at a time, with exact instructions. It never looks at a flow to choose for itself.
+**The agent drives.** It starts a flow, sees what can be done now, and does its part: it writes a summary, designs a picture, uses a website, or carries a message to someone. Each of those is one small piece of work with exact instructions. It decides what it does first, and it stays with the flow until it's over. A person can drive one, too.
 
 **People decide.** They give the title, approve the picture, or say what's wrong with it. The agent never says yes for them.
 
-**A helper** is an AI that ChurchKit starts for one agent task: a new session of the agent itself, or another AI, like a model's API. It's optional, and [it never talks to people](agent-tasks.md#who-does-it-the-agent-or-a-helper).
+**A helper** is an AI that ChurchKit starts in the background for one agent task: a new session of the agent itself, or another AI, like a model's API. It's optional, and [it never talks to people](agent-tasks.md#who-does-it-the-agent-or-a-helper).
 
-### How the agent moves a flow along
+### How the agent drives a flow
 
 | Command | What it does |
 | --- | --- |
-| `churchkit flow start` | Starts a flow, and goes as far as it can |
-| `churchkit flow continue` | Goes on with whatever isn't finished |
-| `churchkit flow answer 4f2a` | Hands in the agent task with that code, and goes on |
-| `churchkit flow status` | Shows how far everything is, and changes nothing |
+| `churchkit flow start` | Starts a flow |
+| `churchkit flow status` | Says where it stands, and what can be done now |
+| `churchkit flow do` | Opens what the agent has to do for a step |
+| `churchkit flow answer 4f2a` | Hands in the agent task with that code |
+| `churchkit flow wait` | Answers as soon as there's something for the agent |
 
-Each command does everything that code can do, and then ends by saying what to do now. Long work goes on [in the background](running.md) while the agent has its task. If the computer restarts, the next command picks up where it stopped.
+Each of them answers with [where the flow stands now](running.md#what-a-command-answers), and with the exact command for everything that can be done. Steps that are code run [in the background](running.md), one after another, while the agent does its part or waits. If the computer restarts, the next command picks up where it stopped.
 
 ## What's kept
 
@@ -187,7 +188,7 @@ All of it is in the church's own private repository, so another computer or anot
 
 ## What is always true
 
-1. **The program decides what comes next.** The agent never has to work out the order.
+1. **ChurchKit knows what can be done now, and the agent decides what it does first.** Nobody has to work out the order.
 2. **Nothing goes out while something in it is waiting for someone's yes,** whether a flow sends it or someone asks for it in a chat.
 3. **Every tool has a contract,** and code checks what goes in and what comes out.
 4. **A yes covers what that person saw,** and nothing else.

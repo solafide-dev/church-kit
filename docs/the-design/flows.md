@@ -16,11 +16,13 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - A step with an `approval` line isn't done until someone has said yes to what it made.
 - A step waits for what its tool needs and for what `requires` says, and for nothing else.
 - What a step needs and no step makes comes from a person.
+- If several steps may find the same thing, the first one that finds it fills it in. Whoever writes a flow looks whether the same thing can come from two steps.
 - Something that takes judgment can be a step, if its answer goes on the record. If it decides what happens next, it's a skill.
 - What's broken only stops the steps that need it.
-- A flow can finish while something is still in the outbox.
+- A flow can finish while a post is still in the outbox.
 - If something is corrected after that, it's corrected on the sermon and on the website. ChurchKit lists what still shows the old version, and a person picks what else to change.
-- The commands are `churchkit flow start`, `flow continue` and `flow answer`. `flow show` has a column that says who approves what.
+- What has to happen is a step, like telling someone that the sermon is online. A flow isn't finished before all of its steps are.
+- `churchkit flow show` has a column that says who approves what.
 - ChurchKit comes with [examples](lists.md#example-flows), and none of them is ever turned on by itself.
 - `requires` is one plain list of fields and steps, like `[sermon.subtitles, step.songs]`. It only adds to what the tool needs.
 - If two steps both always make the same field, the flow is refused, and ChurchKit says which two.
@@ -102,8 +104,6 @@ A step has a **name** that the church makes up, and a **tool** that says who doe
 - **how long to wait** before it looks again, and before it [asks someone for help](#when-something-isnt-there-yet).
 
 [Each field, and what you can write in it](church-files.md#flow), is in the details. A field that ChurchKit doesn't know is a mistake, and it says so. The order of the steps doesn't matter.
-
-> **Open:** [Which files are YAML, and which are JSON?](open-questions.md#file-format)
 
 ## When a step runs
 
@@ -188,8 +188,8 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 
 **The agent starts a flow.** ChurchKit is a program that only does something when a command is run. So there are two ways:
 
-- **A task on the agent's own schedule,** like "every Sunday at three". It wakes the agent, and the agent runs `churchkit flow start sunday sermon/today`.
-- **A person who asks for it.** The agent runs the same command.
+- **A task on the agent's own schedule,** like "every Sunday at three". It wakes the agent and says what it's responsible for now. The agent runs `churchkit flow start sunday sermon/today`, and [stays with the flow until it's over](agent.md#how-it-drives-a-flow).
+- **A person who asks for it.** The agent does the same.
 
 **A flow doesn't say when it runs.** That's in [`config/schedule.yaml`](church-files.md#the-schedule), next to everything else that the agent should have on its schedule:
 
@@ -197,16 +197,13 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 tasks:
   - name: sunday
     cron: "0 15 * * 0"
-    command: [flow, start, sunday, sermon/today]
-    skill: flows
+    prompt: Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over. Use the skill churchkit-flows.
   - name: ask-for-title
     cron: "0 18 * * 6"
-    command: [flow, start, ask-for-title, sermon/next-sunday]
-    skill: flows
+    prompt: Run ChurchKit's flow ask-for-title for tomorrow's sermon, and stay with it until it's over. Use the skill churchkit-flows.
   - name: retreat-reminder
     at: 2026-05-01T09:00:00-05:00
-    command: [flow, start, retreat-reminder, retreat/2026-05-29]
-    skill: flows
+    prompt: Run ChurchKit's flow retreat-reminder for the retreat on May 29. Use the skill churchkit-flows.
 ```
 
 That file is a reference, and nothing runs because of it. [The agent does the scheduling](agent.md#the-schedule), and compares what it has with this.
@@ -218,7 +215,7 @@ That file is a reference, and nothing runs because of it. [The agent does the sc
 - **If there's none for that day,** one begins, because a sermon needs only an id and a date. If someone gave its title on Tuesday, it's there already. It's the same for services. Of a church's own kind, none begins that way.
 - **`sermon/new`** is for a flow whose first step brings the sermon in, like one that looks for new podcast episodes. Nothing begins until that step has found something. If there's nothing new, the run is finished.
 
-**If the sermon is on that flow already,** `flow start` does the same as `flow continue`. If the flow was finished, had ended, or the sermon was taken off it, it goes on from there. What's done stays done, and a message that was sent isn't sent again.
+**If the sermon is on that flow already,** nothing is begun a second time, and the answer says where it stands. If the flow was finished, had ended, or the sermon was taken off it, it goes on from there. What's done stays done, and a message that was sent isn't sent again.
 
 What a sermon already has isn't made again. If its summary is there but has no yes, and the flow asks for one, people are shown the summary that's there.
 
@@ -270,24 +267,23 @@ steps:
     requires: [sermon.summary]
 ```
 
-Each run takes one episode, the oldest new one first. If there's another one, the command says so at the end, and the agent runs it again.
+Each run takes one episode, the oldest new one first. If there's another one, that's in `do_now`, and the agent runs it again.
 
 ### Many at once
 
 **`flow start` is for one record.** Working through 200 old sermons is a job that comes up once, when a church moves in. The agent does it with what's there: it writes a small flow, lists the sermons with `churchkit find sermon --missing summary`, and starts the flow for each one with a short script. `max_copies` and `when_full: wait` make the rest of them wait in line.
 
-> **Open:** [How does a clip get onto its flow?](open-questions.md#new-ones)
+> **Open:** [How do a sermon's clips get made, approved, and sent out on their days?](open-questions.md#new-ones)
 
 ### How many copies, and for how long
 
 **`max_copies`** says how many runs of this flow can go on at the same time, each for another record. **`when_full`** says what happens when it starts and that many are running:
 
 - **`replace`:** the oldest one ends, and the new one starts. That's for a flow like Sunday's. If a church misses a Sunday, the old run is gone the moment the next one starts.
+- **`replace`, for an earlier day:** if the new one's record is for an earlier day than all of the running ones, it waits until there's room. So nobody loses this Sunday's sermon by starting an older one. With `--replace`, it takes the other one's place.
 - **`wait`:** the new one waits until there's room. That's for a flow that goes through 200 old sermons. This Sunday's always goes first.
 
 Every flow has both lines, because neither answer is right for all of them. A run that's [finished](#when-a-flow-is-finished) doesn't count, even if something of it is still in the outbox.
-
-**Only a scheduled task replaces a run without being asked.** If a person starts Sunday's flow for an older sermon while this Sunday's is running, it waits until there's room. With `--replace`, it takes the other one's place.
 
 **`give_up_after`** says how long one run can go on. Without it, a run ends when it's finished, stopped or replaced. If someone starts it again, the time starts again too.
 
@@ -308,7 +304,7 @@ Most steps with an AI in them are tools that come with ChurchKit, like `write-su
 
 `for` says where the answer goes, so there's nothing else to define: every field has a schema. Here, `sign` is [a field of the church's own](data.md#a-churchs-own-kinds-and-fields), a text of up to 60 characters. A longer answer is refused and goes back to the agent.
 
-**If the answer decides what happens next, it isn't a step.** "Find an older sermon that fits, and make clips of it" is [a skill of the church's own](agent.md#a-churchs-own-skills). In a flow, ChurchKit decides what comes next. In a skill, the agent does.
+**If the answer decides what happens next, it isn't a step.** "Find an older sermon that fits, and make clips of it" is [a skill of the church's own](agent.md#a-churchs-own-skills). In a flow, the steps are all there from the start. In a skill, the agent decides which ones there are.
 
 ## When something isn't there yet
 
@@ -321,12 +317,14 @@ Sunday's flow starts at three, and the recording isn't in the folder yet. That i
   ask_after: PT2H
 ```
 
-- **`retry_every`** is how long it waits before it looks again. The looking is done [in the background](running.md#a-step-that-looks-again), like any other work.
-- **If only the agent can look,** like in a browser, each look costs a part of what the church pays for its AI. So it only looks when the agent's schedule wakes it, no matter what's written here. Without `retry_every`, it's the same for every tool.
+- **`retry_every`** is how long it waits before it looks again. If code does the looking, that's done [in the background](running.md#a-step-that-looks-again), with nobody there.
+- **If only the agent can look,** like in a browser, each look costs a part of what the church pays for its AI. So it's when [`come_back`](running.md#waiting) tells the agent to look again. A church writes a longer time there, like `PT1H`.
 - **`ask_after`** is when a person is asked for help. It goes on looking in the meantime. Without it, nobody is asked, and whoever `problems` names hears about it when the flow ends.
 - **`ask`** says who. Without it, it's whoever `missing` names in [the church's settings](church-files.md#the-churchs-settings).
 
 The person can [send the file, say that it's there now, or cancel this week](approvals.md#when-a-step-needs-help).
+
+> **Open:** [Do `retry_every`, `ask_after` and `give_up_after` stay fields of a flow?](open-questions.md#waiting-fields)
 
 ## When a flow ends unfinished
 
@@ -365,15 +363,13 @@ It also points out what may be a surprise, and starts anyway:
 - "An elder has up to 3 days to answer about the picture, and this flow gives up after 2."
 - "`put-away` moves the recording as soon as it's here, and waits for no post."
 
-> **Open:** [If several steps may find the same thing, which one counts?](open-questions.md#who-fills-it)
-
 Then it [checks what the work needs](trouble.md#before-a-flow-starts), as far as code can see it in seconds. If something is broken, only the steps that need it wait.
 
 ## Where a step can be
 
 ```mermaid
 flowchart TD
-  notyet["not yet"]
+  notyet["not-yet"]
   ready["ready"]
   working["working"]
   waiting["waiting"]
@@ -399,7 +395,7 @@ flowchart TD
 
 | State | What it means |
 | --- | --- |
-| `not yet` | Something it needs isn't there |
+| `not-yet` | Something it needs isn't there |
 | `ready` | It can start now |
 | `working` | A worker, a helper or the agent has it |
 | `waiting` | It's waiting for someone's yes, an answer, a provider that isn't working, or something that isn't there yet |
@@ -408,7 +404,7 @@ flowchart TD
 | `skipped` | It won't be done. ChurchKit says why |
 | `failed` | It can't be done the way things are, and the admin knows why |
 
-`not yet` and `ready` are never saved. ChurchKit works them out again each time from what's there. The others are kept in [the run](work-files.md#run): one file for each flow and record, in `data/runs/`.
+`not-yet` and `ready` are never saved. ChurchKit works them out again each time from what's there. The others are kept in [the run](work-files.md#run): one file for each flow and record, in `data/runs/`.
 
 **A step only holds up the steps that need what it makes.** Everything else goes on.
 
@@ -420,6 +416,7 @@ flowchart TD
 - **Everything it always makes is there already.** Someone gave it, or it was made before. Nobody makes it a second time. If a person gave it, [their yes may still be missing](approvals.md#when-a-person-gives-it).
 - **It looked, and there was nothing to find.** A step that reads the passage from the transcript is done even if nobody named one. A step that needs the passage doesn't run then. A person is asked for it, because no step is left that could make it.
 - **What it sends is there.** If nobody can look, it's done once the provider has taken it, and it says that nobody could look.
+- **Everyone was told,** if it's there to tell people something.
 
 What a tool only may find doesn't count. If the pastor writes the summary, the step `summary` is done, and nobody reads the transcript just for the topics.
 
@@ -431,7 +428,9 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 
 ## When a flow is finished
 
-**A flow is finished when every step is done, skipped or in the outbox.** Waiting for a website is the outbox's work, and never the flow's. So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it.
+**A flow is finished when every step is done or skipped, or what it posts is in the outbox.** Waiting for a website is the outbox's work, and never the flow's. So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it, unless there's a step for that.
+
+**A message to a person isn't left for later like that.** A flow with the step [`tell-ada`](approvals.md#telling-someone) isn't finished before Ada Vale has been told.
 
 **As long as something of it is in the outbox, what's in there is kept right.** If someone corrects the title while the video still waits for YouTube, the words and the video are made again, and whoever the steps name is asked again, just as if the flow weren't finished. Nothing goes out with the old title.
 
@@ -466,10 +465,9 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 
 ## Doing a step again
 
-"Can you make the title larger?" `churchkit flow again` does one step over, with a note that says what should be different. The version from before goes along with the note, so that the tool changes that one and doesn't begin a new one. If the step has an `approval` line, the new version needs a yes.
+"Can you make the title larger?" `churchkit flow again` does one step over, with a note that says what should be different. The note is kept with the picture, [like everything that someone wants different](approvals.md#when-someone-wants-it-different). The tool goes on from the version that's there, and doesn't begin a new one. If the step has an `approval` line, the new version needs a yes.
 
 - **If the flow is finished,** only that step is done. ChurchKit says what still shows the old version.
-- **If the sermon is on two flows** that both have a step with that name, `--flow` says which one.
 - **A step that posts** isn't done again while the post is up. To change what's there, there's [`change-post`](tool-list.md#change-post). If the post was refused, the same entry in the outbox goes out again.
 - **A step that only code does** can't read a note. If the office writes "The second hymn is wrong", the agent gets those words as a task and corrects what's behind them, here a line of the service. Then the bulletin is made again because of that.
 
@@ -536,7 +534,7 @@ steps:
       what: service.bulletin
 
   - name: reminder
-    tool: churchkit.send-message
+    tool: churchkit.notify
     settings:
       to: [role.slides]
       words: "Hi {name}! You're on {role} this {day}, at {time}. The bulletin is with this message."
@@ -602,11 +600,13 @@ A sermon can be on several flows. The fields are shared, so nothing is made twic
 
 ## Showing a flow, and changing one
 
-`churchkit flow show sunday` prints the table and draws the picture. `churchkit flow show sunday --changed` shows the flow as it is next to the flow as it would be, with every line that's different. `churchkit flow status` with a sermon draws where that one stands: what's done, what's waiting, and for whom. The pictures are PNG files in `work/`, made to be read on a phone. The agent sends the picture. It doesn't describe a flow from memory.
+`churchkit flow show sunday` prints the table and draws the picture. `churchkit flow show sunday --changed` shows the flow as it is next to the flow as it would be, with every line that's different. With a sermon, `churchkit flow show` draws where that one stands: what's done, what's waiting, and for whom. The pictures are PNG files in `work/`, made to be read on a phone. The agent sends the picture. It doesn't describe a flow from memory.
 
-Only an admin can change a flow, [unless the church says otherwise](people.md#who-may-do-what). The agent writes the change into the file. It doesn't count until there's a yes, and until then the flow runs as it was.
+Only an admin can change a flow, [unless the church says otherwise](people.md#who-may-do-what). The agent does it with a command that checks the change before it's saved. The change doesn't count until there's a yes, and until then the flow runs as it was.
 
-**The skill for writing flows asks what a step should wait for.** "This flow makes subtitles. Should the video wait for them?"
+**Before the agent writes or changes a flow, it reads what each tool needs and makes.** The skill for writing flows says what to look for. One thing is whether the same piece of information can come from two steps, like the passage from the order of service and from the transcript. The first step that finds it fills it in. If that could be the wrong one, the church hears it before the flow is changed.
+
+**It asks what a step should wait for.** "This flow makes subtitles. Should the video wait for them?"
 
 **It also asks about approvals.** If a step makes something that people will see, and nobody approves it, the agent asks: "Nobody approves the summary. Should someone?" What the church answers goes into the flow. A flow without the line sends what it made without anyone seeing it. That's the church's choice.
 

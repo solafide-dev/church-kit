@@ -1153,6 +1153,9 @@ What each field remembers next to its value: which version it is, who or what ma
     "sermon.speaker": 1,
     "sermon.date": 1
   },
+  "source_files": [
+    "data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/card.typ"
+  ],
   "approval": {
     "state": "yes",
     "by": ["person.ada-vale"],
@@ -1175,7 +1178,21 @@ What each field remembers next to its value: which version it is, who or what ma
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
 | `found` | Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes. | `true` or `false` | `true` |
 | `made_from` | What it was made from. Everything in the contract's `remade_with` is always here. If one of these is something else now, this version is out of date. | A table: the field, like `sermon.transcript`, or a word like `look`, and then the version. For another record, or for something inside a field, it's a mark of what it said |  |
+| `source_files` | If it was drawn from a design: the files of that design. They're kept in `data/versions/`, so that the next version can go on from them. | A list. Each one: text, up to 500 characters |  |
+| `wanted` | What people wanted different since the last version that had its yes, the oldest first. When a new version has its yes, this is empty again, and the log keeps it. | A list. [Each line has fields of its own](#where-a-field-came-from-wanted) |  |
 | `approval` | Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it. | [Fields of its own](#where-a-field-came-from-approval) |  |
+
+<a id="where-a-field-came-from-wanted"></a>
+
+### Where a field came from: `wanted`
+
+What one person wanted.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `person` * | Who. | `person.` and their id, like `person.john-carter` |
+| `words` * | What they said, word for word. If they only picked an answer, it's the words of that answer. | Text, up to 5,000 characters |
+| `version` * | The version that they were looking at. | A whole number from 1 |
 
 <a id="where-a-field-came-from-approval"></a>
 
@@ -1190,6 +1207,10 @@ Where its yes stands. If the step has an `approval` line, it's here from the mom
 | `version` * | The version that they were shown. | A whole number from 1 |
 | `at` * | When this last changed. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `question` | The question. The log has everyone's words. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
+
+**What else is checked:**
+
+- If someone said more after the yes, `wanted` begins again with what they said.
 
 ## The church's topics
 

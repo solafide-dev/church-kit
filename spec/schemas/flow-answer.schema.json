@@ -1,0 +1,658 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "flow-answer.schema.json",
+ "title": "What a flow command answers",
+ "description": "Every command about a flow answers with this, so the agent always has the newest state: where the flow stands, what can be done now, and how. Other commands that leave something to do answer in the same form.",
+ "x-status": "partly",
+ "x-explained": "running.md#what-a-command-answers",
+ "x-also": [
+  "Every path is written out in full, and every time is by the church's clock.",
+  "It has `task`, `send` or `refused` only when the command that was run opened a task, handed over messages or did nothing. Whatever is still to do is in `do_now` the next time, too, so nothing is lost if the agent stops.",
+  "It has `wait` and `come_back` as long as it isn't over.",
+  "Each `command`, `then`, `if_it_fails` and `when_answered` is one that ChurchKit has."
+ ],
+ "x-open": [
+  "commands",
+  "come-back"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "do_now"
+ ],
+ "properties": {
+  "flow": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which flow."
+  },
+  "tool": {
+   "$ref": "common.schema.json#/$defs/tool",
+   "description": "If someone used a tool by itself, and not a flow: which one."
+  },
+  "record": {
+   "$ref": "common.schema.json#/$defs/record",
+   "description": "Which record it's about."
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 300,
+   "description": "What to call it when talking to people. Never its id."
+  },
+  "state": {
+   "description": "Where it stands.",
+   "oneOf": [
+    {
+     "const": "queued",
+     "description": "It waits until there's room, because `max_copies` of this flow are running"
+    },
+    {
+     "const": "running",
+     "description": "Something is being done, or could be"
+    },
+    {
+     "const": "waiting",
+     "description": "Everything that's left waits for a person, a day, a file or a provider"
+    },
+    {
+     "const": "finished",
+     "description": "Every step is done, skipped or in the outbox"
+    },
+    {
+     "const": "stopped",
+     "description": "Someone took the record off the flow"
+    },
+    {
+     "const": "ended",
+     "description": "It wasn't finished, and its time was up or a newer one took its place"
+    }
+   ]
+  },
+  "do_now": {
+   "type": "array",
+   "description": "Everything that the agent can do now, the most useful first. It's empty if there's nothing.",
+   "items": {
+    "type": "object",
+    "description": "One thing to do.",
+    "additionalProperties": false,
+    "required": [
+     "instructions",
+     "command"
+    ],
+    "properties": {
+     "step": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which step it's for. Left out if it's for none, like checking a provider."
+     },
+     "instructions": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 1000,
+      "description": "What it is, in a sentence or two that make sense by themselves."
+     },
+     "begun": {
+      "$ref": "common.schema.json#/$defs/moment",
+      "description": "If it was begun before and never handed in: when. The command gives the same task again."
+     },
+     "command": {
+      "$ref": "common.schema.json#/$defs/command",
+      "description": "What to run for it."
+     }
+    }
+   }
+  },
+  "task": {
+   "type": "object",
+   "description": "The agent task that the command just opened.",
+   "additionalProperties": false,
+   "required": [
+    "code",
+    "read",
+    "write",
+    "then",
+    "until"
+   ],
+   "properties": {
+    "code": {
+     "$ref": "common.schema.json#/$defs/code",
+     "description": "Its code."
+    },
+    "read": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 500,
+     "description": "The path of its instructions."
+    },
+    "write": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 500,
+     "description": "The path of the answer to fill in."
+    },
+    "then": {
+     "$ref": "common.schema.json#/$defs/command",
+     "description": "What to run when the answer is filled in."
+    },
+    "until": {
+     "$ref": "common.schema.json#/$defs/moment",
+     "description": "How long there is for it. After that, the step can be done again."
+    }
+   }
+  },
+  "send": {
+   "type": "array",
+   "description": "Messages that the agent has to send now. Each one goes to one person.",
+   "items": {
+    "type": "object",
+    "description": "One message.",
+    "additionalProperties": false,
+    "required": [
+     "person",
+     "name",
+     "by",
+     "text",
+     "attach",
+     "then",
+     "if_it_fails"
+    ],
+    "properties": {
+     "person": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "Who gets it."
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "Their name."
+     },
+     "by": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which configured provider carries it: the agent's connection to use.",
+      "x-refers-to": [
+       "provider"
+      ]
+     },
+     "address": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 300,
+      "description": "Where it goes, if that provider needs to know: their address or their name there. It's only here, and never in a file that's saved."
+     },
+     "subject": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "The subject, if it goes to a mailbox."
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 20000,
+      "description": "The message, word for word."
+     },
+     "attach": {
+      "type": "array",
+      "description": "The paths of files that go with it. It's empty if there are none.",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "maxLength": 500,
+       "description": "A path."
+      },
+      "uniqueItems": true
+     },
+     "look_first": {
+      "type": "boolean",
+      "description": "Whether someone began to send it before and never said that it's done. Then the agent looks in that connection first. If it's there, nothing is sent, and `then` is run.",
+      "default": false
+     },
+     "then": {
+      "$ref": "common.schema.json#/$defs/command",
+      "description": "What to run once it's sent."
+     },
+     "if_it_fails": {
+      "$ref": "common.schema.json#/$defs/command",
+      "description": "What to run if it can't be sent."
+     },
+     "when_answered": {
+      "$ref": "common.schema.json#/$defs/command",
+      "description": "What to run with their answer. Left out if nobody has to answer."
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "refused": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 2000,
+   "description": "Why the command did nothing, and what would help."
+  },
+  "asked": {
+   "type": "array",
+   "description": "Everyone whose answer is still needed.",
+   "items": {
+    "type": "object",
+    "description": "One person who was asked.",
+    "additionalProperties": false,
+    "required": [
+     "question",
+     "about",
+     "person",
+     "name",
+     "by",
+     "at",
+     "answer_comes_to",
+     "when_answered"
+    ],
+    "properties": {
+     "question": {
+      "$ref": "common.schema.json#/$defs/code",
+      "description": "The question's code."
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 300,
+      "description": "What it's about, in a few words."
+     },
+     "person": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "Who was asked."
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "Their name."
+     },
+     "by": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which configured provider carried the question.",
+      "x-refers-to": [
+       "provider"
+      ]
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/moment",
+      "description": "When they were asked the last time."
+     },
+     "answer_comes_to": {
+      "description": "Who sees their answer.",
+      "oneOf": [
+       {
+        "const": "you",
+        "description": "Only the agent, because it lands in the agent's own mailbox or app. So the agent has to look there"
+       },
+       {
+        "const": "churchkit",
+        "description": "ChurchKit reads it by itself. Then it's in `do_now`, and the agent says what it means"
+       }
+      ]
+     },
+     "when_answered": {
+      "$ref": "common.schema.json#/$defs/command",
+      "description": "What to run with their answer."
+     }
+    }
+   }
+  },
+  "steps": {
+   "type": "array",
+   "description": "Every step of the flow, in the order of the list.",
+   "items": {
+    "type": "object",
+    "description": "One step.",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "who",
+     "state"
+    ],
+    "properties": {
+     "name": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Its name."
+     },
+     "who": {
+      "description": "Who does it, or the part that it's at.",
+      "oneOf": [
+       {
+        "const": "code",
+        "description": "ChurchKit does it by itself, in the background"
+       },
+       {
+        "const": "helper",
+        "description": "The same, with a helper"
+       },
+       {
+        "const": "agent",
+        "description": "The agent"
+       },
+       {
+        "const": "person",
+        "description": "Somebody at the church has to answer"
+       }
+      ]
+     },
+     "state": {
+      "description": "Where it stands.",
+      "oneOf": [
+       {
+        "const": "not-yet",
+        "description": "Something it needs isn't there"
+       },
+       {
+        "const": "ready",
+        "description": "It can start now"
+       },
+       {
+        "const": "working",
+        "description": "A worker, a helper or the agent has it"
+       },
+       {
+        "const": "waiting",
+        "description": "It's waiting for someone's yes, an answer, or a provider, or for something that isn't there yet"
+       },
+       {
+        "const": "outbox",
+        "description": "What it sends is in the outbox"
+       },
+       {
+        "const": "done",
+        "description": "It's finished, and what it made is saved"
+       },
+       {
+        "const": "skipped",
+        "description": "It won't be done"
+       },
+       {
+        "const": "failed",
+        "description": "It can't be done the way things are"
+       }
+      ]
+     },
+     "needs": {
+      "type": "array",
+      "description": "If it's `not-yet`: what's missing.",
+      "items": {
+       "description": "A field or a step.",
+       "anyOf": [
+        {
+         "$ref": "common.schema.json#/$defs/step"
+        },
+        {
+         "$ref": "common.schema.json#/$defs/field"
+        }
+       ],
+       "x-write": "A field like `sermon.picture`, or a step like `step.songs`"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+     },
+     "expected": {
+      "$ref": "common.schema.json#/$defs/moment",
+      "description": "If it's `working` or `waiting`: when it should be done, or when ChurchKit looks again, if it can tell."
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "Why it's waiting, skipped or failed, in a sentence for a person."
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "open": {
+   "type": "array",
+   "description": "If the command named no flow: everything that isn't over.",
+   "items": {
+    "type": "object",
+    "description": "One flow at work.",
+    "additionalProperties": false,
+    "required": [
+     "flow",
+     "record",
+     "name",
+     "state"
+    ],
+    "properties": {
+     "flow": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which flow."
+     },
+     "record": {
+      "$ref": "common.schema.json#/$defs/record",
+      "description": "Which record it works on."
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 300,
+      "description": "What to call it when talking to people."
+     },
+     "state": {
+      "description": "Where it stands.",
+      "oneOf": [
+       {
+        "const": "queued",
+        "description": "It waits until there's room, because `max_copies` of this flow are running"
+       },
+       {
+        "const": "running",
+        "description": "Something is being done, or could be"
+       },
+       {
+        "const": "waiting",
+        "description": "Everything that's left waits for a person, a day, a file or a provider"
+       }
+      ]
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "What it's waiting for, in a sentence."
+     }
+    }
+   }
+  },
+  "nothing_new": {
+   "type": "boolean",
+   "description": "After `flow wait`: its time was up, and there's still nothing for the agent.",
+   "default": false
+  },
+  "wait": {
+   "$ref": "common.schema.json#/$defs/command",
+   "description": "What to run when there's nothing to do now. Left out when it's over."
+  },
+  "come_back": {
+   "type": "object",
+   "description": "When to look again if the agent stops waiting. It's what goes into a reminder on the agent's own schedule.",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "prompt"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/moment",
+     "description": "When."
+    },
+    "prompt": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 1000,
+     "description": "The words for the reminder, so that whoever wakes up knows what to do."
+    }
+   }
+  },
+  "watch": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 500,
+   "description": "A file, or a folder, that changes whenever something about it changes. It's for an agent that can be told when a file changes. No agent needs it."
+  }
+ },
+ "anyOf": [
+  {
+   "required": [
+    "flow"
+   ]
+  },
+  {
+   "required": [
+    "tool"
+   ]
+  },
+  {
+   "required": [
+    "open"
+   ]
+  },
+  {
+   "required": [
+    "send"
+   ]
+  },
+  {
+   "required": [
+    "refused"
+   ]
+  }
+ ],
+ "dependentRequired": {
+  "flow": [
+   "record",
+   "name",
+   "state",
+   "steps",
+   "watch"
+  ],
+  "tool": [
+   "name",
+   "state"
+  ]
+ },
+ "examples": [
+  {
+   "flow": "sunday",
+   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "name": "The Good Shepherd, March 8",
+   "state": "running",
+   "do_now": [
+    {
+     "step": "summary",
+     "instructions": "Write the summary. The transcript is there.",
+     "command": [
+      "churchkit",
+      "flow",
+      "do",
+      "sunday",
+      "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "summary"
+     ]
+    }
+   ],
+   "asked": [
+    {
+     "question": "91c0",
+     "about": "the picture for The Good Shepherd",
+     "person": "person.john-carter",
+     "name": "John Carter",
+     "by": "muse-network",
+     "at": "2026-03-08T16:06:31-05:00",
+     "answer_comes_to": "you",
+     "when_answered": [
+      "churchkit",
+      "question",
+      "answer",
+      "91c0",
+      "--by",
+      "person.john-carter",
+      "--means",
+      "MEANS",
+      "--words",
+      "WORDS"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "name": "recording",
+     "who": "code",
+     "state": "done"
+    },
+    {
+     "name": "transcript",
+     "who": "code",
+     "state": "done"
+    },
+    {
+     "name": "subtitles",
+     "who": "code",
+     "state": "working",
+     "expected": "2026-03-08T16:46:00-05:00"
+    },
+    {
+     "name": "summary",
+     "who": "agent",
+     "state": "ready"
+    },
+    {
+     "name": "picture",
+     "who": "person",
+     "state": "waiting",
+     "why": "It needs a yes from an elder"
+    },
+    {
+     "name": "video",
+     "who": "code",
+     "state": "not-yet",
+     "needs": [
+      "sermon.picture"
+     ]
+    },
+    {
+     "name": "website",
+     "who": "code",
+     "state": "not-yet",
+     "needs": [
+      "sermon.summary"
+     ]
+    }
+   ],
+   "wait": [
+    "churchkit",
+    "flow",
+    "wait",
+    "sunday",
+    "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6"
+   ],
+   "come_back": {
+    "at": "2026-03-08T16:21:31-05:00",
+    "prompt": "Go on with ChurchKit's flow sunday for sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 until it's over. Use the skill churchkit-flows."
+   },
+   "watch": "/home/agent/church/data/runs/sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.json"
+  }
+ ]
+}

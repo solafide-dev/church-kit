@@ -10,7 +10,7 @@ Each word means one thing, everywhere in ChurchKit.
 | --- | --- | --- |
 | **Account** | Which channel, page, mailbox or folder a configured provider belongs to, by its name | [Tools and providers](tools.md#a-configured-provider) |
 | **Admin** | Someone who can say yes to changes in how ChurchKit works, and hears when something breaks | [People](people.md#the-owner-and-the-admins) |
-| **Agent** | The church's AI. It runs ChurchKit, does agent tasks and talks to people. A church has one | [The agent](agent.md) |
+| **Agent** | The church's AI. It drives the flows, does agent tasks and talks to people. A church has one | [The agent](agent.md) |
 | **Agent task** | A part of a tool that an AI does. It has a folder, exact instructions, and an answer to fill in | [When a tool needs an AI](agent-tasks.md) |
 | **Approval** | A person's yes to one version of one field. A step with an `approval` line isn't done without it | [Approvals](approvals.md) |
 | **Configured provider** | A provider that this church has set up, with an id | [Tools and providers](tools.md#a-configured-provider) |
@@ -22,6 +22,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Helper** | An AI that ChurchKit starts for one agent task: a new session of the agent itself, or an outside one | [When a tool needs an AI](agent-tasks.md#who-does-it-the-agent-or-a-helper) |
 | **Ingest** | Bringing in a recording from somewhere, and finding the sermon that it belongs to | [Recordings](recordings.md#how-a-recording-comes-in) |
 | **Kind** | What sort of record it is, like a sermon or a song | [What ChurchKit keeps](data.md#records-and-fields) |
+| **Look each morning** | What the agent does every day at nine: it goes through everything that's open. It finds what got stuck or was forgotten | [The agent](agent.md#the-look-each-morning) |
 | **Log** | Everything that happened, in order. Nothing in it changes | [The log](log.md) |
 | **Makers** | The people who make ChurchKit. In the log, `makers` is a change that came from them | [When something breaks](trouble.md#when-churchkit-is-wrong) |
 | **Outbox** | Where everything goes before it's sent | [The outbox](outbox.md) |
@@ -30,8 +31,9 @@ Each word means one thing, everywhere in ChurchKit.
 | **Provider** | Whoever does the work of a tool, in one certain way | [Tools and providers](tools.md#what-makes-something-a-provider) |
 | **Question** | Something that ChurchKit asked people | [Approvals](approvals.md#the-question) |
 | **Record** | One sermon, service, song, clip or person | [What ChurchKit keeps](data.md) |
-| **Regular check** | What the agent's schedule runs a few times a day, to look whether anything can go on | [The agent](agent.md#the-schedule) |
+| **Prompt** | What the agent is told when a task on its schedule starts it | [The agent](agent.md#the-schedule) |
 | **Quiet hours** | When ChurchKit writes to nobody | [Approvals](approvals.md#when-nobody-answers) |
+| **Reminder** | A task that the agent puts on its own schedule when it stops waiting for something. Also, a message to someone who hasn't answered | [Running](running.md#waiting) |
 | **Role** | What someone does on one day, like preaching | [People](people.md#roles) |
 | **Run** | One flow at work on one record. It's short: a day or two, and not weeks | [Flows](flows.md#where-a-step-can-be) |
 | **Runbook** | The exact steps for doing something on a website. It comes with the provider | [When a tool needs an AI](agent-tasks.md#runbooks-and-notes) |
@@ -42,7 +44,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **There** | A field is there if it's filled in, fits its schema, has every yes that it needs, and isn't out of date | [What ChurchKit keeps](data.md#when-a-field-is-there) |
 | **Title** | What someone is at the church, on every day of the week | [People](people.md#titles) |
 | **Tool** | Does one thing, like `transcribe` | [Tools and providers](tools.md) |
-| **Worker** | A program that does one part of one tool in the background | [Running](running.md#the-command-and-its-workers) |
+| **Worker** | A program that does one part of one tool in the background | [Running](running.md#the-agent-the-commands-and-the-workers) |
 
 ## Words that are gone
 
@@ -56,5 +58,5 @@ These were used before, and aren't anymore. If one of them shows up on a page, t
 | Connection, way in | Provider, or configured provider. Only something that the agent's own app is connected to, like its mailbox, is still called a connection |
 | Place | The id of a configured provider |
 | Service, for something like posting or messaging | Tool. A **service** is what a church holds on Sunday |
-| `go`, `next` | `churchkit flow continue` |
+| `go`, `next` | `churchkit flow status` and `churchkit flow do` |
 | Card, for a sermon's picture | Picture. The tool `make-card` is `make-picture` |

@@ -72,7 +72,7 @@
     },
     {
      "const": "not-yet",
-     "description": "There's nothing there yet, like a recording that hasn't been uploaded. It ended, and it's looked for again at the next regular check. If the step has `retry_every`, it's `waiting` instead"
+     "description": "There's nothing there yet, like a recording that hasn't been uploaded. It ended, and it's looked for again when the agent comes back to the flow. If the step has `retry_every`, it's `waiting` instead"
     },
     {
      "const": "asks",
@@ -188,7 +188,7 @@
   },
   "saved": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "When a command took in the result, all of it."
+   "description": "When the result was saved, all of it. The worker does that itself at its end. If it was gone before that, the next command does it."
   },
   "why": {
    "type": "string",
