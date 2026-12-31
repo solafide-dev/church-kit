@@ -382,7 +382,7 @@ Most of the page about people is how it is today, and nobody has gone over it fo
 
 ### How does a church say who's asked, and when it's enough?
 
-One word is enough most of the time: `approval: title.elder`. The long form is how it is today.
+It always has the same form, like `approval: {who: [title.elder]}`. What it can say beyond that is how it is today.
 
 **Decided before:** "One line, `approval`, that says who" (71).
 
@@ -394,7 +394,7 @@ One word is enough most of the time: `approval: title.elder`. The long form is h
 
 ### Is there a list of titles, or can any word be one?
 
-With `approval: title.eldar`, nobody would ever be asked. ChurchKit can only catch that if it knows which titles there are. With `role.slids`, it's the same.
+With `approval: {who: [title.eldar]}`, nobody would ever be asked. ChurchKit can only catch that if it knows which titles there are. With `role.slids`, it's the same.
 
 **Proposed:** A list of titles in `config/people.yaml`. Each church writes its own. Roles have no list, because they're whatever the order of service says: "Slide operator" is `role.slide-operator`. If nobody had that role in the last eight weeks, ChurchKit points it out.
 

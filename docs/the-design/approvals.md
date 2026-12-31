@@ -33,7 +33,8 @@ Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design
 ```yaml as=flow.steps
 - name: picture
   tool: churchkit.make-picture
-  approval: title.elder
+  approval:
+    who: [title.elder]
 ```
 
 With that line, the step isn't done when the picture is made. It's done when an elder has said yes to it.
@@ -63,30 +64,32 @@ A step without the line is done as soon as its work is done. Nobody is asked.
 
 ## Who's asked
 
-Most of the time, it's one name: a [title, a role or a person](people.md). For everything else, there's a longer form. It's how this works today.
+Most of the time, it's one name: a [title, a role or a person](people.md).
 
 | To ask | Write |
 | --- | --- |
-| Anyone with a title | `approval: title.elder` |
-| One person | `approval: person.john-carter` |
-| Whoever does something that day | `approval: role.preacher` |
-| Any elder, or an admin | `approval: { who: [title.elder, title.admin] }` |
-| Two elders | `approval: { who: title.elder, how_many: 2 }` |
-| Every elder | `approval: { who: title.elder, how_many: all }` |
-| An elder **and** an admin | `approval: { who: [title.elder, title.admin], how_many: one-of-each }` |
-| One after the other | `approval: { who: title.elder, in_turn: P1D }` |
+| Anyone with a title | `approval: {who: [title.elder]}` |
+| One person | `approval: {who: [person.john-carter]}` |
+| Whoever does something that day | `approval: {who: [role.preacher]}` |
+| Any elder, or an admin | `approval: {who: [title.elder, title.admin]}` |
+| Two elders | `approval: {who: [title.elder], how_many: 2}` |
+| Every elder | `approval: {who: [title.elder], rule: all}` |
+| An elder **and** an admin | `approval: {who: [title.elder, title.admin], rule: one-of-each}` |
+| One after the other | `approval: {who: [title.elder], in_turn: P1D}` |
+
+It always has the same form, and `who` is always a list.
 
 And what happens if the answers don't come:
 
 ```yaml as=asking
-who: role.preacher
+who: [role.preacher]
 if_nobody_answers:
   - after: PT3H
     another_way: true
   - after: P1D
-    ask: title.elder
+    ask: [title.elder]
   - after: P1D
-    ask: role.media
+    ask: [role.media]
     can_approve: false
 ```
 
@@ -99,7 +102,7 @@ The preacher is asked. After three hours, they're asked again, another way. A da
 ### How the yeses are counted
 
 - **Each person counts once.** Someone who's both an elder and an admin gives one of the two yeses, not both.
-- **It takes that many different people.** With `all`, it's everyone who had the title when the question was asked.
+- **It takes that many different people.** With the rule `all`, it's everyone who had the title when the question was asked.
 - **What counts is the last clear answer of each person.**
 - **One no holds it,** however many yeses there are.
 - **When there are enough, it's settled.** The others are told that they don't have to answer anymore.
@@ -298,7 +301,8 @@ The yes comes first there, since it's too late afterward:
 ```yaml as=flow.steps
 - name: youtube
   tool: youtube.post-video
-  approval: title.admin
+  approval:
+    who: [title.admin]
 ```
 
 The admin sees everything exactly as it will go out: the title, the words, the picture and the video. It's posted after the yes. This is for churches that want one last look, even if each field already has its own yes.
@@ -424,7 +428,7 @@ When someone gives the title, whatever was waiting for it goes on right away.
   tool: churchkit.ask
   settings:
     for: [sermon.recording]
-    who: person.ada-vale
+    who: [person.ada-vale]
     words: "Can you send me today's recording?"
 ```
 

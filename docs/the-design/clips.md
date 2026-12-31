@@ -42,7 +42,8 @@ That's two flows. The sermon's own flow has a step that looks for clips:
   settings:
     how_many: 3
     goes_out_on: "0 12 * * 1,3,5"
-  approval: title.elder
+  approval:
+    who: [title.elder]
 ```
 
 Each clip then goes through a flow of its own:
@@ -67,13 +68,15 @@ steps:
   - name: clip
     tool: churchkit.make-clip
     requires: [step.preacher]
-    approval: title.elder
+    approval:
+      who: [title.elder]
 
   - name: posts
     tool: churchkit.write-clip-posts
     settings:
       for: [main-channel.post-short, church-page.post-short]
-    approval: title.elder
+    approval:
+      who: [title.elder]
 
   - name: youtube
     tool: main-channel.post-short

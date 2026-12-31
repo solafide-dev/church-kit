@@ -7,7 +7,7 @@ tools:
   put-file: {done_by: agent, takes: use-a-connection, check: {done_by: agent, asks: "Is the folder for what ChurchKit makes there?"}}
   list-files: {done_by: agent, takes: use-a-connection}
   get-file: {done_by: agent, takes: use-a-connection}
-works_with: {agents: any, connected_to: drive}
+works_with: {connected_to: drive}
 several: false
 account: The Google account's name, never its address.
 set_up:

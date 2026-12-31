@@ -24,32 +24,44 @@
   "change_flows": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who can say yes to a new or changed flow.",
-   "default": "title.admin"
+   "default": [
+    "title.admin"
+   ]
   },
   "change_settings": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who can say yes to a changed setting, a provider that's set up, anything that changed in `custom/`, or a new version of ChurchKit.",
-   "default": "title.admin"
+   "default": [
+    "title.admin"
+   ]
   },
   "change_people": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who can say yes to a new person, a title, or a change in how someone is reached. A person can also change their own address, from one that already worked.",
-   "default": "title.admin"
+   "default": [
+    "title.admin"
+   ]
   },
   "change_this": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who can say yes to a change in this file.",
-   "default": "title.admin"
+   "default": [
+    "title.admin"
+   ]
   },
   "approve_look": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who can say yes to the church's look.",
-   "default": "title.admin"
+   "default": [
+    "title.admin"
+   ]
   },
   "override": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who can decide when someone said no, or when nobody can answer.",
-   "default": "title.admin"
+   "default": [
+    "title.admin"
+   ]
   },
   "correct": {
    "$ref": "common.schema.json#/$defs/anyone",
@@ -96,14 +108,18 @@
  },
  "examples": [
   {
-   "change_flows": "title.admin",
+   "change_flows": [
+    "title.admin"
+   ],
    "correct": [
     "title.elder",
     "title.office"
    ],
    "requests": {
     "change the wording on the website": {
-     "who": "title.elder",
+     "who": [
+      "title.elder"
+     ],
      "then": "propose"
     }
    }

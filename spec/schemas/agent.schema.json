@@ -134,8 +134,7 @@
     "description": "One helper.",
     "additionalProperties": false,
     "required": [
-     "use",
-     "for"
+     "use"
     ],
     "properties": {
      "use": {
@@ -145,26 +144,34 @@
        "provider"
       ]
      },
-     "for": {
-      "description": "Which tasks it gets.",
-      "oneOf": [
-       {
-        "const": "everything"
-       },
-       {
-        "type": "array",
-        "description": "Only the tasks of these tools.",
-        "items": {
-         "$ref": "common.schema.json#/$defs/tool",
-         "description": "One tool."
-        },
-        "minItems": 1,
-        "uniqueItems": true
-       }
-      ],
-      "x-write": "A list of tools, like `[churchkit.write-summary]`. For a session of the agent itself, it can be `everything`"
+     "everything": {
+      "type": "boolean",
+      "description": "Whether it gets every task that it can do. Only for a session of the agent itself.",
+      "default": false
+     },
+     "tools": {
+      "type": "array",
+      "description": "Which tools' tasks it gets.",
+      "items": {
+       "$ref": "common.schema.json#/$defs/tool",
+       "description": "One tool."
+      },
+      "minItems": 1,
+      "uniqueItems": true
      }
-    }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "everything"
+      ]
+     },
+     {
+      "required": [
+       "tools"
+      ]
+     }
+    ]
    },
    "uniqueItems": true
   }
@@ -190,7 +197,7 @@
    "helpers": [
     {
      "use": "gemini",
-     "for": [
+     "tools": [
       "churchkit.write-summary"
      ]
     }

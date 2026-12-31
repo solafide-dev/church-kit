@@ -131,28 +131,12 @@
       "description": "If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked."
      },
      "ask": {
-      "description": "Who is asked for help. Without it, it's whoever `missing` in the church's settings names.",
-      "oneOf": [
-       {
-        "$ref": "common.schema.json#/$defs/who"
-       },
-       {
-        "$ref": "asking.schema.json"
-       }
-      ],
-      "x-write": "One name like `title.elder`, or [who is asked](#who-is-asked) in full"
+      "$ref": "asking.schema.json",
+      "description": "Who is asked for help. Without it, it's whoever `missing` in the church's settings names."
      },
      "approval": {
-      "description": "Who has to say yes to what the step made before it's done. Without it, nobody is asked.",
-      "oneOf": [
-       {
-        "$ref": "common.schema.json#/$defs/who"
-       },
-       {
-        "$ref": "asking.schema.json"
-       }
-      ],
-      "x-write": "One name like `title.elder`, or [who is asked](#who-is-asked) in full"
+      "$ref": "asking.schema.json",
+      "description": "Who has to say yes to what the step made before it's done. Without it, nobody is asked."
      }
     }
    },
@@ -184,7 +168,11 @@
      "requires": [
       "sermon.passage"
      ],
-     "approval": "title.elder"
+     "approval": {
+      "who": [
+       "title.elder"
+      ]
+     }
     }
    ]
   }

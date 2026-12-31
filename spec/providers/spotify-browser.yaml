@@ -15,7 +15,7 @@ tools:
       video: {note: "It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10."}
   find-post: {done_by: agent, takes: use-a-browser}
   read-post: {done_by: agent, takes: use-a-browser}
-works_with: {agents: any, agent_can: [browser, browser-upload]}
+works_with: {agent_can: [browser, browser-upload]}
 reaches: [creators.spotify.com, accounts.spotify.com]
 account: The podcast's name.
 set_up:

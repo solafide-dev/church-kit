@@ -4,7 +4,7 @@ about: Email from a Gmail account that's connected in the agent's app.
 tools:
   send-message: {done_by: agent, takes: use-a-connection}
   read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
-works_with: {agents: any, connected_to: gmail}
+works_with: {connected_to: gmail}
 several: false
 account: What the church calls the mailbox, never its address.
 address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}

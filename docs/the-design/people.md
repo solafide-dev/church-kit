@@ -130,11 +130,11 @@ If several people share that chat, each of them counts as the owner, and the log
 Some things take someone's yes, even though they aren't a step of a flow. The church says whose in `config/who-may.yaml`:
 
 ```yaml as=who-may
-change_flows: title.admin
+change_flows: [title.admin]
 correct: [title.elder, title.office]
 requests:
   change the wording on the website:
-    who: title.elder
+    who: [title.elder]
     then: propose
 ```
 

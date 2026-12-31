@@ -105,21 +105,14 @@
    "x-write": "`title.` with a title, `role.` with a role, or `person.` with a person's id, like `title.elder`"
   },
   "anyone": {
-   "description": "One name, or several. Any of them will do.",
-   "oneOf": [
-    {
-     "$ref": "common.schema.json#/$defs/who"
-    },
-    {
-     "type": "array",
-     "minItems": 2,
-     "uniqueItems": true,
-     "items": {
-      "$ref": "common.schema.json#/$defs/who"
-     }
-    }
-   ],
-   "x-write": "One name like `title.elder`, or a list like `[title.elder, person.ada-vale]`"
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "$ref": "common.schema.json#/$defs/who"
+   },
+   "description": "One or several. Any of them will do.",
+   "x-write": "A list like `[title.elder]` or `[title.elder, person.ada-vale]`"
   },
   "person": {
    "type": "string",

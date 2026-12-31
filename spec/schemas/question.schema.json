@@ -311,7 +311,7 @@
   },
   "people": {
    "type": "array",
-   "description": "Everyone who the rule named when the question was asked. With `how_many: all`, these are all of them.",
+   "description": "Everyone who the rule named when the question was asked. With the rule `all`, these are all of them.",
    "items": {
     "$ref": "common.schema.json#/$defs/person"
    },
@@ -587,7 +587,9 @@
     "data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
    ],
    "asking": {
-    "who": "title.elder"
+    "who": [
+     "title.elder"
+    ]
    },
    "people": [
     "person.john-carter",

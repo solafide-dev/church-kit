@@ -24,7 +24,7 @@ tools:
   read-post: {done_by: agent, takes: use-a-browser}
   change-post: {done_by: agent, takes: use-a-browser}
   hide-post: {done_by: agent, takes: use-a-browser}
-works_with: {agents: any, agent_can: [browser, browser-upload]}
+works_with: {agent_can: [browser, browser-upload]}
 reaches: [studio.youtube.com, youtube.com, accounts.google.com]
 account: The channel's name, as Studio shows it at the top right.
 set_up:

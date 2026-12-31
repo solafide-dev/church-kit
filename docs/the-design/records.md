@@ -739,7 +739,7 @@ One thing that happens in a service. What isn't known is left out.
 | `notes` | Notes for those who lead and serve. Never printed or shown. | Text, up to 2,000 characters |
 | `words` | The words said, in order, in parts: a new part each time the voice changes. Sung words go under song. | A list. [Each line has fields of its own](#a-line-of-a-service-words) |
 | `after` | What is said after the passage is read, in the same parts as `words`: "The word of the Lord." "Thanks be to God." | A list. [Each line has fields of its own](#a-line-of-a-service-after) |
-| `song` | The song: its id in the church's library, or, for one that is not there, what is known of it beyond its title. | Small letters, digits and hyphens, like `main-channel`, or a table with `key`, `tempo`, `verses`, `order`, `composers`, `copyright`, `ccli` |
+| `song` | Which song it is, and what's known about it beyond its title. | [Fields of its own](#a-line-of-a-service-song) |
 | `arrangement` | Which of the song's arrangements is sung. | Small letters, digits and hyphens, like `main-channel` |
 | `key` | The key it is sung in on the day, where that is not the arrangement's. | Text, up to 20 characters |
 | `hymnals` | Where it is in the hymnals the people hold. Printed. | A list. [Each line has fields of its own](#a-line-of-a-service-hymnals) |
@@ -771,6 +771,34 @@ What is said after the passage is read, in the same parts as `words`: "The word 
 | `verse` | For Scripture, the verse this part is: "3", or "2:1" where a new chapter begins. | Text |
 | `text` | The words. | Text, up to 20,000 characters |
 | `direction` | In place of words: what the people are asked to do at this point, such as "All bow". | Text, up to 300 characters |
+
+<a id="a-line-of-a-service-song"></a>
+
+### A line of a service: `song`
+
+Which song it is, and what's known about it beyond its title.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `id` | The song's id in the church's library, if it's there. | Small letters, digits and hyphens, like `main-channel` |
+| `key` | The key it is sung in, such as "G" or "Bb". | Text, up to 20 characters |
+| `tempo` | Beats a minute. | A number over 0 |
+| `verses` | The words, in headed parts, each written once. | A list. [Each line has fields of its own](#a-line-of-a-service-song-verses) |
+| `order` | The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written. | A list. Each one: text |
+| `composers` | Who wrote the words and the music. | Text, up to 300 characters |
+| `copyright` | The copyright line as its owner words it, or "Public domain". | Text, up to 400 characters |
+| `ccli` | The song's own CCLI number. The church's license number is a setting. | Text |
+
+<a id="a-line-of-a-service-song-verses"></a>
+
+#### A line of a service: song: `verses`
+
+The words, in headed parts, each written once.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `name` * | The part's heading: "Verse 1", "Chorus", "Tag". | Text, up to 60 characters |
+| `text` * | The words, one sung line to a line. | Text, up to 5,000 characters |
 
 <a id="a-line-of-a-service-hymnals"></a>
 
@@ -946,9 +974,10 @@ The ways the church sings it. If there are none, the parts are sung once each, i
 | `name` | Its name, like "Short version". | Text, up to 120 characters |
 | `order` | The parts, in the order they're sung, by their ids. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 | `key` | Such as "G" or "Bb". | Text, up to 20 characters |
-| `tempo` | Beats a minute, or a word. | A number over 0, or one of `slow`, `medium`, `fast` |
+| `tempo` | Beats a minute. | A number over 0 |
 | `meter` | Such as "4/4". | Text, up to 20 characters |
 | `notes` | For those who lead it. Never printed or shown. | Text, up to 2,000 characters |
+| `pace` | How fast it is, if nobody has counted the beats. | `slow`: Slow<br>`medium`: In between<br>`fast`: Fast |
 
 <a id="song-links"></a>
 

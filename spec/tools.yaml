@@ -517,7 +517,7 @@ groups:
       - name: post-message
         title: Post a message
         about: Posts words, with a picture and a link if there are any.
-        works_on: any
+        works_on: [any]
         needs: [record.posts.this.words, "record.posts.{links_to}.link"]
         uses: [record.picture, record.goes_out]
         gives: [record.posts.this.link, record.posts.this.id_there, record.posts.this.went_out]
@@ -561,7 +561,7 @@ groups:
       - name: find-post
         title: Find a post
         about: Looks whether a post is up, and saves its link. It never posts anything. A post that ChurchKit knows as something else, like the livestream or a clip, isn't this one.
-        works_on: any
+        works_on: [any]
         uses: [record.title, "record.posts.{of}.title", "record.posts.{of}.words", "record.posts.{of}.id_there", sermon.date, sermon.media]
         may_give: ["record.posts.{of}.link", "record.posts.{of}.id_there", "record.posts.{of}.went_out"]
         adds: [sermon.media]
@@ -578,7 +578,7 @@ groups:
       - name: read-post
         title: Read a post
         about: Reads what a post says right now.
-        works_on: any
+        works_on: [any]
         needs: ["record.posts.{of}.id_there"]
         remade_with: []
         settings:
@@ -591,7 +591,7 @@ groups:
       - name: change-post
         title: Change a post
         about: "Changes the title, words, picture or subtitles of a post that's up, or who can see it."
-        works_on: any
+        works_on: [any]
         needs: ["record.posts.{of}.id_there"]
         uses: ["record.posts.{of}.title", "record.posts.{of}.words", sermon.picture, sermon.subtitles, clip.cover]
         remade_with: []
@@ -610,7 +610,7 @@ groups:
       - name: hide-post
         title: Hide a post
         about: Hides a post, or takes it down. One of `of` and `copy` says which one. Who can see it is noted with the post, or with that copy in `sermon.media`.
-        works_on: any
+        works_on: [any]
         uses: [sermon.media, "record.posts.{of}.id_there"]
         adds: [sermon.media]
         remade_with: []
@@ -685,7 +685,7 @@ groups:
       - name: put-file
         title: Put a file somewhere
         about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The date and what it's for are in the file's name.
-        works_on: any
+        works_on: [any]
         needs: ["{what}"]
         remade_with: ["{what}"]
         settings:
@@ -717,7 +717,7 @@ groups:
       - name: send-message
         title: Send a message
         about: Sends someone a message, with files if there are any.
-        works_on: any
+        works_on: [any]
         needs: ["{files}"]
         remade_with: []
         settings:
@@ -736,7 +736,7 @@ groups:
       - name: ask
         title: Ask people something
         about: "Asks someone for something, like the title or the recording, and saves it with the record. It can also ask what people think, or for a decision. It's never a yes to something that goes out. For that, a step has an `approval` line."
-        works_on: any
+        works_on: [any]
         may_give: ["{for}"]
         settings:
           who: {$ref: "common.schema.json#/$defs/anyone", description: Who is asked.}

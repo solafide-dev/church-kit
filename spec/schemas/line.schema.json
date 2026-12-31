@@ -184,85 +184,80 @@
    }
   },
   "song": {
-   "anyOf": [
-    {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "description": "Which song it is, and what's known about it beyond its title.",
+   "properties": {
+    "id": {
      "$ref": "common.schema.json#/$defs/id",
-     "description": "The song's id in the church's library."
+     "description": "The song's id in the church's library, if it's there."
     },
-    {
-     "type": "object",
-     "additionalProperties": false,
-     "minProperties": 1,
-     "description": "What is known about a song beyond its title.",
-     "properties": {
-      "key": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 20,
-       "description": "The key it is sung in, such as \"G\" or \"Bb\"."
-      },
-      "tempo": {
-       "type": "number",
-       "exclusiveMinimum": 0,
-       "description": "Beats a minute."
-      },
-      "verses": {
-       "type": "array",
-       "minItems": 1,
-       "description": "The words, in headed parts, each written once.",
-       "items": {
-        "type": "object",
-        "required": [
-         "name",
-         "text"
-        ],
-        "additionalProperties": false,
-        "properties": {
-         "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60,
-          "description": "The part's heading: \"Verse 1\", \"Chorus\", \"Tag\"."
-         },
-         "text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 5000,
-          "description": "The words, one sung line to a line."
-         }
-        }
-       }
-      },
-      "order": {
-       "type": "array",
-       "minItems": 1,
-       "items": {
+    "key": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 20,
+     "description": "The key it is sung in, such as \"G\" or \"Bb\"."
+    },
+    "tempo": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Beats a minute."
+    },
+    "verses": {
+     "type": "array",
+     "minItems": 1,
+     "description": "The words, in headed parts, each written once.",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "name": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "The part's heading: \"Verse 1\", \"Chorus\", \"Tag\"."
        },
-       "description": "The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written."
-      },
-      "composers": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 300,
-       "description": "Who wrote the words and the music."
-      },
-      "copyright": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 400,
-       "description": "The copyright line as its owner words it, or \"Public domain\"."
-      },
-      "ccli": {
-       "type": "string",
-       "pattern": "^[0-9]+$",
-       "description": "The song's own CCLI number. The church's license number is a setting."
+       "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000,
+        "description": "The words, one sung line to a line."
+       }
       }
      }
+    },
+    "order": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "description": "The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written."
+    },
+    "composers": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Who wrote the words and the music."
+    },
+    "copyright": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400,
+     "description": "The copyright line as its owner words it, or \"Public domain\"."
+    },
+    "ccli": {
+     "type": "string",
+     "pattern": "^[0-9]+$",
+     "description": "The song's own CCLI number. The church's license number is a setting."
     }
-   ],
-   "description": "The song: its id in the church's library, or, for one that is not there, what is known of it beyond its title."
+   }
   },
   "arrangement": {
    "$ref": "common.schema.json#/$defs/id",

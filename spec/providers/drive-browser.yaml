@@ -7,7 +7,7 @@ tools:
   put-file: {done_by: agent, takes: use-a-browser, check: {done_by: agent, asks: "Is the folder for what ChurchKit makes there?"}}
   list-files: {done_by: agent, takes: use-a-browser}
   get-file: {done_by: agent, takes: use-a-browser}
-works_with: {agents: any, agent_can: [browser, browser-upload, browser-download]}
+works_with: {agent_can: [browser, browser-upload, browser-download]}
 reaches: [drive.google.com, accounts.google.com]
 account: The Google account's name, never its address.
 set_up:

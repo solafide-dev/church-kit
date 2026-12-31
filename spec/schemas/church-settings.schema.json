@@ -115,7 +115,9 @@
   "problems": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who hears when something breaks.",
-   "default": "title.admin"
+   "default": [
+    "title.admin"
+   ]
   },
   "trusted": {
    "type": "array",
@@ -202,11 +204,15 @@
     "email": "office@example.org"
    },
    "missing": {
-    "who": "role.preacher",
+    "who": [
+     "role.preacher"
+    ],
     "if_nobody_answers": [
      {
       "after": "PT3H",
-      "ask": "title.admin"
+      "ask": [
+       "title.admin"
+      ]
      }
     ]
    },

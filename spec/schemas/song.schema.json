@@ -274,20 +274,9 @@
       "description": "Such as \"G\" or \"Bb\"."
      },
      "tempo": {
-      "anyOf": [
-       {
-        "type": "number",
-        "exclusiveMinimum": 0
-       },
-       {
-        "enum": [
-         "slow",
-         "medium",
-         "fast"
-        ]
-       }
-      ],
-      "description": "Beats a minute, or a word."
+      "type": "number",
+      "description": "Beats a minute.",
+      "exclusiveMinimum": 0
      },
      "meter": {
       "type": "string",
@@ -300,6 +289,23 @@
       "minLength": 1,
       "maxLength": 2000,
       "description": "For those who lead it. Never printed or shown."
+     },
+     "pace": {
+      "description": "How fast it is, if nobody has counted the beats.",
+      "oneOf": [
+       {
+        "const": "slow",
+        "description": "Slow"
+       },
+       {
+        "const": "medium",
+        "description": "In between"
+       },
+       {
+        "const": "fast",
+        "description": "Fast"
+       }
+      ]
      }
     }
    },

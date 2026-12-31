@@ -92,9 +92,9 @@ The church writes the list in [`config/agent.yaml`](church-files.md#the-agent):
 
 ```yaml as=agent.helpers
 - use: agent-session
-  for: everything
+  everything: true
 - use: gemini
-  for: [churchkit.write-summary]
+  tools: [churchkit.write-summary]
 ```
 
 It's the same in a flow, in the outbox, and when someone uses a tool by itself. Without a list, the agent does everything, one task after the other.

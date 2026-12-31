@@ -53,7 +53,7 @@ was:
 | `name` * | What comes after the dot. The name means this contract, everywhere. | Small letters, digits and hyphens, like `main-channel` |  |
 | `title` * | What it does, in a few words. | Text, up to 80 characters |  |
 | `about` * | What it does, in a sentence or two. | Text, up to 500 characters |  |
-| `works_on` | The kinds of record it can work on. Left out if it isn't about one record. | A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `any`: every kind that has the fields it needs, a church's own kinds too |  |
+| `works_on` | The kinds of record it can work on. Left out if it isn't about one record. | A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `[any]`: every kind that has the fields it needs, a church's own kinds too |  |
 | `needs` | Fields it can't work without. A step with this tool doesn't run until they're there. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `uses` | Fields it uses if they're there. A step doesn't wait for them, unless the church says so with `requires`. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `reads` | What else it reads, apart from the record. | A list of these:<br>`sermons`: Every sermon<br>`services`: Every service<br>`songs`: The library of songs<br>`clips`: Every clip<br>`people`: Who's who<br>`topics`: The church's list of topics<br>`look`: The church's look<br>`church`: The church's settings, like its name and its time zone<br>`files`: The files that the church keeps for this provider, in `resources/`<br>`own`: Records of the church's own kinds |  |
@@ -122,7 +122,6 @@ tools:
     done_by: agent
     takes: use-a-browser
 works_with:
-  agents: any
   agent_can:
     - browser
     - browser-upload
@@ -264,11 +263,11 @@ One program.
 
 What it needs to be able to run. Everything that's left out isn't needed.
 
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `agents` | Which agents it works with. | `any`, or a list of `muse`, `grokbot`, `claude` and `codex` | `any` |
-| `agent_can` | What the agent has to be able to do. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer |  |
-| `connected_to` | The service that the agent has to have a connection of its own to. | `mail`: Its own mailbox<br>`gmail`: A Gmail account<br>`drive`: Google Drive<br>`github`: GitHub<br>`youtube`: YouTube<br>`facebook`: Facebook<br>`muse-network`: Muse Network |  |
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `agents` | Which agents it works with. Left out if any will do. | A list of these:<br>`muse`: Muse<br>`grokbot`: GrokBot<br>`claude`: Claude Code<br>`codex`: Codex |
+| `agent_can` | What the agent has to be able to do. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer |
+| `connected_to` | The service that the agent has to have a connection of its own to. | `mail`: Its own mailbox<br>`gmail`: A Gmail account<br>`drive`: Google Drive<br>`github`: GitHub<br>`youtube`: YouTube<br>`facebook`: Facebook<br>`muse-network`: Muse Network |
 
 <a id="provider-address"></a>
 

@@ -1124,7 +1124,7 @@ Sends someone a message, with files if there are any.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `to` | Who gets it. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | It has to be given |
+| `to` | Who gets it. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | It has to be given |
 | `words` | What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. | Text, up to 20,000 characters | It has to be given |
 | `subject` | The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words. | Text, up to 200 characters | Nothing |
 | `files` | Files that go with it. The message waits for each field that's named. | A list. Each one: a field like `service.bulletin`, or a path in the church's folder | Nothing |
@@ -1147,7 +1147,7 @@ Asks someone for something, like the title or the recording, and saves it with t
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `who` | Who is asked. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | It has to be given |
+| `who` | Who is asked. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | It has to be given |
 | `words` | The question. | Text, up to 20,000 characters | It has to be given |
 | `for` | The fields that the answer fills in. What comes back is saved as given by that person. If a field is there already, nobody is asked for it. Without this, the answer is only kept with the question. | Fields like `sermon.title` or `sermon.recording` | Nothing |
 | `decides` | If it's a decision: who decides, in the same form as an `approval`. Everyone sees the exact words, and a yes covers only those. Without it, it's only a question. | [Fields of its own](church-files.md#who-is-asked) | Nothing |

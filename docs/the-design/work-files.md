@@ -143,7 +143,7 @@ Something that ChurchKit asked people. The file stays until everything it's abou
   ],
   "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
   "files": ["data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"],
-  "asking": {"who": "title.elder"},
+  "asking": {"who": ["title.elder"]},
   "people": ["person.john-carter", "person.ruth-hale"],
   "asked": [
     {
@@ -183,7 +183,7 @@ Something that ChurchKit asked people. The file stays until everything it's abou
 | `would` | For `confirm`: what the yes would do. It's done exactly like this, or not at all. | [Fields of its own](#question-would) |
 | `asked_by` | For `confirm`: the request it came from. | [Fields of its own](#question-asked-by) |
 | `asking` * | Who is asked, and what happens if they don't answer. | [Fields of its own](church-files.md#who-is-asked) |
-| `people` | Everyone who the rule named when the question was asked. With `how_many: all`, these are all of them. | A list. Each one: `person.` and their id, like `person.john-carter` |
+| `people` | Everyone who the rule named when the question was asked. With the rule `all`, these are all of them. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `has_to_say_yes` | People who said no to an earlier version, or wanted it different. Theirs is needed for this one too. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `asked` * | Everyone who has been asked so far. | A list. [Each line has fields of its own](#question-asked) |
 | `answers` * | What came back. | A list. [Each line has fields of its own](#question-answers) |

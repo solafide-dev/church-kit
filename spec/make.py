@@ -185,7 +185,7 @@ def refers(validator, kinds, value, schema):
         yield told(f"no configured provider '{value}'")
     elif kinds == ["provider-kind"] and PROVIDERS and value not in PROVIDERS:
         yield told(f"there's no provider '{value}'")
-    elif kinds == ["kind"] and value not in (*KINDS, "retreat"):
+    elif "kind" in kinds and value not in (*KINDS, "retreat", *(["any"] if "any" in kinds else [])):
         yield told(f"there's no kind of record '{value}'")
 
 
@@ -461,7 +461,7 @@ def tool_page() -> str:
             out += ["", f"### {t['name']}", "", t["about"], "", "| | |", "| --- | --- |"]
             for key, title in ROWS:
                 if t.get(key):
-                    out.append(f"| **{title}** | {'Any kind of record that has these fields' if t[key] == 'any' else code([t[key]] if isinstance(t[key], str) else t[key])} |")
+                    out.append(f"| **{title}** | {'Any kind of record that has these fields' if t[key] == ['any'] else code([t[key]] if isinstance(t[key], str) else t[key])} |")
             if t.get("only_with"):
                 out.append("| **Only with a setting** | " + "; ".join(f"`{f}` with {', '.join(f'`{k}`' if v == 'given' else f'`{k}: {v}`' for k, v in held.items())}" for f, held in t["only_with"].items()) + " |")
             if t.get("provider_does"):
@@ -727,7 +727,7 @@ def flow_problems(flow: dict) -> list[str]:
             out.append(f"{step['name']}: there's no tool '{step['tool']}'")
             continue
         brings_new = kind == "church" and contract.get("begins") and not contract.get("needs")
-        if contract.get("works_on") and contract["works_on"] != "any" and kind not in contract["works_on"] and not brings_new:
+        if contract.get("works_on") and "any" not in contract["works_on"] and kind not in contract["works_on"] and not brings_new:
             out.append(f"{step['name']}: {step['tool']} doesn't work on a {kind}")
         offered = PROVIDERS[World.set_up[step["tool"].split(".")[0]]]
         allowed = {**contract.get("settings", {}), **offered.get("settings", {}), **offered["tools"][contract["name"]].get("settings", {}), "instructions": {}, "late": {}}
@@ -780,7 +780,7 @@ def check_contracts() -> None:
     wrong.extend(f"'{f}' is in the church's settings and in its record, so `church.{f}` means two things" for f in sorted(both))
     for name, t in TOOLS.items():
         wrong.extend(f"tool {name}: {p}" for p in problems(SCHEMAS["contract"], t))
-        anything = t.get("works_on") == "any"
+        anything = t.get("works_on") == ["any"]
         kinds = list(KINDS) if anything else list(t.get("works_on", [])) or ([t["begins"]] if t.get("begins") else [])
         for key in ("needs", "uses", "gives", "may_give", "changes", "adds", "remade_with"):
             for f in t.get(key, []):

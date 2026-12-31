@@ -5,7 +5,7 @@ tools:
   read-service: {done_by: agent, takes: use-a-browser}
   read-songs: {done_by: agent, takes: use-a-browser}
   import-songs: {done_by: agent, takes: use-a-browser}
-works_with: {agents: any, agent_can: [browser]}
+works_with: {agent_can: [browser]}
 reaches: [churchtrac.com]
 account: The church's name, as ChurchTrac shows it at the top.
 set_up:

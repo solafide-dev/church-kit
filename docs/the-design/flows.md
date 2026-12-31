@@ -57,19 +57,22 @@ steps:
 
   - name: summary
     tool: churchkit.write-summary
-    approval: title.elder
+    approval:
+      who: [title.elder]
 
   - name: picture
     tool: churchkit.make-picture
     requires: [sermon.passage]
-    approval: title.elder
+    approval:
+      who: [title.elder]
 
   - name: posts
     tool: churchkit.write-posts
     settings:
       for: [youtube.post-video, facebook.post-message]
     requires: [sermon.summary]
-    approval: title.elder
+    approval:
+      who: [title.elder]
 
   - name: video
     tool: churchkit.make-video
@@ -236,7 +239,7 @@ steps:
     tool: churchkit.ask
     settings:
       for: [sermon.title, sermon.passage]
-      who: title.pastor
+      who: [title.pastor]
       words: "What's the title for tomorrow, and which passage is it?"
 ```
 
@@ -504,7 +507,8 @@ steps:
   - name: bulletin
     tool: churchkit.make-bulletin
     requires: [step.songs, step.readings]
-    approval: title.office
+    approval:
+      who: [title.office]
 
   - name: print
     tool: office-folder.put-file
@@ -514,7 +518,7 @@ steps:
   - name: reminder
     tool: churchkit.send-message
     settings:
-      to: role.slides
+      to: [role.slides]
       words: "Hi {name}! You're on {role} this {day}, at {time}. The bulletin is with this message."
       files: [service.bulletin]
 ```
@@ -532,7 +536,8 @@ when_full: replace
 steps:
   - name: website
     tool: churchkit.make-website
-    approval: title.admin
+    approval:
+      who: [title.admin]
 
   - name: publish
     tool: github-pages.publish-website

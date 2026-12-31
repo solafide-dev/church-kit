@@ -10,7 +10,7 @@ tools:
       - {name: look, done_by: code, about: "Looks whether all of it arrived."}
     installed: [{name: git, how: "Install it from git-scm.com."}]
   get-work: {done_by: agent, takes: use-a-connection, installed: [{name: git, how: "Install it from git-scm.com."}]}
-works_with: {agents: any, connected_to: github}
+works_with: {connected_to: github}
 several: false
 reaches: [github.com, api.github.com]
 set_up:

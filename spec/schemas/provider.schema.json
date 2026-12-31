@@ -416,28 +416,31 @@
    "additionalProperties": false,
    "properties": {
     "agents": {
-     "description": "Which agents it works with.",
-     "oneOf": [
-      {
-       "const": "any"
-      },
-      {
-       "type": "array",
-       "description": "Only these.",
-       "items": {
-        "enum": [
-         "muse",
-         "grokbot",
-         "claude",
-         "codex"
-        ]
+     "type": "array",
+     "description": "Which agents it works with. Left out if any will do.",
+     "items": {
+      "description": "One agent.",
+      "oneOf": [
+       {
+        "const": "muse",
+        "description": "Muse"
        },
-       "minItems": 1,
-       "uniqueItems": true
-      }
-     ],
-     "default": "any",
-     "x-write": "`any`, or a list of `muse`, `grokbot`, `claude` and `codex`"
+       {
+        "const": "grokbot",
+        "description": "GrokBot"
+       },
+       {
+        "const": "claude",
+        "description": "Claude Code"
+       },
+       {
+        "const": "codex",
+        "description": "Codex"
+       }
+      ]
+     },
+     "minItems": 1,
+     "uniqueItems": true
     },
     "agent_can": {
      "type": "array",
@@ -834,7 +837,6 @@
     }
    },
    "works_with": {
-    "agents": "any",
     "agent_can": [
      "browser",
      "browser-upload"

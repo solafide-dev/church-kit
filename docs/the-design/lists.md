@@ -1036,7 +1036,7 @@ These are used in many places. They're in `spec/schemas/common.schema.json`.
 | `fingerprint` | A mark that changes when what it was made from changes in any way. | `sha256:` and 64 characters. ChurchKit works it out |
 | `version` | Which version of something, counted from 1. | A whole number from 1 |
 | `who` | Somebody, by what they are, by what they do that day, or by name. | `title.` with a title, `role.` with a role, or `person.` with a person's id, like `title.elder` |
-| `anyone` | One name, or several. Any of them will do. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |
+| `anyone` | One or several. Any of them will do. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` |
 | `person` | One person. | `person.` and their id, like `person.john-carter` |
 | `record` | One certain record. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `thing` | One certain thing that ChurchKit keeps: a record, a flow, a provider, a setting. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |

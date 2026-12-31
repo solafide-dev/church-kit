@@ -13,12 +13,12 @@
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who is asked. If it's a title that several people have, all of them are asked at once."
   },
-  "how_many": {
-   "description": "How many have to say yes.",
+  "rule": {
+   "description": "How it's counted.",
    "oneOf": [
     {
-     "type": "integer",
-     "minimum": 1
+     "const": "how-many",
+     "description": "As many as `how_many` says"
     },
     {
      "const": "all",
@@ -29,8 +29,13 @@
      "description": "One for each name in the list, and never the same person twice"
     }
    ],
-   "default": 1,
-   "x-write": "A whole number, `all`, or `one-of-each`"
+   "default": "how-many"
+  },
+  "how_many": {
+   "type": "integer",
+   "description": "With the rule `how-many`: how many have to say yes.",
+   "minimum": 1,
+   "default": 1
   },
   "in_turn": {
    "$ref": "common.schema.json#/$defs/duration",
@@ -89,12 +94,16 @@
  ],
  "examples": [
   {
-   "who": "title.elder",
+   "who": [
+    "title.elder"
+   ],
    "how_many": 2,
    "if_nobody_answers": [
     {
      "after": "P1D",
-     "ask": "title.admin"
+     "ask": [
+      "title.admin"
+     ]
     }
    ]
   }

@@ -6,7 +6,7 @@ tools:
   post-short: {done_by: agent, takes: use-a-connection, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {video: {note: It has to be upright.}}}
   post-story: {done_by: agent, takes: use-a-connection, limits: {video: {long: PT1M}}}
   find-post: {done_by: agent, takes: use-a-connection}
-works_with: {agents: any, connected_to: facebook}
+works_with: {connected_to: facebook}
 account: The page's name.
 several: false
 set_up:

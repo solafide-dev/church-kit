@@ -14,7 +14,7 @@ tools:
     limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: PT3M, note: It has to be upright.}}
   find-post: {done_by: agent, takes: use-a-connection}
   read-post: {done_by: agent, takes: use-a-connection}
-works_with: {agents: any, connected_to: youtube}
+works_with: {connected_to: youtube}
 account: The channel's name.
 several: false
 set_up:

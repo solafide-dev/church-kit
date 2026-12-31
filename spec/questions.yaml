@@ -229,14 +229,14 @@ questions:
   who-asked:
     group: people
     title: How does a church say who's asked, and when it's enough?
-    why: "One word is enough most of the time: `approval: title.elder`. The long form is how it is today."
+    why: "It always has the same form, like `approval: {who: [title.elder]}`. What it can say beyond that is how it is today."
     decided: "\"One line, `approval`, that says who\" (71)."
     proposed: "The long form stays, for a church that needs it: one of several, two, all, one of each, or one after another. Each person counts once, and one no holds it. If there are fewer people than yeses, ChurchKit says so when the flow is checked."
   titles-list:
     group: people
     new: true
     title: Is there a list of titles, or can any word be one?
-    why: "With `approval: title.eldar`, nobody would ever be asked. ChurchKit can only catch that if it knows which titles there are. With `role.slids`, it's the same."
+    why: "With `approval: {who: [title.eldar]}`, nobody would ever be asked. ChurchKit can only catch that if it knows which titles there are. With `role.slids`, it's the same."
     proposed: "A list of titles in `config/people.yaml`. Each church writes its own. Roles have no list, because they're whatever the order of service says: \"Slide operator\" is `role.slide-operator`. If nobody had that role in the last eight weeks, ChurchKit points it out."
   speaker-person:
     group: people

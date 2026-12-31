@@ -45,26 +45,19 @@
    "description": "What it does, in a sentence or two."
   },
   "works_on": {
+   "type": "array",
    "description": "The kinds of record it can work on. Left out if it isn't about one record.",
-   "oneOf": [
-    {
-     "const": "any"
-    },
-    {
-     "type": "array",
-     "description": "Only these.",
-     "items": {
-      "type": "string",
-      "description": "A kind of record.",
-      "x-refers-to": [
-       "kind"
-      ]
-     },
-     "minItems": 1,
-     "uniqueItems": true
-    }
-   ],
-   "x-write": "A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `any`: every kind that has the fields it needs, a church's own kinds too"
+   "items": {
+    "type": "string",
+    "description": "A kind of record.",
+    "x-refers-to": [
+     "kind",
+     "any"
+    ]
+   },
+   "minItems": 1,
+   "uniqueItems": true,
+   "x-write": "A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `[any]`: every kind that has the fields it needs, a church's own kinds too"
   },
   "needs": {
    "type": "array",
