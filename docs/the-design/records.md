@@ -119,7 +119,7 @@ One sermon that a church preached, or is going to preach.
 | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder. | A list. [Each line has fields of its own](#sermon-media) |  |
 | `transcript` | What was said, with times. The sentences are in [a file of their own](#transcript). *It's in a file of its own.* | [Fields of its own](#sermon-transcript) |  |
 | `sermon_bounds` | Where the sermon starts and stops in the recording that the transcript was made from. | [Fields of its own](#sermon-sermon-bounds) |  |
-| `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`. [Open](open-questions.md#posts-shape) | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |  |
+| `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |  |
 | `recording` | The audio or video file that the work is done with. *Its file is only on this computer.* | [Fields of its own](#sermon-recording) |  |
 | `leveled` | The same recording, with the volume evened out. *Its file is only on this computer.* *Only ChurchKit writes it.* [Open](open-questions.md#leveled) | [Fields of its own](#sermon-leveled) |  |
 | `loudness` | How loud the recording was when it was measured, in LUFS. *Only ChurchKit writes it.* | A number |  |
@@ -370,7 +370,7 @@ One correction.
 
 One post of a sermon or a clip, from the moment its words are written until it's up.
 
-> **Proposed.** This is a first draft that nobody has agreed to yet. Open: [Where are the words and the link of each post kept?](open-questions.md#posts-shape)
+> **Proposed.** This is a first draft that nobody has agreed to yet.
 
 **Where it is:** in a sermon or a clip, under `posts`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/post.schema.json`
 
@@ -432,7 +432,7 @@ One short part of a sermon, made to go out by itself.
 | `notes` | Notes about it. They're never shown. | Text, up to 5,000 characters |
 | `goes_out` | The day its posts go out, and from what time on. The website doesn't wait for it. | A date, or a date and a time, like `2026-03-08 18:00` |
 | `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |
-| `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`. [Open](open-questions.md#posts-shape) | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |
+| `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |
 | `sound` | Its sound: that part of the recording, at a set volume. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-sound) |
 | `heard` | What the transcriber hears when it listens to the clip by itself, word by word. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-heard) |
 | `video` | The finished clip, upright. *Its file is only on this computer.* | [Fields of its own](#clip-video) |

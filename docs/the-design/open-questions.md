@@ -2,58 +2,40 @@
 
 # Open questions
 
-What isn't decided yet: 94 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 93 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**23 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**22 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [Where are the words and the link of each post kept?](#posts-shape)
-2. [Does the church have a record of its own?](#church-record)
-3. [What still happens after a flow is finished?](#flow-finished)
-4. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-5. [Which tools are there, and what are they called?](#tool-names)
-6. [Which providers should ChurchKit come with?](#helper-tools)
-7. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-8. [What is looked at before a flow starts?](#preflight)
-9. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-10. [What does a yes cover if a step made several things?](#yes-covers)
-11. [What happens after a no?](#settling)
-12. [What exactly does each message say?](#messages)
-13. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-14. [What can keep something from going out, besides a missing yes?](#other-stops)
-15. [What are the commands called?](#commands)
-16. [Which form does a line of the log have?](#log-shape)
-17. [Which skills are there, and what are they cut by?](#skills)
-18. [How does the flag about the creeds fit with a log of everything?](#creeds)
-19. [What's still missing about recordings and clips?](#recordings)
-20. [What's still missing about services, songs, bulletins and slides?](#services)
-21. [What's still missing about the look?](#look)
-22. [What's still missing about the website?](#website)
-23. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+1. [Does the church have a record of its own?](#church-record)
+2. [What still happens after a flow is finished?](#flow-finished)
+3. [What should a flow be able to say that it can't yet?](#flow-cant-say)
+4. [Which tools are there, and what are they called?](#tool-names)
+5. [Which providers should ChurchKit come with?](#helper-tools)
+6. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+7. [What is looked at before a flow starts?](#preflight)
+8. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+9. [What does a yes cover if a step made several things?](#yes-covers)
+10. [What happens after a no?](#settling)
+11. [What exactly does each message say?](#messages)
+12. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+13. [What can keep something from going out, besides a missing yes?](#other-stops)
+14. [What are the commands called?](#commands)
+15. [Which form does a line of the log have?](#log-shape)
+16. [Which skills are there, and what are they cut by?](#skills)
+17. [How does the flag about the creeds fit with a log of everything?](#creeds)
+18. [What's still missing about recordings and clips?](#recordings)
+19. [What's still missing about services, songs, bulletins and slides?](#services)
+20. [What's still missing about the look?](#look)
+21. [What's still missing about the website?](#website)
+22. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
-
-<a id="posts-shape"></a>
-
-### Where are the words and the link of each post kept?
-
-Flows wait for things like "the YouTube link" and "the words for Facebook", so each of those needs an exact name. Today, the words are in one place until they're posted, and the link is in another.
-
-**Decided before:** "posts (what was put out)" are a list of their own, next to `media` (22). The first choice changes that a little: the words are there before the post is out.
-
-- **One place for each post,** by provider and tool: `sermon.posts.main-channel.post-video` has its title, words, link, and when it went up. The name in a flow is long, and it can't mean anything else.
-- **By a name that the flow gives,** like the step's name: `sermon.posts.youtube.link`. It's shorter, but it changes when someone renames a step.
-
-**Proposed:** The first one.
-
-Each post's title and words then have a version and a yes of their own. Once a post is up, only `change-post` changes its words. It brings the new ones along, and they're in the record once the change is up.
-
-*This one has to be talked over.* On [What ChurchKit keeps](data.md), [Records, field by field](records.md).
 
 <a id="church-record"></a>
 

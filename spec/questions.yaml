@@ -21,17 +21,6 @@ groups:
 questions:
 
   # ------------------------------------------------------------------ the first ones
-  posts-shape:
-    group: first
-    talk: true
-    title: Where are the words and the link of each post kept?
-    why: "Flows wait for things like \"the YouTube link\" and \"the words for Facebook\", so each of those needs an exact name. Today, the words are in one place until they're posted, and the link is in another."
-    decided: "\"posts (what was put out)\" are a list of their own, next to `media` (22). The first choice changes that a little: the words are there before the post is out."
-    choices:
-      - "**One place for each post,** by provider and tool: `sermon.posts.main-channel.post-video` has its title, words, link, and when it went up. The name in a flow is long, and it can't mean anything else."
-      - "**By a name that the flow gives,** like the step's name: `sermon.posts.youtube.link`. It's shorter, but it changes when someone renames a step."
-    proposed: "The first one."
-    also: "Each post's title and words then have a version and a yes of their own. Once a post is up, only `change-post` changes its words. It brings the new ones along, and they're in the record once the change is up."
   church-record:
     group: first
     talk: true

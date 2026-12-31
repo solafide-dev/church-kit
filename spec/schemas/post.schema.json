@@ -5,9 +5,6 @@
  "description": "One post of a sermon or a clip, from the moment its words are written until it's up.",
  "x-status": "proposed",
  "x-kept": "in a sermon or a clip, under `posts`",
- "x-open": [
-  "posts-shape"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [],

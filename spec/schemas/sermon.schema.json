@@ -385,10 +385,7 @@
     },
     "x-key": "The tool that posts it, like `post-video`"
    },
-   "x-key": "The id of the configured provider, like `main-channel`",
-   "x-open": [
-    "posts-shape"
-   ]
+   "x-key": "The id of the configured provider, like `main-channel`"
   },
   "recording": {
    "type": "object",

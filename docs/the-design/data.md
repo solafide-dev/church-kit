@@ -6,6 +6,7 @@ Everything in ChurchKit happens to data. A flow works on a sermon, a tool reads 
 
 - Tools don't hand anything to each other. One saves a field, and the next one finds it there.
 - Every name says first what kind of thing it is: `sermon.passage`, `title.elder`.
+- A post is named by its provider and its tool: `sermon.posts.youtube.post-video.link`.
 - A yes is kept with the field, for exactly the version that someone saw.
 - What a person gave beats what a tool made.
 - Every kind of data has a JSON Schema, and everything that's written is checked against it.
@@ -134,7 +135,7 @@ The title and the words of each post have a line of their own, like `posts.main-
 
 Old versions of words and pictures are kept in `data/versions/`, so that people can see what was approved. Of a recording or a video, only its fingerprint is kept: a short mark that changes if anything in the file does.
 
-> **Open:** [Where are old versions kept, and for how long?](open-questions.md#versions) · [Where are the words and the link of each post kept?](open-questions.md#posts-shape)
+> **Open:** [Where are old versions kept, and for how long?](open-questions.md#versions)
 
 ## When a field is there
 
