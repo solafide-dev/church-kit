@@ -93,7 +93,30 @@ There are two kinds of work, and the skills keep them apart:
 | It never chooses the next step | It can look things up, correct something, or use one tool |
 | It hands in answers with `churchkit flow answer` | It shows what would change, and waits for a yes |
 
-[All of the skills](lists.md#skills) are in the lists. A church can add its own in `custom/skills/`, for something that this church does in its own way. An update never touches those. If one has the name of one of ChurchKit's, the church's counts.
+[All of the skills](lists.md#skills) are in the lists.
+
+#### A church's own skills
+
+A church can add its own in `custom/skills/`. They're for work where the agent has to decide something, like which sermon to take. This is a whole one, `custom/skills/clips-from-an-older-sermon/SKILL.md`:
+
+```markdown
+---
+name: clips-from-an-older-sermon
+description: Use when it's time for clips from an older sermon, or someone asks for them.
+---
+1. See what was preached last: `churchkit show sermon/latest`
+2. Look for older sermons on the same topic or passage with `churchkit find sermon`.
+   Pick the one that fits best.
+3. Start the clips flow for it, with the id that `find` printed:
+   `churchkit flow start clips sermon/<id>`
+```
+
+[The schedule](#the-schedule) can name it, and someone can ask for it in the chat. It's kept with the church's data, so it stays if the church changes its agent. A change to it [takes a yes](people.md#how-a-change-waits-for-its-yes), like everything in `custom/`.
+
+- **What comes out of it is the last command.** ChurchKit checks that one like any other, so a sermon that doesn't exist is refused.
+- **It doesn't remember where it was.** If the agent stops halfway, it begins again. So a skill makes the choice and then hands the long work to a flow.
+
+An update never touches a church's own skills. If one has the name of one of ChurchKit's, the church's counts.
 
 > **Open:** [Which skills are there exactly, and what does each one say?](open-questions.md#skills)
 

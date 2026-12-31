@@ -4,7 +4,7 @@
 
 > **Proposed.** What a contract is, is decided. Which tools there are, and what's in each contract, isn't. Open: [Which tools are there, and what are they called?](open-questions.md#tool-names)
 
-Every tool that comes with ChurchKit, 59 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
+Every tool that comes with ChurchKit, 60 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
 
 **Getting a recording**
 
@@ -88,6 +88,7 @@ Every tool that comes with ChurchKit, 59 of them, each with its contract. A prov
 | [`get-file`](#get-file) | Get a file | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder) |
 | [`send-message`](#send-message) | Send a message | [`chat`](provider-list.md#chat), [`churchkit`](provider-list.md#churchkit), [`gmail`](provider-list.md#gmail), [`mail-server`](provider-list.md#mail-server), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
 | [`ask`](#ask) | Ask people something | [`churchkit`](provider-list.md#churchkit) |
+| [`ask-agent`](#ask-agent) | Ask the agent for something | [`churchkit`](provider-list.md#churchkit) |
 | [`read-replies`](#read-replies) | Read the replies | [`chat`](provider-list.md#chat), [`gmail`](provider-list.md#gmail), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
 | [`list-people`](#list-people) | Read a list of people | [`churchkit`](provider-list.md#churchkit) |
 | [`post-report`](#post-report) | Tell the people who make ChurchKit | [`github-reports`](provider-list.md#github-reports) |
@@ -1156,6 +1157,25 @@ Asks someone for something, like the title or the recording, and saves it with t
 | It hands back | What that is |
 | --- | --- |
 | `answers` | Who answered, and exactly what they said. |
+
+### ask-agent
+
+Gives the agent instructions in the church's own words, and saves what comes back in the fields that are named. It's for something that takes judgment and that belongs on the record.
+
+| | |
+| --- | --- |
+| **Works on** | Any kind of record that has these fields |
+| **Needs** | `{from}` |
+| **Makes** | `{for}` |
+| **Made again if one of these changes** | `{from}` |
+| **Offered by** | [`churchkit`](provider-list.md#churchkit) |
+| **Before 0.12** | New |
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `instructions` | What the agent is asked to do, in the church's own words. | Text, up to 5,000 characters | It has to be given |
+| `from` | The fields that it works from. They're sent along, and the step waits until they're there. | Fields like `sermon.transcript` | It has to be given |
+| `for` | The fields that the answer fills in. Each one is checked against its schema. If it doesn't fit, it goes back to the agent. | Fields like `sermon.own.sign` | It has to be given |
 
 ### read-replies
 

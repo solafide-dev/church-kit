@@ -747,6 +747,17 @@ groups:
         must_set: [who, words]
         returns:
           answers: {type: array, items: {type: object, additionalProperties: false, required: [person, words], properties: {person: {$ref: "common.schema.json#/$defs/person"}, words: {type: string}}}, description: "Who answered, and exactly what they said."}
+      - name: ask-agent
+        title: Ask the agent for something
+        about: "Gives the agent instructions in the church's own words, and saves what comes back in the fields that are named. It's for something that takes judgment and that belongs on the record."
+        works_on: [any]
+        needs: ["{from}"]
+        gives: ["{for}"]
+        settings:
+          instructions: {type: string, minLength: 1, maxLength: 5000, description: "What the agent is asked to do, in the church's own words."}
+          from: {type: array, minItems: 1, uniqueItems: true, items: {$ref: "common.schema.json#/$defs/field"}, x-write: "Fields like `sermon.transcript`", description: "The fields that it works from. They're sent along, and the step waits until they're there."}
+          for: {type: array, minItems: 1, uniqueItems: true, items: {$ref: "common.schema.json#/$defs/field"}, x-write: "Fields like `sermon.own.sign`", description: "The fields that the answer fills in. Each one is checked against its schema. If it doesn't fit, it goes back to the agent."}
+        must_set: [instructions, from, for]
       - name: read-replies
         title: Read the replies
         about: "Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. If a stranger sent a recording, it says only that one came. Everything else is left where it is, and nothing of it is kept."

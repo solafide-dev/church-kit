@@ -139,6 +139,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`make-website`](tool-list.md#make-website) | Code |  |
 | [`send-message`](tool-list.md#send-message) | Code |  |
 | [`list-people`](tool-list.md#list-people) | Code | `people`: `csv`. A table with a column for the name. Columns for a title and an email address are read too, and no others. |
+| [`ask-agent`](tool-list.md#ask-agent) | The agent, with only words |  |
 | [`ask`](tool-list.md#ask) | Code and the agent |  |
 | ↳ `send` | Code | Makes a question of it. ChurchKit sends it to each person, in the way that they're reached. |
 | ↳ `answer` | A person | Answers it. |

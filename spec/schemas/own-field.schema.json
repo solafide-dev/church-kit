@@ -15,7 +15,7 @@
  "required": [
   "name",
   "title",
-  "on",
+  "kind",
   "shape"
  ],
  "properties": {
@@ -37,7 +37,7 @@
    "maxLength": 300,
    "description": "What it's for, in a sentence."
   },
-  "on": {
+  "kind": {
    "type": "string",
    "description": "Which kind of record has it.",
    "x-refers-to": [
@@ -56,7 +56,7 @@
    "name": "handout",
    "title": "Handout",
    "about": "The page that people got on Sunday.",
-   "on": "sermon",
+   "kind": "sermon",
    "shape": {
     "$ref": "common.schema.json#/$defs/address",
     "description": "Its address."

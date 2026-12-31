@@ -16,6 +16,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - A step with an `approval` line isn't done until someone has said yes to what it made.
 - A step waits for what its tool needs and for what `requires` says, and for nothing else.
 - What a step needs and no step makes comes from a person.
+- Something that takes judgment can be a step, if its answer goes on the record. If it decides what happens next, it's a skill.
 - What's broken only stops the steps that need it.
 - A flow can finish while something is still in the outbox.
 - If something is corrected after that, it's corrected on the sermon and on the website. ChurchKit lists what still shows the old version, and a person picks what else to change.
@@ -290,6 +291,25 @@ Every flow has both lines, because neither answer is right for all of them. A ru
 
 **`give_up_after`** says how long one run can go on. Without it, a run ends when it's finished, stopped or replaced. If someone starts it again, the time starts again too.
 
+## When a step takes judgment
+
+Most steps with an AI in them are tools that come with ChurchKit, like `write-summary`. For anything else that belongs on the sermon, there's `churchkit.ask-agent`. It has the same shape as `churchkit.ask`, which asks a person:
+
+```yaml as=flow.steps
+- name: sign
+  tool: churchkit.ask-agent
+  settings:
+    instructions: Write one sentence from this sermon for the sign out front.
+    from: [sermon.transcript]
+    for: [sermon.own.sign]
+  approval:
+    who: [title.pastor]
+```
+
+`for` says where the answer goes, so there's nothing else to define: every field has a schema. Here, `sign` is [a field of the church's own](data.md#a-churchs-own-kinds-and-fields), a text of up to 60 characters. A longer answer is refused and goes back to the agent.
+
+**If the answer decides what happens next, it isn't a step.** "Find an older sermon that fits, and make clips of it" is [a skill of the church's own](agent.md#a-churchs-own-skills). In a flow, ChurchKit decides what comes next. In a skill, the agent does.
+
 ## When something isn't there yet
 
 Sunday's flow starts at three, and the recording isn't in the folder yet. That isn't a failure. Everything that doesn't need it goes on, and the step looks again.
@@ -475,7 +495,7 @@ If the video is dropped, its link will never come, so what waits for it is dropp
 
 Two fields on a sermon or a clip say something about this one only. A person sets them. **They're about posts:** the tools `post-video`, `post-audio`, `post-message`, `post-short` and `post-story`. The website has a field of its own, [`public`](website.md#which-sermons-are-on-it).
 
-**`goes_out`** is the day it goes out, and from what time on, like `2026-03-11 12:00`. Everything is done ahead of time, and people are asked ahead of time. Then it's put in the outbox, and waits there for its day. The day isn't part of what they say yes to, so moving it asks nobody again. If it couldn't go out on that day, because the computer was off or the website was down, it isn't sent late by itself. ChurchKit asks for a new day.
+**`goes_out`** is the day it goes out, and from what time on, like `2026-03-11T12:00:00-05:00`. Everything is done ahead of time, and people are asked ahead of time. Then it's put in the outbox, and waits there for its day. The day isn't part of what they say yes to, so moving it asks nobody again. If it couldn't go out on that day, because the computer was off or the website was down, it isn't sent late by itself. ChurchKit asks for a new day.
 
 **`goes_to`** says where it's posted, if that isn't everywhere the flow says. `[main-channel]` means only there, and `[church-page.post-story]` means only that one kind of post. The other steps that post are skipped. If something for another place is in the outbox already, it's dropped.
 

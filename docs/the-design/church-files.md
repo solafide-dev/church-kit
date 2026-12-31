@@ -141,6 +141,9 @@ tasks:
       - outbox
       - send
     skill: outbox
+  - name: clips-from-an-older-sermon
+    cron: 0 9 * * 1
+    skill: clips-from-an-older-sermon
   - name: retreat-reminder
     at: '2026-05-01T09:00:00-05:00'
     command:
@@ -166,7 +169,7 @@ One task.
 | `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
 | `cron` | When it runs, if it runs again and again. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
 | `at` | When it runs, if it runs once. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
-| `command` * | What it runs: the words after `churchkit`, one by one. | A list. Each one: text, up to 200 characters |
+| `command` | What it runs: the words after `churchkit`, one by one. Without it, the skill says what to do. | A list. Each one: text, up to 200 characters |
 | `skill` * | The skill that the agent opens for it. | Small letters, digits and hyphens, like `main-channel` |
 
 **What else is checked:**
@@ -499,7 +502,7 @@ One more field on a kind of record that ChurchKit has, like a link to the handou
 name: handout
 title: Handout
 about: The page that people got on Sunday.
-"on": sermon
+kind: sermon
 shape:
   $ref: common.schema.json#/$defs/address
   description: Its address.
@@ -510,7 +513,7 @@ shape:
 | `name` * | Its name. In a flow, it's `sermon.own.` and this name. | Small letters, digits and underscores, like `sermon_bounds` |
 | `title` * | What people call it. | Text, up to 80 characters |
 | `about` | What it's for, in a sentence. | Text, up to 300 characters |
-| `on` * | Which kind of record has it. | A kind of record, like `sermon` |
+| `kind` * | Which kind of record has it. | A kind of record, like `sermon` |
 | `shape` * | Its shape. | A JSON Schema with a `description` |
 
 ## A rule of the church's own

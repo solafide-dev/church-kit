@@ -32,7 +32,6 @@
     "additionalProperties": false,
     "required": [
      "name",
-     "command",
      "skill"
     ],
     "properties": {
@@ -50,7 +49,7 @@
      },
      "command": {
       "type": "array",
-      "description": "What it runs: the words after `churchkit`, one by one.",
+      "description": "What it runs: the words after `churchkit`, one by one. Without it, the skill says what to do.",
       "items": {
        "type": "string",
        "minLength": 1,
@@ -102,6 +101,11 @@
       "send"
      ],
      "skill": "outbox"
+    },
+    {
+     "name": "clips-from-an-older-sermon",
+     "cron": "0 9 * * 1",
+     "skill": "clips-from-an-older-sermon"
     },
     {
      "name": "retreat-reminder",

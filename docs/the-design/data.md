@@ -92,6 +92,8 @@ Nobody has to type a UUID. In a command, any of these will do:
 | `sermon/last-sunday` | The one of the last Sunday before today. It works for every weekday |
 | `sermon/new` | Only for `flow start`: the one that the flow's first step brings in |
 
+**The shorter forms are for people.** An agent that has looked a record up uses its id, because two sermons can be on one day. It's the same in a skill and in any file: they never name a sermon by its date.
+
 If several fit, ChurchKit lists them and does nothing. Wherever it prints an id, the date and the title are next to it. In a file, it's always the whole id.
 
 **The address of a sermon's page is something else.** That's [`sermon.page`](records.md#sermon). It's made once, from the date and the title, so that people can read it.
@@ -238,7 +240,7 @@ A church can also add **one more field** to a kind that ChurchKit has:
 name: handout
 title: Handout
 about: The page that people got on Sunday.
-on: sermon
+kind: sermon
 shape:
   $ref: common.schema.json#/$defs/address
   description: Its address.
