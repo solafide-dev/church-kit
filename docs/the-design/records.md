@@ -521,7 +521,7 @@ One service of the church, in order: what's sung, read, prayed and said, and who
   "date": "2026-03-08",
   "name": "Morning worship",
   "time": "10:30",
-  "serving": [{"role": "slides", "names": ["Mia Lund"]}],
+  "serving": [{"does": "slides", "names": ["Mia Lund"]}],
   "lines": [
     {
       "label": "Call to worship",
@@ -571,7 +571,7 @@ One service of the church, in order: what's sung, read, prayed and said, and who
 | `theme` | What the service is about, in the church's own words. | Text, up to 200 characters |
 | `notes` | Notes for those who prepare it. They're never printed or shown. | Text, up to 4,000 characters |
 | `from` | Where it was read from, if it came from a planning program. *Only ChurchKit writes it.* [Open](open-questions.md#read-again) | [Fields of its own](#order-of-service-from) |
-| `serving` | Who serves, by what they do. This is where every role except the preacher comes from. | A list. [Each line has fields of its own](#order-of-service-serving) |
+| `serving` | Who serves, by what they do. | A list. [Each line has fields of its own](#order-of-service-serving) |
 | `lines` | What happens in the service, in order. | A list. [Each line has fields of its own](records.md#a-line-of-a-service) |
 | `passage_words` | The words of the readings, by passage. | A table: the passage, with [fields of its own](#order-of-service-passage-words) |
 | `songs` | Which song in the church's library each song in the service is, by the song's title, and how it's sung that day. | A table: the song's title, with [fields of its own](#order-of-service-songs) |
@@ -598,11 +598,11 @@ Where it was read from, if it came from a planning program.
 
 ### Order of service: `serving`
 
-One role.
+One thing that someone does.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `role` * | What they do, in the church's words, like "slides". | Text, up to 120 characters |
+| `does` * | What they do, in the church's words, like "slides". | Text, up to 120 characters |
 | `names` * | Who does it, as the church writes the names. [Open](open-questions.md#speaker-person) | A list. Each one: text, up to 200 characters |
 
 <a id="order-of-service-passage-words"></a>
@@ -1034,9 +1034,9 @@ The song as a file that OpenLP can read.
 
 ## Person
 
-Someone at the church: what they're called, what they are there, and how they're reached.
+Someone at the church: what they're called, their roles, what they may do, and how they're reached.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [What does ChurchKit know about a person, and how does it know that they can be reached?](open-questions.md#person-known)
+> **Partly decided.** [This page](people.md) says which parts are.
 
 **Where it is:** `data/people/<id>.json`, or `private/people/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/person.schema.json`
 
@@ -1046,7 +1046,7 @@ Someone at the church: what they're called, what they are there, and how they're
   "type": "person",
   "name": "John Carter",
   "also_called": ["Pastor John"],
-  "titles": ["pastor"],
+  "roles": ["pastor", "elder"],
   "reach": [
     {
       "by": "muse-network",
@@ -1064,7 +1064,8 @@ Someone at the church: what they're called, what they are there, and how they're
 | `type` * | What kind of record this is. | `person` |  |
 | `name` * | Their name, as it appears next to anything they approve. | Text, up to 200 characters |  |
 | `also_called` | Other names the church uses, so that "Pastor John" on a sermon is known to be this person. [Open](open-questions.md#speaker-person) | A list. Each one: text, up to 200 characters |  |
-| `titles` | What they are at the church, whatever day it is. | A list. Each one: a title from the church's list, like `elder` |  |
+| `roles` | Their roles at the church. Someone can have several. | A list. Each one: a role from the church's list, like `elder` |  |
+| `may` | Permissions that this person has besides the ones that come with their roles. | A list. Each one: a [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon` |  |
 | `reach` | How to reach them. The first way in the list is tried first. | A list. [Each line has fields of its own](#person-reach) |  |
 | `every_way` | Whether to ask by every way at the same time. It's still one question. When it's settled, the other ways are told. | `true` or `false` | `false` |
 | `owner` | Whether this is the person who writes in the agent's own chat. Exactly one person is. | `true` or `false` | `false` |
@@ -1085,7 +1086,8 @@ One way.
 
 - In the repository, they're only saved if it's private.
 - A way is listed once. For a second address, use the one they read.
-- There's always at least one person with the title `admin`, and exactly one `owner`.
+- There's always at least one person with the role `admin`, and exactly one `owner`.
+- Every role is on the church's list, and a permission like `change-retreat` is for a kind of record that's there.
 
 ## The church as a record
 

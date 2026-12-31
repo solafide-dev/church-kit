@@ -12,9 +12,6 @@
   "It has `sends` or `message`, or neither if the tool puts out nothing of a record, like one that hides a post.",
   "No address or phone number is in it."
  ],
- "x-open": [
-  "shows-late"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -30,7 +27,7 @@
  "properties": {
   "entry": {
    "$ref": "common.schema.json#/$defs/code",
-   "description": "The entry's code."
+   "description": "The entry's code. If it's a message to someone, that's the message's id, too."
   },
   "tool": {
    "$ref": "common.schema.json#/$defs/tool",
@@ -46,12 +43,7 @@
    "description": "What it's about: a sermon, or anything else that ChurchKit keeps."
   },
   "run": {
-   "type": "string",
-   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-   "x-refers-to": [
-    "run"
-   ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "$ref": "common.schema.json#/$defs/code",
    "description": "Which run it came from, if one did."
   },
   "step": {
@@ -71,7 +63,7 @@
   },
   "message": {
    "type": "object",
-   "description": "If it's a message to someone.",
+   "description": "If it's a message to someone. A question to someone isn't here, but in the question's file.",
    "additionalProperties": false,
    "required": [
     "to",
@@ -296,7 +288,7 @@
     "playlist": "Sermons"
    },
    "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "run": "7c31",
    "step": "youtube",
    "sends": {
     "sermon.posts.main-channel.post-video.title": 1,

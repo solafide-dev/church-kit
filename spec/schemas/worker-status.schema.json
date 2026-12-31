@@ -3,13 +3,10 @@
  "$id": "worker-status.schema.json",
  "title": "Worker: status",
  "description": "What a worker is doing right now.",
- "x-status": "proposed",
+ "x-status": "decided",
  "x-kept": "work/workers/<code>/status.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "background"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -26,12 +23,7 @@
    "description": "The worker's code."
   },
   "run": {
-   "type": "string",
-   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-   "x-refers-to": [
-    "run"
-   ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "$ref": "common.schema.json#/$defs/code",
    "description": "Which run it's for."
   },
   "step": {
@@ -50,10 +42,7 @@
    "type": "integer",
    "description": "Which try this is.",
    "minimum": 1,
-   "maximum": 3,
-   "x-open": [
-    "numbers"
-   ]
+   "maximum": 3
   },
   "state": {
    "description": "Where it stands.",
@@ -204,8 +193,8 @@
  },
  "examples": [
   {
-   "worker": "7c31",
-   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "worker": "b813",
+   "run": "7c31",
    "step": "video",
    "tool": "churchkit.make-video",
    "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",

@@ -68,7 +68,7 @@ tools:
   notify:
     done_by: code
     uses_tools: [send-message]
-  list-people: {done_by: code, limits: {people: {kinds: [csv], note: "A table with a column for the name. Columns for a title and an email address are read too, and no others."}}}
+  list-people: {done_by: code, limits: {people: {kinds: [csv], note: "A table with a column for the name. Columns for a role and an email address are read too, and no others."}}}
   ask-agent: {done_by: agent, takes: think}
   ask:
     done_by: both

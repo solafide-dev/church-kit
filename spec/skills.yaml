@@ -1,21 +1,21 @@
 # The skills that come with ChurchKit, cut by what the commands do. Each one teaches commands, and has to stay true if a church throws out all of its flows.
 skills:
-  - {name: flows, when: "A flow has to run, one that the agent is responsible for is still open, or someone answers something that ChurchKit asked", commands: [flow start, flow status, flow do, flow answer, flow wait, flow again, flow stop, question ask, question sent, question answer], also: "[It's written out](agent.md#the-skill-for-flows)"}
-  - {name: writing-flows, when: "Someone wants something done every week, or done differently", commands: [flow list, flow show, flow rename, flow put-away, tool list, tool show, change list], also: "First, it has the agent read what each tool needs and makes, and notice if the same piece of information can come from two steps. It asks who should approve what people will see, and what a step should wait for"}
-  - {name: correcting, when: "Someone gives something, or says that a title, a name or a post is wrong", commands: [new, set, unset, transcript correct, topic rename, use], also: "It shows what it is now and what it would be, and waits for a yes"}
-  - {name: scheduling, when: "A command says that something has to go on the schedule, or someone asks whether everything is on it", commands: [schedule show, schedule set-up, schedule started], also: "It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once"}
-  - {name: ingesting, when: "Someone hands over a recording, or old ones should be brought in", commands: [use, tool show, provider list, question answer], also: "ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer"}
-  - {name: finding, when: "\"When did we last preach on Romans?\" \"Who approved that?\"", commands: [find, show, log, note]}
-  - {name: using-tools, when: "Someone wants one thing done, like one clip or this week's bulletin", commands: [use, tool list, tool show], also: "What there is to know about each tool is in the tool itself"}
-  - {name: outbox, when: "Something hasn't gone out, or shouldn't", commands: [outbox show, outbox send, outbox sent, outbox drop]}
-  - {name: providers, when: "A website, a mailbox or a key has to be connected, or has stopped working", commands: [provider list, provider add, provider check, provider off]}
-  - {name: questions, when: "Someone should be asked or told something, or a message has come in", commands: [question list, question answer, ask, tell, use]}
-  - {name: people, when: "Someone new, a new address, a title, or \"Can Sam ask for that?\"", commands: [people, people add, may, change list]}
-  - {name: look, when: "How something looks", commands: [look]}
-  - {name: building, when: "The church needs something that ChurchKit doesn't have, or asks what else it can do", commands: [report, tool show, check], also: "It looks first at what others have shared"}
-  - {name: trouble, when: "Something failed", commands: [flow status, provider check, check, report]}
-  - {name: setup, when: "ChurchKit is new here, or this agent is", commands: [setup, check, provider add]}
-  - {name: updates, when: "There's a new version", commands: [update, change list, check]}
+  - {name: flows, when: "A flow has to run, one that the agent is responsible for is still open, or someone answers something that ChurchKit asked", commands: [flow start, flow status, flow do, flow wait, flow redo, flow stop, task finished, task failed, message show, message sent, message failed, message answered, feedback add], also: "[It's written out](agent.md#the-skill-for-flows)"}
+  - {name: writing-flows, when: "Someone wants something done every week, or done differently", commands: [flow list, flow show, flow write, flow set, flow add-step, flow rename, flow put-away, tool list, tool show, change list], also: "First, it has the agent read what each tool needs and makes, and notice if the same piece of information can come from two steps. It asks who should approve what people will see, and what a step should wait for"}
+  - {name: correcting, when: "Someone gives something, or says that a title, a name or a post is wrong", commands: [record new, record set, record unset, feedback add, transcript correct, topic rename, tool use], also: "It shows what it is now and what it would be, and waits for a yes"}
+  - {name: scheduling, when: "A command says that something has to go on the schedule, or someone asks whether everything is on it", commands: [schedule show, schedule set, schedule updated, schedule started], also: "It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once"}
+  - {name: ingesting, when: "Someone hands over a recording, or old ones should be brought in", commands: [tool use, tool show, provider list, message answered], also: "ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer"}
+  - {name: finding, when: "\"When did we last preach on Romans?\" \"Who approved that?\"", commands: [record find, record show, log show, log add]}
+  - {name: using-tools, when: "Someone wants one thing done, like one clip or this week's bulletin", commands: [tool use, tool list, tool show], also: "What there is to know about each tool is in the tool itself"}
+  - {name: outbox, when: "Something hasn't gone out, or shouldn't", commands: [outbox list, outbox show, outbox send, outbox drop]}
+  - {name: providers, when: "A website, a mailbox or a key has to be connected, or has stopped working", commands: [provider list, provider add, provider set, provider check, provider off]}
+  - {name: questions, when: "Someone should be asked or told something, or a message has come in", commands: [message list, message new, message answered, permission check, tool use]}
+  - {name: people, when: "Someone new, a new address, a role, or \"Can Sam ask for that?\"", commands: [person list, person add, person change, role list, role add, role change, permission list, permission check, change list]}
+  - {name: look, when: "How something looks", commands: [look status, look show, look begin, look add, look remember, look approve]}
+  - {name: building, when: "The church needs something that ChurchKit doesn't have, or asks what else it can do", commands: [report find, report send, tool show, field write, check], also: "It looks first at what others have shared"}
+  - {name: trouble, when: "Something failed", commands: [flow status, worker show, provider check, check, report send]}
+  - {name: setup, when: "ChurchKit is new here, or this agent is", commands: [setup next, setup run, check, provider add, setting set]}
+  - {name: updates, when: "There's a new version", commands: [version show, version update, version updated, change list, check]}
   - {name: voice, when: "Someone asks for a sermon, a prayer or advice, or a sermon seems to leave the creeds", commands: []}
 # The 20 of before 0.12, and where what they said is now.
 gone:

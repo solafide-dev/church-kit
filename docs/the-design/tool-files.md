@@ -10,7 +10,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 What a tool's name stands for: what goes in, and what comes out.
 
-> **Partly decided.** [This page](tools.md#the-contract) says which parts are. Open: [Which tools are there, and what are they called?](open-questions.md#tool-names), [Does a contract say `record.title` or `sermon.title`?](open-questions.md#record-prefix)
+> **Partly decided.** [This page](tools.md#the-contract) says which parts are. Open: [Which tools are there, and what are they called?](open-questions.md#tool-names)
 
 **Where it is:** in ChurchKit's list of tools. **Who writes it:** ChurchKit, or a church for a tool of its own. **Its schema:** `spec/schemas/contract.schema.json`
 
@@ -60,7 +60,7 @@ was:
 | `gives` | Fields it makes. Each one is there when the tool is done. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `may_give` | Fields it makes if it can, like a passage it found in the transcript. It only fills one that's empty, or one that it filled before. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `only_with` | Fields in `may_give` that it only looks for with a certain setting. | A table: the field, and then the setting and its value, like `{ title_when_missing: write }`, or `given` if any value will do |  |
-| `changes` | Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change. If the field isn't there yet, the tool makes it. What a tool changes itself never makes its own work out of date, and a yes that the field had stays. [Open](open-questions.md#changed-fields) | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
+| `changes` | Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change. If the field isn't there yet, the tool makes it. What a tool changes itself never makes its own work out of date, and a yes that the field had stays. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `adds` | Lists that it adds a line to. Several tools can add to the same one. A line with the same id there, or the same address, is the same line. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `begins` | The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole, and takes everything that's new. | A kind of record |  |
 | `remade_with` | If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never. `record.recording.fingerprint` changes with a new recording, and not when it's cut. | A list. Each one: a field like in `needs`, a word like in `reads`, or `named` for whatever its settings name, like the fields in a block of the bulletin |  |
@@ -164,7 +164,7 @@ costs:
 | `title` * | What people call it. | Text, up to 60 characters |  |
 | `about` * | What it is, in a sentence or two. | Text, up to 500 characters |  |
 | `tools` * | The tools it offers. | A table: the tool, from ChurchKit's list or its own, with [fields of its own](#provider-tools) |  |
-| `works_with` | What it needs to be able to run. Everything that's left out isn't needed. [Open](open-questions.md#agent-can) | [Fields of its own](#provider-works-with) |  |
+| `works_with` | What it needs to be able to run. Everything that's left out isn't needed. | [Fields of its own](#provider-works-with) |  |
 | `reaches` | The addresses that it has to reach. Setup tries each one, because some agents ask their person first. A key is only ever sent to one of these. | A list. Each one: an address without `https://`, like `graph.facebook.com` or `*.googlevideo.com`. If the church's own setting or key is the address, it's `setting.` or `key.` and its name |  |
 | `helper_is` | If it's a helper: which kind. | `session`: The agent itself, in a new session. It can do what the agent can<br>`outside`: Another AI. It only gets the tools that the church names, and never sends |  |
 | `several` | Whether a church can set it up more than once. | `true` or `false` | `true` |
@@ -196,10 +196,10 @@ How this provider does one tool.
 | `computer` | What the computer has to have for this tool. | A list. Each one: `home-internet`: A home or office connection. The website turns data centers away |  |
 | `check` | If this tool needs a check of its own for the settings it's used with, like whether the playlist is there. It's done when such a setting is new or has changed, and once a week. | [Fields of its own](#provider-tools-check) |  |
 | `uses_tools` | Other tools that it uses, by their names. When a flow is checked, their settings are checked too. | A list. Each one: small letters, digits and hyphens, like `main-channel` |  |
-| `time_limit` | For an agent task: how long the agent has before the task is withdrawn. [Open](open-questions.md#task-time) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT1H` |
+| `time_limit` | For an agent task: how long the agent has before the task is withdrawn. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT1H` |
 | `installed` | Programs it can't run without. | A list. [Each line has fields of its own](#provider-tools-installed) |  |
 | `link_form` | For a tool that posts: what a link of its posts looks like, so that a link to another website is noticed. | A pattern, with the id of the post in a group called `id` |  |
-| `shows_within` | For a tool that sends: how long it can take until something that was sent shows up there. Until then, "it isn't there" isn't believed. [Open](open-questions.md#shows-late) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
+| `shows_within` | For a tool that sends: how long it can take until something that was sent shows up there. Until then, "it isn't there" isn't believed. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
 | `quiet_for` | For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
 | `heavy` | Whether it needs most of the computer. Only one heavy step runs at a time. | `true` or `false` | `false` |
 | `try_again` | Which problems are worth another try. For a tool that sends, that's only until the last request. After that, it isn't clear whether it went out. | A list of these:<br>`no-connection`: The internet or the website wasn't there<br>`busy`: The website said to wait<br>`stopped`: The worker was shut down |  |

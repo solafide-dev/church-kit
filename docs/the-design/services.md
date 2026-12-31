@@ -27,7 +27,7 @@ Plans change until Sunday. A service that was read from a planning program is re
 
 **It goes line by line.** ChurchKit keeps a mark of each line as it was there the last time. A line that changed there is taken. A line that a person corrected here stays, and ChurchKit says what's different. If a line is gone there, it's gone here, unless a person corrected it.
 
-To correct one line, someone tells the agent, and it uses `churchkit set` with the number of the line: `lines.4.title`. A larger change belongs in the planning program.
+To correct one line, someone tells the agent, and it uses `churchkit record set` with the number of the line: `lines.4.title`. A larger change belongs in the planning program.
 
 > **Open:** [When is a service read again?](open-questions.md#read-again)
 
@@ -38,6 +38,12 @@ A church whose services are mostly the same can save one with `churchkit service
 ### What the sermon takes from it
 
 `details-from-service` takes the title, the passage and the preacher from the sermon's line. It waits until there's a service for that day, and takes them again if that line changes. If two services on one day have different sermons, a setting says which one counts. Otherwise, ChurchKit asks.
+
+### Who serves
+
+`service.serving` says who does what on that day, like Mia Lund for the slides. It's read from the planning program, or the agent writes it down with `churchkit service set-serving`. The bulletin can print it.
+
+**A reminder to everyone who serves comes later.** For now, a flow can only tell [a role or a person](people.md#roles) something.
 
 ## Bible readings
 

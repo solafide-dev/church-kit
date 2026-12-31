@@ -415,8 +415,7 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 | **Needs** | `record.transcript` |
 | **Uses, if it's there** | `record.title`, `record.sermon_bounds`, `record.recording`, `record.passed_over` |
 | **Makes** | `new.sermon`, `new.title`, `new.stretch` |
-| **Makes if it can** | `new.why`, `new.misheard`, `new.goes_out`, `record.passed_over` |
-| **Only with a setting** | `new.goes_out` with `goes_out_on` |
+| **Makes if it can** | `new.why`, `new.misheard`, `record.passed_over` |
 | **Made again if one of these changes** | Never by itself |
 | **What people are asked** | "Should these clips be made?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
@@ -431,7 +430,6 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 | --- | --- | --- | --- |
 | `look_for` | What makes a good clip, in the church's words. Without it, a part that says one thing and makes sense by itself. | Text, up to 1,000 characters | Nothing |
 | `how_many` | The most clips from one sermon. It picks fewer if there aren't that many good ones. | A whole number from 1 to 20 | `3` |
-| `goes_out_on` | When clips go out, like `0 12 * * 1,3,5` for Monday, Wednesday and Friday at noon. The first clip gets the next of those times, the second one the one after it. Without it, a person gives each clip its time, or it goes out right away. | Cron with five fields, like `0 15 * * 0` for Sundays at three | Nothing |
 | `shortest` | The shortest one, in seconds. | A whole number from 5 to 180 | `20` |
 | `longest` | The longest one, in seconds, with the closing screen. | A whole number from 10 to 180 | `60` |
 | `start` | If someone knows which part they want: where it starts, in seconds. It's one clip then, and nobody has to look. | A number, 0 or more | Nothing |
@@ -1112,7 +1110,7 @@ Copies one file to this computer.
 
 ### notify
 
-Tells people something: that a sermon is online, or that they serve on Sunday. Nobody has to answer. Each person gets a message of their own, in the way that they're reached. The step is done when every message is sent.
+Tells people something, like that a sermon is online. Nobody has to answer. Each person gets a message of their own, in the way that they're reached. The step is done when every message is sent.
 
 | | |
 | --- | --- |
@@ -1126,8 +1124,8 @@ Tells people something: that a sermon is online, or that they serve on Sunday. N
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `to` | Who hears it. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | It has to be given |
-| `words` | What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The message waits for each field that it names. | Text, up to 20,000 characters | It has to be given |
+| `to` | Who hears it. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | It has to be given |
+| `words` | What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The message waits for each field that it names. | Text, up to 20,000 characters | It has to be given |
 | `subject` | The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words. | Text, up to 200 characters | Nothing |
 | `files` | Files that go with it. The message waits for each field that's named. | A list. Each one: a field like `service.bulletin`, or a path in the church's folder | Nothing |
 
@@ -1151,7 +1149,7 @@ Carries one message to one person: a question, or something that they should hea
 
 | It hands back | What that is |
 | --- | --- |
-| `message` | The id of the message there, if there is one, so that a reply to it can be found. |
+| `message_id` | The id that the message has there, if there is one, so that a reply to it can be found. |
 
 ### ask
 
@@ -1167,7 +1165,7 @@ Asks someone for something, like the title or the recording, and saves it with t
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `who` | Who is asked. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | It has to be given |
+| `who` | Who is asked. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | It has to be given |
 | `words` | The question. | Text, up to 20,000 characters | It has to be given |
 | `for` | The fields that the answer fills in. What comes back is saved as given by that person. If a field is there already, nobody is asked for it. Without this, the answer is only kept with the question. | Fields like `sermon.title` or `sermon.recording` | Nothing |
 | `decides` | If it's a decision: who decides, in the same form as an `approval`. Everyone sees the exact words, and a yes covers only those. Without it, it's only a question. | [Fields of its own](church-files.md#who-is-asked) | Nothing |
@@ -1228,7 +1226,7 @@ Reads a list of people that the church keeps somewhere else, to look someone up.
 
 | It hands back | What that is |
 | --- | --- |
-| `people` | Each one: the name, and the titles and the email address if they're there. |
+| `people` | Each one: the name, and the roles and the email address if they're there. |
 
 ### post-report
 

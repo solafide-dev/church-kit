@@ -9,7 +9,6 @@
  "x-format": "json",
  "x-writer": "The agent or a helper",
  "x-also": [
-  "If it failed, `stopped_by` and `why` are filled in.",
   "The tool's own fields fit the shape that the contract gives them.",
   "A file is in the folder `files/` of the task, and the answer has its name."
  ],
@@ -27,7 +26,7 @@
    "description": "The task's code. It's already filled in."
   },
   "result": {
-   "description": "Whether it worked.",
+   "description": "How it came out. If it couldn't be done, the agent doesn't fill this in. It runs `churchkit task failed`.",
    "oneOf": [
     {
      "const": "done",
@@ -40,10 +39,6 @@
     {
      "const": "asks",
      "description": "A person has to choose, like between two files that could both be right"
-    },
-    {
-     "const": "failed",
-     "description": "It couldn't be finished"
     }
    ]
   },
@@ -110,30 +105,6 @@
     }
    }
   },
-  "stopped_by": {
-   "description": "If it failed: what stopped it.",
-   "oneOf": [
-    {
-     "const": "signed-out",
-     "description": "The website wanted someone to sign in"
-    },
-    {
-     "const": "refused",
-     "description": "The website didn't take it"
-    },
-    {
-     "const": "something-else",
-     "description": "Anything else"
-    }
-   ]
-  },
-  "why": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 2000,
-   "description": "If it failed: which step you were on, and what you saw."
-  },
   "not_found": {
    "type": "array",
    "description": "What the task asked for and you couldn't find. Never guess.",
@@ -154,27 +125,6 @@
    "description": "Anything that looked wrong while you did it, like a different preacher than the one who's named. A person gets to see it. Don't correct it."
   }
  },
- "allOf": [
-  {
-   "if": {
-    "properties": {
-     "result": {
-      "const": "failed",
-      "description": "If it failed."
-     }
-    },
-    "required": [
-     "result"
-    ]
-   },
-   "then": {
-    "required": [
-     "stopped_by",
-     "why"
-    ]
-   }
-  }
- ],
  "examples": [
   {
    "task": "4f2a",

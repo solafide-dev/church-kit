@@ -3,13 +3,10 @@
  "$id": "run.schema.json",
  "title": "Run",
  "description": "One flow at work on one record.",
- "x-status": "proposed",
- "x-kept": "data/runs/<flow>/<record id>.json",
+ "x-status": "decided",
+ "x-kept": "data/runs/<run>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "run-file"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -24,13 +21,8 @@
  ],
  "properties": {
   "id": {
-   "type": "string",
-   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-   "x-refers-to": [
-    "run"
-   ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
-   "description": "The flow and the record."
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The run's id. It never changes, and every command about this run takes it."
   },
   "flow": {
    "$ref": "common.schema.json#/$defs/id",
@@ -193,6 +185,52 @@
       "pattern": "\\S",
       "maxLength": 500,
       "description": "Why it's waiting, skipped or failed, in a sentence for a person."
+     },
+     "each": {
+      "type": "object",
+      "description": "For a step that works on several records, like the clips of a sermon: where each one stands. The step is done when each one is done or skipped.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/record"
+      },
+      "x-key": "the record, like `clip/` and its id",
+      "additionalProperties": {
+       "type": "object",
+       "description": "One record, with the same fields that a step has.",
+       "additionalProperties": false,
+       "required": [
+        "state",
+        "since"
+       ],
+       "properties": {
+        "state": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/state"
+        },
+        "since": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/since"
+        },
+        "tries": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/tries"
+        },
+        "part": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/part"
+        },
+        "codes": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/codes"
+        },
+        "computer": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/computer"
+        },
+        "made": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/made"
+        },
+        "looks_again": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/looks_again"
+        },
+        "why": {
+         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/why"
+        }
+       }
+      }
      }
     }
    },
@@ -258,20 +296,15 @@
      ]
     },
     "by": {
-     "type": "string",
-     "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-     "x-refers-to": [
-      "run"
-     ],
-     "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
-     "description": "If it was replaced: the newer one."
+     "$ref": "common.schema.json#/$defs/code",
+     "description": "If it was replaced: the id of the newer run."
     }
    }
   }
  },
  "examples": [
   {
-   "id": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "id": "7c31",
    "flow": "sunday",
    "flow_print": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
    "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",

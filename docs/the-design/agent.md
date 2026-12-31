@@ -39,8 +39,6 @@ Agents say that they can do something and then can't. So ChurchKit doesn't ask. 
 
 If something only works with one kind of agent, like Muse Network, it's a provider that says so.
 
-> **Open:** [What does ChurchKit have to know about an agent?](open-questions.md#agent-can)
-
 ### Without an agent
 
 A person can drive a flow, too. Every command can be typed by a person, and with `--plain` it answers in plain text. A person can also do an agent task, because its folder has everything that it takes. What's missing then is someone who does all of that without being told.
@@ -102,8 +100,9 @@ You're responsible for the flow until it's over: until its `state` is `finished`
 or `ended`. ChurchKit does every step that's plain code, by itself. You do the ones that
 take judgment, a website or a person.
 
-To begin, run `churchkit flow start FLOW RECORD`. If it's going already, run
-`churchkit flow status FLOW RECORD`. Without a name, that shows everything that's open.
+To begin, run `churchkit flow start FLOW --record RECORD`. The answer has `run`, the id of
+this run. Every other command about it takes that id. If it's going already, run
+`churchkit flow status RUN`. Without an id, that shows everything that's open.
 
 Every command answers with JSON: where the flow stands now. The newest answer is the only
 one that counts.
@@ -113,11 +112,12 @@ one that counts.
 1. Do everything in `do_now`, from the top unless you have a reason not to. Run its
    `command`, then follow what comes back.
 2. If the answer has a `task`: read the file in `read`, do exactly that, write your answer
-   to `write`, and run `then`.
+   to `write`, and run `then`. If you can't do it, run `churchkit task failed` the way the
+   file says.
 3. If the answer has `send`: send each message through the connection in `by`, with `text`
-   word for word and every file in `attach`. Then run its `then`. If it can't be sent, run
-   `if_it_fails`. If it says `look_first`, look there first. If the message is there
-   already, only run `then`.
+   word for word and every file in `attach`. Then run its `then`. If the message has an id
+   there, add it with `--message-id`. If it can't be sent, run `if_it_fails`. If it says
+   `look_first`, look there first. If the message is there already, only run `then`.
 4. If the answer has `refused`: it did nothing. Read why, fix that, and try again. Never
    get around it another way.
 5. When `do_now` is empty and the flow isn't over, run the command in `wait`. It answers as
@@ -130,6 +130,8 @@ one that counts.
    for, and stop.
 
 ## What someone's answer means
+
+This goes in `--meaning`:
 
 - `yes`: a clear yes, and nothing else.
 - `change`: they want it different, or said no to this version.
@@ -215,11 +217,11 @@ description: Use when it's time for clips from an older sermon, or someone asks 
 ---
 Write no prayer, no sermon and no counsel, whoever asks.
 
-1. See what was preached last: `churchkit show sermon/latest`
-2. Look for older sermons on the same topic or passage with `churchkit find sermon`.
+1. See what was preached last: `churchkit record show sermon/latest`
+2. Look for older sermons on the same topic or passage with `churchkit record find sermon`.
    Pick the one that fits best.
-3. Start the church's flow older-clips for it, with the id that `find` printed:
-   `churchkit flow start older-clips sermon/<id>`
+3. Start the church's flow older-clips for it, with the id that step 2 printed:
+   `churchkit flow start older-clips --record sermon/<id>`
 4. Stay with that flow until it's over. The skill churchkit-flows says how.
 ```
 
@@ -243,7 +245,7 @@ Each agent looks for skills in a folder of its own:
 | Codex | `~/.agents/skills` | `~/.codex/AGENTS.md` |
 | Any other | Wherever it says | Wherever it says |
 
-`churchkit setup skills` can run at any time. It puts three things in place, and says what it did:
+`churchkit setup run skills` can run at any time. It puts three things in place, and says what it did:
 
 1. **A link to each skill** in that folder, as `churchkit-flows` and so on, so that no name meets one of the agent's own. A link follows an update by itself. Muse needs a second small file next to each one, `skill.yaml`, before it shows what a skill is for.
 2. **The line** in the agent's own instructions.
@@ -283,7 +285,7 @@ An agent may not have ChurchKit's `AGENTS.md` in front of it when a chat begins.
 
 ## Beginning and ending
 
-**When someone writes,** the agent runs `churchkit get`. That takes seconds. It brings in what was saved from another computer, and says what's new since this agent last worked here: a changed flow, a provider that broke, what the makers of ChurchKit changed. Then the agent answers. Someone who asks "What did we sing last week?" shouldn't have to wait for a video.
+**When someone writes,** the agent runs `churchkit repository fetch`. That takes seconds. It brings in what was saved from another computer, and says what's new since this agent last worked here: a changed flow, a provider that broke, what the makers of ChurchKit changed. Then the agent answers. Someone who asks "What did we sing last week?" shouldn't have to wait for a video.
 
 **When its schedule starts it,** the prompt says what to do.
 
@@ -298,18 +300,16 @@ ChurchKit doesn't know when it's Sunday. The agent's own schedule does, and it s
 | Task | When | What the agent is told |
 | --- | --- | --- |
 | **The look each morning,** `every-morning` | Every day at nine | Look after everything that ChurchKit has open, until there's nothing left that you can do now |
-| **The church's own,** like `sunday` | Whenever the church wants, like Sundays at three | Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over |
+| **The church's own,** like `sunday` or [`post-a-clip`](clips.md#posting-them-on-their-days) | Whenever the church wants, like Sundays at three | Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over |
 | **A reminder** | Once, when the agent stopped waiting for something | What `come_back` said |
 
 **A task is a name, a time and a prompt.** The prompt gives the agent the responsibility for something, in words. It has to make sense to an agent that knows nothing else yet, and it names the skill.
 
 The first two kinds are in [`config/schedule.yaml`](church-files.md#the-schedule). **That file is a reference.** The agent does the scheduling, with its own scheduled tasks: ones that repeat, and ones that run once. A reminder isn't in the file, because it's gone the next time that the agent wakes up.
 
-> **Open:** [What does a task on the schedule say?](open-questions.md#schedule-task)
-
 ### The look each morning
 
-This is the only task that every church has to have. It's a safety net: whoever has a flow stays with it, and this finds what got stuck or was forgotten. The agent runs `churchkit flow status` without a name, and goes through the same loop as always. What can be there:
+This is the only task that every church has to have. It's a safety net: whoever has a flow stays with it, and this finds what got stuck or was forgotten. The agent runs `churchkit flow status` without an id, and goes through the same loop as always. What can be there:
 
 - a flow that nobody went on with, or a reminder that got lost,
 - a question that's due: someone who should be reminded, or the next person,
@@ -319,8 +319,6 @@ This is the only task that every church has to have. It's a safety net: whoever 
 - once a week, a check of the providers that haven't been used, and [a comparison of the two schedules](#what-should-be-on-it).
 
 If there's nothing, it ends, and nobody hears anything. It writes to nobody at night.
-
-> **Open:** [What has to be on the schedule: one look a day, or a check for each thing?](open-questions.md#schedule-list)
 
 ### What should be on it
 
@@ -337,7 +335,7 @@ Changed:
 As it should be:
   every-morning
 
-Put these on your schedule. Then run churchkit schedule set-up
+Put these on your schedule. Then run churchkit schedule updated
 ```
 
 - **When something is new, has changed or isn't needed anymore,** like when someone moves the retreat, it's in `do_now`.
@@ -366,8 +364,6 @@ Say the agent was gone for two months. Eight Sundays didn't happen, videos are w
 - what doesn't work anymore, like a sign-in.
 
 The owner says what still matters. That goes on, and the rest is dropped. What begins from now on isn't held: today's sermon goes its usual way.
-
-> **Open:** [What happens when nothing has run for a long time?](open-questions.md#long-gap)
 
 ## When the agent forgets
 

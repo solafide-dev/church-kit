@@ -81,10 +81,7 @@
      "description": "When it ends.",
      "default": "08:00"
     }
-   },
-   "x-open": [
-    "numbers"
-   ]
+   }
   },
   "bible": {
    "type": "string",
@@ -107,16 +104,13 @@
   },
   "missing": {
    "$ref": "asking.schema.json",
-   "description": "Who is asked for something that's missing, like a title. Without it, an admin is.",
-   "x-open": [
-    "ask-when"
-   ]
+   "description": "Who is asked for something that's missing, like a title. Without it, an admin is."
   },
   "problems": {
    "$ref": "common.schema.json#/$defs/anyone",
    "description": "Who hears when something breaks.",
    "default": [
-    "title.admin"
+    "role.admin"
    ]
   },
   "trusted": {
@@ -205,13 +199,13 @@
    },
    "missing": {
     "who": [
-     "role.preacher"
+     "person.john-carter"
     ],
     "if_nobody_answers": [
      {
       "after": "PT3H",
       "ask": [
-       "title.admin"
+       "role.admin"
       ]
      }
     ]

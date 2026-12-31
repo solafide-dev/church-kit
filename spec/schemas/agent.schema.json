@@ -3,16 +3,13 @@
  "$id": "agent.schema.json",
  "title": "The agent",
  "description": "Which agent this church has, and what it can do. ChurchKit compares it with what a provider needs.",
- "x-status": "proposed",
+ "x-status": "decided",
  "x-kept": "config/agent.yaml",
  "x-format": "yaml",
  "x-writer": "The church, at setup",
  "x-also": [
   "Each thing in `can` was tried once at setup, and isn't only claimed.",
   "`everything` is only for a helper that's a session of the agent itself. An outside one names its tools, and none of them sends."
- ],
- "x-open": [
-  "agent-can"
  ],
  "type": "object",
  "additionalProperties": false,

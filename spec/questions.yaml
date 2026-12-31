@@ -5,9 +5,7 @@
 #   not_yet: true  the proposal isn't on the pages yet. They have it another way, or not at all.
 #   decided      what was decided before that touches it, in the words it was written down in, with its number.
 #
-# The questions in the group "first" are talked over first, in this order, because others depend on them.
 groups:
-  - {id: first, title: The first ones, about: "Other pages depend on these, so they come first."}
   - {id: flows, title: Flows}
   - {id: data, title: What ChurchKit keeps}
   - {id: tools, title: Tools and providers}
@@ -20,37 +18,7 @@ groups:
 
 questions:
 
-  # ------------------------------------------------------------------ the first ones
   # ------------------------------------------------------------------ flows
-  changed-fields:
-    group: flows
-    new: true
-    title: What if a step changes a field that other steps use?
-    why: "`cut-recording` cuts the recording down to the sermon, and moves every time in the transcript. If the subtitles are made at the same moment, they're wrong. A step runs when its data is there, and the transcript is there both before and after."
-    proposed: "Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays."
-  new-ones:
-    group: flows
-    talk: true
-    not_yet: true
-    title: How do a sermon's clips get made, approved, and sent out on their days?
-    why: "Three clips are chosen from Sunday's sermon. Each one is approved or changed by itself, and they go out on Monday, Wednesday and Friday. The pages have a flow of its own for each clip, and nothing says who starts it."
-    decided: "\"ChurchKit doesn't 'start flows' autonomously\" (87), and a flow doesn't say when it runs (105)."
-    proposed: "The sermon's own flow makes all of its clips, and each one has a yes of its own. Sending them out is a task on the agent's schedule, on Monday, Wednesday and Friday: post the next clip that has its yes and isn't out yet. Then no clip has to have a day, and one that isn't approved in time is simply not the next one. Another task can pick an older sermon and make clips of that one."
-    also: "Two things are missing for that: how a step like `make-clip` works on all the clips of a sermon, and how `churchkit find clip` asks for the ones that are approved and not posted yet."
-  waiting-fields:
-    group: flows
-    talk: true
-    title: "Do `retry_every`, `ask_after` and `give_up_after` stay fields of a flow?"
-    why: "The agent drives the flow now. So a flow could also say it in a sentence, like \"If there's no recording after two hours, ask Ada Vale.\" An agent understands that."
-    decided: "The three came with (78) and (79), before it was said that \"the agent its self must remain the motor\" (110)."
-    proposed: "They stay fields. Code can only look again by itself if it knows how often, and ChurchKit can only tell the agent when to come back if it knows the times. The agent would have to work a sentence out again each time."
-  told-later:
-    group: flows
-    talk: true
-    title: Is a flow finished if someone can't be told yet?
-    why: "The last step tells Ada Vale that the video is up. YouTube has been signed out for a month, so it isn't up."
-    decided: "What has to happen is a step, and \"the flow is not finished before it is done\" (111). But what needs the link of a post waits in the outbox, so that no flow stays open for it (78)."
-    proposed: "The message waits in the outbox right behind the video, and goes out when the video is up. The flow is finished then, and says that both are still on their way. In every other case, a flow isn't finished before everyone has been told."
   goes-out:
     group: flows
     new: true
@@ -68,13 +36,6 @@ questions:
     title: What can a church's own rule say?
     why: "If a sermon breaks a rule, only that sermon waits. Today, a rule can also only warn, leave old sermons alone, or notice what didn't happen, like a sermon that's on YouTube and not in the podcast."
     proposed: "All of that stays: what has to be there, what it has to look like, since when, and whether it holds the sermon or only tells the admin. With `within: 7 days`, it's about something that should have happened by then. If none of that can say it, a few lines of code can."
-  ask-when:
-    group: flows
-    new: true
-    title: When does ChurchKit ask for something that's missing, and whom?
-    why: "The passage is missing. The transcript may name it, but that's done only after an hour. If ChurchKit asks right away, someone answers for nothing. If it waits, the picture waits too."
-    proposed: "It asks as soon as no step is left that could give it. With the settings that come with it, no step makes up a title, so that's asked for right away. One message asks one person for everything that's missing at that time, and what they don't give is asked of the next one."
-    also: "`missing` in the church's settings is one line for everything. Asking someone else for the recording than for the title could come later."
   examples:
     group: flows
     title: Which example flows come along?
@@ -121,13 +82,13 @@ questions:
     new: true
     title: How does someone look through the records?
     why: "\"When did we last preach on Romans?\" \"Which songs haven't we sung in a year?\" Today, no command searches titles or transcripts."
-    proposed: "`churchkit find` takes words and fields: `churchkit find sermon --passage Romans`, `churchkit find song --not-sung-since 2025-12-01`."
+    proposed: "`churchkit record find` takes words and fields, like `churchkit record find sermon --passage Romans`. For \"not sung in a year\", it doesn't have anything yet."
   typed-by-hand:
     group: data
     new: true
     title: Whose word is it if someone changes a record in its file?
     why: "Agents and people can open a record's file and type. Today, that counts as a person's word. Then an agent that types a summary into the file has gotten around the elder's yes."
-    proposed: "It's nobody's word. ChurchKit makes it the next version and says that it was changed by hand. If its step has an `approval` line, it needs that yes. A person's word comes in with `churchkit set`."
+    proposed: "It's nobody's word. ChurchKit makes it the next version and says that it was changed by hand. If its step has an `approval` line, it needs that yes. A person's word comes in with `churchkit record set`."
 
   # ------------------------------------------------------------------ tools and providers
   tool-names:
@@ -193,18 +154,12 @@ questions:
     title: Should ChurchKit remember what people say when they approve something?
     why: "The pastor asks for a lighter background. This picture is made again. Next week's is dark again."
     proposed: "The agent asks: \"Should I remember this for the next ones?\" After a yes, it's kept with the tool, in their own words, and goes along with every later task. Today, that exists only for the look."
-  record-prefix:
-    group: tools
-    new: true
-    title: "Does a contract say `record.title` or `sermon.title`?"
-    why: "Every name says what it belongs to. But a few tools work on several kinds, like sending a file."
-    proposed: "`record.title` in contracts, for whatever the step works on, and `sermon.title` in flows, where it's always clear."
   no-tool-fits:
     group: tools
     title: What does the agent do if no tool can do what someone asks?
     why: "\"Put the retreat flyer on Facebook.\""
     decided: "\"It should write a tool to do it that is reusable\", and not do things \"by hand\" over and over (11)."
-    proposed: "It says so. If the owner says yes, it does it by hand once and writes it down with `churchkit note`. If it will come up again, it builds a tool for it."
+    proposed: "It says so. If the owner says yes, it does it by hand once and writes it down with `churchkit log add`. If it will come up again, it builds a tool for it."
 
   # ------------------------------------------------------------------ people and approvals
   messages:
@@ -213,36 +168,12 @@ questions:
     title: What exactly does each message say?
     why: "The agent sends messages exactly as they're written. So every one has to be written. [The list](lists.md#messages) has a first draft of each one."
     proposed: "Go through them once, one by one, since every person at a church sees them."
-  person-known:
-    group: people
-    title: What does ChurchKit know about a person, and how does it know that they can be reached?
-    why: "Most of the page about people is how it is today, and nobody has gone over it for The Design."
-    decided: "People are kept in the church's private repository, and who approves goes by title (37)."
-    proposed: "What it knows today: names, titles, the ways to reach them in order, and a short hello by each new way. Only people who are asked for something get a hello, and never a whole directory."
-  who-asked:
-    group: people
-    title: How does a church say who's asked, and when it's enough?
-    why: "It always has the same form, like `approval: {who: [title.elder]}`. What it can say beyond that is how it is today."
-    decided: "\"One line, `approval`, that says who\" (71)."
-    proposed: "The long form stays, for a church that needs it: one of several, two, all, one of each, or one after another. Each person counts once, and one no holds it. If there are fewer people than yeses, ChurchKit says so when the flow is checked."
-  titles-list:
-    group: people
-    new: true
-    title: Is there a list of titles, or can any word be one?
-    why: "With `approval: {who: [title.eldar]}`, nobody would ever be asked. ChurchKit can only catch that if it knows which titles there are. With `role.slids`, it's the same."
-    proposed: "A list of titles in `config/people.yaml`. Each church writes its own. Roles have no list, because they're whatever the order of service says: \"Slide operator\" is `role.slide-operator`. If nobody had that role in the last eight weeks, ChurchKit points it out."
   speaker-person:
     group: people
     new: true
     title: Is the speaker a name or a person?
-    why: "`role.preacher` has to become someone who can be asked. A sermon only has the name \"Pastor John\". Many preachers are guests that ChurchKit doesn't know."
-    proposed: "A name, and ChurchKit looks for the person it fits. If nobody fits, that person isn't asked, and the next one is. A church can write down other names for someone, like \"Pastor John\"."
-  who-may:
-    group: people
-    new: true
-    title: What takes a yes besides the steps of a flow?
-    why: "The pages said \"an admin, unless the church says otherwise\", and never where a church says that. It also isn't said who can correct a sermon, or whether a church can change this list itself."
-    proposed: "One file, `config/who-may.yaml`, with eight lines. What isn't in it is an admin's, except for corrections: those can come from the owner, and from everyone who has a title. Whoever may correct something may also correct it on the website."
+    why: "A sermon only has the name \"Pastor John\", and many preachers are guests that ChurchKit doesn't know. It matters as soon as a flow can ask whoever preaches that day, which comes later."
+    proposed: "A name, and ChurchKit looks for the person it fits when it has to know. A church can write down other names for someone, like \"Pastor John\"."
   changes-waiting:
     group: people
     new: true
@@ -254,92 +185,20 @@ questions:
     new: true
     title: What if a church has no admin, or the only one is gone?
     why: "Nearly every rule ends with \"the admin hears\". Today, a church can say that it doesn't want to write anyone down."
-    proposed: "There's always one. Whoever sets it up is the first. If the only admin is gone, the agent can make someone else one, and everyone with a title hears about it."
+    proposed: "There's always one. Whoever sets it up is the first. If the only admin is gone, the agent can make someone else one, and everyone with a role hears about it."
   requests:
     group: people
     title: Who can ask the agent for what?
     why: "Anyone can write to the agent's mailbox."
-    proposed: "The owner can ask for anything. Others can ask for what's on the church's list. Nobody can ask by message for a change in who may ask, for something private, for money to be spent, or for something to be deleted. What someone asked for and didn't get is in the log."
+    proposed: "The owner can ask for anything. Others can ask for what their permissions allow, and for everything else, an admin is asked. Nobody can ask by message for something private, for money to be spent, or for something to be deleted. What someone asked for and didn't get is in the log."
   decisions:
     group: people
     new: true
     title: How does a church decide something with ChurchKit?
     why: "Say every elder has to agree to a change in what the church believes. The pages said that a question is never a yes to anything, and in the next line that it works for a decision."
     proposed: "Two kinds of question. One asks what someone thinks. The other asks for a yes to exact words, and `decides` says whose yes it takes. After it's decided, the agent does nothing by itself. It tells the owner how it came out."
-  exact-words:
-    group: people
-    new: true
-    title: Is it a yes if someone gives the exact words?
-    why: "John is shown the text for Facebook and writes \"It's Shepherd, not Shephard. The rest is good.\" Today, that's a wish for a change: the text is written again, and John is asked again about one letter."
-    decided: "Whoever may approve something approves it by giving it, if it's \"the words that were given\" (44). A yes counts only for the version that someone saw (45)."
-    proposed: "Yes. The agent puts exactly those words in and changes nothing else. John has seen the rest and has said what the new version is. If the agent has to choose any word by itself, it's a change like any other, and John sees the new one."
-  question-file:
-    group: people
-    new: true
-    title: What is kept of a question?
-    why: "Reminders, the next person, and a restart all read this file. It has a first draft of its fields."
-    proposed: "A file for each question, until everything it's about has gone out, even if the flow is finished before that. So a no that comes after someone else's yes still holds it. The words of each answer are in it, without addresses and phone numbers."
-  reads-reply:
-    group: people
-    title: Who reads a reply and says that it's a yes?
-    why: "\"Sure, if you fix the name\" isn't a yes. A program can bring in the mail, but it takes an AI to understand it."
-    decided: "\"Suggested and not decided\": a church that connects a mailbox lets code send and read the mail (46)."
-    proposed: "The agent, in whichever chat of its own the answer came in, and never an outside helper. The person's own words go into the log, so anyone can check. What counts is what the person wrote. If their own AI says \"Approved\" for them, they're asked once more."
 
   # ------------------------------------------------------------------ running and sending
-  commands:
-    group: running
-    talk: true
-    title: What are the commands called?
-    why: "There are more than 50 today, and many have names from before this design. [The list](lists.md#commands) has every one of them, with its new name or the reason that it's gone. Most of them would get another name."
-    decided: "\"The commands stay, for work asked for in talk\" (42), and \"`do`, `pass` and the others stay\" (51). For flows, it was `churchkit flow start`, `continue` and `answer` (66). `flow continue` is gone since the agent drives, and isn't there to push \"a giant button\" (110)."
-    choices:
-      - "**A thing and what to do with it,** for all of them: `churchkit outbox send`, `churchkit people add`. For the most common ones, only the verb: `churchkit set`, `churchkit show`."
-      - "**Keep the old names,** and only add the new ones."
-    proposed: "The first one. Every church's agent has to learn the new flows anyway, and one way of naming is easier to learn than two. Under `flow`, it's always the flow, then the record, then the step. New are `flow do`, `flow wait`, `question ask`, `question sent`, `outbox sent` and `schedule started`. The agent seldom has to know one by heart, because each answer has the exact command."
-  background:
-    group: running
-    title: Is work in the background right, the way the page has it?
-    why: "What was agreed is that code works in the background, in one standard way, with a log and a status on disk, and that nothing is concluded from a file that just happens to be there. The rest was written down afterward."
-    decided: "The details are \"drafted by the agent, for the maintainer to read\" and \"not yet agreed\" (65). What an agent has to do is never begun in the background, \"or else an AI question coming in would not get flagged to it\" (78)."
-    proposed: "As on the page: a folder for each worker with what to do, status, log and result, a lock that shows whether it's still running, every part that's code in a worker, and one heavy one at a time. When a worker is finished, it saves its own result and starts the next step that's code. Whatever is for the agent or a person waits in `do_now`."
-  come-back:
-    group: running
-    new: true
-    title: When does the agent look again if nobody has answered yet?
-    why: "On a plain agent, nothing tells anyone that John has answered. The reply is in the agent's own mailbox, and someone has to look there. Each look costs a part of what the church pays for its AI."
-    proposed: "After 15 minutes, then after 30, then after an hour, and so on, up to once a day. Never at night, and never later than something that's due, like a reminder. If someone tells the agent that they've answered, it looks right away."
-  long-gap:
-    group: running
-    new: true
-    title: What happens when nothing has run for a long time?
-    why: "The agent was gone for two months. When it's back, eight Sundays were missed, videos are waiting in the outbox, and people have questions in their mailbox that nobody remembers."
-    decided: "When something looks off, ChurchKit holds it and asks (95)."
-    proposed: "If nothing has run for more than 7 days, ChurchKit sends nothing and asks nobody at first. The owner gets one list: what's waiting to go out, what has ended, and what was missed. What they pick goes on, and the rest is dropped. A flow that was missed is never made up by itself, no matter how long it was."
-  states:
-    group: running
-    new: true
-    title: Which states and endings are there?
-    why: "A flow, a step, a worker, an agent task, an outbox entry, a question and a provider each have a few words that say where they stand."
-    proposed: "The ones in the tables on the pages. A tool can end in ten ways. Two are new: `asks`, for when a person has to choose, and `computer`, for a full disk or a missing program. An outbox entry has a new end, too: `unchecked`, when they took it and nobody can look."
-  cant-look:
-    group: running
-    new: true
-    title: What if it isn't right, or nobody can look?
-    why: "After every step, ChurchKit looks whether it's really so."
-    decided: "A look has \"three ends: right, wrong, could not look\" (50). What follows was left open."
-    proposed: "If it's wrong, it's corrected once. If it's still wrong, or can't be corrected there, the admin hears what's wrong. If nobody can look, the step is done and its entry is closed as `unchecked`. It says that nobody could look."
-  same-post:
-    group: running
-    title: How does ChurchKit know that a post is this sermon's?
-    why: "A wrong match means that a sermon is never posted. A missed one means that it's there twice."
-    proposed: "By its id there, if it has one. Otherwise by the same title, or by exactly the same words if it has no title, within a week of the sermon's date or since it went into the outbox. Hidden ones count, and a draft is finished instead of uploaded again. What ChurchKit knows as something else, like the livestream or a clip, doesn't count. If two fit, it asks. If the look didn't reach back to that date, nobody knows, and the admin is asked."
-  shows-late:
-    group: running
-    new: true
-    title: When does "it isn't there" count?
-    why: "Facebook can take an hour to show a post that it took. If ChurchKit looks after one minute, sees nothing and sends it again, the sermon is there twice."
-    proposed: "Each provider says how long it can take: ten minutes for most, an hour for Facebook. Until then, nothing is sent again."
   posts-changed-there:
     group: running
     title: What if a post is changed or removed on the website?
@@ -350,37 +209,6 @@ questions:
     title: Who hears what when something breaks?
     why: "Too many messages, and nobody reads them. Too few, and a sermon is missing for a week."
     proposed: "The table on the page: whoever `problems` names in the church's settings, one message for each problem and not for each sermon."
-  still-broken:
-    group: running
-    new: true
-    not_yet: true
-    title: Does the admin hear again about something that stays broken?
-    why: "YouTube has been signed out for a month. The admin was told on the first day, and has forgotten about it. Every Sunday, one more video waits."
-    proposed: "Once a week, with the list of what's waiting by now, and never more often. Right now, the pages say that they hear about it once."
-  one-computer:
-    group: running
-    new: true
-    title: Does only one computer send?
-    why: "It's written that way so that two computers never post the same sermon. It also means that what another computer made has to get to the one that sends, and videos aren't in the repository."
-    proposed: "Yes. If a file is only on another computer, the one that sends makes it again from the same versions, and the yes still counts. The design of an approved clip is saved, so that it can be drawn again. Which computer this is stands outside the church's folder, so a copy of the folder never sends anything. If a file can't be made again, ChurchKit says so."
-  numbers:
-    group: running
-    title: How long, and how often?
-    why: "Most numbers on these pages are a first guess."
-    decided: "Three answers that don't fit, and then a task has failed (61)."
-    proposed: "Three tries for a worker, too: the second one right away, and the third one after an hour. An hour for an agent task. One reminder, after a day. A task on the schedule that's more than 20 hours late. An admin hears after 3 days without an answer, and then once a week. No messages between 8 in the evening and 8 in the morning. Work folders stay for 30 days."
-  task-time:
-    group: running
-    new: true
-    title: How long does an agent have for a task?
-    why: "ChurchKit can't see that an agent has disappeared. Too short, and two of its chats post the same video. Too long, and Sunday's sermon waits until Monday."
-    proposed: "An hour, unless the tool says something else. A task that sends nothing can be picked up again right away. For one that sends, ChurchKit waits until the hour is over, and always looks first whether it's there."
-  run-file:
-    group: running
-    title: Is there a file for each run?
-    why: "Something has to know that a step failed, or that a reminder was sent, because those leave no data on the sermon."
-    decided: "\"A sermon's file holds the sermon. The work on it is in a file of its own\" (22)."
-    proposed: "One file for each flow and record, in `data/runs/`. It says what was done, and never what's ready. That's worked out each time."
 
   # ------------------------------------------------------------------ the agent, setup and updates
   skills:
@@ -394,28 +222,7 @@ questions:
     group: agent
     title: How does an agent find ChurchKit, its skills and its command?
     why: "Each agent looks for skills in a folder of its own, and has a page of its own for instructions. Without them, it doesn't know that ChurchKit is there."
-    proposed: "`churchkit setup skills` can run at any time. It puts a link to each skill where this kind of agent looks, a line in the agent's own instructions, and the command `churchkit` where the computer finds it. `churchkit check` says if one of the three is missing."
-  schedule-list:
-    group: agent
-    talk: true
-    title: "What has to be on the schedule: one look a day, or a check for each thing?"
-    why: "Something has to look after what got stuck when nobody is there. With a check for each thing every few hours, the agent is woken about 40 times a day, and most of the time, there's nothing to do. Each time costs a part of what the church pays for its AI."
-    decided: "The outbox, open agent tasks and unanswered questions have to be on it (62). The agent's schedule empties the outbox, with a check that looks only at that (81)."
-    proposed: "One look each morning at everything that's open, the outbox too. It's only the safety net: whoever has a flow stays with it, and sets a reminder when it stops. So the outbox has no round of its own. A church can change the time. It can't leave it out, because something would stop, and nobody would notice."
-    also: "What it costs: something that a person sends without being asked is noticed up to a day later, unless the agent's own app tells it. And what only the agent can send, and couldn't, is tried again the next morning."
-  schedule-task:
-    group: agent
-    talk: true
-    title: What does a task on the schedule say?
-    why: "It said which command to run and which skill to open. That made it one more button to push."
-    decided: "The agent does the scheduling, and ChurchKit keeps a list of what should be there (88). The agent \"must remain the motor\" (110)."
-    proposed: "A name, a time and a prompt. The prompt says in words what the agent is responsible for, and names the skill. ChurchKit can't look into the agent's schedule. So that it notices a task that didn't start, `churchkit schedule show` puts one sentence at the front of each prompt: \"First run `churchkit schedule started sunday`.\""
-  agent-can:
-    group: agent
-    new: true
-    title: What does ChurchKit have to know about an agent?
-    why: "A provider says what it needs, and the agent says what it has. Only then can ChurchKit show a church what works for it."
-    proposed: "What its browser can do, whether it can start on a schedule and go on by itself, whether a program goes on after the command that started it has ended, whether it has safe storage for keys, and which services it's connected to. Each one is tried at setup, and not only claimed. A connection that asks someone to press a button each time is offered with that said, and a flow that starts by itself can't count on it."
+    proposed: "`churchkit setup run skills` can run at any time. It puts a link to each skill where this kind of agent looks, a line in the agent's own instructions, and the command `churchkit` where the computer finds it. `churchkit check` says if one of the three is missing."
   agent-fixes:
     group: agent
     title: What may an agent fix by itself?

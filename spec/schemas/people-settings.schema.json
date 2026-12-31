@@ -1,33 +1,35 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "people-settings.schema.json",
- "title": "Titles",
- "description": "The titles that a church uses.",
- "x-status": "proposed",
+ "title": "Roles",
+ "description": "The church's roles, what each one may do, and where its people are kept.",
+ "x-status": "partly",
  "x-kept": "config/people.yaml",
  "x-format": "yaml",
  "x-writer": "The church",
  "x-also": [
-  "`admin` is always on the list."
- ],
- "x-open": [
-  "titles-list"
+  "`admin` isn't written here. It's always there, and has every permission.",
+  "A role that a flow, a setting or a person names, and that isn't on this list, is a mistake.",
+  "A permission like `change-retreat` is for a kind of record that's there."
  ],
  "type": "object",
  "additionalProperties": false,
  "required": [
-  "titles"
+  "roles"
  ],
  "properties": {
-  "titles": {
+  "roles": {
    "type": "object",
-   "description": "Every title at this church.",
+   "description": "Every role at this church, apart from `admin`.",
    "propertyNames": {
-    "$ref": "common.schema.json#/$defs/id"
+    "$ref": "common.schema.json#/$defs/id",
+    "not": {
+     "const": "admin"
+    }
    },
    "additionalProperties": {
     "type": "object",
-    "description": "One title.",
+    "description": "One role.",
     "additionalProperties": false,
     "required": [
      "called"
@@ -40,21 +42,17 @@
       "maxLength": 80,
       "description": "How the church writes it, like \"Elder\"."
      },
-     "counts_as": {
+     "may": {
       "type": "array",
-      "description": "Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor. It goes on through all of them.",
+      "description": "What everyone with this role may do. Without it, the role only says who's asked.",
       "items": {
-       "$ref": "common.schema.json#/$defs/id",
-       "description": "Another title from this list.",
-       "x-refers-to": [
-        "title"
-       ]
+       "$ref": "common.schema.json#/$defs/permission"
       },
       "uniqueItems": true
      }
     }
    },
-   "x-key": "The title, as it's used in a flow after `title.`"
+   "x-key": "The role, as it's used in a flow after `role.`"
   },
   "kept": {
    "description": "Where people are kept.",
@@ -81,20 +79,25 @@
  },
  "examples": [
   {
-   "titles": {
-    "admin": {
-     "called": "Admin"
-    },
+   "roles": {
     "elder": {
-     "called": "Elder"
+     "called": "Elder",
+     "may": [
+      "change-sermon"
+     ]
     },
     "pastor": {
-     "called": "Pastor",
-     "counts_as": [
-      "elder"
+     "called": "Pastor"
+    },
+    "flow-manager": {
+     "called": "Flow manager",
+     "may": [
+      "change-flow",
+      "run-flow"
      ]
     }
    }
   }
- ]
+ ],
+ "x-explained": "people.md#roles"
 }

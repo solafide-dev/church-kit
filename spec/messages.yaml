@@ -232,6 +232,21 @@ messages:
       3 - Never mind
 
       I won't change anything until you say so.
+  - name: may-they
+    subject: "Is this okay? {who} asked for something"
+    to: An admin
+    when: Someone asked for something that they may not do
+    words: |
+      {who} asked me for something that isn't theirs to change: "{words}"
+
+      This is what it would do: {what would change, as it is now and as it would be}
+
+      Reply with a number, or in your own words:
+      1 - Yes, do it
+      2 - Not quite. Tell me what's different
+      3 - No
+
+      I won't do anything until you say so.
   - name: which-one
     subject: "Which one is it? {record}"
     to: Whoever `missing` names
@@ -299,12 +314,6 @@ messages:
     when: They've been written down
     words: |
       Hi {name}! This is the AI agent that helps {church}. I may write to you here when the church has a question for you. Could you write back a word or two, so I know that this reaches you?
-  - name: serving
-    subject: "You're on {role} this {day}"
-    to: Whoever serves
-    when: A church has a step for it. These words are only a start
-    words: |
-      Hi {name}! You're on {role} this {day}, at {time}. If you can't make it, let me know.
   - name: change-waits
     subject: "Is this change okay? {what}"
     to: Whoever may say yes to it
@@ -317,7 +326,7 @@ messages:
       Is that okay? Until you say yes, {what happens until then}.
   - name: new-admin
     subject: "{new admin} now decides about ChurchKit"
-    to: Everyone with a title
+    to: Everyone with a role
     when: The only admin was gone, and someone else was made one
     words: |
       {who} can't be reached anymore, so {new admin} now decides about how ChurchKit works here. The reason: {why}. If that isn't right, tell me.
@@ -326,7 +335,7 @@ messages:
   - name: provider-broke
     subject: "{provider} isn't working"
     to: Whoever `problems` names
-    when: A provider stopped working
+    when: A provider stopped working. As long as it's broken, once a week after that, with what's waiting by then
     words: |
       {provider} isn't working: {why}. This is waiting because of it: {what's waiting}. Everything else goes on.
 
@@ -427,12 +436,12 @@ messages:
     when: A file can't be read, or something in it isn't allowed
     words: |
       There's a mistake in {file}: {why}. {what happens until it's fixed}
-  - name: nobody-has-that-title
-    subject: "Nobody is \"{title}\" anymore"
+  - name: nobody-has-that-role
+    subject: "Nobody is \"{role}\" anymore"
     to: An admin
-    when: A flow or a setting names a title or a role that nobody has
+    when: A flow or a setting names a role that nobody has
     words: |
-      {what} asks for a yes from {title}, and nobody has that anymore. Who should I ask instead?
+      {what} asks for a yes from {role}, and nobody has that role anymore. Who should I ask instead?
   - name: key-ends
     subject: "A key for {provider} ends on {day}"
     to: An admin

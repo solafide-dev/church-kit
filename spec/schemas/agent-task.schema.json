@@ -8,9 +8,6 @@
  "x-kept": "work/agent-tasks/<code>/status.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "task-time"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -26,12 +23,7 @@
    "description": "The task's code."
   },
   "run": {
-   "type": "string",
-   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-   "x-refers-to": [
-    "run"
-   ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "$ref": "common.schema.json#/$defs/code",
    "description": "Which run it's for. Left out when it's for no flow, like checking a provider."
   },
   "step": {
@@ -266,7 +258,7 @@
  "examples": [
   {
    "task": "4f2a",
-   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "run": "7c31",
    "step": "youtube",
    "tool": "main-channel.post-video",
    "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",

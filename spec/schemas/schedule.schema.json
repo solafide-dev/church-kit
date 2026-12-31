@@ -13,10 +13,6 @@
   "Each name is there once.",
   "The task that every church needs is there: `every-morning`."
  ],
- "x-open": [
-  "schedule-task",
-  "schedule-list"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [

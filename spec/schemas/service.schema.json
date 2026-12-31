@@ -131,17 +131,17 @@
   },
   "serving": {
    "type": "array",
-   "description": "Who serves, by what they do. This is where every role except the preacher comes from.",
+   "description": "Who serves, by what they do.",
    "items": {
     "type": "object",
-    "description": "One role.",
+    "description": "One thing that someone does.",
     "additionalProperties": false,
     "required": [
-     "role",
+     "does",
      "names"
     ],
     "properties": {
-     "role": {
+     "does": {
       "type": "string",
       "minLength": 1,
       "pattern": "\\S",
@@ -446,7 +446,7 @@
    "time": "10:30",
    "serving": [
     {
-     "role": "slides",
+     "does": "slides",
      "names": [
       "Mia Lund"
      ]

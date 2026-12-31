@@ -3,13 +3,10 @@
  "$id": "this-computer.schema.json",
  "title": "This computer",
  "description": "Which computer this is. It's outside the church's folder, so that a copy of that folder doesn't take itself for the original.",
- "x-status": "proposed",
+ "x-status": "decided",
  "x-kept": "~/.churchkit/computer.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "one-computer"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [

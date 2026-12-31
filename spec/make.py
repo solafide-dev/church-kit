@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -59,6 +60,10 @@ RECORDS = ("sermon", "service", "saved-order", "song", "clip", "person", "church
 KINDS = {k: SCHEMAS[k] for k in RECORDS if k in SCHEMAS}
 # Fields that hold the id of another record. A name can go on from there: `clip.sermon.title`.
 LINKS = {("clip", "sermon"): "sermon", ("sermon", "service"): "service", ("service", "songs", "*", "song"): "song"}
+
+
+# What a person can be allowed to do. A kind of record has one of its own: `change-` and the kind.
+FIXED_PERMISSIONS = {"change-flow", "run-flow", "post", "change-setting", "change-person", "change-look", "override"}
 
 
 def look_up(ref: str) -> dict:
@@ -121,10 +126,9 @@ def _moment(value) -> bool:
 class World:
     """What names may lead to, while one example is looked at."""
 
-    titles = {"admin", "elder", "pastor", "office", "deacon"}
+    roles = {"admin", "elder", "pastor", "office", "flow-manager"}
     given = {"churchkit.make-website": {"title", "url"}}  # settings that the church in the examples has with the provider
-    roles = {"preacher", "slides", "media", "music", "everyone"}
-    people = {"ada-vale", "john-carter", "paul-reed"}
+    people = {"ada-vale", "john-carter", "paul-reed", "mark-jones"}
     set_up = {"churchkit": "churchkit", "whisper": "whisper", "youtube": "youtube-browser", "main-channel": "youtube-browser", "youth-channel": "youtube-browser", "youtube-public": "youtube-public",
               "facebook": "facebook-browser", "church-page": "facebook-browser", "drive": "drive-browser", "github-pages": "github-pages-action", "gmail": "gmail", "muse-network": "muse-network", "gemini": "gemini",
               "podcast": "podcast-feed", "spotify": "spotify-browser", "github": "github", "chat": "chat", "churchtrac": "churchtrac-browser", "folder": "folder", "office-folder": "folder", "muse-mail": "muse-mail"}
@@ -167,8 +171,8 @@ def refers(validator, kinds, value, schema):
         return
     told = lambda m: ValidationError(m)
     kind, _, which = value.partition(".")
-    if set(kinds) & {"title", "role", "person"} and kind in kinds:
-        known = {"title": World.titles, "role": World.roles, "person": World.people}[kind]
+    if set(kinds) & {"role", "person"} and kind in kinds and which:
+        known = {"role": World.roles, "person": World.people}[kind]
         if which not in known:
             yield told(f"there's no {kind} '{which}'")
     elif kinds == ["field"]:
@@ -179,8 +183,10 @@ def refers(validator, kinds, value, schema):
     elif kinds == ["tool"]:
         if m := tool_there(value):
             yield told(m)
-    elif kinds == ["title"] and value not in World.titles:
-        yield told(f"there's no title '{value}'")
+    elif kinds == ["role"] and value not in World.roles:
+        yield told(f"there's no role '{value}'")
+    elif kinds == ["permission"] and value not in FIXED_PERMISSIONS and value.removeprefix("change-") not in ("sermon", "service", "song", "clip", "retreat"):
+        yield told(f"there's no permission '{value}'")
     elif kinds == ["provider"] and value not in World.set_up and value not in ("spotify", "agent-session"):  # the second is still to be designed
         yield told(f"no configured provider '{value}'")
     elif kinds == ["provider-kind"] and PROVIDERS and value not in PROVIDERS:
@@ -252,7 +258,7 @@ def as_said(text: str) -> str:
 
 
 POINTS = {
-    "provider": "The id of a configured provider, like `main-channel`", "provider-kind": "The name of a provider, like `youtube-browser`", "title": "A title from the church's list, like `elder`",
+    "provider": "The id of a configured provider, like `main-channel`", "provider-kind": "The name of a provider, like `youtube-browser`", "role": "A role from the church's list, like `elder`",
     "computer": "The id of a computer, like `agent`", "topic": "A topic from the church's list, like `Who Jesus Is`",
 }
 
@@ -450,7 +456,7 @@ ROWS = (("works_on", "Works on"), ("begins", "Begins"), ("needs", "Needs"), ("us
 
 def tool_page() -> str:
     offered = {t: [p for p, held in PROVIDERS.items() if t in held["tools"]] for t in TOOLS}
-    out = [MADE, "", "# The list of tools", "", "> **Proposed.** What a contract is, is decided. Which tools there are, and what's in each contract, isn't. Open: " + asks(["tool-names", "out-of-date"]), "",
+    out = [MADE, "", "# The list of tools", "", "> **Proposed.** What a contract is, is decided. Which tools there are, and what's in each contract, isn't. Open: " + asks(["tool-names"]), "",
            f"Every tool that comes with ChurchKit, {len(TOOLS)} of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field)."]
     for group in TOOL_LIST["groups"]:
         out += ["", f"**{group['title']}**", "", "| Tool | What it does | Offered by |", "| --- | --- | --- |"]
@@ -616,17 +622,25 @@ def table(head: list[str], rows) -> list[str]:
     return ["", "| " + " | ".join(head) + " |", "|" + " --- |" * len(head), *("| " + " | ".join(cell(c) for c in r) + " |" for r in rows)]
 
 
+def needed(permission: str) -> str:
+    """What a command takes, with every permission in it marked as a name."""
+    return re.sub(r"\b(change-RECORD-KIND|" + "|".join(sorted(FIXED_PERMISSIONS | {f"change-{k}" for k in KINDS}, key=len, reverse=True)) + r")\b(?!`)", r"`\1`", permission) or "None"
+
+
 def lists_page() -> str:
     M, K, moved = lists("messages")["messages"], lists("skills"), lists("moved")
     out = [MADE, "", "# Lists", "", "The commands, the files, the schedule, the skills, the example flows and the messages, what became of everything from before 0.12, and the small shapes that are used everywhere.", "",
-           "> **Proposed.** All of these lists are a first draft.", "", "## Commands", "", "> **Open:** " + asks(["commands"]), "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on."]
+           "> **Proposed.** All of these lists are a first draft, apart from how a command is made.", "", "## Commands", "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on.", "",
+           "**How they're made:** a thing, what to do with it, one id at most, and everything else with a full name. What the agent says has happened is in the past tense, like `task finished` and `message sent`.", "",
+           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, that's the owner, in the agent's chat. `--message-id` is the id that their message has where it came in. Those two go with every command.", "",
+           "**The permission** is what that person has to have. `change-RECORD-KIND` stands for the kind of the record, like `change-sermon`. [People](people.md#permissions) says who has which."]
     for g in COMMANDS["groups"]:
-        out += ["", f"### {g['title']}"] + table(["Command", "What it does", "Before 0.12"], ((f"`{c['use']}`", c["does"], code(c["was"]) if c.get("was") else "New") for c in g["commands"]))
+        out += ["", f"### {g['title']}"] + table(["Command", "What it does", "Permission", "Before 0.12"], ((f"`{c['use']}`", c["does"], needed(c.get("permission", "")), code(c["was"]) if c.get("was") else "New") for c in g["commands"]))
     out += ["", "### What became of the others"] + table(["Before 0.12", "Why it's gone"], ((f"`{n}`", w) for n, w in COMMANDS["gone"].items()))
     out += ["", "## Files", "", "Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-everything-is) says which folders are saved to the church's repository."]
     for g in FILES["groups"]:
         out += ["", f"### {g['title']}"] + table(["File", "What it is", "Its fields"], ((f"`{f['path']}`", f["what"], f"[{SCHEMAS[f['schema']]['title']}]({where(f['schema'])})" if f.get("schema") else "") for f in g["files"]))
-    out += ["", "## The schedule", "", "> **Open:** " + asks(["schedule-list"]), "", "What has to run regularly, whatever flows a church has. [The agent](agent.md#the-schedule) explains it."]
+    out += ["", "## The schedule", "", "What has to run regularly, whatever flows a church has. [The agent](agent.md#the-schedule) explains it."]
     out += table(["Name", "Cron", "What the agent is told", "What it's for"], ((f"`{r['name']}`", f"`{r['cron']}`", r["prompt"], r["does"]) for r in SCHEDULE["required"]))
     out += ["", "## Skills", "", "> **Open:** " + asks(["skills"]), "", "The names have `churchkit-` in front of them where the agent sees them, so that they don't get mixed up with skills of its own."]
     out += table(["Skill", "When the agent uses it", "Its commands"], ((f"`{k['name']}`", k["when"] + (". " + k["also"] if k.get("also") else ""), code(k["commands"]) or "None") for k in K["skills"]))
@@ -715,9 +729,17 @@ def only_churchkit(field: str) -> bool:
     return kind in KINDS and whole(KINDS[kind])["properties"].get(first, {}).get("x-given") == "churchkit"
 
 
+def works_with_kind(tool: str, flow_kind: str) -> str:
+    """The kind that a step works on: the flow's own, or one whose records belong to it, like the clips of a sermon."""
+    kinds = TOOLS.get(tool.split(".")[1], {}).get("works_on", [])
+    if not kinds or flow_kind in kinds or "any" in kinds:
+        return flow_kind
+    return next((k for k in kinds if (k, flow_kind) in LINKS), flow_kind)
+
+
 def flow_problems(flow: dict) -> list[str]:
     """What ChurchKit would say of a flow before it starts, as far as the contracts can tell."""
-    out, kind, made = [], flow["works_on"], {}
+    out, flow_kind, made = [], flow["works_on"], {}
     names = [s["name"] for s in flow["steps"]]
     for n in {n for n in names if names.count(n) > 1}:
         out.append(f"two steps are called '{n}'")
@@ -726,6 +748,7 @@ def flow_problems(flow: dict) -> list[str]:
         if not contract:
             out.append(f"{step['name']}: there's no tool '{step['tool']}'")
             continue
+        kind = works_with_kind(step["tool"], flow_kind)
         brings_new = kind == "church" and contract.get("begins") and not contract.get("needs")
         if contract.get("works_on") and "any" not in contract["works_on"] and kind not in contract["works_on"] and not brings_new:
             out.append(f"{step['name']}: {step['tool']} doesn't work on a {kind}")
@@ -746,8 +769,9 @@ def flow_problems(flow: dict) -> list[str]:
                 if n in made:
                     out.append(f"{step['name']} and {made[n]} both make {n}")
                 made[n] = step["name"]
-    may = {n for s in flow["steps"] for key in ("may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, kind)}
+    may = {n for s in flow["steps"] for key in ("may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind))}
     for step in flow["steps"]:
+        kind = works_with_kind(step["tool"], flow_kind)
         for f in TOOLS[step["tool"].split(".")[1]].get("needs", []):
             for n in spread(f, step, kind):
                 if n not in made and n not in may and "{" not in n and n.startswith(kind + ".") and only_churchkit(n):
@@ -847,32 +871,173 @@ def check_contracts() -> None:
                 wrong.append(f"provider {name}: '{u['name']}' is a key without a name, or a name without a key")
 
 
+# The commands -----------------------------------------------------------------------------
+class Command:
+    """What may be typed after one command: whether it takes one thing inline, and its flags."""
+
+    def __init__(self, use: str):
+        words = use.replace("[", " [ ").replace("]", " ] ").split()
+        self.name, self.inline, self.flags, self.needs = "", None, {}, []
+        optional, flag, names = 0, None, []
+        for w in words:
+            if w in "[]":
+                optional, flag = optional + (1 if w == "[" else -1), None
+            elif w.startswith("--"):
+                flag = w[2:]
+                self.flags[flag] = False
+                self.needs += [] if optional else [flag]
+            elif flag:
+                self.flags[flag], flag = True, None  # it has a value
+            elif w[0].isupper():
+                if self.inline is not None:
+                    wrong.append(f"the command '{use}' has two things inline")
+                self.inline = "may" if optional else "has to"
+            else:
+                names.append(w)
+        self.name = " ".join(names)
+
+
+# These go with every command.
+ALWAYS = {"from": True, "message-id": True, "church": True, "json": False, "plain": False, "help": False}
+
+
+def all_commands() -> dict[str, Command]:
+    """The ones in the list, and the ones that a line of it names besides, like `flow unset`. Those take what their line has."""
+    out = {}
+    for c in (c for g in COMMANDS["groups"] for c in g["commands"]):
+        one = Command(c["use"])
+        out[one.name] = one
+    things = {n.split()[0] for n in out if " " in n}
+    for c in (c for g in COMMANDS["groups"] for c in g["commands"]):
+        main, spans = Command(c["use"]), re.findall(r"`([^`]+)`", c["does"])
+        more = {" ".join(s.split()[:2]) for s in spans if re.match(r"[a-z]+ [a-z][a-z-]*$", s) and (s.split()[0] in things or s.split()[0] in ("kind", "rule"))}
+        if "Each of them has" in c["does"]:
+            more |= {f"{thing} {verb}" for thing in {m.split()[0] for m in more} | {main.name.split()[0]} for verb in spans if re.fullmatch(r"[a-z]+", verb)}
+        for name in more - set(out):
+            also = Command(name)
+            also.inline = "may"
+            also.flags = {**main.flags, **{s[2:]: True for s in spans if re.fullmatch(r"--[a-z-]+", s)}}
+            out[name] = also
+    return out
+
+
+def any_name(command: str, inline: str | None) -> set[str]:
+    """What `--FIELD` and `--SETTING` may stand for."""
+    if command == "tool use":
+        provider, _, tool = (inline or "").partition(".")
+        held = [TOOLS.get(tool, {})] if tool in TOOLS else list(TOOLS.values())
+        held += [PROVIDERS[World.set_up[provider]], PROVIDERS[World.set_up[provider]]["tools"].get(tool, {})] if provider in World.set_up else []
+        return {n for h in held for n in h.get("settings", {})}
+    return {n for k in KINDS.values() for n in whole(k)["properties"]}
+
+
+def command_problem(words: list[str], whole_one: bool = False) -> str:
+    """What's wrong with a command as it's written, or "". With `whole_one`, everything that it can't do without has to be there."""
+    name = next((" ".join(words[:n]) for n in (2, 1) if " ".join(words[:n]) in KNOWN), None)
+    if name is None:
+        return "" if len(words) == 2 and words[1] == "--help" and any(k.startswith(words[0] + " ") for k in KNOWN) else "there's no such command"
+    known, inline, given, rest = KNOWN[name], [], set(), words[len(name.split()):]
+    flags = {**ALWAYS, **known.flags}
+    while rest:
+        w = rest.pop(0)
+        if not w.startswith("--"):
+            inline.append(w)
+            continue
+        flag, _, value = w[2:].partition("=")
+        given.add(flag)
+        if flag not in flags or flag in ("FIELD", "SETTING") and flag not in known.flags:
+            if not ({"FIELD", "SETTING"} & set(known.flags)) or flag.replace("-", "_") not in any_name(name, inline[0] if inline else None):
+                return f"`{name}` has no `--{flag}`"
+        if flags.get(flag, True) and not value:
+            if not rest or rest[0].startswith("--"):
+                return f"`--{flag}` of `{name}` has no value"
+            rest.pop(0)
+    if len(inline) > 1:
+        return f"it has {len(inline)} things inline: {', '.join(inline)}"
+    if inline and known.inline is None:
+        return f"`{name}` takes nothing inline, and it has '{inline[0]}'"
+    if whole_one:
+        if known.inline == "has to" and not inline:
+            return f"`{name}` doesn't say which one"
+        if lacks := [f for f in known.needs if f not in given]:
+            return f"`{name}` lacks `--{lacks[0]}`"
+    return ""
+
+
 def commands_in(value) -> list[list[str]]:
-    """Every command that an answer tells the agent to run."""
+    """Every command that is written as a list of words, however deep it stands."""
     if isinstance(value, list):
-        return [c for v in value for c in commands_in(v)]
-    if not isinstance(value, dict):
-        return []
-    return [v for k, v in value.items() if k in ("command", "then", "if_it_fails", "when_answered", "wait")] + [c for v in value.values() for c in commands_in(v)]
+        return [value] if value[:1] == ["churchkit"] and all(isinstance(v, str) for v in value) else [c for v in value for c in commands_in(v)]
+    return [c for v in value.values() for c in commands_in(v)] if isinstance(value, dict) else []
+
+
+def written_commands(text: str) -> list[str]:
+    """Every command in a text: between backticks, on a line of its own, after the word "run", and in a drawing. Without the word `churchkit`."""
+    things, uses, out = {k.split()[0] for k in KNOWN if " " in k}, {c["use"] for g in COMMANDS["groups"] for c in g["commands"]}, []
+    text = re.sub(r"^ *`{3,}.*$", "", text, flags=re.M)
+    for span in re.findall(r"`([^`\n]+)`", text):
+        span = span.replace("\\|", "|")
+        if m := re.match(r"(?:\./)?churchkit (.+)", span):
+            out.append(m[1])
+        elif span not in uses and re.match(r"[a-z]+ [a-z][a-z-]*( |$)", span) and span.split()[0] in things:
+            out.append(span)
+    text = re.sub(r"`[^`\n]+`", "", text)
+    for line in text.splitlines():
+        if m := re.match(r"\s*(?:\$ )?(?:\./)?churchkit ([a-z].*)", line):
+            out.append(m[1])
+        elif m := re.search(r"\b[Rr]un:? +churchkit ([a-z].*?)(?=\. |\.$|, |$)", line):
+            out.append(m[1])
+        elif m := re.search(r"(?:->>|-->>)\w+: ([a-z]+ [a-z][a-z-]*(?: .*)?)$", line):
+            out += [m[1]] if m[1].split()[0] in things else []
+        else:
+            out += [" ".join(w.split()[:2]) for w in re.findall(r"(?<![\w./-])churchkit ([a-z]+(?: [a-z][a-z-]*)?)", line)]
+        out += [b for b in re.findall(r"<b>([a-z]+ [a-z-]+)</b>", line) if b.split()[0] in things]
+    return out
+
+
+def check_commands() -> int:
+    """Every command, wherever it's written, is one from the list: its words, one thing inline at most, and only flags that it has."""
+    count = 0
+    texts = {**PAGE_TEXT, **{f"schema {n}": "\n".join(texts_in(s)) for n, s in SCHEMAS.items()}, **{f"spec/{n}.yaml": "\n".join(texts_in(lists(n))) for n in ("questions", "messages", "skills", "schedule", "files", "examples", "tools")},
+             **{f"provider {n}": "\n".join(texts_in(p)) for n, p in PROVIDERS.items()}}
+    for where_, text in texts.items():
+        for said_ in written_commands(text):
+            count += 1
+            try:
+                words = shlex.split(said_)
+            except ValueError:
+                words = said_.split()
+            if m := command_problem(words):
+                wrong.append(f"{where_}: 'churchkit {said_[:70]}': {m}")
+        if where_ in PAGE_TEXT:
+            known = set(ALWAYS) | {f for c in KNOWN.values() for f in c.flags} | any_name("record set", None)
+            wrong.extend(f"{where_}: no command has the flag `--{f}`" for f in set(re.findall(r"`--([a-z][a-z-]*)", text)) if f not in known and not f.startswith("ck-"))  # those are colors in a stylesheet
+    shown = [(f"schema {n}", e) for n, s in SCHEMAS.items() for e in s.get("examples", [])]
+    shown += [(page, json.loads(body)) for page, text in PAGE_TEXT.items() for body in re.findall(r"^```json(?: as=[\w.-]+)?\n(.*?)^```", text, flags=re.S | re.M) if body.lstrip()[0] in "[{"]
+    for where_, value in shown:
+        for words in commands_in(value):
+            count += 1
+            if m := command_problem(words[1:], whole_one=True):
+                wrong.append(f"{where_}: an answer says to run '{' '.join(words)[:80]}': {m}")
+    for k in lists("skills")["skills"]:
+        wrong.extend(f"skill {k['name']}: there's no command '{c}'" for c in k["commands"] if c not in KNOWN)
+    return count
+
+
+def texts_in(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    return [t for v in (value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()) for t in texts_in(v)]
 
 
 def check_words() -> None:
-    """Every command, field and tool that a page names has to be there."""
-    use = {re.sub(r"[^a-z -].*", "", re.split(r" (?=[A-Z\[(-])", c["use"])[0]).strip() for g in COMMANDS["groups"] for c in g["commands"]}
+    """Every field, tool and skill that a page names has to be there."""
     names_ = {k["name"] for k in lists("skills")["skills"]}
     prompts = [r["prompt"] for r in SCHEDULE["required"]] + [t["prompt"] for t in SCHEMAS["schedule"]["examples"][0]["tasks"]]
     wrong.extend(f"the schedule names the skill '{n}', which isn't one" for p in prompts for n in re.findall(r"\bchurchkit-([a-z-]+)", p) if n not in names_)
-    more = {m for g in COMMANDS["groups"] for c in g["commands"] for m in re.findall(r"`((?:flow|transcript|people|song|look|setup|update|report|change|provider|service|outbox|question)(?: [a-z][a-z-]*)+)[^`]*`", c["does"])}
-    known = use | more | {k.split()[0] for k in use | more}
     for page, text in PAGE_TEXT.items():
         if page in ("lists", "website-form", "open-questions"):
             continue
-        for said_ in re.findall(r"(?<!\./)\bchurchkit ((?:[a-z][a-z-]*)(?: [a-z][a-z-]*)*)", text):
-            words = said_.split()
-            if not any(" ".join(words[:n]) in known for n in (3, 2, 1)):
-                wrong.append(f"{page}: there's no command 'churchkit {said_[:40]}'")
-            elif len(words) > 1 and words[0] in {k.split()[0] for k in known if " " in k} and " ".join(words[:2]) not in known and words[0] not in ("people", "update", "setup", "report", "use", "show", "set", "new", "find", "log", "ask", "tell", "save"):
-                wrong.append(f"{page}: there's no command 'churchkit {' '.join(words[:2])}'")
         for name in set(re.findall(r"`([a-z][a-z0-9-]*(?:\.[a-z][a-z0-9_-]*)+)`", text)):
             first, *path = name.split(".")
             if first in KINDS and first != "person" and path[-1] not in ("json", "yaml", "md"):
@@ -881,14 +1046,20 @@ def check_words() -> None:
             elif first in World.set_up and len(path) == 1 and path[0] not in ("yaml", "json", "com"):
                 if m := tool_there(name):
                     wrong.append(f"{page}: `{name}`: {m}")
-    for k in lists("skills")["skills"]:
-        wrong.extend(f"skill {k['name']}: there's no command '{c}'" for c in k["commands"] if c not in known)
-    shown = [("the schema flow-answer", e) for e in SCHEMAS["flow-answer"]["examples"]]
-    shown += [(page, json.loads(body)) for page, text in PAGE_TEXT.items() for body in re.findall(r"^```json as=flow-answer\n(.*?)^```", text, flags=re.S | re.M)]
-    for page, answer in shown:
-        for words in commands_in(answer):
-            if words[0] != "churchkit" or not any(" ".join(words[1:n]) in known for n in (3, 2)):
-                wrong.append(f"{page}: an answer says to run '{' '.join(words)[:60]}', which is no command")
+
+
+# What The Design had before, and has in no place anymore. Only the list of what became of the old may name it.
+GONE = {"a title": r"(?<![\w.])title\.[a-z]", "`titles`": r"^titles:|\"titles\": \[", "`counts_as`": r"counts[_ ]as:|counts_as", "who-may": r"who-may",
+        "a role of one day": r"role\.(preacher|slides|everyone|media|music)\b", "an old command": r"\b(flow (answer|again|continue)|question (ask|sent|answer)|outbox sent)\b"}
+
+
+def check_gone() -> None:
+    texts = {**PAGE_TEXT, "lists": PAGE_TEXT["lists"].partition("## What became of the old settings")[0], **{f"schema {n}": json.dumps(s, ensure_ascii=False) for n, s in SCHEMAS.items()},
+             **{f"spec/{n}.yaml": (SPEC / f"{n}.yaml").read_text(encoding="utf-8") for n in ("questions", "messages", "skills", "schedule", "files", "examples", "tools", "pages")}}
+    for where_, text in texts.items():
+        for what, form in GONE.items():
+            if m := re.search(form, text, flags=re.M):
+                wrong.append(f"{where_}: it still has {what}: '{text[max(0, m.start() - 20):m.end() + 20]}'".replace("\n", " "))
 
 
 def check_links() -> int:
@@ -959,6 +1130,9 @@ def check_old() -> None:
     wrong.extend(f"nothing says what became of the skill '{p.name}'" for p in sorted((ROOT / ".agents" / "skills").glob("church-*")) if p.name not in skills)
 
 
+KNOWN = all_commands()
+
+
 # Running it -----------------------------------------------------------------------------
 PAGE_TEXT = {p.stem: p.read_text(encoding="utf-8") for p in sorted(PAGES.glob("*.md"))}
 TITLES = {n: (re.search(r"^# (.+)$", t, flags=re.M) or [None, n])[1] for n, t in PAGE_TEXT.items()}
@@ -993,11 +1167,13 @@ def main() -> int:
     check_contracts()
     examples = check_examples()
     check_words()
+    commands = check_commands()
+    check_gone()
     links = check_links()
     check_old()
     for line in dict.fromkeys(wrong):
         print(line)
-    print(f"{len(PAGE_TEXT)} pages, {len(SCHEMAS)} schemas, {len(TOOLS)} tools, {len(PROVIDERS)} providers, {len(QUESTIONS['questions'])} questions, {examples} examples, {links} links: " + (f"{len(dict.fromkeys(wrong))} things are wrong" if wrong else "all of it fits together"))
+    print(f"{len(PAGE_TEXT)} pages, {len(SCHEMAS)} schemas, {len(TOOLS)} tools, {len(PROVIDERS)} providers, {len(QUESTIONS['questions'])} questions, {examples} examples, {commands} commands, {links} links: " + (f"{len(dict.fromkeys(wrong))} things are wrong" if wrong else "all of it fits together"))
     return 1 if wrong else 0
 
 

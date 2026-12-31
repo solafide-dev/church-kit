@@ -85,8 +85,6 @@ What someone or something has given first stays. If one step finds several at th
 
 If a step could still find a detail, ChurchKit waits for that step before it asks a person.
 
-> **Open:** [When does ChurchKit ask for something that's missing, and whom?](open-questions.md#ask-when)
-
 ## Several copies, one clock
 
 The same sermon can exist in many places: the livestream of the whole service, the video of the sermon, the podcast. `sermon.media` has a line for each copy:
@@ -115,7 +113,7 @@ A transcriber turns sound into words. It makes mistakes that can be found by a p
 6. **Lines that were made up over silence, or said over and over, are taken out.** The transcript says which, in `invented`, and `churchkit transcript put-back` brings one back.
 7. **Forty words without a period are read again,** only for the punctuation. No word changes.
 
-The transcriber gets no hints, not even the church's name or the title, because a hint makes it skip sentences. A church can try one with `churchkit transcript try --hint`.
+The transcriber gets no hints, not even the church's name or the title, because a hint makes it skip sentences. A church can try one with `churchkit transcript try` and a `--hint`.
 
 An hour of sound takes Whisper about 40 minutes on a computer with 4 processors, 22 with 12, and a few minutes with a graphics card.
 
@@ -139,7 +137,7 @@ These are [notes](tools.md#what-a-tool-noticed). They're shown to whoever is ask
 No program finds a name that was misheard. A person does: "The transcript says Colossus."
 
 ```text
-churchkit transcript correct sermon/2026-03-08 --from "Colossus" --to "Colossians"
+churchkit transcript correct sermon/2026-03-08 --wrong "Colossus" --right "Colossians"
 ```
 
 It changes that word wherever it stands, or only at a time that's given. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.

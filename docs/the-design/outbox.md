@@ -1,6 +1,6 @@
 # The outbox
 
-Everything that ChurchKit sends goes through the outbox: a video to YouTube, a post to Facebook, a file to Drive, the bulletin by email, a page to the website, a reminder to someone who serves.
+Everything that ChurchKit sends goes through the outbox: a video to YouTube, a post to Facebook, a file to Drive, the bulletin by email, a page to the website, a message that tells someone something.
 
 Most of the time, nobody notices it. Something goes in, and a moment later it's sent. The outbox matters on the day that a website can't be reached.
 
@@ -41,7 +41,7 @@ flowchart LR
 ```
 
 - **The flow goes on, and finishes.** It says what's still on its way. A post that needs the video's link [waits here too](flows.md#steps-after-one-that-sends), next to the video, and goes out after it.
-- **The admin hears about it once,** when YouTube stops working, with what to do.
+- **The admin hears about it** when YouTube stops working, with what to do. As long as it stays broken, that's [once a week](trouble.md#what-can-go-wrong), with what's waiting by then.
 - **The website shows the sermon without the video.** When the video is up, the page gets it.
 - **Each video keeps its own date,** the day the sermon was preached, if the website has a field for that.
 - **Nobody has to run the old flows again.** When YouTube works, the outbox sends what's there.
@@ -98,7 +98,7 @@ flowchart TD
   "tool": "main-channel.post-video",
   "settings": { "visibility": "public", "playlist": "Sermons" },
   "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-  "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+  "run": "7c31",
   "step": "youtube",
   "sends": { "sermon.posts.main-channel.post-video.title": 1, "sermon.posts.main-channel.post-video.words": 1, "sermon.video": 1, "sermon.subtitles": 1 },
   "state": "waiting",
@@ -114,7 +114,7 @@ It names the fields and their versions, and not the words themselves. It keeps t
 
 Entries are saved with the church's records, so another computer knows what has gone out too. Every change is also written in the log.
 
-A message to a person is an entry as well. It says who gets it, and the exact words. It has no address, because the outbox is saved to the repository, and addresses are looked up only when a message is sent. If a message is about a record that stays on this computer, its entry stays here too, in `private/`.
+A message to a person is an entry as well, and the entry's code is the id of the message. So the agent says `churchkit message sent` with it, like for every message. The entry says who gets it, and the exact words. It has no address, because the outbox is saved to the repository, and addresses are looked up only when a message is sent. If a message is about a record that stays on this computer, its entry stays here too, in `private/`.
 
 **If the step has an `approval` line,** the entry has that yes, for exactly the versions that it sends.
 
@@ -153,8 +153,6 @@ ChurchKit asks the provider's `find-post`, or whatever tool the contract names i
 
 The entry says who's meant to see it. If a church posts its videos so that only people with the link can see them, or if it's a test, that's how it stays.
 
-> **Open:** [How does ChurchKit know that a post is this sermon's?](open-questions.md#same-post)
-
 ### When it isn't clear
 
 A post can break off right at the end. ChurchKit doesn't know if it went out, and a website can take a while to show what it took. So "it isn't there" is only believed after some time. Each provider says how long, in `shows_within`: ten minutes for most, and an hour for Facebook and Spotify.
@@ -162,8 +160,6 @@ A post can break off right at the end. ChurchKit doesn't know if it went out, an
 If a website gives a post its id before the last step, that id is saved first. Then ChurchKit can ask for exactly that one, and the next try goes on with it.
 
 Until it's clear, nobody sends it another way, and nobody does it by hand. If the time is up and it isn't there, it's sent again. If ChurchKit can't look, like with an email, it asks the admin.
-
-> **Open:** [When does "it isn't there" count?](open-questions.md#shows-late)
 
 ## When it's late, and when it's there already
 
@@ -175,7 +171,7 @@ The outbox doesn't know anything about YouTube or email. The contract of each to
 | --- | --- |
 | `send`: send it anyway | A sermon video |
 | `newest`: send only the newest | The website |
-| `drop`: drop it once its time is over | A bulletin for last Sunday, a reminder |
+| `drop`: drop it once its time is over | A bulletin for last Sunday, a message about this Sunday |
 
 Its time is over at the end of the day of its service. Something that isn't about a service is never too late. A church can change this for each tool, in the settings. Something with a day of its own, in `goes_out`, isn't sent late and isn't dropped: [ChurchKit asks for a new day](flows.md#when-it-goes-out-and-where-it-goes).
 
@@ -197,8 +193,8 @@ An email can't be replaced. If a bulletin that went out by email is corrected on
 - **To change a post that's up,** the agent uses `change-post`, with the new words. They're kept with the entry, and they're in the record once the change is up. If the old ones came from a step with an `approval` line, the new ones need that yes first.
 - **To hide a post,** there's `hide-post`. ChurchKit doesn't hide the last place where a sermon can be played, unless someone says so. Then the agent sets `last_one`.
 - **If someone removed a post on the website itself,** ChurchKit notices the next time it looks, and asks what to do. It doesn't post it again by itself.
-- **To send something again on purpose,** someone says so. The old post is taken off the record first, with `churchkit unset`, and the log keeps it.
-- **To take something out before it goes,** there's `churchkit outbox drop c2d8`. The step that was waiting for it is skipped. Taking a sermon off its flow does the same for everything that flow still has in the outbox.
+- **To send something again on purpose,** someone says so. The old post is taken off the record first, with `churchkit record unset`, and the log keeps it.
+- **To take something out before it goes,** there's `churchkit outbox drop c2d8`, with a `--reason`. The step that was waiting for it is skipped. Taking a sermon off its flow does the same for everything that flow still has in the outbox.
 
 > **Open:** [What if a post is changed or removed on the website?](open-questions.md#posts-changed-there)
 
@@ -233,21 +229,17 @@ flowchart TD
 - **If someone says that it's fixed,** nobody waits for the morning. The agent runs `churchkit provider check main-channel`, and if it passes, everything that waited for it goes out.
 - **If something has a time to go out,** like Wednesday at noon, that's a task on the agent's schedule that runs once, a few minutes after noon. ChurchKit says so in `do_now` when it gets its time.
 
-> **Open:** [What has to be on the schedule: one look a day, or a check for each thing?](open-questions.md#schedule-list) · [How do a sermon's clips get made, approved, and sent out on their days?](open-questions.md#new-ones)
-
 When a link comes in late, whatever waited for it in the outbox is sent next. No flow has to be open for that. A page on the website gets its video then, even weeks later.
 
 ## Only one computer sends
 
-If ChurchKit is on more than one computer, only one of them sends. [The church's records](work-files.md#computers) say which one. That one also asks people, sends reminders, and has the agent's schedule. The others can make things, and leave what's ready in the outbox. `churchkit setup send-from-here` lets another computer do the sending.
+If ChurchKit is on more than one computer, only one of them sends. [The church's records](work-files.md#computers) say which one. That one also asks people, reminds them, and has the agent's schedule. The others can make things, and leave what's ready in the outbox. `churchkit setup run send-from-here` lets another computer do the sending.
 
 That way, two computers never post the same sermon or ask the pastor twice.
 
 **Which computer this is** can't be in the church's folder, because every copy of it would say the same. It's in [a small file outside of it](work-files.md#this-computer), `~/.churchkit/computer.json`, together with the path of the church's folder. A folder with another path is only a copy. It never sends anything, so anyone can try something with one.
 
 **If that computer is lost,** the new one starts from what was last saved, and ChurchKit saves right after each thing it sends. It still doesn't trust that completely. It looks first before it sends anything that was waiting. If it can't look, like with an email, it asks the admin.
-
-> **Open:** [Does only one computer send?](open-questions.md#one-computer)
 
 ## What doesn't go through it
 

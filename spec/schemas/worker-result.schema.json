@@ -3,15 +3,12 @@
  "$id": "worker-result.schema.json",
  "title": "Worker: result",
  "description": "What came out. It's written at the end, just before the status says how it ended.",
- "x-status": "proposed",
+ "x-status": "decided",
  "x-kept": "work/workers/<code>/result.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
   "Everything in `gives` is in the tool's contract, and fits the schema of its field."
- ],
- "x-open": [
-  "background"
  ],
  "type": "object",
  "additionalProperties": false,
@@ -167,7 +164,7 @@
  },
  "examples": [
   {
-   "worker": "7c31",
+   "worker": "b813",
    "gives": {
     "sermon.video": {
      "file": "video.mp4"

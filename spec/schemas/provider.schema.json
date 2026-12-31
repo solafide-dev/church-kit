@@ -316,10 +316,7 @@
      "time_limit": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For an agent task: how long the agent has before the task is withdrawn.",
-      "default": "PT1H",
-      "x-open": [
-       "task-time"
-      ]
+      "default": "PT1H"
      },
      "installed": {
       "type": "array",
@@ -365,10 +362,7 @@
      "shows_within": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For a tool that sends: how long it can take until something that was sent shows up there. Until then, \"it isn't there\" isn't believed.",
-      "default": "PT10M",
-      "x-open": [
-       "shows-late"
-      ]
+      "default": "PT10M"
      },
      "quiet_for": {
       "$ref": "common.schema.json#/$defs/duration",
@@ -497,10 +491,7 @@
       }
      ]
     }
-   },
-   "x-open": [
-    "agent-can"
-   ]
+   }
   },
   "reaches": {
    "type": "array",

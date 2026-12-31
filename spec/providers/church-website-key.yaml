@@ -7,7 +7,7 @@ reaches: [github.com]
 account: The main website's name.
 set_up:
   - {name: listens, kind: person, what: "A workflow in that repository starts when the tag `sermon-pages` is moved", how: "Whoever looks after the website adds the tag under `on`, `push`, `tags`."}
-  - {name: key, kind: key, key: CHURCH_WEBSITE_KEY, key_is: file, what: "The key file is on this computer, and the key can write to that repository", how: "`churchkit setup website` makes a deploy key for it, and puts the file where only its owner can read it. What's kept under this name is the path."}
+  - {name: key, kind: key, key: CHURCH_WEBSITE_KEY, key_is: file, what: "The key file is on this computer, and the key can write to that repository", how: "`churchkit setup run website` makes a deploy key for it, and puts the file where only its owner can read it. What's kept under this name is the path."}
 settings:
   repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", x-write: "The owner, a slash and the name, like `grace-church/sermons`", description: "The repository of the church's main website, as owner and name."}
 must_set: [repository]

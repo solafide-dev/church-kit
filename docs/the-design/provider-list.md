@@ -138,7 +138,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`make-openlp`](tool-list.md#make-openlp) | Code |  |
 | [`make-website`](tool-list.md#make-website) | Code |  |
 | [`notify`](tool-list.md#notify) | Code |  |
-| [`list-people`](tool-list.md#list-people) | Code | `people`: `csv`. A table with a column for the name. Columns for a title and an email address are read too, and no others. |
+| [`list-people`](tool-list.md#list-people) | Code | `people`: `csv`. A table with a column for the name. Columns for a role and an email address are read too, and no others. |
 | [`ask-agent`](tool-list.md#ask-agent) | The agent, with only words |  |
 | [`ask`](tool-list.md#ask) | Code and the agent |  |
 | ↳ `send` | Code | Makes a question of it. It goes to each person in the way that they're reached. |
@@ -1095,7 +1095,7 @@ Only for `ingest-recording` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `signed-in` | `git push` works here for the website's repository without asking for anything | Run `gh auth login` once. |
-| `made` | The website's public repository is there | Someone who owns the church's organization on GitHub runs `churchkit setup website`. It says what it will do, and does it only after a yes, because it makes something public. |
+| `made` | The website's public repository is there | Someone who owns the church's organization on GitHub runs `churchkit setup run website`. It says what it will do, and does it only after a yes, because it makes something public. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -1131,7 +1131,7 @@ Only for `ingest-recording` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `token`, the key `WEBSITE_TOKEN`, for `git` | The key can write to the website's repository | Make a fine-grained token at GitHub for this one repository, with Contents set to read and write. |
-| `made` | The website's public repository is there | Someone who owns the church's organization on GitHub runs `churchkit setup website`. |
+| `made` | The website's public repository is there | Someone who owns the church's organization on GitHub runs `churchkit setup run website`. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -1159,7 +1159,7 @@ Only for `ingest-recording` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `made` | The website's public repository is there, and its key is a secret of the church's own repository | Someone who owns the church's organization on GitHub runs `churchkit setup website`. |
+| `made` | The website's public repository is there, and its key is a secret of the church's own repository | Someone who owns the church's organization on GitHub runs `churchkit setup run website`. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -1170,7 +1170,7 @@ Only for `ingest-recording` with this provider:
 
 **What else to know:**
 
-- For the key, `churchkit setup website` has to allow deploy keys in the whole organization. That turns every older one there on again, so it lists them first.
+- For the key, `churchkit setup run website` has to allow deploy keys in the whole organization. That turns every older one there on again, so it lists them first.
 - The step saves the work, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up.
 - If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved.
 - Nobody can read the key back, so it can't be tried from the church's computer.
@@ -1197,7 +1197,7 @@ Only for `ingest-recording` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `listens` | A workflow in that repository starts when the tag `sermon-pages` is moved | Whoever looks after the website adds the tag under `on`, `push`, `tags`. |
-| `key`, the key `CHURCH_WEBSITE_KEY`, a key file for `ssh` | The key file is on this computer, and the key can write to that repository | `churchkit setup website` makes a deploy key for it, and puts the file where only its owner can read it. What's kept under this name is the path. |
+| `key`, the key `CHURCH_WEBSITE_KEY`, a key file for `ssh` | The key file is on this computer, and the key can write to that repository | `churchkit setup run website` makes a deploy key for it, and puts the file where only its owner can read it. What's kept under this name is the path. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |

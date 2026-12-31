@@ -3,13 +3,10 @@
  "$id": "schedule-state.schema.json",
  "title": "What's known about the schedule",
  "description": "What ChurchKit knows about each task in `config/schedule.yaml`. It can't look into an agent's schedule.",
- "x-status": "proposed",
+ "x-status": "decided",
  "x-kept": "data/schedule.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "schedule-list"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [

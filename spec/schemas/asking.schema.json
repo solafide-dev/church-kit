@@ -11,7 +11,7 @@
  "properties": {
   "who": {
    "$ref": "common.schema.json#/$defs/anyone",
-   "description": "Who is asked. If it's a title that several people have, all of them are asked at once."
+   "description": "Who is asked. If it's a role that several people have, all of them are asked at once."
   },
   "rule": {
    "description": "How it's counted.",
@@ -75,10 +75,7 @@
    "minItems": 1
   }
  },
- "x-status": "today",
- "x-open": [
-  "who-asked"
- ],
+ "x-status": "decided",
  "x-also": [
   "Everyone who's named can be reached by a provider that also brings replies back.",
   "A line in `if_nobody_answers` has `ask` or `another_way`, and not both.",
@@ -87,14 +84,14 @@
  "examples": [
   {
    "who": [
-    "title.elder"
+    "role.elder"
    ],
    "how_many": 2,
    "if_nobody_answers": [
     {
      "after": "P1D",
      "ask": [
-      "title.admin"
+      "role.admin"
      ]
     }
    ]

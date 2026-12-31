@@ -6,8 +6,7 @@ groups:
       - {path: flows/put-away/<name>.yaml, what: A flow that nobody needs anymore, schema: flow}
       - {path: config/schedule.yaml, what: "What the agent should have on its own schedule, and what it's told each time", schema: schedule}
       - {path: config/church.yaml, what: The church's settings, schema: church-settings}
-      - {path: config/people.yaml, what: "Its titles, and where its own list of people is", schema: people-settings}
-      - {path: config/who-may.yaml, what: Who may do what, schema: who-may}
+      - {path: config/people.yaml, what: "Its roles, what each one may do, and where its own list of people is", schema: people-settings}
       - {path: config/agent.yaml, what: "Its agent, and what it can do", schema: agent}
       - {path: config/providers/<id>.yaml, what: One configured provider, schema: configured-provider}
       - {path: custom/providers/<name>/provider.yaml, what: "A provider of its own. Next to it are a runbook or a Python file for each tool, and `set-up.md` if setting it up is long", schema: provider}
@@ -39,7 +38,7 @@ groups:
       - {path: data/own/<kind>/<id>.json, what: A record of a kind of the church's own}
   - title: What ChurchKit writes while it works
     files:
-      - {path: data/runs/<flow>/<record id>.json, what: One flow at work on one record, schema: run}
+      - {path: data/runs/<run>.json, what: "One flow at work on one record, named by its id", schema: run}
       - {path: data/questions/<code>.json, what: "A question, until what it's about has gone out", schema: question}
       - {path: data/outbox/<code>.json, what: "Something on its way out", schema: outbox-entry}
       - {path: data/log/<year>-<month>/<computer>.jsonl, what: "The log, one line for each thing that happened", schema: log-line}

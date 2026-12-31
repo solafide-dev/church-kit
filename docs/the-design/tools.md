@@ -73,7 +73,7 @@ question: Is this picture okay?
 
 | Written like this | It means |
 | --- | --- |
-| `record.title` | A field of the record that the step works on. If the tool works on several kinds, every one of them has that field |
+| `record.title` | A field of the record that the step works on. In the flow of a sermon, that's [each of its clips](flows.md#a-step-that-works-on-several-records) for a tool that works on clips. If the tool works on several kinds, every one of them has that field |
 | `sermon.date` | The same, but only when it works on that kind |
 | `church.sermon_website` | A field of the one record for the church, whatever the step works on |
 | `record.sermon.transcript` | A field of another record that this one points to |
@@ -81,8 +81,6 @@ question: Is this picture okay?
 | `new.title` | A field of a record that the tool begins |
 | `record.posts.this.words` | `this` stands for the provider and the tool of the step. For `main-channel.post-video`, it's `sermon.posts.main-channel.post-video.words` |
 | `record.posts.{for}.words` | `{for}` stands for what the step's setting `for` says. If that's a list, it's one field for each. If the setting is left out, the line doesn't count |
-
-> **Open:** [Does a contract say `record.title` or `sermon.title`?](open-questions.md#record-prefix)
 
 ### The name is the contract
 
@@ -158,8 +156,6 @@ A problem that could go away, like a dropped connection, is tried again. A step 
 A tool can also leave **notes**: things that a person should know, like "The recording is silent for 40 seconds near the start." What the agent wrote under `noticed` in an answer is a note too.
 
 A note stays with the run, together with the field that it's about. It's shown with every question about something that was made from that field. If nobody is asked about anything like that, whoever `problems` names in the church's settings gets [a message](lists.md#noticed) before it goes out. Nothing waits for that. If someone used the tool by itself, its notes are printed, and they're in the log.
-
-> **Open:** [Which states and endings are there?](open-questions.md#states)
 
 ## Tools that send
 
@@ -346,8 +342,6 @@ Each provider lists what it takes, in order: a sign-in, a key, a program, someth
 
 **If an agent's connection asks someone to press a button each time,** ChurchKit says so when the church chooses. In a flow that the schedule has started, its tasks wait until someone is in the chat.
 
-> **Open:** [What does ChurchKit have to know about an agent?](open-questions.md#agent-can)
-
 ### The test
 
 Reading a website is no proof that posting there works. And a sermon that was posted well doesn't show that clips will be. So **the first thing that each tool posts is its test:**
@@ -391,7 +385,7 @@ If one computer needs something else, like another path for a folder, that's und
 
 `churchkit tool show write-posts` shows every setting that counts right now, and where each one comes from. A setting that the tool doesn't have is a mistake, and ChurchKit says so.
 
-Changing one later takes a yes ([Who may do what](people.md#who-may-do-what)).
+Changing one later takes the permission [`change-setting`](people.md#permissions), and the change is shown first.
 
 Two settings are the same for many tools:
 
@@ -407,14 +401,14 @@ A church that wants to say all of it in its own words can also [replace the whol
 People ask for things that aren't in a flow: "Make me another picture for last week." The agent runs the tool:
 
 ```text
-churchkit use churchkit.make-picture sermon/2026-03-08
+churchkit tool use churchkit.make-picture --record sermon/2026-03-08
 ```
 
 It goes the same way as in a flow, and the command answers [in the same form](running.md#what-a-command-answers), with `tool` in the place of `flow`. The contract is checked, the work is done by a worker or as an agent task, and the person who asked is shown the result. It's kept in `data/versions/` until they say yes, and only then is it saved with the sermon. If the step that made this field has an `approval` line, it's that yes that counts. A tool that sends goes through the outbox.
 
-`churchkit flow again sermon/2026-03-08 picture` [does a step of a flow over](flows.md#doing-a-step-again), with everything that's set there.
+`churchkit feedback add sermon/2026-03-08 --field picture` says what someone wants different about what's there, and [the step that made it does it over](flows.md#doing-a-step-again), with everything that's set there.
 
-**If no tool can do what someone asks,** the agent says so. It doesn't quietly do it by hand. If the owner says yes, it does it by hand once, writes that down with `churchkit note`, and builds a tool if it will come up again.
+**If no tool can do what someone asks,** the agent says so. It doesn't quietly do it by hand. If the owner says yes, it does it by hand once, writes that down with `churchkit log add`, and builds a tool if it will come up again.
 
 > **Open:** [What does the agent do if no tool can do what someone asks?](open-questions.md#no-tool-fits)
 
@@ -434,7 +428,7 @@ custom/providers/dropbox/
 After that, it's a tool like any other:
 
 - in a flow, as a step with `tool: dropbox.ingest-recording`,
-- by itself, with `churchkit use dropbox.ingest-recording`.
+- by itself, with `churchkit tool use dropbox.ingest-recording`.
 
 If only the agent can do it, the two files are runbooks: `ingest-recording.list.md` and `ingest-recording.get.md`. A provider can't bring rules of its own for which sermon a recording belongs to.
 
@@ -462,7 +456,7 @@ A provider that offers `post-video` can be used in every flow right away. One ca
 
 Approvals, the outbox, workers, agent tasks and the log work the same as for all the others. An update never touches `custom/`.
 
-**A tool that sends has to say so.** ChurchKit can't stop a program that someone wrote to go around that. So everything in `custom/` is looked over before it's used, and [an admin says yes to it](people.md#how-a-change-waits-for-its-yes). A change to it takes a yes, too. Before that, the agent can try it with `churchkit use`, as long as it doesn't send.
+**A tool that sends has to say so.** ChurchKit can't stop a program that someone wrote to go around that. So everything in `custom/` is looked over before it's used, and [an admin says yes to it](people.md#how-a-change-waits-for-its-yes). A change to it takes a yes, too. Before that, the agent can try it with `churchkit tool use`, as long as it doesn't send.
 
 ### What the code gets, and what it hands back
 

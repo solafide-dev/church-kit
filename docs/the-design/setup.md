@@ -48,11 +48,11 @@ A church makes its repository from ChurchKit's template on GitHub. It isn't a fo
 
 Each provider also says which addresses it has to reach, like `graph.facebook.com`.
 
-Some agents ask their person before a program connects somewhere new. These have to be allowed ahead of time, or the first Sunday stops there. `churchkit setup fetch` gets everything at once, and tries the addresses of every provider that's set up, while someone is there.
+Some agents ask their person before a program connects somewhere new. These have to be allowed ahead of time, or the first Sunday stops there. `churchkit setup run fetch` gets everything at once, and tries the addresses of every provider that's set up, while someone is there.
 
 ## The first setup
 
-The agent does it, with someone from the church in the chat. It takes about an hour. ChurchKit knows how far it is, so it can be stopped at any point: `churchkit setup` says what's next. If the church has ChurchKit already, there's no second one. The agent [goes on with the one that's there](agent.md#changing-agents).
+The agent does it, with someone from the church in the chat. It takes about an hour. ChurchKit knows how far it is, so it can be stopped at any point: `churchkit setup next` says what's next. If the church has ChurchKit already, there's no second one. The agent [goes on with the one that's there](agent.md#changing-agents).
 
 ```mermaid
 flowchart TD
@@ -76,7 +76,7 @@ flowchart TD
 2. **What the agent can do.** ChurchKit gives it small things to try: save a file and find it again, use a browser that stays signed in, choose a file on a website, leave a program running, start by itself, and write to the owner so that they notice when they aren't in the chat.
 3. **[The line, the skills and the command](agent.md#how-it-finds-all-of-that),** so that every new chat finds ChurchKit.
 4. **The church:** its name, where it is, its website, its time zone, which Bible it reads from, and its own statement of faith. What's on its website is looked up and only confirmed. If the Bible is one that ChurchKit has, readings and the website use it. Otherwise, they use the Berean Standard Bible. The list of topics begins with ChurchKit's own, and the church can change it at any time.
-5. **The owner.** "What name should I use for you, and how do you like to be reached?" From here on, a change in how ChurchKit works takes an admin's yes. The owner gives it after seeing what would be different.
+5. **The owner.** "What name should I use for you, and how do you like to be reached?" From here on, a change in how ChurchKit works takes a yes. The owner gives it after seeing what would be different. Then come the [roles](people.md#roles) at this church, who has which, and what each one may do: "Who should be able to send me a recording, or correct a passage?" What's given to nobody is up to the admins.
 6. **What it wants done.** "Walk me through a normal week at your church. Which part do you wish you didn't have to think about?" One thing is set up first. The rest is written down for later.
 7. **Providers.** ChurchKit shows which ones work with this agent, and what each one costs. The church picks. The one that reaches people comes first, so that everyone who'll be asked gets [a hello](people.md#the-first-hello) and has time to answer.
 8. **[The look](look.md)**, before anyone sees something that ChurchKit made. Until then, everything has the example's look.
@@ -91,16 +91,16 @@ At the end, the church is asked about [reports](trouble.md#reporting-a-problem),
 
 ### On another computer
 
-`churchkit setup copy` puts the church's folder on a second computer, and gives that computer a name. Recordings and keys don't come along. That computer can make things, but [only one sends](outbox.md#only-one-computer-sends).
+`churchkit setup run copy` puts the church's folder on a second computer, and gives that computer a name. Recordings and keys don't come along. That computer can make things, but [only one sends](outbox.md#only-one-computer-sends).
 
 ## New versions
 
-ChurchKit never updates itself. It says when there's a new version, and the agent asks the church. [Whoever may change settings](people.md#who-may-do-what) says yes to it.
+ChurchKit never updates itself. It says when there's a new version, and the agent asks the church. [Whoever may change settings](people.md#permissions) says yes to it.
 
 ```mermaid
 flowchart TD
   new["There's a new version"]
-  ask["The agent says what's new,<br>and an admin says yes"]
+  ask["The agent says what's new,<br>and someone who may says yes"]
   try["ChurchKit puts the new version<br>in a copy, and tries it there"]
   fits{"Does everything<br>still fit?"}
   stay["The church stays on its version.<br>The agent hears what to change"]
@@ -122,12 +122,12 @@ flowchart TD
   read --> done
 ```
 
-- **Tried in a copy first.** `churchkit update` checks the church's flows, settings and own tools against the new version before anything changes. If a name clashes, or a flow uses something that's gone, the church stays on the version it has until that's settled.
+- **Tried in a copy first.** `churchkit version update` checks the church's flows, settings and own tools against the new version before anything changes. If a name clashes, or a flow uses something that's gone, the church stays on the version it has until that's settled.
 - **It's all or nothing.** If the update breaks off, the old version is still there. ChurchKit's new files and the church's changed data are saved to the repository as one change, whatever the setting `paths` says, so nobody ever gets one without the other.
 - **The church's files stay the church's.** An update never changes what a flow, a setting or something in `custom/` means. If one only has to be written differently, ChurchKit does that, and the yes it has still counts. If it would do something else afterward, ChurchKit shows the difference, and it counts after a yes.
 - **ChurchKit's own files are replaced.** If someone changed one, ChurchKit says so and shows the difference first. The agent puts that where it belongs, in a setting or in `custom/`. Before that, there's no update.
 - **Nothing is posted again, and nobody is asked again.** A week that's half done goes on where it was. The one exception is a design that would look different with the new version. People see it first.
-- **On another computer,** `churchkit get` brings in the new version. Until then, a ChurchKit that's older than the data does nothing but say so.
+- **On another computer,** `churchkit repository fetch` brings in the new version. Until then, a ChurchKit that's older than the data does nothing but say so.
 
 Some agents stop before they run new code from somewhere else. Then ChurchKit shows the mark of the version next to the one on GitHub, and the agent can compare the two without running anything. The owner says once that this version is meant.
 
@@ -139,7 +139,7 @@ Each version comes with an entry in the changelog. It has three parts: what the 
 - **If the new version has a tool that does what the church's own does,** the church's goes on. The agent says which one it would take, and why.
 - **It changes its schedule,** if ChurchKit's list has changed.
 
-`churchkit update done` says that it's finished. ChurchKit doesn't just believe that. It looks at what can be looked at, like whether every skill is there. Whether the schedule has a new line shows when it first runs.
+`churchkit version updated` says that it's finished. ChurchKit doesn't just believe that. It looks at what can be looked at, like whether every skill is there. Whether the schedule has a new line shows when it first runs.
 
 ### When the data's form changes
 

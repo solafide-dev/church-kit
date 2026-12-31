@@ -102,7 +102,7 @@ Only for `field`.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `field` | Which field it shows, of the service or of its sermon, like `service.theme` or `sermon.own.handout`. | The kind of record, a dot and the field, like `sermon.passage` |
-| `label` | For a list: what's on the left of each line, with its fields in braces, like `{role}`. | Text |
+| `label` | For a list: what's on the left of each line, with its fields in braces, like `{does}`. | Text |
 | `detail` | What's next to that, like `{names}`. | Text |
 
 <a id="a-block-of-the-bulletin-records"></a>

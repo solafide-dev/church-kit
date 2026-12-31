@@ -10,12 +10,12 @@
  "x-writer": "The church, with its agent",
  "x-also": [
   "Every tool belongs to a provider that's set up, and the settings fit that tool.",
-  "Every field in `requires` is a field of the record that the flow works on.",
+  "Every field in `requires` is a field of the record that the step works on, or of the one that the flow works on.",
   "Every step in `requires` is in the same flow, and no two steps wait for each other.",
   "What a tool needs and no step makes is something that a person can give.",
   "No two steps always make the same field.",
   "A step with `ask` has `ask_after`, and `ask_after` isn't longer than `give_up_after`.",
-  "Everyone in `approval` and `ask` exists: a title from the church's list, a role, or a person."
+  "Everyone in `approval` and `ask` exists: a role from the church's list, or a person."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -69,14 +69,11 @@
   },
   "give_up_after": {
    "$ref": "common.schema.json#/$defs/duration",
-   "description": "How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced.",
-   "x-open": [
-    "waiting-fields"
-   ]
+   "description": "How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced."
   },
   "ahead": {
    "type": "boolean",
-   "description": "For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday.",
+   "description": "For a flow whose clips go out ahead of time: whether that can be before their sermon has its yeses, like a clip that invites people for Sunday.",
    "default": false
   },
   "steps": {
@@ -97,7 +94,7 @@
      },
      "tool": {
       "$ref": "common.schema.json#/$defs/tool",
-      "description": "Who does it, and what."
+      "description": "Who does it, and what. If the tool works on records that belong to this one, like a sermon's clips, the step does its work once for each of them."
      },
      "settings": {
       "type": "object",
@@ -124,17 +121,11 @@
      },
      "retry_every": {
       "$ref": "common.schema.json#/$defs/duration",
-      "description": "If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow.",
-      "x-open": [
-       "waiting-fields"
-      ]
+      "description": "If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow."
      },
      "ask_after": {
       "$ref": "common.schema.json#/$defs/duration",
-      "description": "If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked.",
-      "x-open": [
-       "waiting-fields"
-      ]
+      "description": "If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked."
      },
      "ask": {
       "$ref": "asking.schema.json",
@@ -176,7 +167,7 @@
      ],
      "approval": {
       "who": [
-       "title.elder"
+       "role.elder"
       ]
      }
     }

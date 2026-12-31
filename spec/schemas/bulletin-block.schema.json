@@ -224,7 +224,7 @@
     },
     "label": {
      "type": "string",
-     "description": "For a list: what's on the left of each line, with its fields in braces, like `{role}`."
+     "description": "For a list: what's on the left of each line, with its fields in braces, like `{does}`."
     },
     "detail": {
      "type": "string",

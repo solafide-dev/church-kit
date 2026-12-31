@@ -25,7 +25,7 @@ ChurchKit checks what the work itself will need. It only checks what code can se
 | **Keys** | Does the key for a helper still work? |
 | **Reaching people** | Does the mail server take the password? |
 
-Then it says in one message what's broken, and what won't happen because of it. If the admin already knows, because it was broken last week too, nobody gets a new message.
+Then it says in one message what's broken, and what won't happen because of it. If the admin already knows, nobody gets a new message because of the flow.
 
 **Posting isn't checked here.** It doesn't hold up the flow, so there's nothing to find out ahead of time. [The outbox](outbox.md#before-anything-is-sent) looks at each provider before it sends, and keeps what can't go out.
 
@@ -51,7 +51,7 @@ flowchart TD
 
 | What happens | What ChurchKit does | Who hears |
 | --- | --- | --- |
-| A provider isn't working | Marks it, and holds what needs it. It checks it again before it sends anything that waits for it | The admin, once |
+| A provider isn't working | Marks it, and holds what needs it. It checks it again before it sends anything that waits for it | The admin, right away and then once a week |
 | A provider refuses something | The step has failed, and so has its entry in the outbox, with the reason. Once it's fixed, the same entry goes out | The admin |
 | It isn't clear whether something was sent | Looks before anything else | The admin, only if it can't tell |
 | Something is there and wrong, and can't be corrected there | Leaves it, and saves the link | The admin |
@@ -75,7 +75,7 @@ flowchart TD
 
 **One problem makes one message.** If YouTube is down for three weeks, the admin doesn't get a message every day. The message says what broke, what's waiting because of it, and exactly what to do.
 
-> **Open:** [Does the admin hear again about something that stays broken?](open-questions.md#still-broken)
+**As long as it stays broken, the admin hears about it once a week,** with the list of what's waiting by then, and never more often. Otherwise, it would be forgotten, and every Sunday one more video would wait.
 
 **Who hears** is `problems` in [the church's settings](church-files.md#the-churchs-settings). Without it, it's every admin. They're told in the way they're reached. If that's what's broken, ChurchKit uses the next way they have, and in the end the agent's chat.
 
@@ -152,13 +152,13 @@ If ChurchKit's own code breaks, the agent shouldn't look for the mistake in the 
   "do_now": [
     {
       "instructions": "Tell the people who make ChurchKit about the bug. The church has said yes to that.",
-      "command": ["churchkit", "report", "bug", "0-12-0-keyerror-3f9a"]
+      "command": ["churchkit", "report", "send", "--kind", "bug", "--words", "0-12-0-keyerror-3f9a"]
     }
   ]
 }
 ```
 
-At a church that said no to reports, `do_now` doesn't have that.
+With the kind `bug`, the name of what was kept is enough for `--words`. ChurchKit writes the report from that. At a church that said no to reports, `do_now` doesn't have it.
 
 [What's kept](work-files.md#a-bug-that-happened) is the version, the command without anything that was typed after it, the kind of error, and the last places in ChurchKit's own code. Nothing that belongs to the church is in it. The same bug twice is one file with a higher number.
 

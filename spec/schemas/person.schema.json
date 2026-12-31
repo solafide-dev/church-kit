@@ -2,18 +2,17 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "person.schema.json",
  "title": "Person",
- "description": "Someone at the church: what they're called, what they are there, and how they're reached.",
- "x-status": "today",
+ "description": "Someone at the church: what they're called, their roles, what they may do, and how they're reached.",
+ "x-status": "partly",
+ "x-explained": "people.md",
  "x-kept": "data/people/<id>.json, or private/people/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
   "In the repository, they're only saved if it's private.",
   "A way is listed once. For a second address, use the one they read.",
-  "There's always at least one person with the title `admin`, and exactly one `owner`."
- ],
- "x-open": [
-  "person-known"
+  "There's always at least one person with the role `admin`, and exactly one `owner`.",
+  "Every role is on the church's list, and a permission like `change-retreat` is for a kind of record that's there."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -53,15 +52,23 @@
     "speaker-person"
    ]
   },
-  "titles": {
+  "roles": {
    "type": "array",
-   "description": "What they are at the church, whatever day it is.",
+   "description": "Their roles at the church. Someone can have several.",
    "items": {
     "$ref": "common.schema.json#/$defs/id",
-    "description": "A title from the church's list.",
+    "description": "A role from the church's list, or `admin`.",
     "x-refers-to": [
-     "title"
+     "role"
     ]
+   },
+   "uniqueItems": true
+  },
+  "may": {
+   "type": "array",
+   "description": "Permissions that this person has besides the ones that come with their roles.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/permission"
    },
    "uniqueItems": true
   },
@@ -116,8 +123,9 @@
    "also_called": [
     "Pastor John"
    ],
-   "titles": [
-    "pastor"
+   "roles": [
+    "pastor",
+    "elder"
    ],
    "reach": [
     {
@@ -129,6 +137,18 @@
      "by": "gmail",
      "at": "john@example.org"
     }
+   ]
+  },
+  {
+   "id": "mark-jones",
+   "type": "person",
+   "name": "Mark Jones",
+   "roles": [
+    "elder",
+    "flow-manager"
+   ],
+   "may": [
+    "change-song"
    ]
   }
  ]

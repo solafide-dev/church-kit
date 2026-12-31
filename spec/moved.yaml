@@ -6,7 +6,7 @@ settings:
   fetch-recording.place: "The provider before the dot says where the recording comes from"
   fetch-recording.provider: The provider comes before the dot
   find-clips.sermon: The record that the tool is used on
-  find-clips.why: "`churchkit set`, after the clip has begun"
+  find-clips.why: "`churchkit record set`, after the clip has begun"
   find-post.place: "`of`: the tool that would have posted it"
   find-post.provider: The provider comes before the dot
   hand-over.file: "The setting `file` of `ingest-recording` at the provider `folder`"
@@ -35,8 +35,8 @@ settings:
   post-clip.provider: The provider comes before the dot
   post-story.place: The id of the configured provider
   post-story.provider: The provider comes before the dot
-  remind.role: "`to`, like `role.slides`"
-  remind.title: "`to`, like `title.deacon`"
+  remind.role: "Gone for now. Asking or reminding whoever serves on a day comes later"
+  remind.title: "`to`, like `role.deacon`"
   remind.person: "`to`, like `person.john-carter`"
   remind.message: "`words`"
   save.provider: "`saves_with` in the church's settings"
@@ -78,8 +78,8 @@ settings:
 files:
   church.toml: "`config/church.yaml`. In it, `url` is `website`, `timezone` is `time_zone`, and `[work] at_once` is `at_once`"
   config/notify.toml: "`problems` in `config/church.yaml`. Each person is reached in their own way"
-  config/requests.toml: "`requests` in `config/who-may.yaml`. `through` is gone: a request counts if it comes from an address that's saved for that person"
-  config/who-may.toml: "`config/who-may.yaml`. Titles are in `config/people.yaml`, `missing` is in `config/church.yaml`, `approve` is on each step of a flow, and `approve_design` is `approve_look`"
+  config/requests.toml: "Permissions, in `config/people.yaml` and on each person. If someone asks for what they may not do, an admin is asked. `through` is gone: a request counts if it comes from an address that's saved for that person"
+  config/who-may.toml: "Roles and their permissions, in `config/people.yaml`. `missing` is in `config/church.yaml`, `approve` is on each step of a flow, and `approve_design` is the permission `change-look`"
   config/people.toml: "`look_up_in` in `config/people.yaml`"
   config/data.toml: "Gone. A kind of the church's own says where it's kept"
   config/reports.toml: "`reports` in `config/church.yaml`. If the agent can't sign in at GitHub, a person gets a link by itself"
@@ -108,7 +108,7 @@ flow_keys:
   ask: "Gone. What a step needs and no step makes is asked of a person by itself"
   missing: "`missing` in the church's settings"
   expects: "Gone. A sermon that lacks something waits for it, and the others go on"
-  ahead: "The same, for a flow of clips. It isn't settled yet"
+  ahead: "The same, for a flow whose clips go out ahead of time"
   "[steps.<id>]": "A line in the list `steps`, with a `name`"
   tool: "`tool`, with the provider in front of it: `whisper.transcribe`"
   pause: "`approval`, on the step that makes what's approved. The question comes from the tool"
@@ -132,5 +132,7 @@ fields:
   wording: "`posts`, with the words of each post"
   clip.wording: "`posts`, the same as for a sermon"
   history: "`sources` for the version that's there now, `data/versions/` for the older ones, and the log for who changed what and why"
+  "`titles` of a person": "`roles`. A person can have several, so nothing counts as something else anymore"
+  "`role` in `serving`": "`does`"
   "`at_once` of a person": "`every_way`"
   "`sung` in a line, and in `songs`": "`service.sung`, a field of its own"

@@ -6,6 +6,8 @@ A flow says what a church wants. This page is about how it gets done: what a com
 
 - **The agent drives.** It starts a flow, does its own part, asks people, and stays with the flow until it's over. A person can drive one, too. ChurchKit is what they do it with.
 - ChurchKit doesn't run by itself all day, and nothing watches over it.
+- **A command is a thing, what to do with it, and one id at most.** Everything else has a full name, like `--step picture`.
+- A running flow has an id, and every command about it takes that.
 - Every command about a flow answers with where the flow stands now, what can be done now, and the exact command for it.
 - Steps that are code run in the background. Each one starts as soon as what it needs is there, also right after another one has finished. Nothing in the background ever starts something that's for the agent or for a person.
 - Every worker works in the same standard way. It logs its output to disk, and it has a status in one form.
@@ -15,8 +17,6 @@ A flow says what a church wants. This page is about how it gets done: what a com
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
-> **Open:** [Is work in the background right, the way the page has it?](open-questions.md#background)
-
 ## The agent, the commands and the workers
 
 ```mermaid
@@ -24,20 +24,21 @@ sequenceDiagram
   participant A as The agent
   participant K as ChurchKit
   participant W as In the background
-  A->>K: flow start sunday
+  A->>K: flow start sunday --record sermon/today
   K->>W: Start the transcript
   K->>A: You can design the picture now
   Note over A,W: The agent designs the picture while the sermon is being transcribed
-  A->>K: flow answer 4f2a
+  A->>K: task finished 4f2a
   K->>A: Ask John Carter about the picture
   Note over A: The agent sends John the picture
+  A->>K: message sent 5e1c
   W-->>W: The transcript is done, so the subtitles start
-  A->>K: flow wait
+  A->>K: flow wait 7c31
   K->>A: You can write the summary now
   Note over A,W: The agent writes while the subtitles are being made
-  A->>K: flow answer 5b07
+  A->>K: task finished 5b07
   Note over A: The agent looks in its mailbox. John has answered
-  A->>K: question answer 91c0
+  A->>K: message answered 5e1c
   K->>W: Start the video
 ```
 
@@ -58,20 +59,20 @@ Once a day, the first command also starts a worker that cleans up `work/`, looks
 
 | Command | What it does |
 | --- | --- |
-| `churchkit flow start sunday sermon/today` | Starts the flow |
-| `churchkit flow status sunday sermon/6f1c` | Says where it stands. Without a name, it's everything that's open |
-| `churchkit flow do sunday sermon/6f1c picture` | Opens what the agent has to do for a step |
-| `churchkit flow answer 4f2a` | Hands in an agent task |
-| `churchkit flow wait sunday sermon/6f1c` | Answers as soon as there's something for the agent |
-| `churchkit question ask 91c0` | Hands over the messages that ask people |
-| `churchkit question sent 91c0` | Says that one of them was sent |
-| `churchkit question answer 91c0` | Hands in what someone answered |
+| `churchkit flow start sunday --record sermon/today` | Starts the flow, and answers with the id of this run |
+| `churchkit flow status 7c31` | Says where it stands. Without an id, it's everything that's open |
+| `churchkit flow do 7c31 --step picture` | Opens what the agent has to do for a step: an agent task, or messages to send |
+| `churchkit task finished 4f2a` | Hands in an agent task |
+| `churchkit task failed 4f2a` | Says that an agent task couldn't be done, with `--because` and `--reason` |
+| `churchkit message sent 5e1c` | Says that a message to someone was sent |
+| `churchkit message answered 5e1c` | Hands in what that person answered, with `--meaning` and `--their-words` |
+| `churchkit flow wait 7c31` | Answers as soon as there's something for the agent |
 
-[All of them](lists.md#commands) are in the lists. `churchkit flow` by itself starts nothing. It lists the commands that begin with it.
+What the agent says has happened is in the past tense, like `message sent`.
+
+[All of them](lists.md#commands) are in the lists. `churchkit flow --help` shows the ones that begin with `flow`.
 
 **To try something on a copy** of a church's folder, every command takes `--church FOLDER`. A copy never sends anything. ChurchKit knows [from a file outside the folder](outbox.md#only-one-computer-sends) which one is the original.
-
-> **Open:** [What are the commands called?](open-questions.md#commands)
 
 ## What a command answers
 
@@ -79,6 +80,7 @@ Each of these commands answers with the same JSON object. It's always the newest
 
 ```json as=flow-answer
 {
+  "run": "7c31",
   "flow": "sunday",
   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "name": "The Good Shepherd, March 8",
@@ -87,7 +89,7 @@ Each of these commands answers with the same JSON object. It's always the newest
     {
       "step": "summary",
       "instructions": "Write the summary. The transcript is there.",
-      "command": ["churchkit", "flow", "do", "sunday", "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6", "summary"]
+      "command": ["churchkit", "flow", "do", "7c31", "--step", "summary"]
     }
   ],
   "steps": [
@@ -99,17 +101,18 @@ Each of these commands answers with the same JSON object. It's always the newest
     { "name": "video", "who": "code", "state": "working", "expected": "2026-03-08T17:10:00-05:00" },
     { "name": "website", "who": "code", "state": "not-yet", "needs": ["sermon.summary"] }
   ],
-  "wait": ["churchkit", "flow", "wait", "sunday", "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6"],
+  "wait": ["churchkit", "flow", "wait", "7c31"],
   "come_back": {
     "at": "2026-03-08T16:46:00-05:00",
-    "prompt": "Go on with ChurchKit's flow sunday for sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 until it's over. Use the skill churchkit-flows."
+    "prompt": "Go on with ChurchKit's flow sunday for The Good Shepherd, March 8, until it's over. Its run is 7c31. Use the skill churchkit-flows."
   },
-  "watch": "/home/agent/church/data/runs/sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.json"
+  "watch": "/home/agent/church/data/runs/7c31.json"
 }
 ```
 
 | Field | What it's for |
 | --- | --- |
+| `run` | The id of this run. Every command about it takes that id |
 | `do_now` | Everything that the agent can do now, each with instructions and the exact command. It picks what to do first |
 | `steps` | Every step, who does it, where it stands, and what it's missing |
 | `asked` | Everyone whose answer is still needed, and what to run with it |
@@ -125,7 +128,7 @@ Three more are only there after a command that has something to hand over:
 | `send` | There are [messages to send](approvals.md#how-a-message-goes-out) | It sends each one word for word, and runs its `then` |
 | `refused` | The command did nothing, and this is why | It fixes that and tries again. It never gets around it another way |
 
-[Every field](work-files.md#what-a-flow-command-answers) is in the details. Commands that have something else to say, like `churchkit show`, print it to be read. Those that leave something to do, like `churchkit set` or `churchkit use`, answer in the form on this page.
+[Every field](work-files.md#what-a-flow-command-answers) is in the details. Commands that have something else to say, like `churchkit record show`, print it to be read. Those that leave something to do, like `churchkit record set` or `churchkit tool use`, answer in the form on this page.
 
 **With `--plain`,** a command says the same thing in plain text. That's for a person who's driving.
 
@@ -143,7 +146,9 @@ It's in this order:
 4. **Agent tasks,** in the order of the list in the flow. Only one that uses the browser is there at a time.
 5. **Everything else:** a sign-in that has to be checked, something for the agent's schedule, a save that takes the agent.
 
-Without a name, `churchkit flow status` has all of this for everything that's open, the newest sermon first.
+If a step [works on several records](flows.md#a-step-that-works-on-several-records), like the clips of a sermon, each one is an entry of its own, and its command has `--record`.
+
+Without an id, `churchkit flow status` has all of this for everything that's open, the newest sermon first.
 
 ### Waiting
 
@@ -154,8 +159,6 @@ Without a name, `churchkit flow status` has all of this for everything that's op
 **When to look again.** If the agent has waited twice and there's nothing new, it sets a reminder on its own schedule and stops. `come_back` has the time and the words. It's the next moment that something is due: a step that looks again, a reminder to someone, the end of the night, or the end of the flow. If only the agent can see an answer, it's sooner: 15 minutes after the question, then 30 minutes after that, then an hour, and so on, each time twice as long, up to once a day. What would be at night is at the end of the night. So a question that nobody answers for a week wakes the agent about ten times.
 
 If a reminder gets lost, [the look each morning](agent.md#the-schedule) finds what's open.
-
-> **Open:** [When does the agent look again if nobody has answered yet?](open-questions.md#come-back)
 
 ### A step that looks again
 
@@ -171,7 +174,7 @@ Some agents end every program together with the command that started it. ChurchK
 
 ## The worker's folder
 
-Every worker has a short code and a folder, `work/workers/7c31/`. It looks the same for every tool:
+Every worker has a short code and a folder, `work/workers/b813/`. It looks the same for every tool:
 
 | File | What's in it | Who writes it |
 | --- | --- | --- |
@@ -185,8 +188,8 @@ Keys and passwords are taken out of the log before it's written.
 
 ```json as=worker-status
 {
-  "worker": "7c31",
-  "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+  "worker": "b813",
+  "run": "7c31",
   "step": "video",
   "tool": "churchkit.make-video",
   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
@@ -211,7 +214,7 @@ Keys and passwords are taken out of the log before it's written.
 
 **The status is the only thing that counts.** A video file in the folder doesn't mean that the video is finished. It's finished when the status says `done` and the result passes the check. The worker writes `done` last, after everything else is in place.
 
-`churchkit flow status` with a worker's code shows that worker, and its log. Tools and checks ask ChurchKit the same way and get the same answer. Nothing works it out from something else.
+`churchkit worker show b813` shows that worker, and with `--log` what it printed. `churchkit worker list` shows all of them. Tools and checks ask ChurchKit the same way and get the same answer. Nothing works it out from something else.
 
 ## When a worker doesn't finish
 
@@ -229,9 +232,7 @@ A lock only shows something on the computer that it's on. So the run says which 
 
 A step gets **three tries**. A worker that stopped, and a problem that the tool says could go away, are tried again: right away the first time, and an hour later the second time. A worker that's still there does that by itself. If it's gone, the next command starts a new one. After the third try, the step has failed, and the admin hears why.
 
-A step that failed is tried again when someone says so with `churchkit flow again`, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If it failed because a provider was broken, it's tried again as soon as the provider works. Waiting for that isn't a try.
-
-> **Open:** [How long, and how often?](open-questions.md#numbers)
+A step that failed is tried again when someone says so with `churchkit flow redo`, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If it failed because a provider was broken, it's tried again as soon as the provider works. Waiting for that isn't a try.
 
 ### If it was sending something
 
@@ -283,8 +284,6 @@ A person's answer has no worker and no task that could show that it's half saved
 **If it stopped while the agent was sending a message,** nobody has said that it's sent. So the message is handed over again, with `look_first`: the agent looks in that connection whether it went out already, and only sends it if it didn't.
 
 Everything else can be worked out again. An agent that wakes up knowing nothing runs `churchkit flow status` and sees everything that's open, and what it had begun.
-
-> **Open:** [Is there a file for each run?](open-questions.md#run-file)
 
 ## What stays in `work/`
 

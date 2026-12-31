@@ -3,15 +3,12 @@
  "$id": "question.schema.json",
  "title": "Question",
  "description": "Something that ChurchKit asked people. The file stays until everything it's about has gone out, even if the flow is finished before that. So a late answer still counts.",
- "x-status": "proposed",
+ "x-status": "decided",
  "x-kept": "data/questions/<code>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
   "An answer counts only if it came from the address that's saved for that person."
- ],
- "x-open": [
-  "question-file"
  ],
  "type": "object",
  "additionalProperties": false,
@@ -55,7 +52,7 @@
     },
     {
      "const": "confirm",
-     "description": "Whether ChurchKit understood what someone asked for. Nothing is changed before the yes"
+     "description": "Whether ChurchKit understood what someone asked for, or, if they may not do it, whether an admin allows it. Nothing is changed before the yes"
     },
     {
      "const": "test",
@@ -80,12 +77,7 @@
    ]
   },
   "run": {
-   "type": "string",
-   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-   "x-refers-to": [
-    "run"
-   ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "$ref": "common.schema.json#/$defs/code",
    "description": "Which run is waiting for it."
   },
   "step": {
@@ -296,12 +288,12 @@
       "provider"
      ]
     },
-    "message": {
+    "message_id": {
      "type": "string",
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 300,
-     "description": "The id of the message there. Left out for the owner, in the agent's chat."
+     "description": "The id that their message has there. Left out for the owner, in the agent's chat."
     }
    }
   },
@@ -327,17 +319,22 @@
   },
   "asked": {
    "type": "array",
-   "description": "Everyone who has been asked so far.",
+   "description": "Every message that was sent so far, one for each person and each way.",
    "items": {
     "type": "object",
     "description": "One message.",
     "additionalProperties": false,
     "required": [
+     "message",
      "person",
      "by",
      "at"
     ],
     "properties": {
+     "message": {
+      "$ref": "common.schema.json#/$defs/code",
+      "description": "The id of this message at ChurchKit. Each person's message has one of its own."
+     },
      "person": {
       "$ref": "common.schema.json#/$defs/person",
       "description": "Who."
@@ -353,12 +350,12 @@
       "$ref": "common.schema.json#/$defs/when",
       "description": "When."
      },
-     "message": {
+     "message_id": {
       "type": "string",
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 300,
-      "description": "The id of the message, so that a reply can be found."
+      "description": "The id that the message has where it was sent, so that a reply can be found."
      },
      "why": {
       "description": "Why they were asked.",
@@ -572,7 +569,7 @@
   {
    "question": "91c0",
    "kind": "approval",
-   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "run": "7c31",
    "step": "picture",
    "about": [
     {
@@ -588,7 +585,7 @@
    ],
    "asking": {
     "who": [
-     "title.elder"
+     "role.elder"
     ]
    },
    "people": [
@@ -597,10 +594,11 @@
    ],
    "asked": [
     {
+     "message": "5e1c",
      "person": "person.john-carter",
      "by": "gmail",
      "at": "2026-03-08T21:06:31Z",
-     "message": "18e2f0",
+     "message_id": "18e2f0",
      "why": "first"
     }
    ],

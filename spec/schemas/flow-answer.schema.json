@@ -11,16 +11,16 @@
   "It has `wait` and `come_back` as long as it isn't over.",
   "Each `command`, `then`, `if_it_fails` and `when_answered` is one that ChurchKit has."
  ],
- "x-open": [
-  "commands",
-  "come-back"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
   "do_now"
  ],
  "properties": {
+  "run": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The id of the run. Every command about it takes this."
+  },
   "flow": {
    "$ref": "common.schema.json#/$defs/id",
    "description": "Which flow."
@@ -83,7 +83,7 @@
     "properties": {
      "step": {
       "$ref": "common.schema.json#/$defs/id",
-      "description": "Which step it's for. Left out if it's for none, like checking a provider."
+      "description": "Which step it's for. Left out if it's for none, like checking a provider. If the step works on several records, there's an entry for each one, and its command has `--record`."
      },
      "instructions": {
       "type": "string",
@@ -151,6 +151,7 @@
     "description": "One message.",
     "additionalProperties": false,
     "required": [
+     "message",
      "person",
      "name",
      "by",
@@ -160,6 +161,10 @@
      "if_it_fails"
     ],
     "properties": {
+     "message": {
+      "$ref": "common.schema.json#/$defs/code",
+      "description": "The message's id."
+     },
      "person": {
       "$ref": "common.schema.json#/$defs/person",
       "description": "Who gets it."
@@ -247,7 +252,7 @@
     "description": "One person who was asked.",
     "additionalProperties": false,
     "required": [
-     "question",
+     "message",
      "about",
      "person",
      "name",
@@ -257,9 +262,9 @@
      "when_answered"
     ],
     "properties": {
-     "question": {
+     "message": {
       "$ref": "common.schema.json#/$defs/code",
-      "description": "The question's code."
+      "description": "The id of the message that they got."
      },
      "about": {
       "type": "string",
@@ -420,18 +425,23 @@
   },
   "open": {
    "type": "array",
-   "description": "If the command named no flow: everything that isn't over.",
+   "description": "If the command named no run: everything that isn't over.",
    "items": {
     "type": "object",
     "description": "One flow at work.",
     "additionalProperties": false,
     "required": [
+     "run",
      "flow",
      "record",
      "name",
      "state"
     ],
     "properties": {
+     "run": {
+      "$ref": "common.schema.json#/$defs/code",
+      "description": "The id of the run."
+     },
      "flow": {
       "$ref": "common.schema.json#/$defs/id",
       "description": "Which flow."
@@ -506,7 +516,7 @@
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 1000,
-     "description": "The words for the reminder, so that whoever wakes up knows what to do."
+     "description": "The words for the reminder, so that whoever wakes up knows what to do. They name the run."
     }
    }
   },
@@ -547,6 +557,7 @@
  ],
  "dependentRequired": {
   "flow": [
+   "run",
    "record",
    "name",
    "state",
@@ -560,6 +571,7 @@
  },
  "examples": [
   {
+   "run": "7c31",
    "flow": "sunday",
    "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "name": "The Good Shepherd, March 8",
@@ -572,15 +584,15 @@
       "churchkit",
       "flow",
       "do",
-      "sunday",
-      "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "7c31",
+      "--step",
       "summary"
      ]
     }
    ],
    "asked": [
     {
-     "question": "91c0",
+     "message": "5e1c",
      "about": "the picture for The Good Shepherd",
      "person": "person.john-carter",
      "name": "John Carter",
@@ -589,14 +601,12 @@
      "answer_comes_to": "you",
      "when_answered": [
       "churchkit",
-      "question",
-      "answer",
-      "91c0",
-      "--by",
-      "person.john-carter",
-      "--means",
-      "MEANS",
-      "--words",
+      "message",
+      "answered",
+      "5e1c",
+      "--meaning",
+      "MEANING",
+      "--their-words",
       "WORDS"
      ]
     }
@@ -650,14 +660,13 @@
     "churchkit",
     "flow",
     "wait",
-    "sunday",
-    "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6"
+    "7c31"
    ],
    "come_back": {
     "at": "2026-03-08T16:21:31-05:00",
-    "prompt": "Go on with ChurchKit's flow sunday for sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 until it's over. Use the skill churchkit-flows."
+    "prompt": "Go on with ChurchKit's flow sunday for The Good Shepherd, March 8, until it's over. Its run is 7c31. Use the skill churchkit-flows."
    },
-   "watch": "/home/agent/church/data/runs/sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.json"
+   "watch": "/home/agent/church/data/runs/7c31.json"
   }
  ]
 }

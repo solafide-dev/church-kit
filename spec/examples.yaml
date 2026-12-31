@@ -8,7 +8,7 @@ examples:
   - {name: podcast, works_on: sermon, what: "For each sermon that came from the podcast: a transcript, a summary and a page, and it can go to YouTube too", was: [website, podcast-to-video]}
   - {name: archive, works_on: sermon, what: "A folder of old recordings, a few at a time", was: [archive]}
   - {name: fill-gaps, works_on: sermon, what: "Sermons that are here already, and lack a transcript, a summary or a picture", was: [fill-gaps]}
-  - {name: clips, works_on: clip, what: "From a part of a sermon to a short video on three websites"}
-  - {name: service, works_on: service, what: "The order of service, a bulletin, slides, and a reminder for everyone who serves", was: [service]}
+  - {name: clips, works_on: sermon, what: "A few short clips from one sermon, each with a yes of its own. A task on the schedule posts them"}
+  - {name: service, works_on: service, what: "The order of service, a bulletin and slides", was: [service]}
   - {name: songs, works_on: church, what: "The church's songs, brought in from where they're kept", was: [songs]}
   - {name: new-look, works_on: church, what: "The whole website made again, after the church's look changed"}

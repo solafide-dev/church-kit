@@ -95,14 +95,13 @@
   },
   "who": {
    "type": "string",
-   "pattern": "^(title|role|person)\\.[a-z0-9]+(-[a-z0-9]+)*$",
-   "description": "Somebody, by what they are, by what they do that day, or by name.",
+   "pattern": "^(role|person)\\.[a-z0-9]+(-[a-z0-9]+)*$",
+   "description": "Everyone with a role, or one person.",
    "x-refers-to": [
-    "title",
     "role",
     "person"
    ],
-   "x-write": "`title.` with a title, `role.` with a role, or `person.` with a person's id, like `title.elder`"
+   "x-write": "`role.` with a role from the church's list, or `person.` with a person's id, like `role.elder`"
   },
   "anyone": {
    "type": "array",
@@ -111,8 +110,8 @@
    "items": {
     "$ref": "common.schema.json#/$defs/who"
    },
-   "description": "One or several. Any of them will do.",
-   "x-write": "A list like `[title.elder]` or `[title.elder, person.ada-vale]`"
+   "description": "One or several: roles, people, or both. Any of them will do.",
+   "x-write": "A list like `[role.elder]` or `[role.elder, person.ada-vale]`"
   },
   "person": {
    "type": "string",
@@ -122,6 +121,30 @@
     "person"
    ],
    "x-write": "`person.` and their id, like `person.john-carter`"
+  },
+  "permission": {
+   "type": "string",
+   "anyOf": [
+    {
+     "enum": [
+      "change-flow",
+      "run-flow",
+      "post",
+      "change-setting",
+      "change-person",
+      "change-look",
+      "override"
+     ]
+    },
+    {
+     "pattern": "^change-[a-z0-9]+(-[a-z0-9]+)*$"
+    }
+   ],
+   "description": "Something that a person can be allowed to do.",
+   "x-refers-to": [
+    "permission"
+   ],
+   "x-write": "A [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon`"
   },
   "record": {
    "type": "string",

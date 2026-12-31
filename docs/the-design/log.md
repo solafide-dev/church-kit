@@ -26,7 +26,7 @@ Everything that's asked, given, approved, changed and sent adds a line to the lo
   "words": "Much better, thanks",
   "handed_in_by": "agent task 5b07",
   "code": "a3e1",
-  "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+  "run": "7c31",
   "churchkit": "0.12.0",
   "before": "sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
 }
@@ -62,7 +62,7 @@ Mar 8  5:05 PM  version 2  approved by John Carter: "Much better, thanks"
 Mar 8  5:20 PM  version 2  sent with main-channel.post-video
 ```
 
-`churchkit log` shows it for one field, one record, one person, or a stretch of time. It shows the version that was approved, even if it has changed since. With `--json`, it prints the lines as they are, for a program to go through.
+`churchkit log show` shows it for one field, one record, one person, or a stretch of time. It shows the version that was approved, even if it has changed since. With `--json`, it prints the lines as they are, for a program to go through.
 
 **Tools use the same log.** That's how ChurchKit knows that a question has already been answered, even after a restart or on another computer.
 
@@ -76,7 +76,7 @@ Mar 8  5:20 PM  version 2  sent with main-channel.post-video
 
 There are no email addresses, phone numbers, passwords or keys in the log. People are named by their record. If someone's reply has a phone number in it, the log says `[left out]` there.
 
-[What may not be written down at all](safe.md#the-two-rules-about-teaching) is one more thing: if the agent thinks that a sermon departs from the creeds, it tells one person, and no file.
+[What may not be written down at all](safe.md#the-two-rules-about-teaching) is one more thing: if the agent thinks that a sermon departs from the creeds, that's a message to the admins. It's in this log like every other message, and in no other file.
 
 There's one case in which a line is changed. If something has to [go away for good](safe.md#getting-something-away-for-good), like a name that never should have been said, its words are replaced with `[left out]`. The line itself stays, and a new line says which one was emptied, and by whom. So ChurchKit can tell that one apart from an edit by hand.
 

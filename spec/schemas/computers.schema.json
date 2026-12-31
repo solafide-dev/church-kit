@@ -3,13 +3,10 @@
  "$id": "computers.schema.json",
  "title": "Computers",
  "description": "Which computers this church runs ChurchKit on, and which one sends.",
- "x-status": "proposed",
+ "x-status": "decided",
  "x-kept": "data/computers.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "one-computer"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [

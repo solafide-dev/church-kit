@@ -1,8 +1,8 @@
 # Clips
 
-A clip is a short part of a sermon that goes out by itself, upright, with the words on the screen. It's a record of its own, because one sermon can have several, and each one has its own words, its own yes and its own day.
+A clip is a short part of a sermon that goes out by itself, upright, with the words on the screen. It's a record of its own, because one sermon can have several, and each one has its own words and its own yes.
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: the clips only begin after the yes, `make-clip` works from the film and from the sound, Instagram has a provider, and a corrected word is corrected in the clip.
+> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: one flow makes all the clips of a sermon, they only begin after the yes, `make-clip` works from the film and from the sound, Instagram has a provider, and a corrected word is corrected in the clip.
 >
 > **Open:** [What's still missing about recordings and clips?](open-questions.md#recordings)
 
@@ -34,28 +34,23 @@ flowchart TD
   yes3 -->|yes| out
 ```
 
-That's two flows. The sermon's own flow has a step that looks for clips:
-
-```yaml as=flow.steps
-- name: clips
-  tool: churchkit.find-clips
-  settings:
-    how_many: 3
-    goes_out_on: "0 12 * * 1,3,5"
-  approval:
-    who: [title.elder]
-```
-
-Each clip then goes through a flow of its own:
+**One flow makes all the clips of a sermon.** It works on the sermon, and there's no flow for each clip:
 
 ```yaml as=flow
 title: Clips
-works_on: clip
-max_copies: 5
+works_on: sermon
+max_copies: 1
 when_full: wait
 give_up_after: P1W
 
 steps:
+  - name: find
+    tool: churchkit.find-clips
+    settings:
+      how_many: 3
+    approval:
+      who: [role.elder]
+
   - name: times
     tool: whisper.time-words
 
@@ -69,23 +64,30 @@ steps:
     tool: churchkit.make-clip
     requires: [step.preacher]
     approval:
-      who: [title.elder]
+      who: [role.elder]
 
   - name: posts
     tool: churchkit.write-clip-posts
     settings:
       for: [main-channel.post-short, church-page.post-short]
     approval:
-      who: [title.elder]
-
-  - name: youtube
-    tool: main-channel.post-short
-
-  - name: facebook
-    tool: church-page.post-short
+      who: [role.elder]
 ```
 
-**The clips begin after the yes,** and only the ones that were chosen. If an elder wants the first and the third, there are two clips. If it takes two yeses, they're counted for each clip by itself. The part that nobody wanted is remembered in `sermon.passed_over`, and isn't proposed again.
+These steps can also be part of Sunday's flow. `make-clip` works on clips, and the flow works on a sermon. So that step [does its work once for each clip of the sermon](flows.md#a-step-that-works-on-several-records). The run keeps track of each one by itself. This is the step `clip` when one is done and an elder is looking at the other:
+
+```json as=run.steps.clip
+{
+  "state": "waiting",
+  "since": "2026-03-09T15:20:11Z",
+  "each": {
+    "clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680": { "state": "done", "since": "2026-03-09T15:41:02Z", "tries": 1, "made": { "clip.video": 1 } },
+    "clip/c93e1f04-57ab-4d28-b1d6-8f0a3e62b719": { "state": "waiting", "since": "2026-03-09T15:20:11Z", "codes": ["d04b"], "made": { "clip.video": 1 }, "why": "Waiting for a yes from an elder" }
+  }
+}
+```
+
+**The clips begin after the yes,** and only the ones that were chosen. If an elder wants the first and the third, there are two clips. Those that are ready at the same time are shown in one message, and [the yeses are counted for each clip by itself](approvals.md#how-the-yeses-are-counted). The part that nobody wanted is remembered in `sermon.passed_over`, and isn't proposed again.
 
 **If the recording isn't on this computer anymore,** ChurchKit gets the part that it needs from wherever the sermon is posted. It asks nobody.
 
@@ -121,14 +123,36 @@ If there's no film, the clip is drawn: the words light up as they're said, with 
 
 **Neither the agent nor ChurchKit can hear a clip.** Both say so, and ask the person to play it once with sound.
 
-## Its words, its day, and where it goes
+## Its words, and where it goes
 
 - **`write-clip-posts`** writes a title and one or two lines for each post. Links under a clip don't work on YouTube or Instagram, so it says in words where the whole sermon is.
-- **`goes_out` and `goes_to`** say [when and where](flows.md#when-it-goes-out-and-where-it-goes).
+- **`goes_out` and `goes_to`** are for a clip that a person wants [on a certain day, or only in one place](flows.md#when-it-goes-out-and-where-it-goes).
 - **For Instagram,** a person posts it. That was decided. The provider for it is [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and reminds them like with any question. When they say that it's up, it's saved, with the link if they send one.
 - **A story has no words and is gone after a day.** Facebook doesn't show stories to people who aren't signed in, so ChurchKit can't look whether one is there.
 
-**If a clip's day has come and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. It's one question for all the clips of that sermon. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved. A flow for clips that go out ahead of time, like an invitation for Sunday, says `ahead: true`. Then nobody is asked.
+**If it's time for a clip and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. It's one question for all the clips of that sermon. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved. A flow for clips that go out ahead of time, like an invitation for Sunday, says `ahead: true`. Then nobody is asked.
+
+### Posting them on their days
+
+**Posting a clip on Monday, Wednesday and Friday isn't a step of the flow.** It's a task on [the agent's schedule](agent.md#the-schedule):
+
+```yaml as=schedule
+tasks:
+  - name: post-a-clip
+    cron: "0 12 * * 1,3,5"
+    prompt: Post the next clip that's ready on the church's Facebook page, church-page. If there's none, tell Ada Vale. Use the skill churchkit-using-tools.
+```
+
+The agent looks for the clips that have every yes they need and aren't posted there yet, and the oldest comes first. Then it posts that one:
+
+```text
+churchkit record find clip --ready-to-post church-page
+churchkit tool use church-page.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680
+```
+
+- **No clip needs a day.** One that isn't approved in time simply isn't the next one.
+- **If there's none,** the agent tells the admin, with `churchkit message new`.
+- **Another task can pick an older sermon** and start this flow for it. [A skill of the church's own](agent.md#a-churchs-own-skills) says how to choose.
 
 ## When the sermon changes
 

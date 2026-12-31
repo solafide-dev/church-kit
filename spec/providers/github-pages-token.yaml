@@ -7,7 +7,7 @@ reaches: [github.com, api.github.com]
 account: The website's name.
 set_up:
   - {name: token, kind: key, key: WEBSITE_TOKEN, key_is: git, what: "The key can write to the website's repository", how: "Make a fine-grained token at GitHub for this one repository, with Contents set to read and write."}
-  - {name: made, kind: person, what: "The website's public repository is there", how: "Someone who owns the church's organization on GitHub runs `churchkit setup website`."}
+  - {name: made, kind: person, what: "The website's public repository is there", how: "Someone who owns the church's organization on GitHub runs `churchkit setup run website`."}
 settings:
   repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", x-write: "The owner, a slash and the name, like `grace-church/sermons`", description: "The website's public repository, as owner and name. It's never the church's own."}
   branch: {type: string, default: site, pattern: "^(?!main$|master$).+$", description: "Which branch the website is on. It can't be `main` or `master`."}

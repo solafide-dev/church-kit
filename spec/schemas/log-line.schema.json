@@ -202,15 +202,10 @@
   },
   "code": {
    "$ref": "common.schema.json#/$defs/code",
-   "description": "The question, agent task, worker or outbox entry it belongs to."
+   "description": "The question, message, agent task, worker or outbox entry it belongs to."
   },
   "run": {
-   "type": "string",
-   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
-   "x-refers-to": [
-    "run"
-   ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "$ref": "common.schema.json#/$defs/code",
    "description": "The run it was part of, if there was one."
   },
   "churchkit": {
@@ -241,7 +236,7 @@
    "words": "Much better, thanks",
    "handed_in_by": "agent task 5b07",
    "code": "a3e1",
-   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "run": "7c31",
    "churchkit": "0.12.0",
    "before": "sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
   }

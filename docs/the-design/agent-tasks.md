@@ -39,14 +39,14 @@ sequenceDiagram
   participant A as The agent
   participant K as ChurchKit
   participant T as The tool
-  A->>K: flow do, for the step youtube
+  A->>K: flow do 7c31 --step youtube
   K->>T: What's next?
   T->>K: A part that takes an AI
   K->>K: Writes the folder 4f2a
   K->>A: What to read, what to fill in, and what to run then
   A->>A: Follows the steps
   A->>A: Fills in answer.json
-  A->>K: flow answer 4f2a
+  A->>K: task finished 4f2a
   K->>K: Checks the form of the answer
   alt Something is missing
     K->>A: What's wrong, and how to fix it
@@ -64,7 +64,7 @@ What the agent gets when it opens the task is in the field `task`:
   "code": "4f2a",
   "read": "/home/agent/church/work/agent-tasks/4f2a/task.md",
   "write": "/home/agent/church/work/agent-tasks/4f2a/answer.json",
-  "then": ["churchkit", "flow", "answer", "4f2a"],
+  "then": ["churchkit", "task", "finished", "4f2a"],
   "until": "2026-03-08T18:20:05-05:00"
 }
 ```
@@ -185,13 +185,13 @@ WHEN YOU'RE DONE
 Open /home/agent/church/work/agent-tasks/4f2a/answer.json
   - "result": write done
   - "link": paste the link
-Then run:  churchkit flow answer 4f2a
+Then run:  churchkit task finished 4f2a
 
 IF YOU CAN'T FINISH
-  - "result": write failed
-  - "stopped_by": write signed-out, refused, or something-else
-  - "why": write which step you were on and what you saw
-Then run:  churchkit flow answer 4f2a
+Leave the answer empty, and run this instead:
+  churchkit task failed 4f2a --because KIND --reason "WORDS"
+  - KIND is signed-out, refused, or something-else
+  - WORDS say which step you were on and what you saw
 
 If the steps above didn't match the website, add a note to
 /home/agent/church/resources/youtube-browser/notes.md so it goes better next time.
@@ -205,8 +205,6 @@ And the answer that's waiting to be filled in:
   "task": "4f2a",
   "result": "",
   "link": "",
-  "stopped_by": "",
-  "why": "",
   "not_found": [],
   "noticed": ""
 }
@@ -225,7 +223,7 @@ What every task has in common:
 - **It stands on its own.** An agent that has never seen this church can do it from the folder alone.
 - **Every path is written out in full,** and each step says what the agent should see.
 - **Short text is in the task. Long text has a file of its own,** so nothing gets retyped. For a long text that the agent writes, there's an empty file.
-- **There's one way to finish and one way to say it didn't work.** Both use the same command.
+- **There's one way to finish and one way to say that it didn't work:** `churchkit task finished` and `churchkit task failed`.
 - **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again later, and `come_back` says when.
 - **If a person has to choose,** like between two recordings that could both be right, `result` is `asks`, with the choices. ChurchKit asks, and the agent gets the task again with the answer.
 - **It says nothing about the rest of the flow.** The agent doesn't need to know, and it can't get ahead of itself.
@@ -271,8 +269,6 @@ There are two checks, and they're different.
 | **Wrong.** The title is cut off | It's corrected, once, if the provider can change a post. If it's still wrong, the post stays the way it is, and [the admin hears what's wrong](lists.md#wrong-there) |
 | **Couldn't look.** The website doesn't let ChurchKit see it, or it was an email | The step is done, its entry in the outbox is closed as `unchecked`, and it says that nobody could look. It's never counted as right |
 
-> **Open:** [What if it isn't right, or nobody can look?](open-questions.md#cant-look)
-
 Work that's only words, like a summary, can't be looked up anywhere. That's what approvals are for.
 
 If the agent was signed out, the step hasn't failed. ChurchKit marks the provider as broken, and the video waits in [the outbox](outbox.md).
@@ -292,8 +288,6 @@ If the agent was signed out, the step hasn't failed. ChurchKit marks the provide
 - **Until then,** the step is still in `do_now`, with `begun`, and its command gives the same task again. Whoever wakes up next goes on with it.
 - **If the task sends something,** it isn't there until the time is up. Another chat of the agent could be posting the video at that very moment.
 - **After that,** the task is `withdrawn`, and the step can be done again, with a new code. If the task was to send something, ChurchKit first has someone look whether it's there. Only when it isn't does anyone get a new task.
-
-> **Open:** [How long does an agent have for a task?](open-questions.md#task-time)
 
 **An answer can come late.** The code says which task it belongs to, so it still counts the next day or in another chat, as long as the task wasn't withdrawn.
 

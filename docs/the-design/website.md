@@ -45,7 +45,7 @@ A sermon has a page when all of these are true:
 2. **It has a title and a date.**
 3. **There's something to play, or a transcript to read.**
 
-- **To take one down,** someone says so: `churchkit set sermon/2026-03-08 public false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
+- **To take one down,** someone says so: `churchkit record set sermon/2026-03-08 --field public --value false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
 - **Once a sermon has a page, it keeps it,** so that links go on working, even if a new summary is waiting for a yes. The page shows the last version that was approved.
 
 > **Open:** [Which sermons are on the website, and how much of each one?](open-questions.md#when-shown)

@@ -169,11 +169,13 @@ flowchart LR
 
 | Command | What it does |
 | --- | --- |
-| `churchkit flow start` | Starts a flow |
-| `churchkit flow status` | Says where it stands, and what can be done now |
-| `churchkit flow do` | Opens what the agent has to do for a step |
-| `churchkit flow answer 4f2a` | Hands in the agent task with that code |
-| `churchkit flow wait` | Answers as soon as there's something for the agent |
+| `churchkit flow start sunday --record sermon/today` | Starts a flow. The answer has the id of this run, like `7c31` |
+| `churchkit flow status 7c31` | Says where it stands, and what can be done now |
+| `churchkit flow do 7c31 --step picture` | Opens what the agent has to do for a step |
+| `churchkit task finished 4f2a` | Hands in the agent task with that code |
+| `churchkit message sent 5e1c` | Says that the agent has sent a message to someone |
+| `churchkit message answered 5e1c` | Hands in what that person answered |
+| `churchkit flow wait 7c31` | Answers as soon as there's something for the agent |
 
 Each of them answers with [where the flow stands now](running.md#what-a-command-answers), and with the exact command for everything that can be done. Steps that are code run [in the background](running.md), one after another, while the agent does its part or waits. If the computer restarts, the next command picks up where it stopped.
 
@@ -182,7 +184,7 @@ Each of them answers with [where the flow stands now](running.md#what-a-command-
 - **[Records](data.md)** say what's true now. Each field remembers who or what made it, from what, and who said yes to it.
 - **[The log](log.md)** says how it got that way. Nothing in it is ever changed.
 - **[The outbox](outbox.md)** has everything that's on its way out. If YouTube is down for three weeks, the videos wait there, and everything else goes on.
-- **[People](people.md)** are records too: what they are at the church, and how they're reached.
+- **[People](people.md)** are records too: their roles, what they may do, and how they're reached.
 
 All of it is in the church's own private repository, so another computer or another agent can go on from there.
 
@@ -193,7 +195,7 @@ All of it is in the church's own private repository, so another computer or anot
 3. **Every tool has a contract,** and code checks what goes in and what comes out.
 4. **A yes covers what that person saw,** and nothing else.
 5. **What a person gave is never replaced** by a tool or an AI.
-6. **What's broken only stops what depends on it.** Someone hears about it once, with what to do.
+6. **What's broken only stops what depends on it.** Someone hears about it, with what to do.
 7. **Nothing is sent twice on a guess.** ChurchKit looks first.
 8. **It's all written down:** who gave it, who said yes to it, and what sent it.
 9. **No AI speaks for the church.** [It never writes a sermon, a prayer or a word of counsel, and it never settles a question of doctrine.](safe.md)

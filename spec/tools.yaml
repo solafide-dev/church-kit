@@ -226,13 +226,11 @@ groups:
         uses: [record.title, record.sermon_bounds, record.recording, record.passed_over]
         begins: clip
         gives: [new.sermon, new.title, new.stretch]
-        may_give: [new.why, new.misheard, new.goes_out, record.passed_over]
-        only_with: {new.goes_out: {goes_out_on: given}}
+        may_give: [new.why, new.misheard, record.passed_over]
         remade_with: []
         settings:
           look_for: {type: string, maxLength: 1000, description: "What makes a good clip, in the church's words. Without it, a part that says one thing and makes sense by itself."}
           how_many: {type: integer, minimum: 1, maximum: 20, default: 3, description: "The most clips from one sermon. It picks fewer if there aren't that many good ones."}
-          goes_out_on: {$ref: "common.schema.json#/$defs/cron", description: "When clips go out, like `0 12 * * 1,3,5` for Monday, Wednesday and Friday at noon. The first clip gets the next of those times, the second one the one after it. Without it, a person gives each clip its time, or it goes out right away."}
           shortest: {type: integer, minimum: 5, maximum: 180, default: 20, description: "The shortest one, in seconds."}
           longest: {type: integer, minimum: 10, maximum: 180, default: 60, description: "The longest one, in seconds, with the closing screen."}
           start: {type: number, minimum: 0, description: "If someone knows which part they want: where it starts, in seconds. It's one clip then, and nobody has to look."}
@@ -716,13 +714,13 @@ groups:
           file: {type: string, description: "The path of the copy on this computer."}
       - name: notify
         title: Tell people something
-        about: "Tells people something: that a sermon is online, or that they serve on Sunday. Nobody has to answer. Each person gets a message of their own, in the way that they're reached. The step is done when every message is sent."
+        about: "Tells people something, like that a sermon is online. Nobody has to answer. Each person gets a message of their own, in the way that they're reached. The step is done when every message is sent."
         works_on: [any]
         needs: ["{files}"]
         remade_with: []
         settings:
           to: {$ref: "common.schema.json#/$defs/anyone", description: Who hears it.}
-          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The message waits for each field that it names."}
+          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The message waits for each field that it names."}
           subject: {type: string, maxLength: 200, description: "The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words."}
           files: {type: array, items: {anyOf: [{$ref: "common.schema.json#/$defs/field"}, {type: string, pattern: "^(data|work)/", description: A path.}], x-write: "A field like `service.bulletin`, or a path in the church's folder"}, description: "Files that go with it. The message waits for each field that's named."}
         must_set: [to, words]
@@ -741,7 +739,7 @@ groups:
           files: {type: array, items: {type: string}, description: "The paths of files that go with it."}
         must_set: [to, words]
         returns:
-          message: {type: string, description: "The id of the message there, if there is one, so that a reply to it can be found."}
+          message_id: {type: string, description: "The id that the message has there, if there is one, so that a reply to it can be found."}
         sends: true
         late: drop
         there_already: once
@@ -784,7 +782,7 @@ groups:
         settings:
           words: {type: string, maxLength: 200, description: "Part of a name. Without it, everyone."}
         returns:
-          people: {type: array, items: {type: object, additionalProperties: false, required: [name], properties: {name: {type: string}, titles: {type: array, items: {type: string}}, email: {type: string}}}, description: "Each one: the name, and the titles and the email address if they're there."}
+          people: {type: array, items: {type: object, additionalProperties: false, required: [name], properties: {name: {type: string}, roles: {type: array, items: {type: string}}, email: {type: string}}}, description: "Each one: the name, and the roles and the email address if they're there."}
       - name: post-report
         title: Tell the people who make ChurchKit
         about: Posts a report on GitHub, or a comment under one, from the church's own account. It looks first whether someone has reported the same thing.

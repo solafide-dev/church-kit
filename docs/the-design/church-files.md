@@ -34,7 +34,7 @@ steps:
       - sermon.passage
     approval:
       who:
-        - title.elder
+        - role.elder
 ```
 
 | Field | What it's for | What you can write | If left out |
@@ -44,8 +44,8 @@ steps:
 | `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |  |
 | `max_copies` * | How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count. | A whole number, 1 or more |  |
 | `when_full` * | What happens when it starts and that many are running already. | `replace`: The oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way. If the new one is for an earlier day, it waits instead<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
-| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. [Open](open-questions.md#waiting-fields) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
-| `ahead` | For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday. | `true` or `false` | `false` |
+| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
+| `ahead` | For a flow whose clips go out ahead of time: whether that can be before their sermon has its yeses, like a clip that invites people for Sunday. | `true` or `false` | `false` |
 | `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
 
 <a id="flow-steps"></a>
@@ -57,41 +57,39 @@ One step.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `name` * | What you call this step. You make it up, and each name is used once. | Small letters, digits and hyphens, like `main-channel` |
-| `tool` * | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
+| `tool` * | Who does it, and what. If the tool works on records that belong to this one, like a sermon's clips, the step does its work once for each of them. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
-| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow. [Open](open-questions.md#waiting-fields) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
-| `ask_after` | If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked. [Open](open-questions.md#waiting-fields) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
+| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
+| `ask_after` | If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
 | `ask` | Who is asked for help. Without it, it's whoever `missing` in the church's settings names. | [Fields of its own](church-files.md#who-is-asked) |
 | `approval` | Who has to say yes to what the step made before it's done. Without it, nobody is asked. | [Fields of its own](church-files.md#who-is-asked) |
 
 **What else is checked:**
 
 - Every tool belongs to a provider that's set up, and the settings fit that tool.
-- Every field in `requires` is a field of the record that the flow works on.
+- Every field in `requires` is a field of the record that the step works on, or of the one that the flow works on.
 - Every step in `requires` is in the same flow, and no two steps wait for each other.
 - What a tool needs and no step makes is something that a person can give.
 - No two steps always make the same field.
 - A step with `ask` has `ask_after`, and `ask_after` isn't longer than `give_up_after`.
-- Everyone in `approval` and `ask` exists: a title from the church's list, a role, or a person.
+- Everyone in `approval` and `ask` exists: a role from the church's list, or a person.
 
 ## Who is asked
 
 Who is asked for a yes or an answer, and what happens if none comes.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [How does a church say who's asked, and when it's enough?](open-questions.md#who-asked)
-
 ```json
 {
-  "who": ["title.elder"],
+  "who": ["role.elder"],
   "how_many": 2,
-  "if_nobody_answers": [{"after": "P1D", "ask": ["title.admin"]}]
+  "if_nobody_answers": [{"after": "P1D", "ask": ["role.admin"]}]
 }
 ```
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `who` * | Who is asked. If it's a title that several people have, all of them are asked at once. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` |  |
+| `who` * | Who is asked. If it's a role that several people have, all of them are asked at once. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` |  |
 | `rule` | How it's counted. | `how-many`: As many as `how_many` says<br>`all`: Everyone who is asked<br>`one-of-each`: One for each name in the list, and never the same person twice | `how-many` |
 | `how_many` | With the rule `how-many`: how many have to say yes. | A whole number, 1 or more | `1` |
 | `in_turn` | Ask one person at a time, and wait this long before asking the next. Without it, everyone is asked at once. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
@@ -106,7 +104,7 @@ One line.
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `after` * | How long to wait. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
-| `ask` | Who is asked next. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` |  |
+| `ask` | Who is asked next. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` |  |
 | `another_way` | Ask the same people again, by the next way they can be reached, instead of asking someone else. | `true` or `false` | `false` |
 | `can_approve` | Whether their yes counts. If not, they're asked to go and find out, and what they bring back is shown to those who can approve. | `true` or `false` | `true` |
 
@@ -120,7 +118,7 @@ One line.
 
 Every task that the agent should have on its own schedule. It's a reference: the agent does the scheduling, and compares what it has with this.
 
-> **Partly decided.** [This page](agent.md#the-schedule) says which parts are. Open: [What does a task on the schedule say?](open-questions.md#schedule-task), [What has to be on the schedule: one look a day, or a check for each thing?](open-questions.md#schedule-list)
+> **Partly decided.** [This page](agent.md#the-schedule) says which parts are.
 
 **Where it is:** `config/schedule.yaml`. **Who writes it:** The church, with its agent. **Its schema:** `spec/schemas/schedule.schema.json`
 
@@ -182,11 +180,11 @@ contact:
   email: office@example.org
 missing:
   who:
-    - role.preacher
+    - person.john-carter
   if_nobody_answers:
     - after: PT3H
       ask:
-        - title.admin
+        - role.admin
 reports: "yes"
 ```
 
@@ -197,12 +195,12 @@ reports: "yes"
 | `website` | The church's own website. | An address that starts with `https://` |  |
 | `time_zone` * | The clock that every date and time goes by. | A name from the list of time zones, like `America/Chicago` |  |
 | `contact` | The church's own address and number, as everyone can see them on its website. They don't count as private. | [Fields of its own](#the-churchs-settings-contact) |  |
-| `quiet_hours` | When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over. [Open](open-questions.md#numbers) | [Fields of its own](#the-churchs-settings-quiet-hours) |  |
+| `quiet_hours` | When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over. | [Fields of its own](#the-churchs-settings-quiet-hours) |  |
 | `bible` | The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own. | Text, up to 40 characters |  |
 | `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
 | `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `P7D` |
-| `missing` | Who is asked for something that's missing, like a title. Without it, an admin is. [Open](open-questions.md#ask-when) | [Fields of its own](church-files.md#who-is-asked) |  |
-| `problems` | Who hears when something breaks. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | `["title.admin"]` |
+| `missing` | Who is asked for something that's missing, like a title. Without it, an admin is. | [Fields of its own](church-files.md#who-is-asked) |  |
+| `problems` | Who hears when something breaks. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | `["role.admin"]` |
 | `trusted` | Configured providers whose data counts as approved, like the church's planning program. | A list. Each one: the id of a configured provider, like `main-channel` |  |
 | `saves_with` | Which configured provider saves the church's work. | The id of a configured provider, like `main-channel` | `github` |
 | `at_once` | How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1. | A whole number from 1 to 16 |  |
@@ -245,99 +243,55 @@ How this church gets new versions of ChurchKit.
 | `stay_on` | A version to stay on. Without it, the newest one is offered. | A version, like `0.12.0` |  |
 | `from` | Where new versions come from. | An address that starts with `https://` | `https://github.com/solafide-dev/church-kit.git` |
 
-## Titles
+## Roles
 
-The titles that a church uses.
+The church's roles, what each one may do, and where its people are kept.
 
-> **Proposed.** This is a first draft that nobody has agreed to yet. Open: [Is there a list of titles, or can any word be one?](open-questions.md#titles-list)
+> **Partly decided.** [This page](people.md#roles) says which parts are.
 
 **Where it is:** `config/people.yaml`. **Who writes it:** The church. **Its schema:** `spec/schemas/people-settings.schema.json`
 
 ```yaml
-titles:
-  admin:
-    called: Admin
+roles:
   elder:
     called: Elder
+    may:
+      - change-sermon
   pastor:
     called: Pastor
-    counts_as:
-      - elder
+  flow-manager:
+    called: Flow manager
+    may:
+      - change-flow
+      - run-flow
 ```
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `titles` * | Every title at this church. | A table: the title, as it's used in a flow after `title.`, with [fields of its own](#titles-titles) |  |
+| `roles` * | Every role at this church, apart from `admin`. | A table: the role, as it's used in a flow after `role.`, with [fields of its own](#roles-roles) |  |
 | `kept` | Where people are kept. | `repository`: In the church's private repository, in `data/people/`<br>`computer`: Only on the computer that sends, in `private/people/`. If it breaks, they're gone, unless the church has a copy | `repository` |
 | `look_up_in` | A list of people that the church keeps somewhere else. ChurchKit looks someone up there when it's asked, and keeps nothing of it. | A file like `work/directory.csv`, or the id of a configured provider that has the tool `list-people` |  |
 
-<a id="titles-titles"></a>
+<a id="roles-roles"></a>
 
-### Titles: `titles`
+### Roles: `roles`
 
-One title.
+One role.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `called` * | How the church writes it, like "Elder". | Text, up to 80 characters |
-| `counts_as` | Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor. It goes on through all of them. | A list. Each one: a title from the church's list, like `elder` |
+| `may` | What everyone with this role may do. Without it, the role only says who's asked. | A list. Each one: a [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon` |
 
 **What else is checked:**
 
-- `admin` is always on the list.
-
-## Who may do what
-
-What takes someone's yes at this church, apart from the steps of a flow.
-
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: a yes for what changed in `custom/`, and for a new version, who can correct something if `correct` is left out. Open: [What takes a yes besides the steps of a flow?](open-questions.md#who-may)
-
-**Where it is:** `config/who-may.yaml`. **Who writes it:** The church. **Its schema:** `spec/schemas/who-may.schema.json`
-
-```yaml
-change_flows:
-  - title.admin
-correct:
-  - title.elder
-  - title.office
-requests:
-  change the wording on the website:
-    who:
-      - title.elder
-    then: propose
-```
-
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `change_flows` | Who can say yes to a new or changed flow. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | `["title.admin"]` |
-| `change_settings` | Who can say yes to a changed setting, a provider that's set up, anything that changed in `custom/`, or a new version of ChurchKit. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | `["title.admin"]` |
-| `change_people` | Who can say yes to a new person, a title, or a change in how someone is reached. A person can also change their own address, from one that already worked. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | `["title.admin"]` |
-| `change_this` | Who can say yes to a change in this file. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | `["title.admin"]` |
-| `approve_look` | Who can say yes to the church's look. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | `["title.admin"]` |
-| `override` | Who can decide when someone said no, or when nobody can answer. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` | `["title.admin"]` |
-| `correct` | Who can give or correct something for a sermon, a service or a song. Without it, that's the owner, and everyone who has a title. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` |  |
-| `requests` | Things people can ask the agent for, in the church's own words. | A table: what they ask for, like "change the wording on the website", with [fields of its own](#who-may-do-what-requests) |  |
-
-<a id="who-may-do-what-requests"></a>
-
-### Who may do what: `requests`
-
-One request.
-
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `who` * | Who can ask for it. | A list like `[title.elder]` or `[title.elder, person.ada-vale]` |  |
-| `then` | What the agent does. | `propose`: It asks the owner first<br>`do`: It does it, and tells the owner | `propose` |
-
-**What else is checked:**
-
-- No role is in it, because nothing here is about one day.
+- `admin` isn't written here. It's always there, and has every permission.
+- A role that a flow, a setting or a person names, and that isn't on this list, is a mistake.
+- A permission like `change-retreat` is for a kind of record that's there.
 
 ## The agent
 
 Which agent this church has, and what it can do. ChurchKit compares it with what a provider needs.
-
-> **Proposed.** This is a first draft that nobody has agreed to yet. Open: [What does ChurchKit have to know about an agent?](open-questions.md#agent-can)
 
 **Where it is:** `config/agent.yaml`. **Who writes it:** The church, at setup. **Its schema:** `spec/schemas/agent.schema.json`
 
