@@ -6,6 +6,7 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 
 **Decided on this page:**
 
+- The agent's schedule empties it. Who does the work is chosen the way a flow does it: a helper that can, and otherwise the agent.
 - There's one entry for each thing and each configured provider that it goes to, with where it stands: waiting, sent, seen there, failed, or not sure.
 - A flow can finish while an entry is open, and says so.
 - What needs the link of a post that's still waiting waits for it. Everything else goes on.
@@ -205,11 +206,37 @@ An email can't be replaced. If a bulletin that went out by email is corrected on
 
 ## Who empties it
 
-A flow tries to send right away. Whatever is left is picked up by [a regular check](agent.md#the-schedule) that runs a few times a day. It only looks at the outbox, so it doesn't start a flow, and it does nothing when nothing is waiting.
+A flow tries to send right away. Whatever is left is picked up by the agent. [Its schedule](agent.md#the-schedule) wakes it a few times a day, and it runs `churchkit outbox send`. No program has to run in the background all day for that. If something has a time to go out, like Wednesday at noon, there's a round soon after it.
+
+A round goes like a flow, but it has no steps. It works through a list, the oldest first:
+
+```mermaid
+flowchart TD
+  wake["The schedule wakes the agent.<br>It runs <b>churchkit outbox send</b>"]
+  code["ChurchKit sends everything<br>that code can send"]
+  left{"Is there something left<br>that takes an AI?"}
+  helper{"Is there a helper<br>that can do it?"}
+  does["The helper sends it"]
+  agent["The agent gets a task,<br>and hands it in"]
+  look["ChurchKit looks<br>whether it's there"]
+  over(["The round is over"])
+
+  wake --> code
+  code --> left
+  left -->|no| over
+  left -->|yes| helper
+  helper -->|yes| does
+  helper -->|no| agent
+  does --> look
+  agent --> look
+  look --> left
+```
+
+[Who does it](agent-tasks.md#who-does-it-the-agent-or-a-helper) is decided the same way as in a flow. A new session of the agent itself can send. An outside helper never does. What still can't go out, because YouTube is signed out, waits for the next round.
+
+A round starts no flow, and it ends right away if nothing is waiting.
 
 **It first checks every broken provider that something waits for.** Otherwise, nobody would notice that YouTube is back. If code does the check, that's each time. If the agent has to, it's once a day.
-
-If the agent has to do the sending, such as in a browser, it gets an agent task like any other.
 
 When a link comes in late, whatever waited for it in the outbox is sent next. No flow has to be open for that. A page on the website gets its video then, even weeks later.
 

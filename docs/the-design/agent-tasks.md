@@ -62,12 +62,20 @@ There are two kinds of AI in ChurchKit. The difference isn't which product it is
 - **The agent runs ChurchKit.** A church has one, like Muse or GrokBot. It's always there, and it's the one that talks to people.
 - **ChurchKit runs a helper.** A helper gets one task and is gone when the task is done. It never talks to people. A church can have none, one or several.
 
-When a tool gets to a part that takes an AI, ChurchKit asks: **is there a helper that can do this?** If there is, the helper gets the task, and the work goes on. If not, the command stops and hands the task to the agent.
+**There are two kinds of helpers:**
+
+| | The agent itself, in a new session | An outside helper |
+| --- | --- | --- |
+| What it is | The same agent, like a second thread of Muse. It can do what the agent can | Another AI, like Gemini |
+| What it gets | Everything, if the church wants that | Only the tools that the church names |
+| Whether it sends | Yes, also from [the outbox](outbox.md#who-empties-it) | Never. That's a rule, and no setting changes it |
+
+When a tool gets to a part that takes an AI, ChurchKit asks: **is there a helper that can do this?** It goes down the church's list and takes the first one. If there is, the helper gets the task, and the work goes on. If not, the command stops and hands the task to the agent.
 
 ```mermaid
 flowchart TD
   task["A part takes an AI"]
-  allowed{"Did the church give this<br>tool to a helper?"}
+  allowed{"Is there a helper<br>on the list for this tool?"}
   can{"Can the helper<br>do this kind of task?"}
   helper["The helper does it<br>in the background"]
   agent["The command stops,<br>and the agent does it"]
@@ -80,6 +88,17 @@ flowchart TD
   helper -->|it failed| agent
 ```
 
+The church writes the list in [`config/agent.yaml`](church-files.md#the-agent):
+
+```yaml as=agent.helpers
+- use: agent-session
+  for: everything
+- use: gemini
+  for: [churchkit.write-summary]
+```
+
+It's the same in a flow, in the outbox, and when someone uses a tool by itself. Without a list, the agent does everything, one task after the other.
+
 This works with every agent, because all it takes is running a command, following instructions and running another command.
 
 ### What a task takes
@@ -89,11 +108,13 @@ Every agent task says what it takes, and every helper says what it can do:
 | It takes | What that means | Who can do it |
 | --- | --- | --- |
 | `think` | Only words. Everything that has to be read comes along | The agent and every helper |
-| `use-files` | Files on this computer, like a picture | The agent, and helpers that say so |
-| `use-a-browser` | A website, and a browser that's signed in there | The agent, and helpers that say so |
-| `use-a-connection` | A connection of the agent's own, like its mailbox or its chat | Only the agent |
+| `use-files` | Files on this computer, like a picture | The agent, its own sessions, and outside helpers that say so |
+| `use-a-browser` | A website, and a browser that's signed in there | The agent, its own sessions, and outside helpers that say so |
+| `use-a-connection` | A connection of the agent's own, like its mailbox | The agent and its own sessions |
 
-**A task about what a person said is only for the agent,** even if it's only words. Whether a reply was a yes is [never up to a helper](approvals.md#how-an-answer-finds-its-question).
+**Only one task at a time uses the browser.** Otherwise, the agent and its session could get in each other's way.
+
+**A task about what a person said is only for the agent that talks to people,** even if it's only words. Whether a reply was a yes is [never up to a helper](approvals.md#how-an-answer-finds-its-question). A session of the agent can send a message that ChurchKit has written, word for word. It never writes to anyone in words of its own.
 
 ### Kinds of helpers
 
@@ -101,9 +122,9 @@ Every agent task says what it takes, and every helper says what it can do:
 | --- | --- | --- |
 | A model's API, like Gemini | The worker sends the task and gets the answer back | `think` |
 | An AI on the command line | The worker runs it in the task's folder | `think`, `use-files`, and some can use a browser |
-| A second worker of the church's own agent, like a Muse hook or a GrokBot routine | The worker wakes it with the task's code, then waits for its answer | Whatever that agent can |
+| A new session of the church's own agent, like a Muse hook or a GrokBot routine | The worker starts it with the task's code, then waits for its answer | Whatever that agent can |
 
-A helper is a provider. It's set up like the others, and it offers the tools `think`, `use-files` or `use-a-browser`. The church says in [`config/agent.yaml`](church-files.md#the-agent) which tools go to which helper. Before one is turned on, ChurchKit says what it costs, and which company gets the church's words.
+A helper is a provider. It's set up like the others, and it offers the tools `think`, `use-files`, `use-a-browser` or `use-a-connection`. Before one is turned on, ChurchKit says what it costs, and which company gets the church's words.
 
 What a hook or a routine should do is written in its own saved instructions when it's set up. The message that wakes it only says which task it is. So a stranger who finds the address can't make it do anything else.
 

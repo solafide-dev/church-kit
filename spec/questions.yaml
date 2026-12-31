@@ -241,6 +241,7 @@ questions:
     why: "[The list](provider-list.md) has the ways that exist today, and four new ones: Cohere, a mail server, reports on GitHub, and a person who posts by hand. Nobody has built those. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook."
     decided: "Cohere \"is added as a second transcriber\", and whether it becomes the default \"is settled after it has been used on real sermons\" (41). A helper can be \"an Orca worker, an AI on the command line, a model's API\" (64). Only the last one is on the list."
     proposed: "What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them."
+    also: "The providers for a new session of Muse and of GrokBot are still to be designed. Until then, The Design presumes that such a session can do what the agent can: the same sign-ins, the same browser and the same connections."
   provider-files:
     group: tools
     talk: true

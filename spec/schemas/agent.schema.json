@@ -8,7 +8,8 @@
  "x-format": "yaml",
  "x-writer": "The church, at setup",
  "x-also": [
-  "Each thing in `can` was tried once at setup, and isn't only claimed."
+  "Each thing in `can` was tried once at setup, and isn't only claimed.",
+  "`everything` is only for a helper that's a session of the agent itself. An outside one names its tools, and none of them sends."
  ],
  "x-open": [
   "agent-can"
@@ -147,20 +148,46 @@
    ]
   },
   "helpers": {
-   "type": "object",
-   "description": "Which tools a helper does instead of the agent.",
-   "propertyNames": {
-    "type": "string",
-    "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+   "type": "array",
+   "description": "Who does agent tasks instead of the agent. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it.",
+   "items": {
+    "type": "object",
+    "description": "One helper.",
+    "additionalProperties": false,
+    "required": [
+     "use",
+     "for"
+    ],
+    "properties": {
+     "use": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The configured provider that does it, like `gemini`.",
+      "x-refers-to": [
+       "provider"
+      ]
+     },
+     "for": {
+      "description": "Which tasks it gets.",
+      "oneOf": [
+       {
+        "const": "everything"
+       },
+       {
+        "type": "array",
+        "description": "Only the tasks of these tools.",
+        "items": {
+         "$ref": "common.schema.json#/$defs/tool",
+         "description": "One tool."
+        },
+        "minItems": 1,
+        "uniqueItems": true
+       }
+      ],
+      "x-write": "A list of tools, like `[churchkit.write-summary]`. For a session of the agent itself, it can be `everything`"
+     }
+    }
    },
-   "additionalProperties": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "The configured provider that does it, like `gemini`.",
-    "x-refers-to": [
-     "provider"
-    ]
-   },
-   "x-key": "The tool, like `churchkit.write-summary`"
+   "uniqueItems": true
   }
  },
  "examples": [
@@ -181,9 +208,14 @@
     }
    },
    "waits": "10 minutes",
-   "helpers": {
-    "churchkit.write-summary": "gemini"
-   }
+   "helpers": [
+    {
+     "use": "gemini",
+     "for": [
+      "churchkit.write-summary"
+     ]
+    }
+   ]
   }
  ]
 }

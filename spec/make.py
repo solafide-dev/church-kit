@@ -152,7 +152,7 @@ def refers(validator, kinds, value, schema):
             yield told(m)
     elif kinds == ["title"] and value not in World.titles:
         yield told(f"there's no title '{value}'")
-    elif kinds == ["provider"] and value not in World.set_up and value != "spotify":
+    elif kinds == ["provider"] and value not in World.set_up and value not in ("spotify", "agent-session"):  # the second is still to be designed
         yield told(f"no configured provider '{value}'")
     elif kinds == ["provider-kind"] and PROVIDERS and value not in PROVIDERS:
         yield told(f"there's no provider '{value}'")
@@ -778,12 +778,14 @@ def check_contracts() -> None:
         for f in t.get("only_with", {}):
             if f not in t.get("may_give", []):
                 wrong.append(f"tool {name}: {f} is only looked for with a setting, and isn't in may_give")
-        if name not in ("use-files", "use-a-browser") and not any(name in p["tools"] for p in PROVIDERS.values()):
+        if name not in ("use-files", "use-a-browser", "use-a-connection") and not any(name in p["tools"] for p in PROVIDERS.values()):
             wrong.append(f"tool {name}: no provider offers it")
     for name, p in PROVIDERS.items():
         wrong.extend(f"provider {name}: {m}" for m in problems(SCHEMAS["provider"], p))
         if p["name"] != name:
             wrong.append(f"provider {name}: its name is '{p['name']}'")
+        if any(t in p["tools"] for t in ("think", "use-files", "use-a-browser", "use-a-connection")) != ("helper_is" in p):
+            wrong.append(f"provider {name}: a helper says which kind it is, and nothing else does")
         for t, held in p["tools"].items():
             if (t in TOOLS) == ("contract" in held):
                 wrong.append(f"provider {name}: '{t}' " + ("is on ChurchKit's list and brings a contract" if t in TOOLS else "has no contract"))

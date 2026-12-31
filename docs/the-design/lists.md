@@ -18,7 +18,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | --- | --- | --- |
 | `flow start FLOW [RECORD] [--FIELD VALUE]` | Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one. | `start`, `run`, `join` |
 | `flow continue [FLOW or RECORD]` | Goes on with whatever can go on. With one record, it also looks again right away for what wasn't there yet, like its recording. | `next`, `go`, `do` |
-| `flow answer CODE` | Hands in an agent task, and goes on | `do` |
+| `flow answer CODE` | Hands in an agent task, and goes on with whatever it came from: a flow or the outbox | `do` |
 | `flow status [FLOW, RECORD or CODE]` | Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed. | `next`, `map` |
 | `flow show FLOW [--changed]` | Shows a flow as a table and a picture. With `--changed`, what a change would do. | `map`, `flows` |
 | `flow list` | Lists the church's flows: when each one starts, when it last ran, and what's on it | `flows` |
@@ -58,7 +58,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | `provider check [ID]` | Checks one, or all that are due | `provider` |
 | `provider off ID` | Turns one off. `provider on` turns it on again. | `place` |
 | `outbox show [CODE]` | Shows what's waiting to be sent, and why | New |
-| `outbox send [CODE] [--test]` | Checks what's broken, and sends what can be sent. With a code, one thing that failed and is fixed now. With `--test`, the first one of a new provider. | New |
+| `outbox send [CODE] [--test]` | Checks what's broken, and sends what can be sent. What takes an AI goes to a helper that can do it, or it's handed over as an agent task, one after the other. With a code, one thing that failed and is fixed now. With `--test`, the first one of a new provider. | New |
 | `outbox drop CODE` | Takes something out before it goes | New |
 
 ### People

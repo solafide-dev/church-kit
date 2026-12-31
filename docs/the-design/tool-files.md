@@ -167,6 +167,7 @@ costs:
 | `tools` * | The tools it offers. | A table: the tool, from ChurchKit's list or its own, with [fields of its own](#provider-tools) |  |
 | `works_with` | What it needs to be able to run. Everything that's left out isn't needed. [Open](open-questions.md#agent-can) | [Fields of its own](#provider-works-with) |  |
 | `reaches` | The addresses that it has to reach. Setup tries each one, because some agents ask their person first. A key is only ever sent to one of these. | A list. Each one: an address without `https://`, like `graph.facebook.com` or `*.googlevideo.com`. If the church's own setting or key is the address, it's `setting.` or `key.` and its name |  |
+| `helper_is` | If it's a helper: which kind. | `session`: The agent itself, in a new session. It can do what the agent can<br>`outside`: Another AI. It only gets the tools that the church names, and never sends |  |
 | `several` | Whether a church can set it up more than once. | `true` or `false` | `true` |
 | `account` | What `account` means in the configured provider, like the channel's name. If this is here, a church has to give it. Every check and every runbook goes by it. | Text, up to 300 characters |  |
 | `address` | For a provider that reaches people: what a person's `at` is there. Without it, there's none, like in the agent's chat. | [Fields of its own](#provider-address) |  |
@@ -191,7 +192,7 @@ How this provider does one tool.
 | `settings` | Settings that only this provider has for this tool, in addition to the ones in the contract. | A table: its name, and then a JSON Schema with a `description` |  |
 | `brings` | Fields in the contract's `may_give` that this provider always has, like the title of a podcast episode. ChurchKit doesn't ask a person for those while the step is still to come. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `limits` | What this provider can't take. It's checked when the words are written, before anyone is asked to approve them. | A table: the field, with [fields of its own](#provider-tools-limits) |  |
-| `takes` | For an agent task: what it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No helper has that |  |
+| `takes` | For an agent task: what it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No outside helper has that |  |
 | `agent_only` | Whether only the agent may do it and no helper, because it's about what a person said. | `true` or `false` | `false` |
 | `computer` | What the computer has to have for this tool. | A list. Each one: `home-internet`: A home or office connection. The website turns data centers away |  |
 | `check` | If this tool needs a look of its own before a flow starts, for the settings it's used with, like whether the playlist is there. | [Fields of its own](#provider-tools-check) |  |
@@ -215,7 +216,7 @@ One part.
 | --- | --- | --- | --- |
 | `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |  |
 | `done_by` * | Who does it. | `code`: A program<br>`agent`: The agent, or a helper<br>`person`: Somebody at the church |  |
-| `takes` | If the agent does it: what it takes. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No helper has that |  |
+| `takes` | If the agent does it: what it takes. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No outside helper has that |  |
 | `agent_only` | Whether only the agent may do it and no helper, because it's about what a person said. | `true` or `false` | `false` |
 | `returns` | What it hands to the next part. For a part that an AI does, these are the fields of its answer. The last part hands back what's in the contract. | A table: its name, and then a JSON Schema with a `description` |  |
 | `about` * | What it does. | Text, up to 300 characters |  |

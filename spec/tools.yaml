@@ -833,6 +833,14 @@ groups:
         must_set: [task]
         returns:
           answer: {type: object, description: The filled-in answer.}
+      - name: use-a-connection
+        title: Use one of the agent's connections
+        about: Does an agent task that takes a connection of the agent's own, like its mailbox. Only a session of the agent itself can offer this.
+        settings:
+          task: {$ref: "common.schema.json#/$defs/code", description: The agent task.}
+        must_set: [task]
+        returns:
+          answer: {type: object, description: The filled-in answer.}
 
 # Tools of before 0.12 that have no tool here, and why.
 gone:

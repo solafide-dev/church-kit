@@ -4,7 +4,7 @@
 
 > **Proposed.** What a contract is, is decided. Which tools there are, and what's in each contract, isn't. Open: [Which tools are there, and what are they called?](open-questions.md#tool-names), [What is made again when something changes?](open-questions.md#out-of-date)
 
-Every tool that comes with ChurchKit, 58 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
+Every tool that comes with ChurchKit, 59 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
 
 **Getting a recording**
 
@@ -108,6 +108,7 @@ Every tool that comes with ChurchKit, 58 of them, each with its contract. A prov
 | [`think`](#think) | Think | [`gemini`](provider-list.md#gemini) |
 | [`use-files`](#use-files) | Work with files |  |
 | [`use-a-browser`](#use-a-browser) | Use a browser |  |
+| [`use-a-connection`](#use-a-connection) | Use one of the agent's connections |  |
 
 ## Getting a recording
 
@@ -1315,6 +1316,23 @@ Does an agent task that takes files on this computer.
 ### use-a-browser
 
 Does an agent task that takes a website and a browser that's signed in there.
+
+| | |
+| --- | --- |
+| **Offered by** | Nobody yet |
+| **Before 0.12** | New |
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `task` | The agent task. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` | It has to be given |
+
+| It hands back | What that is |
+| --- | --- |
+| `answer` | The filled-in answer. |
+
+### use-a-connection
+
+Does an agent task that takes a connection of the agent's own, like its mailbox. Only a session of the agent itself can offer this.
 
 | | |
 | --- | --- |

@@ -302,7 +302,9 @@ connected_to:
     asks_each_time: true
 waits: 10 minutes
 helpers:
-  churchkit.write-summary: gemini
+  - use: gemini
+    for:
+      - churchkit.write-summary
 ```
 
 | Field | What it's for | What you can write | If left out |
@@ -313,7 +315,7 @@ helpers:
 | `keys_from` | If it has safe storage of its own: the command that puts a key on a request. [Open](open-questions.md#keys) | Text, up to 300 characters |  |
 | `waits` | How long it can wait for one command. After that, the command ends and says when to come back. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `10 minutes` |
 | `schedule` | If this church wants something on the required schedule at other times: how often. [Open](open-questions.md#schedule-list) | A table: its name: `outbox`, `work`, `questions` or `providers`, and then a number and `hours`, `days` or `weeks`, like `6 hours` |  |
-| `helpers` | Which tools a helper does instead of the agent. | A table: the tool, like `churchkit.write-summary`, and then the id of a configured provider, like `main-channel` |  |
+| `helpers` | Who does agent tasks instead of the agent. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it. | A list. [Each line has fields of its own](#the-agent-helpers) |  |
 
 <a id="the-agent-connected-to"></a>
 
@@ -325,9 +327,21 @@ One connection.
 | --- | --- | --- | --- |
 | `asks_each_time` | Whether someone has to press a button in the agent's app each time it's used. Such a connection can't do anything by itself. | `true` or `false` | `false` |
 
+<a id="the-agent-helpers"></a>
+
+### The agent: `helpers`
+
+One helper.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `use` * | The configured provider that does it, like `gemini`. | The id of a configured provider, like `main-channel` |
+| `for` * | Which tasks it gets. | A list of tools, like `[churchkit.write-summary]`. For a session of the agent itself, it can be `everything` |
+
 **What else is checked:**
 
 - Each thing in `can` was tried once at setup, and isn't only claimed.
+- `everything` is only for a helper that's a session of the agent itself. An outside one names its tools, and none of them sends.
 
 ## Configured provider
 

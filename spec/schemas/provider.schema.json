@@ -126,7 +126,7 @@
           },
           {
            "const": "use-a-connection",
-           "description": "A connection of the agent's own, like its mailbox. No helper has that"
+           "description": "A connection of the agent's own, like its mailbox. No outside helper has that"
           }
          ]
         },
@@ -252,7 +252,7 @@
        },
        {
         "const": "use-a-connection",
-        "description": "A connection of the agent's own, like its mailbox. No helper has that"
+        "description": "A connection of the agent's own, like its mailbox. No outside helper has that"
        }
       ]
      },
@@ -510,6 +510,19 @@
     "x-write": "An address without `https://`, like `graph.facebook.com` or `*.googlevideo.com`. If the church's own setting or key is the address, it's `setting.` or `key.` and its name"
    },
    "uniqueItems": true
+  },
+  "helper_is": {
+   "description": "If it's a helper: which kind.",
+   "oneOf": [
+    {
+     "const": "session",
+     "description": "The agent itself, in a new session. It can do what the agent can"
+    },
+    {
+     "const": "outside",
+     "description": "Another AI. It only gets the tools that the church names, and never sends"
+    }
+   ]
   },
   "several": {
    "type": "boolean",

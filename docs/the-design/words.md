@@ -19,7 +19,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Field** | One thing on a record, like a title. `sermon.title` is its full name | [What ChurchKit keeps](data.md) |
 | **Fingerprint** | A mark that changes if anything in a file or a text changes | [What ChurchKit keeps](data.md#what-a-field-remembers) |
 | **Flow** | What a church wants done with one kind of record, as a list of steps | [Flows](flows.md) |
-| **Helper** | An AI that ChurchKit starts for one agent task | [When a tool needs an AI](agent-tasks.md#who-does-it-the-agent-or-a-helper) |
+| **Helper** | An AI that ChurchKit starts for one agent task: a new session of the agent itself, or an outside one | [When a tool needs an AI](agent-tasks.md#who-does-it-the-agent-or-a-helper) |
 | **Ingest** | Bringing in a recording from somewhere, and finding the sermon that it belongs to | [Recordings](recordings.md#how-a-recording-comes-in) |
 | **Kind** | What sort of record it is, like a sermon or a song | [What ChurchKit keeps](data.md#records-and-fields) |
 | **Log** | Everything that happened, in order. Nothing in it changes | [The log](log.md) |

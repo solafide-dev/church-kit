@@ -3,6 +3,7 @@ title: Gemini
 about: A helper from Google that reads and writes, like a transcript and its summary. It can't use files or a browser.
 tools:
   think: {done_by: code, try_again: [no-connection, busy]}
+helper_is: outside
 reaches: [generativelanguage.googleapis.com]
 set_up:
   - {name: key, kind: key, key: GEMINI_API_KEY, what: "The key is on this computer", how: "Make a free key at aistudio.google.com. If it asks for a card, stop."}

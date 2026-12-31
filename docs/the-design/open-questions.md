@@ -403,6 +403,8 @@ What's inside a tool is called a **part**, so that nobody mixes it up with a ste
 
 **Proposed:** What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them.
 
+The providers for a new session of Muse and of GrokBot are still to be designed. Until then, The Design presumes that such a session can do what the agent can: the same sign-ins, the same browser and the same connections.
+
 *This one has to be talked over.* On [When a tool needs an AI](agent-tasks.md), [The list of providers](provider-list.md).
 
 <a id="provider-files"></a>

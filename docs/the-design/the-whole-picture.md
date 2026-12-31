@@ -163,7 +163,7 @@ flowchart LR
 
 **People decide.** They give the title, approve the picture, or say what's wrong with it. The agent never says yes for them.
 
-**A helper** is an AI that ChurchKit starts for one agent task, like a model's API. It's optional, and [it never talks to people](agent-tasks.md#who-does-it-the-agent-or-a-helper).
+**A helper** is an AI that ChurchKit starts for one agent task: a new session of the agent itself, or another AI, like a model's API. It's optional, and [it never talks to people](agent-tasks.md#who-does-it-the-agent-or-a-helper).
 
 ### How the agent moves a flow along
 

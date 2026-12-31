@@ -192,7 +192,7 @@ Making a video twice only wastes time. Posting it twice is a real problem. So fo
 **On a computer with four processors or more, two steps run at the same time. Otherwise, it's one.** A church can change that with `at_once` in its settings. In a container, it's the container's own limit that counts, and not what the computer has.
 
 - A step that needs most of the computer, like transcribing, says so with `heavy`. Only one of those runs at a time, with lighter ones next to it.
-- **The agent gets one task at a time.** So does each helper.
+- **The agent gets one task at a time.** So does each helper. And only one task at a time uses the browser.
 - Two steps that work on the same sermon can run at the same time. When one is saved, only the fields that it made are written, so the other one's aren't lost.
 
 **When several things are ready, the newest sermon comes first.** So bringing in 200 old ones doesn't hold up this Sunday's. In a sermon, it's the order of the list. Things in the outbox go oldest first.
