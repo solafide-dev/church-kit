@@ -794,7 +794,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
+| [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have no id |  |
 | [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 **How it's checked:** code looks. Nothing has to be checked. The chat is there whenever the agent is.
@@ -817,7 +817,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
+| [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have no id |  |
 | [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 | To set it up | What has to be true | How |
@@ -849,7 +849,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
+| [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have an id |  |
 | [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 | To set it up | What has to be true | How |
@@ -881,7 +881,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
+| [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have an id |  |
 | [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 | To set it up | What has to be true | How |
@@ -911,7 +911,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`send-message`](tool-list.md#send-message) | Code |  |
+| [`send-message`](tool-list.md#send-message) | Code. Its messages have an id |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |

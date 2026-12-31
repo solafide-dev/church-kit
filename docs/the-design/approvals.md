@@ -157,7 +157,7 @@ If a program can carry it, it goes out in the background. But most of the time, 
     "attach": ["/home/agent/church/data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"],
     "then": ["churchkit", "message", "sent", "5e1c"],
     "if_it_fails": ["churchkit", "message", "failed", "5e1c", "--reason", "WORDS"],
-    "when_answered": ["churchkit", "message", "answered", "5e1c", "--meaning", "MEANING", "--their-words", "WORDS"]
+    "when_answered": ["churchkit", "message", "answered", "5e1c", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "muse-network", "--address", "ADDRESS"]
   }
 ]
 ```
@@ -166,11 +166,21 @@ The agent sends `text` word for word, with every file in `attach`, and runs `the
 
 A message that only tells someone something looks the same. It has no `when_answered`. `churchkit message show 5e1c` hands a message over again.
 
-If the agent stopped before it ran `then`, nobody knows whether the message went out. So it's handed over again with `look_first`, and the agent looks in that connection before it sends anything.
+**ChurchKit knows where each message stands** from the moment that the question is made. It's in [the question's file](#the-questions-file):
+
+| State | What it means |
+| --- | --- |
+| `to-send` | Nobody has it yet |
+| `handed-over` | The agent has it, since when, and hasn't said that it's sent |
+| `sent` | It's sent |
+| `failed` | It couldn't be sent. The next way to reach that person gets a message of its own |
+
+**For 15 minutes after it was handed over, no chat gets it again.** So two chats never send the same one. If nobody has said by then that it's sent, the agent may have stopped in the middle, and nobody knows whether the message went out. So it's handed over again with `look_first`, and the agent looks in that connection before it sends anything. A message that only tells something is in the outbox, and it's the same there.
 
 ### How the answer comes back
 
 - **If only the agent can see it,** like in its own mailbox, `asked` says `answer_comes_to: you`. The agent looks there each time it comes back from [waiting](running.md#waiting), and runs `when_answered` with the exact words.
+- **It has to say where the answer came from,** with `--by`, `--address` and `--message-id`. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, nothing counts, and [an admin hears about it](lists.md#not-one-of-us). Where messages have no id, like in Muse Network, the provider says so, and the log says that there was none. The owner's answer in the chat needs none of the three.
 - **If ChurchKit can read that mailbox by itself,** the answer shows up in `do_now` with the words filled in. The agent only says what they mean.
 - **It doesn't matter which chat of the agent hears it.** John may answer in another one than the one that asked. `churchkit flow status` shows there, too, who was asked what, and what to run. Whoever is waiting for the flow in the other chat notices it right away.
 
@@ -205,7 +215,9 @@ Everything that needs an answer is a **question**. It has [a file of its own](#t
 | `choose` | "Which of these two is it?" | Whoever `missing` names |
 | `confirm` | "Is this what you mean?" | Whoever asked for it. If they may not do it, an admin |
 
-There are [a few more](work-files.md#question), for a test, a changed setting, a decision, and something that a person posts by hand.
+There are [a few more](work-files.md#question), for a test, a changed setting, a decision, something that a person posts by hand, and a look at a website that ChurchKit can't see.
+
+**One question can be about several things,** like three clips or the words of two posts. Each of them is settled by itself: one has its yes, one is made over, and one is canceled. The question is answered when all of them are.
 
 ### What it says
 
@@ -233,7 +245,7 @@ Where a provider can show choices to press, it does. Everywhere else, it's the n
 
 The agent sends the message exactly as written. It hands in the reply word for word, and says whether it's a yes, a no or a change. If it isn't sure, it says `unclear`. Then the question stays open, and that person is asked once more, about just that.
 
-[The words of each message](lists.md#messages) are in the lists.
+[The words of each message](lists.md#messages) are in the lists, with what each answer does.
 
 > **Open:** [What exactly does each message say?](open-questions.md#messages)
 
@@ -293,6 +305,8 @@ People mean one of three things, and each one is other work:
 - **Only what was turned down is done over.** If the words for Facebook are too long and those for YouTube are good, YouTube's keep their yes.
 - **When a version has its yes,** the list is empty again. The log keeps all of it.
 
+**Someone can want something while the next version is being made.** John asked for a lighter background, the agent is at it, and then Paul writes that the title is too small. That's kept with the others, and it goes into this version, too: [the agent gets its task back once](agent-tasks.md#when-something-is-done-over), with Paul's words. If code does it, it just runs again. Nobody is shown a version that was made without something that someone had already said.
+
 **If someone only picks "2 - No, try again",** those are their words. Then the next one is clearly different, and still does everything that was wanted before. If that happens twice, the agent asks what they'd like.
 
 ### After a no
@@ -311,6 +325,8 @@ Then [the post is dropped](outbox.md#the-life-of-an-entry), or [the flow is stop
 **The new version needs that person's yes.** John turned down the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. If Paul turns down the second one, the third one takes a yes from both. It's always everyone who wanted something since the last yes. Nobody can go over their heads by accident.
 
 **An admin can override.** They have to say it on purpose, and the log says that they did. "Looks good" isn't enough for that. It takes the permission `override`, and a church can give that to [someone else, too](people.md#permissions).
+
+**If John and Paul have both turned one down and don't answer about the new one,** an admin hears that [nobody has answered](lists.md#nobody-answered). That message says whom a yes goes over: "John Carter and Paul Reed turned the last one down. If you say yes, that goes over both of them." So a yes to that is on purpose, and it's the override.
 
 **Until it's settled, nothing goes out,** even if there were enough yeses before. That also holds what was made from that version, like the video with that picture in it. ChurchKit reads every reply until then. If someone changes their mind after it's posted, ChurchKit says where it is and asks what to do. It doesn't take anything down by itself.
 
@@ -338,7 +354,7 @@ The agent looks for replies each time it comes back from waiting. [Each morning]
 churchkit message answered 5e1c --meaning yes --their-words "Looks good"
 ```
 
-If an answer is only about one of several things, `--about 2` says which, and `--chose 3` says which picture they took. Without `--from`, the answer is from the person whom the message went to. If someone else answered, `--from` says who. For everything that didn't come from the owner in the chat, `--message-id` names the message that it was in, so that it can be found again. It's the same with `churchkit record set`, when someone gives something.
+If an answer is only about one of several things, `--about 2` says which. If someone says something different about each one, like "The first one is good, the second one is too long," the command is run once for each. Without `--about`, it's about everything that's still open in that question. `--chose 3` says which of three pictures they took. Without `--from`, the answer is from the person whom the message went to. If someone else answered, `--from` says who. For everything that didn't come from the owner in the chat, [`--by`, `--address` and `--message-id`](lists.md#commands) say where it came from. It's the same in every other command that has `--from`, like `churchkit record set` or `churchkit person change`.
 
 An answer to an old question still counts for what that person saw. If there's a newer version, they're told that it's coming.
 
@@ -417,7 +433,7 @@ The admin sees everything exactly as it will go out: the title, the words, the p
 
 **If someone was asked about something and hasn't said yes, nothing can send it.** Not this flow, not another one, and not a request in a chat. The tool says whose yes is missing. It doesn't send anyone a message about it.
 
-**It stays held if the flow or the step is gone.** Taking a sermon off its flow isn't a yes. It takes someone who has the permission `override`. If someone who may change flows agreed to take the `approval` line out of the flow, that counts, too.
+**It stays held if the flow or the step is gone.** Taking a sermon off its flow isn't a yes. It takes someone who has the permission `override`. Taking the `approval` line out of the flow isn't one either: [what's waiting goes on waiting](flows.md#when-something-is-still-waiting).
 
 If someone asks "Why isn't the sermon posted yet?", the agent looks and answers. A question isn't a request to post it.
 
@@ -497,7 +513,12 @@ $ churchkit record set sermon/2026-03-08 --field passage --value "John 10:1-21"
       "if_it_fails": ["churchkit", "message", "failed", "7d1f", "--reason", "WORDS"],
       "when_answered": ["churchkit", "message", "answered", "7d1f", "--meaning", "MEANING", "--their-words", "WORDS"]
     }
-  ]
+  ],
+  "wait": ["churchkit", "flow", "wait"],
+  "come_back": {
+    "at": "2026-03-08T16:21:31-05:00",
+    "prompt": "Ada Vale was asked whether the passage of The Good Shepherd, March 8, should be changed. Look for the answer, run churchkit flow status, and go on from there. Use the skill churchkit-flows."
+  }
 }
 ```
 
@@ -508,7 +529,9 @@ Nothing has changed yet. After a yes, `churchkit message answered` does what was
 
 If the person can also approve what they were shown, their yes is the approval too. Nobody is asked twice.
 
-**Not confirmed again:** an answer to something that ChurchKit asked, looking something up, and what a routine starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, and nothing was done.
+**Whoever asked always hears what came of it:** that it's [done](lists.md#request-done), that an admin [said no](lists.md#request-turned-down), or that it was [closed](lists.md#request-closed) because nobody answered. If the answer comes by email the next day, the agent finds it like every other one: `wait` and `come_back` are there for a question without a flow, too.
+
+**Not confirmed again:** an answer to something that ChurchKit asked, looking something up, and [what the schedule starts](agent.md#when-the-schedule-starts-something). What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, nothing was done, and whoever asked hears that.
 
 ### Whose it is, and where it goes
 
@@ -575,7 +598,7 @@ These are two kinds of question, and they never mix.
 
 ## The question's file
 
-Each question has a file, like `data/questions/91c0.json`. It says what was asked, about which version, who was asked and how, and what each one said. If three people were asked, that's one question with three messages, and the file has the id of each. [Every field](work-files.md#question) is in the details.
+Each question has a file, like `data/questions/91c0.json`. It says what was asked, about which version, who was asked and how, and what each one said. If three people were asked, that's one question with three messages, and the file has the id of each, and where it stands. [Every field](work-files.md#question) is in the details.
 
 The file stays until everything it's about has gone out, even if the flow is finished before that. That's how an answer that comes late still counts. After that, the yes is with the field, and the log has everything.
 

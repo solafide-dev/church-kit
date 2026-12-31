@@ -8,7 +8,7 @@
  "x-also": [
   "Every path is written out in full, and every time is by the church's clock.",
   "It has `task`, `send` or `refused` only when the command that was run opened a task, handed over messages or did nothing. Whatever is still to do is in `do_now` the next time, too, so nothing is lost if the agent stops.",
-  "It has `wait` and `come_back` as long as it isn't over.",
+  "It has `wait` and `come_back` as long as the flow isn't over, or a question is open.",
   "Each `command`, `then`, `if_it_fails` and `when_answered` is one that ChurchKit has."
  ],
  "type": "object",
@@ -57,7 +57,7 @@
     },
     {
      "const": "finished",
-     "description": "Every step is done, skipped or in the outbox"
+     "description": "Every step is done or skipped, or what it sends is in the outbox and can't go out now"
     },
     {
      "const": "stopped",
@@ -94,7 +94,7 @@
      },
      "begun": {
       "$ref": "common.schema.json#/$defs/moment",
-      "description": "If it was begun and isn't handed in yet: when. The command gives the same task again. Whoever began it goes on with it. Any other chat of the agent leaves it until its time is up."
+      "description": "If it was begun and isn't handed in yet: since when. The command gives the same task again, and any chat of the agent can go on with it. A task that sends something isn't here until its time is up."
      },
      "command": {
       "$ref": "common.schema.json#/$defs/command",
@@ -140,6 +140,13 @@
     "until": {
      "$ref": "common.schema.json#/$defs/moment",
      "description": "How long there is for it. After that, the step can be done again."
+    },
+    "why": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 5000,
+     "description": "If the same task is handed back: what doesn't fit, or what someone wanted in the meantime. Left out the first time."
     }
    }
   },
@@ -286,7 +293,7 @@
      },
      "by": {
       "$ref": "common.schema.json#/$defs/id",
-      "description": "Which configured provider carried the question.",
+      "description": "Which configured provider carried the question. That's the way by which the answer comes, unless they use another one of theirs.",
       "x-refers-to": [
        "provider"
       ]
@@ -499,11 +506,11 @@
   },
   "wait": {
    "$ref": "common.schema.json#/$defs/command",
-   "description": "What to run when there's nothing to do now. Left out when it's over."
+   "description": "What to run when there's nothing to do now. Left out when it's over and no question is open."
   },
   "come_back": {
    "type": "object",
-   "description": "When to look again if the agent stops waiting. It's what goes into a reminder on the agent's own schedule.",
+   "description": "When to look again if the agent stops waiting: the next moment that takes the agent. What a worker does by itself isn't one. It's what goes into a reminder on the agent's own schedule.",
    "additionalProperties": false,
    "required": [
     "at",
@@ -555,6 +562,11 @@
   {
    "required": [
     "refused"
+   ]
+  },
+  {
+   "required": [
+    "asked"
    ]
   }
  ],
@@ -611,7 +623,11 @@
       "--meaning",
       "MEANING",
       "--their-words",
-      "WORDS"
+      "WORDS",
+      "--by",
+      "muse-network",
+      "--address",
+      "ADDRESS"
      ]
     }
    ],

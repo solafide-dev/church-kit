@@ -2,7 +2,7 @@ name: gmail
 title: Gmail through the agent's own connection
 about: Email from a Gmail account that's connected in the agent's app.
 tools:
-  send-message: {done_by: agent, takes: use-a-connection}
+  send-message: {done_by: agent, takes: use-a-connection, message_ids: true}
   read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
 works_with: {connected_to: gmail}
 several: false

@@ -7,6 +7,12 @@ messages:
     subject: "Is this okay? {record}"
     to: Whoever is asked
     when: A step has made something, and has an `approval` line
+    kind: approval
+    answers:
+      - {says: "1, or a clear yes", meaning: yes, does: "It's saved with the version that they saw. When there are enough, the step is done"}
+      - {says: "2, or what should be different", meaning: change, does: "Their words are kept with that version, and the step does it over"}
+      - {says: "3, or a clear cancel", meaning: stop, does: "It's canceled, and so is what can't be done without it. They hear what was stopped"}
+      - {says: "Yes, with the exact words that should be there", meaning: yes, does: "The words are put in, and that version has their yes"}
     words: |
       Hi {name}! This is the AI agent that helps {church}.
 
@@ -26,6 +32,7 @@ messages:
     subject: "The new {field} for {record}"
     to: Whoever the step names, and whoever wanted it different
     when: It was made over because someone wanted something different
+    same_as: approval
     words: |
       Here's the new {field} for {record}. {who} asked for this: "{note}"
 
@@ -66,6 +73,7 @@ messages:
     subject: "Is this okay? {record}"
     to: Whoever is next
     when: The yeses that are needed haven't come in time
+    same_as: approval
     words: |
       Hi {name}! This is the AI agent that helps {church}. I haven't heard back from {who}, so I'm asking you.
 
@@ -74,6 +82,10 @@ messages:
     subject: "Could you ask {who}?"
     to: Someone who can find out, and can't approve
     when: The rule says `can_approve` is false
+    kind: approval
+    answers:
+      - {says: "What the other person said", meaning: found, does: "It's shown to whoever may say yes. It isn't a yes yet"}
+      - {says: "They can't find out", meaning: no, does: "The next one is asked, or an admin"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. I need an answer from {who}, and I haven't been able to reach them.
 
@@ -84,6 +96,7 @@ messages:
     subject: "{who} says: {record}"
     to: Whoever may say yes to it
     when: Someone who can't approve brought back an answer
+    same_as: approval
     words: |
       {who found out} asked {who} about the {field} for {record}. This is what came back: "{words}"
 
@@ -92,30 +105,41 @@ messages:
     subject: "Still waiting: {record}"
     to: Whoever was asked
     when: A day has gone by without an answer, and the step doesn't say what happens then
+    same_as: approval
     words: |
       Hi {name}, I still need your answer about the {field} for {record}. Is it okay as it is?
   - name: reminder-missing
     subject: "Still missing: {record}"
     to: Whoever was asked
     when: The same, for something that's missing or that someone has to choose
+    same_as: missing
     words: |
       Hi {name}, for {record}, I still need {what was asked for}. Do you have it, or do you know who does?
   - name: not-clear-to-me
     subject: "One more question: {record}"
     to: Whoever answered
     when: The answer isn't clear, or it's from their own AI and not from them
+    same_as: approval
     words: |
       Thanks, {name}. I'm not sure I understood you. Is the {field} for {record} okay the way it is, or should something be different?
   - name: which-one-counts
     subject: "Yes or no? {record}"
     to: Whoever answered
     when: A yes and a no came in from the same person at about the same time
+    kind: approval
+    answers:
+      - {says: "The yes", meaning: yes, does: "That one counts, and the other one doesn't"}
+      - {says: "The no", meaning: change, does: "The same, the other way around"}
     words: |
       Hi {name}, I got a yes and a no from you about the {field} for {record}. Which one counts?
   - name: change-or-cancel
     subject: "Change it, or don't send it? {record}"
     to: Whoever answered
     when: Someone said no to something that's about to go out, and didn't say what they mean
+    kind: approval
+    answers:
+      - {says: "1, and what to change", meaning: change, does: "It's held, corrected, and shown again"}
+      - {says: "2", meaning: stop, does: "It's dropped from the outbox"}
     words: |
       Thanks, {name}. What should I do with {what it is} for {record}?
 
@@ -126,6 +150,11 @@ messages:
     subject: "Should I cancel it? {record}"
     to: Whoever wants to cancel
     when: It sounds as if someone wants to cancel something, and it isn't clear whether they do, or how much
+    kind: confirm
+    answers:
+      - {says: "1", meaning: yes, does: "With `--chose 1`: only that one is dropped"}
+      - {says: "2", meaning: yes, does: "With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is dropped"}
+      - {says: "3", meaning: no, does: "Nothing is canceled, and what they were asked before is still open"}
     words: |
       Just to be sure, {name}. What should I cancel for {record}?
 
@@ -139,18 +168,30 @@ messages:
     subject: "Nobody has answered: {record}"
     to: An admin
     when: Everyone was asked, and the yeses that are needed didn't come. After that, once a week
+    kind: approval
+    answers:
+      - {says: "Yes", meaning: yes, does: "It counts, and the step is done. If the message says whom it goes over, it's handed in with `--override`"}
+      - {says: "What should be different", meaning: change, does: "The step does it over"}
+      - {says: "No, not at all", meaning: stop, does: "It's canceled"}
+      - {says: "Someone else to ask", meaning: found, does: "That person is asked. Their yes counts if the admin says so"}
     words: |
-      I still don't have the answer about the {field} for {record}. I asked {who, how and when}. You can say yes or no yourself, or tell me who else to ask. Until then, it waits.
+      I still don't have the answer about the {field} for {record}. I asked {who, how and when}. {whom a yes goes over, like "John Carter and Paul Reed turned the last one down. If you say yes, that goes over both of them."} You can say yes or no yourself, or tell me who else to ask. Until then, it waits.
   - name: too-few-people
     subject: "I can't reach enough people: {record}"
     to: An admin
     when: Fewer people can be reached than yeses are needed
+    same_as: approval
     words: |
       The {field} for {record} needs {how many} yeses, and I can only reach {who}. You can say yes yourself, or tell me who else to ask.
   - name: changed-their-mind
     subject: "It's already up: {record}"
     to: Whoever wants it different, and an admin
     when: Someone says no, or wants a change, after it went out
+    kind: held
+    answers:
+      - {says: "Change it there, and what it should say", meaning: change, does: "`change-post` brings the new words. It takes someone who has the permission `post`"}
+      - {says: "Hide it", meaning: stop, does: "`hide-post` hides it. That takes the same permission"}
+      - {says: "Leave it", meaning: no, does: "It stays the way it is"}
     words: |
       {who} wrote about the {field} for {record}: "{words}"
 
@@ -159,12 +200,20 @@ messages:
     subject: "An answer from someone else: {record}"
     to: An admin
     when: An answer came from an address that isn't saved for anyone who was asked
+    kind: confirm
+    answers:
+      - {says: "It really is them", meaning: yes, does: "The address is saved for that person, and then what they wrote counts"}
+      - {says: "It isn't", meaning: no, does: "It doesn't count, and the log says so"}
     words: |
       I got an answer about the {field} for {record} from an address that I don't know. It says that it's from {who it says}. I haven't counted it. If it really is, tell me, and I'll save the address.
   - name: answered-unasked
     subject: "Someone else answered: {record}"
     to: An admin
     when: Someone whom ChurchKit knows answered, and wasn't asked
+    kind: confirm
+    answers:
+      - {says: "Ask them from now on", meaning: yes, does: "The flow is changed, and [shown first](people.md#how-a-change-waits-for-its-yes)"}
+      - {says: "No", meaning: no, does: "Nothing changes"}
     words: |
       {who} wrote about the {field} for {record}: "{words}"
 
@@ -175,12 +224,21 @@ messages:
     subject: "What I still need: {record}"
     to: Whoever `missing` names
     when: A person has to give something, and no step is left that could make it
+    kind: missing
+    answers:
+      - {says: "What's missing, or a part of it", meaning: found, does: "It's saved as given by that person. What's still missing is asked again"}
+      - {says: "They don't have it", meaning: no, does: "The next person is asked, or an admin"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. For {record}, I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
   - name: help
     subject: "I need a hand: {record}"
     to: Whoever the step names under `ask`, or `missing`
     when: A step has waited longer than its `ask_after`
+    kind: help
+    answers:
+      - {says: "1, with the file or its name", meaning: found, does: "It's saved with the sermon, and the flow goes on"}
+      - {says: "2", meaning: now, does: "ChurchKit looks again right away"}
+      - {says: "3", meaning: stop, does: "The flow is stopped for this sermon"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. I'm still waiting for the {field} for {record}. I've looked in {where} since {when}, and it isn't there.
 
@@ -198,12 +256,21 @@ messages:
     subject: "Someone I don't know sent a recording"
     to: An admin
     when: A recording came from an address that isn't saved for anyone
+    kind: confirm
+    answers:
+      - {says: "Who it is", meaning: found, does: "They're saved as a person, and the recording goes the usual way"}
+      - {says: "It's not for the church", meaning: no, does: "It's left where it is"}
     words: |
       A recording came in from {address}, and I don't know who that is. I haven't opened it. If it's for the church, tell me who sent it and I'll go on from there.
   - name: is-this-the-one
     subject: "Is this the right one? {record}"
     to: Whoever sent it
     when: Someone sent a file or a detail without being asked
+    kind: confirm
+    answers:
+      - {says: "1", meaning: yes, does: "It's saved there"}
+      - {says: "2, and which one", meaning: change, does: "It's shown again, with the other one"}
+      - {says: "3", meaning: no, does: "Nothing is done"}
     words: |
       Thanks, {name}! I got {what came in}. I'd add it to this one:
 
@@ -219,6 +286,11 @@ messages:
     subject: "Is this what you mean? {record}"
     to: Whoever asked for it
     when: Someone asked for something to be changed or done
+    kind: confirm
+    answers:
+      - {says: "1", meaning: yes, does: "Exactly what was shown is done"}
+      - {says: "2, and what's different", meaning: change, does: "The new change is shown"}
+      - {says: "3", meaning: no, does: "Nothing is changed"}
     words: |
       Here's what I'd change for {record}:
 
@@ -236,6 +308,11 @@ messages:
     subject: "Is this okay? {who} asked for something"
     to: An admin
     when: Someone asked for something that they may not do
+    kind: confirm
+    answers:
+      - {says: "1", meaning: yes, does: "It's done, and whoever asked for it [hears that](#request-done)"}
+      - {says: "2, and what's different", meaning: change, does: "The new change is shown to the admin"}
+      - {says: "3", meaning: no, does: "Nothing is done, and whoever asked for it [hears that](#request-turned-down)"}
     words: |
       {who} asked me for something that isn't theirs to change: "{words}"
 
@@ -247,10 +324,32 @@ messages:
       3 - No
 
       I won't do anything until you say so.
+  - name: request-done
+    subject: "Done: {record}"
+    to: Whoever asked for it
+    when: Something that someone asked for in a message is done
+    words: |
+      Hi {name}! What you asked for is done: {what was changed}.
+  - name: request-turned-down
+    subject: "Not done: {record}"
+    to: Whoever asked for it
+    when: An admin said no to something that someone asked for
+    words: |
+      Hi {name}! You asked me for this: "{words}" {who} said no to it, so I haven't done anything.
+  - name: request-closed
+    subject: "Closed: {record}"
+    to: Whoever asked for it
+    when: Nobody has answered for a week, so what someone asked for isn't done
+    words: |
+      Hi {name}! You asked me for this: "{words}" I haven't had the answer that I needed from {who} for a week, so I've closed it. Nothing was changed. If you still want it, tell me again.
   - name: which-one
     subject: "Which one is it? {record}"
     to: Whoever `missing` names
     when: Two recordings, services or songs could be right
+    kind: choose
+    answers:
+      - {says: "One of them", meaning: found, does: "With `--chose`: the tool begins again with that one"}
+      - {says: "None of them", meaning: no, does: "It's as if none had been found, and the step goes on looking"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. For {record}, there are two that could be right, and I don't want to guess:
 
@@ -261,6 +360,9 @@ messages:
     subject: "A question for you"
     to: Whoever is asked
     when: Someone wants to know what they think
+    kind: plain
+    answers:
+      - {says: "Anything", meaning: found, does: "It's kept with the question, and whoever wanted to know hears it"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. I have a question for you.
 
@@ -271,6 +373,11 @@ messages:
     subject: "Your yes or no"
     to: Everyone who decides
     when: The church decides something
+    kind: decision
+    answers:
+      - {says: "Yes", meaning: yes, does: "It counts for exactly those words"}
+      - {says: "Yes, but different", meaning: change, does: "Everyone gets the new version"}
+      - {says: "No", meaning: no, does: "It isn't decided. The owner hears how it came out"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. I need a yes or a no from you, and from {who else decides}. It's about this:
 
@@ -281,12 +388,21 @@ messages:
     subject: "When should it go out? {record}"
     to: Whoever `missing` names
     when: Something had a day to go out, and nothing ran on that day
+    kind: missing
+    answers:
+      - {says: "A new day", meaning: found, does: "It's saved as `goes_out`, and it goes out then"}
+      - {says: "Not anymore", meaning: stop, does: "It's dropped"}
     words: |
       {record} was supposed to go out on {day}, and it didn't. It's ready. When should it go out?
   - name: test
     subject: "Does this look right? The first post on {provider}"
     to: An admin
     when: The first thing a tool of a provider has posted
+    kind: test
+    answers:
+      - {says: "It looks right", meaning: yes, does: "It's made public or taken down, as the message says. From now on, the others go out by themselves"}
+      - {says: "What's wrong", meaning: change, does: "It's corrected, and shown again"}
+      - {says: "It shouldn't be there", meaning: stop, does: "It's hidden. The others still wait for a test"}
     words: |
       This is the first one that I've posted on {provider}: {link}. {who can see it}
 
@@ -296,6 +412,10 @@ messages:
     subject: "May I post the first one? {provider}"
     to: An admin
     when: Something is ready to go out with a tool that hasn't had its test
+    kind: test
+    answers:
+      - {says: "Yes", meaning: yes, does: "This one is posted as [the test](tools.md#the-test)"}
+      - {says: "No", meaning: no, does: "It waits, and so do the others"}
     words: |
       {what it is} for {record} is ready, and it would be the first one that I post on {provider}. {who can see it at first}
 
@@ -304,6 +424,10 @@ messages:
     subject: "The old one has gone out: {record}"
     to: Whoever approves it, or an admin
     when: Something that went out by email was made again
+    kind: confirm
+    answers:
+      - {says: "Yes", meaning: yes, does: "The new one goes to the same people"}
+      - {says: "No", meaning: no, does: "Nobody gets it. The old one stays the last that they have"}
     words: |
       There's a new {field} for {record}, because {why}. The old one went out by email to {who has it}. Should I send them the new one?
 
@@ -318,12 +442,25 @@ messages:
     subject: "Is this change okay? {what}"
     to: Whoever may say yes to it
     when: A flow, a setting, a person or something in `custom/` was changed
+    kind: change
+    answers:
+      - {says: "1", meaning: yes, does: "The change counts from now on. What was already waiting for someone's yes goes on waiting"}
+      - {says: "2, if it's there", meaning: yes, does: "With `--override`: the change counts, and what the message names goes out without that yes. It's only offered to someone who has the permission `override`"}
+      - {says: "3", meaning: no, does: "The file goes back to what it was"}
+      - {says: "What should be different", meaning: change, does: "The change is corrected and shown again"}
     words: |
       {who} changed {what}. Here's what would be different:
 
       {each difference}
 
-      Is that okay? Until you say yes, {what happens until then}.
+      {what is still waiting for someone's yes because of what would be taken out, like "The picture of The Good Shepherd is still waiting for John Carter."}
+
+      Reply with a number, or in your own words:
+      1 - Yes. {what is still waiting, like "The picture"} goes on waiting
+      2 - Yes, and let it go out without that yes
+      3 - No
+
+      Until you say yes, {what happens until then}.
   - name: new-admin
     subject: "{new admin} now decides about ChurchKit"
     to: Everyone with a role
@@ -360,8 +497,13 @@ messages:
     subject: "This may be the only copy: {record}"
     to: An admin
     when: The time to clean up has come, and the recording isn't posted or saved anywhere else
+    kind: choose
+    answers:
+      - {says: "1", meaning: found, does: "With `--chose 1`: it's kept, and nobody asks again"}
+      - {says: "2", meaning: found, does: "With `--chose 2`: it's copied there. It's deleted here once ChurchKit has seen the copy"}
+      - {says: "3", meaning: found, does: "With `--chose 3`: it's deleted, and the log says who said so. Without this answer, it never is"}
     words: |
-      Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. It takes up {size}.
+      Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. If it's deleted, nobody can bring it back. It takes up {size}. I won't delete it unless you say so.
 
       Reply with a number, or in your own words:
       1 - Keep it
@@ -385,18 +527,30 @@ messages:
     subject: "Is it there? {record}"
     to: Whoever `problems` names
     when: Something may have been posted, and ChurchKit can't tell
+    kind: look
+    answers:
+      - {says: "It's there", meaning: found, does: "The entry is closed as `there`, with `--link` if they give one"}
+      - {says: "It isn't there", meaning: no, does: "The entry is `waiting` again, and it's sent again"}
     words: |
       I can't tell whether {record} was posted on {provider}. Could you look, and tell me if it's there? I won't post it again until I know.
   - name: wrong-there
     subject: "Something isn't right with a post: {record}"
     to: Whoever `problems` names
     when: A post is up, something about it is wrong, and it can't be corrected from here
+    kind: do
+    answers:
+      - {says: "It's corrected", meaning: now, does: "ChurchKit looks again"}
+      - {says: "Leave it", meaning: no, does: "It stays as it is, and nobody asks again"}
     words: |
       {record} is up on {provider}: {link}. But {what's wrong}, and I can't change that from here. Could someone correct it there?
   - name: gone-there
     subject: "A post is gone: {record}"
     to: Whoever `problems` names
     when: A post isn't there anymore
+    kind: look
+    answers:
+      - {says: "Yes, on purpose", meaning: yes, does: "It's left, and the link is taken off the record"}
+      - {says: "No", meaning: no, does: "It's put in the outbox again. ChurchKit looks once more before it's sent"}
     words: |
       The post of {record} isn't on {provider} anymore. Did someone take it down on purpose? If so, I'll leave it. If not, I can post it again.
   - name: dropped
@@ -409,6 +563,11 @@ messages:
     subject: "Should this go out? {record}"
     to: Whoever caused it, or an admin
     when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off)
+    kind: held
+    answers:
+      - {says: "1", meaning: yes, does: "It's sent"}
+      - {says: "2, and what to fix", meaning: change, does: "It's corrected, and gets every yes again that it needs"}
+      - {says: "3", meaning: stop, does: "It's dropped"}
     words: |
       Hi {name}! {what it is} for {record} is ready to go out, and I've held it: {why}.
 
@@ -420,6 +579,11 @@ messages:
     subject: "Please look at a clip: {record}"
     to: Whoever approved it, or an admin
     when: The transcript now says something else in a clip that hasn't gone out, and nobody corrected it on purpose
+    kind: held
+    answers:
+      - {says: "It's still okay", meaning: yes, does: "The yes counts for what it says now, and it can go out"}
+      - {says: "What should be different", meaning: change, does: "The clip is made again, and shown"}
+      - {says: "Don't use it", meaning: stop, does: "The clip is canceled"}
     words: |
       The words in the clip {record} changed. It said: "{before}" Now it says: "{now}"
 
@@ -440,6 +604,10 @@ messages:
     subject: "Nobody is \"{role}\" anymore"
     to: An admin
     when: A flow or a setting names a role that nobody has
+    kind: missing
+    answers:
+      - {says: "Who to ask", meaning: found, does: "The flow or the setting is changed, and shown first"}
+      - {says: "Nobody", meaning: no, does: "It stays, and an admin is asked each time"}
     words: |
       {what} asks for a yes from {role}, and nobody has that role anymore. Who should I ask instead?
   - name: key-ends
@@ -452,12 +620,20 @@ messages:
     subject: "Something on my schedule didn't run"
     to: Whoever `problems` names
     when: A task in `config/schedule.yaml` is more than 20 hours late
+    kind: held
+    answers:
+      - {says: "Yes, and for which day", meaning: yes, does: "The agent starts it for that day"}
+      - {says: "No", meaning: no, does: "It isn't made up"}
     words: |
       {what} should have started {when}, and it didn't. I haven't made up for it. If you still want it, tell me for which day. If this happens again, my schedule has to be looked at.
   - name: long-gap
     subject: "What still matters?"
     to: The owner
     when: Nothing has run for more than 7 days
+    kind: held
+    answers:
+      - {says: "The numbers that still matter", meaning: yes, does: "With `--about`, once for each: it goes on"}
+      - {says: "The rest", meaning: no, does: "It's dropped"}
     words: |
       I haven't worked on anything since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 

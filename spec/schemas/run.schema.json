@@ -40,7 +40,7 @@
    "oneOf": [
     {
      "const": "queued",
-     "description": "It waits until there's room, because `max_copies` of this flow are running"
+     "description": "It waits until there's room, because `max_copies` of this flow are running. Or it was taken up again after a long time, and waits in line"
     },
     {
      "const": "running",
@@ -52,7 +52,7 @@
     },
     {
      "const": "finished",
-     "description": "Every step is done, skipped or in the outbox"
+     "description": "Every step is done or skipped, or what it sends is in the outbox and can't go out now"
     },
     {
      "const": "stopped",
@@ -79,9 +79,9 @@
     },
     "by": {
      "type": "string",
-     "pattern": "^(schedule|person\\.[a-z0-9]+(-[a-z0-9]+)*)$",
-     "description": "`schedule` if it was time for it, or the person who asked for it.",
-     "x-write": "`schedule`, or a person like `person.ada-vale`"
+     "pattern": "^(schedule|person)\\.[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "The task on the schedule that started it, or the person who asked for it.",
+     "x-write": "`schedule.` and the task's name, like `schedule.sunday`, or a person like `person.ada-vale`"
     }
    }
   },
@@ -266,7 +266,7 @@
   },
   "finished": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "When it was finished."
+   "description": "When it was finished. It's taken off if its steps run again after a correction."
   },
   "ended": {
    "type": "object",
@@ -310,7 +310,7 @@
    "state": "waiting",
    "started": {
     "at": "2026-03-08T20:00:04Z",
-    "by": "schedule"
+    "by": "schedule.sunday"
    },
    "changed": "2026-03-08T22:20:05Z",
    "steps": {

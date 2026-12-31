@@ -552,7 +552,7 @@ def provider_page() -> str:
         out += ["", "| Tool | Who does it | What it can't take |", "| --- | --- | --- |"]
         for t, held in p["tools"].items():
             who = WHO[held["done_by"]] + (f", with {TAKES[held['takes']]}" if held.get("takes") else "") + (". No helper can do it" if held.get("agent_only") else "")
-            more = ([f"needs {' and '.join(i['name'] for i in held['installed'])}"] if held.get("installed") else []) + (["needs a home or office connection"] if held.get("computer") else []) + (["heavy"] if held.get("heavy") else []) + ([f"shows up within {held['shows_within']}"] if held.get("shows_within") else [])
+            more = ([f"needs {' and '.join(i['name'] for i in held['installed'])}"] if held.get("installed") else []) + (["needs a home or office connection"] if held.get("computer") else []) + (["heavy"] if held.get("heavy") else []) + ([f"shows up within {held['shows_within']}"] if held.get("shows_within") else []) + (["its messages have an id" if held["message_ids"] else "its messages have no id"] if "message_ids" in held else [])
             out.append(f"| [`{t}`](tool-list.md#{t}) | {who}{'. ' + '; '.join(more).capitalize().replace('Ffmpeg', 'ffmpeg') if more else ''} | {cell(limits(held))} |")
             for part in held.get("parts", []):
                 hands = "".join(f" It hands on `{n}`: {as_said(v['description'])}" for n, v in part.get("returns", {}).items())
@@ -632,7 +632,8 @@ def lists_page() -> str:
     out = [MADE, "", "# Lists", "", "The commands, the files, the schedule, the skills, the example flows and the messages, what became of everything from before 0.12, and the small shapes that are used everywhere.", "",
            "> **Proposed.** All of these lists are a first draft, apart from how a command is made.", "", "## Commands", "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on.", "",
            "**How they're made:** a thing, what to do with it, one id at most, and everything else with a full name. What the agent says has happened is in the past tense, like `task finished` and `message sent`.", "",
-           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, that's the owner, in the agent's chat. `--message-id` is the id that their message has where it came in. Those two go with every command.", "",
+           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, that's the owner, in the agent's chat. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, nothing is done, and [an admin hears about it](#not-one-of-us). The owner in the chat, the agent itself with `--from agent`, and the schedule need none of the three.", "",
+           "**If it was time for it,** `flow start` and `tool use` take `--from schedule.NAME`, like `--from schedule.post-a-clip`. [The schedule](agent.md#when-the-schedule-starts-something) says when that counts.", "",
            "**The permission** is what that person has to have. `change-RECORD-KIND` stands for the kind of the record, like `change-sermon`. [People](people.md#permissions) says who has which."]
     for g in COMMANDS["groups"]:
         out += ["", f"### {g['title']}"] + table(["Command", "What it does", "Permission", "Before 0.12"], ((f"`{c['use']}`", c["does"], needed(c.get("permission", "")), code(c["was"]) if c.get("was") else "New") for c in g["commands"]))
@@ -647,9 +648,14 @@ def lists_page() -> str:
     out += ["", "### Where the old skills went"] + table(["Before 0.12", "What it said is now in"], ((f"`{n}`", w) for n, w in K["gone"].items()))
     out += ["", "## Example flows", "", "> **Open:** " + asks(["examples"]), "", "These come with ChurchKit's program. A church's own flow is begun from the closest one."]
     out += table(["Example", "Works on", "What it's for", "Before 0.12"], ((f"`{e['name']}`", f"`{e['works_on']}`", e["what"], code(e["was"]) if e.get("was") else "New") for e in lists("examples")["examples"]))
-    out += ["", "## Messages", "", "> **Open:** " + asks(["messages"]), "", "The words of everything that ChurchKit writes to people. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox."]
+    out += ["", "## Messages", "", "> **Open:** " + asks(["messages"]), "", "The words of everything that ChurchKit writes to people. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox.", "",
+           "**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Without an answer, nothing happens, apart from [reminders and the next person](approvals.md#when-nobody-answers). A message without a table only tells something."]
     for m in M:
         out += ["", f"### {m['name']}", "", f"**When:** {m['when']}. **To:** {m['to'][0].lower() + m['to'][1:]}.", "", f"> **{m['subject']}**", ">", *("> " + line if line else ">" for line in m["words"].strip().split("\n"))]
+        if m.get("same_as"):
+            out += ["", f"It's the same question as in [`{m['same_as']}`](#{m['same_as']}), with the same answers."]
+        if m.get("answers"):
+            out += ["", f"**Kind of question:** `{m['kind']}`"] + table(["They say", "Meaning", "What it does"], ((a["says"], f"`{a['meaning']}`", a["does"]) for a in m["answers"]))
     out += ["", "## What became of the old settings", "", "Every setting that isn't here kept its name."] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["settings"].items()))
     out += ["", "### And of the old files"] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["files"].items()))
     out += ["", "### And of what a flow could say"] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["flow_keys"].items()))
@@ -853,6 +859,8 @@ def check_contracts() -> None:
                         wrong.append(f"provider {name}: '{t}': the part '{part['name']}' doesn't say what it hands on")
             if t in TOOLS and TOOLS[t].get("sends") is not True and held.get("shows_within"):
                 wrong.append(f"provider {name}: '{t}' doesn't send, and says how long it takes to show")
+            if (t == "send-message") != ("message_ids" in held):
+                wrong.append(f"provider {name}: 'send-message' says whether its messages have an id, and no other tool does")
         for m in p.get("must_set", []):
             if m not in p.get("settings", {}):
                 wrong.append(f"provider {name}: '{m}' must be set, and it's no setting")
@@ -898,7 +906,7 @@ class Command:
 
 
 # These go with every command.
-ALWAYS = {"from": True, "message-id": True, "church": True, "json": False, "plain": False, "help": False}
+ALWAYS = {"from": True, "by": True, "address": True, "message-id": True, "church": True, "json": False, "plain": False, "help": False}
 
 
 def all_commands() -> dict[str, Command]:
@@ -921,14 +929,16 @@ def all_commands() -> dict[str, Command]:
     return out
 
 
-def any_name(command: str, inline: str | None) -> set[str]:
+def any_name(command: str, tool_: str | None) -> set[str]:
     """What `--FIELD` and `--SETTING` may stand for."""
-    if command == "tool use":
-        provider, _, tool = (inline or "").partition(".")
+    if command == "report send":
+        return {"title", "files", *SCHEMAS["report"]["properties"]["parts"]["properties"]}
+    if command in ("tool use", "flow add-step"):
+        provider, _, tool = (tool_ or "").partition(".")
         held = [TOOLS.get(tool, {})] if tool in TOOLS else list(TOOLS.values())
         held += [PROVIDERS[World.set_up[provider]], PROVIDERS[World.set_up[provider]]["tools"].get(tool, {})] if provider in World.set_up else []
         return {n for h in held for n in h.get("settings", {})}
-    return {n for k in KINDS.values() for n in whole(k)["properties"]}
+    return {n for k in KINDS.values() for n in whole(k)["properties"]} | ({"link"} if command == "message answered" else set())
 
 
 def command_problem(words: list[str], whole_one: bool = False) -> str:
@@ -938,6 +948,9 @@ def command_problem(words: list[str], whole_one: bool = False) -> str:
         return "" if len(words) == 2 and words[1] == "--help" and any(k.startswith(words[0] + " ") for k in KNOWN) else "there's no such command"
     known, inline, given, rest = KNOWN[name], [], set(), words[len(name.split()):]
     flags = {**ALWAYS, **known.flags}
+    tool = rest[rest.index("--tool") + 1] if "--tool" in rest[:-1] else next((w for w in rest if not w.startswith("--")), None)
+    if "--from" in rest[:-1] and rest[rest.index("--from") + 1].startswith("schedule.") and name not in ("flow start", "tool use"):
+        return f"`{name}` can't come from the schedule"
     while rest:
         w = rest.pop(0)
         if not w.startswith("--"):
@@ -946,7 +959,7 @@ def command_problem(words: list[str], whole_one: bool = False) -> str:
         flag, _, value = w[2:].partition("=")
         given.add(flag)
         if flag not in flags or flag in ("FIELD", "SETTING") and flag not in known.flags:
-            if not ({"FIELD", "SETTING"} & set(known.flags)) or flag.replace("-", "_") not in any_name(name, inline[0] if inline else None):
+            if not ({"FIELD", "SETTING"} & set(known.flags)) or flag.replace("-", "_") not in any_name(name, tool):
                 return f"`{name}` has no `--{flag}`"
         if flags.get(flag, True) and not value:
             if not rest or rest[0].startswith("--"):
@@ -1010,7 +1023,7 @@ def check_commands() -> int:
             if m := command_problem(words):
                 wrong.append(f"{where_}: 'churchkit {said_[:70]}': {m}")
         if where_ in PAGE_TEXT:
-            known = set(ALWAYS) | {f for c in KNOWN.values() for f in c.flags} | any_name("record set", None)
+            known = set(ALWAYS) | {f for c in KNOWN.values() for f in c.flags} | any_name("message answered", None) | any_name("report send", None)
             wrong.extend(f"{where_}: no command has the flag `--{f}`" for f in set(re.findall(r"`--([a-z][a-z-]*)", text)) if f not in known and not f.startswith("ck-"))  # those are colors in a stylesheet
     shown = [(f"schema {n}", e) for n, s in SCHEMAS.items() for e in s.get("examples", [])]
     shown += [(page, json.loads(body)) for page, text in PAGE_TEXT.items() for body in re.findall(r"^```json(?: as=[\w.-]+)?\n(.*?)^```", text, flags=re.S | re.M) if body.lstrip()[0] in "[{"]
@@ -1060,6 +1073,25 @@ def check_gone() -> None:
         for what, form in GONE.items():
             if m := re.search(form, text, flags=re.M):
                 wrong.append(f"{where_}: it still has {what}: '{text[max(0, m.start() - 20):m.end() + 20]}'".replace("\n", " "))
+
+
+def check_messages() -> None:
+    """A message that asks something says which kind of question it is, and what each answer does."""
+    question = SCHEMAS["question"]["properties"]
+    kinds = {o["const"] for o in question["kind"]["oneOf"]}
+    means = {o["const"] for o in question["answers"]["items"]["properties"]["says"]["items"]["properties"]["means"]["oneOf"]}
+    held = {m["name"]: m for m in lists("messages")["messages"]}
+    for name, m in held.items():
+        if name == "hello":
+            continue  # an answer to it only shows that this way works
+        if m.get("same_as") and not held.get(m["same_as"], {}).get("answers"):
+            wrong.append(f"message {name}: '{m['same_as']}' has no answers")
+        if ("kind" in m) != ("answers" in m) or m.get("kind", "plain") not in kinds:
+            wrong.append(f"message {name}: a kind of question goes with answers, and is one of {', '.join(sorted(kinds))}")
+        wrong.extend(f"message {name}: there's no meaning '{a['meaning']}'" for a in m.get("answers", []) if a["meaning"] not in means)
+        numbered = len(re.findall(r"^\d - ", m["words"], flags=re.M))
+        if numbered and len(m.get("answers", [])) < numbered or not numbered and m["words"].rstrip().endswith("?") and not (m.get("answers") or m.get("same_as")):
+            wrong.append(f"message {name}: it asks something, and the table doesn't say what each answer does")
 
 
 def check_links() -> int:
@@ -1169,6 +1201,7 @@ def main() -> int:
     check_words()
     commands = check_commands()
     check_gone()
+    check_messages()
     links = check_links()
     check_old()
     for line in dict.fromkeys(wrong):

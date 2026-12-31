@@ -364,6 +364,10 @@
       "description": "For a tool that sends: how long it can take until something that was sent shows up there. Until then, \"it isn't there\" isn't believed.",
       "default": "PT10M"
      },
+     "message_ids": {
+      "type": "boolean",
+      "description": "For `send-message`: whether each message there has an id that the agent can see. If so, `--message-id` has to be given with everything that comes in that way. If not, the log says that there was none."
+     },
      "quiet_for": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress.",

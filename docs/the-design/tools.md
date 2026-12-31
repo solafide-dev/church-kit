@@ -144,6 +144,7 @@ Not every part is always needed. If a church uses one design for all of its pict
 | `provider` | The provider isn't working: nobody can reach it, or it wants someone to sign in | Marks the provider as broken. What was going out waits in [the outbox](outbox.md) |
 | `refused` | The provider said no, like to a video that's too long | The step has failed, and the admin hears why |
 | `not-clear` | Nobody knows whether it was sent | Looks whether it's there before it does anything else |
+| `unusable` | What the agent made in the part before can't be used, like a design whose words don't fit | [The agent does that part again](agent-tasks.md#checking-the-answer), with what's wrong. After three times, the step has failed |
 | `data` | What it was given can't be used, like a silent recording | The step has failed, and the admin hears why |
 | `computer` | The disk is full, or a program is missing | Only the steps that need it wait. The admin hears what to do |
 | `churchkit` | ChurchKit itself has a bug | The step has failed. [The bug is kept](trouble.md#when-churchkit-is-wrong) so that it can be reported |
@@ -495,7 +496,7 @@ def run(work):
 | `begun_before` | If it broke off the last time: what `begun` said then, so that it can go on with that one |
 | `answer` | If it asked a person to choose: what they chose |
 
-If it can't finish, it says how: `raise work.NotYet("...")`, `work.Ask("...", choices)` (without choices, any answer will do), `work.ProviderDown("...")`, `work.Refused("...")`, `work.NotClear("...")` or `work.BadData("...")`, with a sentence that a person understands. A full disk or a missing program is noticed by itself. Anything else that goes wrong counts as a bug.
+If it can't finish, it says how: `raise work.NotYet("...")`, `work.Ask("...", choices)` (without choices, any answer will do), `work.ProviderDown("...")`, `work.Refused("...")`, `work.NotClear("...")`, `work.Unusable("...")` (for what the agent made in the part before) or `work.BadData("...")`, with a sentence that a person understands. A full disk or a missing program is noticed by itself. Anything else that goes wrong counts as a bug.
 
 ChurchKit fills in what it can work out: the id of a post from its link, when it went out, how long a video is, and where the sermon is in it. A tool that begins several records returns a list, with the fields of each one.
 

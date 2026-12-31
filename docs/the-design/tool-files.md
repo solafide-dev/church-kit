@@ -200,6 +200,7 @@ How this provider does one tool.
 | `installed` | Programs it can't run without. | A list. [Each line has fields of its own](#provider-tools-installed) |  |
 | `link_form` | For a tool that posts: what a link of its posts looks like, so that a link to another website is noticed. | A pattern, with the id of the post in a group called `id` |  |
 | `shows_within` | For a tool that sends: how long it can take until something that was sent shows up there. Until then, "it isn't there" isn't believed. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
+| `message_ids` | For `send-message`: whether each message there has an id that the agent can see. If so, `--message-id` has to be given with everything that comes in that way. If not, the log says that there was none. | `true` or `false` |  |
 | `quiet_for` | For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
 | `heavy` | Whether it needs most of the computer. Only one heavy step runs at a time. | `true` or `false` | `false` |
 | `try_again` | Which problems are worth another try. For a tool that sends, that's only until the last request. After that, it isn't clear whether it went out. | A list of these:<br>`no-connection`: The internet or the website wasn't there<br>`busy`: The website said to wait<br>`stopped`: The worker was shut down |  |

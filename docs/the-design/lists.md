@@ -12,7 +12,9 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 
 **How they're made:** a thing, what to do with it, one id at most, and everything else with a full name. What the agent says has happened is in the past tense, like `task finished` and `message sent`.
 
-**Who said it** is in `--from`, like `--from person.john-carter`. Without it, that's the owner, in the agent's chat. `--message-id` is the id that their message has where it came in. Those two go with every command.
+**Who said it** is in `--from`, like `--from person.john-carter`. Without it, that's the owner, in the agent's chat. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, nothing is done, and [an admin hears about it](#not-one-of-us). The owner in the chat, the agent itself with `--from agent`, and the schedule need none of the three.
+
+**If it was time for it,** `flow start` and `tool use` take `--from schedule.NAME`, like `--from schedule.post-a-clip`. [The schedule](agent.md#when-the-schedule-starts-something) says when that counts.
 
 **The permission** is what that person has to have. `change-RECORD-KIND` stands for the kind of the record, like `change-sermon`. [People](people.md#permissions) says who has which.
 
@@ -25,12 +27,12 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `flow start FLOW --record RECORD [--FIELD VALUE] [--from PERSON] [--replace-oldest]` | Starts a flow on a record, and answers with the id of this run, like `7c31`. With `--record new`, it begins the record, with the fields that are given. If none are, the flow's first step has to bring one, and until then [the run has no record](flows.md#which-record-it-works-on). If the flow is running on that record already, it says where that run stands. If too many are running, it waits until there's room, or [the oldest one ends](flows.md#how-many-copies-and-for-how-long). With `--replace-oldest`, the oldest one always ends. | `run-flow` | `start`, `run`, `join` |
 | `flow status [RUN] [--picture]` | Says where a running flow stands, and what can be done now. Without an id, it's everything that's open. With `--picture`, it draws it. | None | `next`, `go`, `map` |
 | `flow do RUN --step STEP [--record RECORD]` | Opens what the agent has to do for a step, and hands it over: an agent task, or messages to send. If the step works on several records, like the clips of a sermon, `--record` says which one. | None | `do` |
-| `flow wait [RUN] [--at-most DURATION]` | Answers as soon as there's something for the agent, or when the flow is over. It never takes longer than `--at-most`, or than `waits` in `config/agent.yaml`. | None | New |
+| `flow wait [RUN] [--at-most DURATION]` | Answers as soon as there's something for the agent, or when the flow is over. Without an id, it's about every flow and every question that's open. It never takes longer than `--at-most`, or than `waits` in `config/agent.yaml`. | None | New |
 | `flow redo RUN --step STEP --reason WORDS [--from PERSON]` | Does a step over when nobody wants it different, like after a file was damaged. If someone wants it different, it's `feedback add`. | `run-flow` | `do` |
 | `flow stop RUN --reason WORDS [--from PERSON]` | Ends a running flow, and takes what it still has in the outbox out of it | `run-flow` | `leave` |
 | `flow write FLOW --file PATH [--from PERSON]` | Adds a flow, or puts a whole new version in its place, from a file. It's checked first, and [shown like every change](people.md#how-a-change-waits-for-its-yes). | `change-flow` | New |
 | `flow set FLOW [--step STEP] --field FIELD --value VALUE [--from PERSON]` | Changes one thing in a flow, or in one of its steps. `flow unset` takes it out. Both are checked and shown first. | `change-flow` | New |
-| `flow add-step FLOW --step STEP --tool TOOL [--from PERSON]` | Adds a step. `flow remove-step` takes one out. | `change-flow` | New |
+| `flow add-step FLOW --step STEP --tool TOOL [--SETTING VALUE] [--from PERSON]` | Adds a step, with the settings that its tool takes. `flow remove-step` takes one out. | `change-flow` | New |
 | `flow rename FLOW --to NAME [--from PERSON]` | Gives a flow another name. Everything that's running on it moves along. | `change-flow` | New |
 | `flow put-away FLOW [--from PERSON]` | Moves a flow that nobody needs to `flows/put-away/`. `flow bring-back` takes it out again. | `change-flow` | `flows` |
 
@@ -46,7 +48,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `message show MESSAGE` | Hands over a message again: to whom it goes, by which way, and the exact words | None | New |
 | `message sent MESSAGE [--message-id ID]` | Says that the agent has sent a message. `--message-id` is the id that it has there, if there is one. | None | New |
 | `message failed MESSAGE --reason WORDS` | Says that a message couldn't be sent. ChurchKit takes the next way to reach that person. | None | New |
-| `message answered MESSAGE --meaning MEANING --their-words WORDS [--from PERSON] [--message-id ID] [--about NUMBER] [--chose NUMBER] [--FIELD VALUE] [--override]` | Hands in what someone answered, word for word. `--meaning` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. Without `--from`, it's the person whom the message went to. If they were asked for something, like a title, each thing has a place of its own: `--title "The Good Shepherd"`. If the answer is only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--override` decides it. | `override`, and only with `--override` | `answer`, `pass` |
+| `message answered MESSAGE --meaning MEANING --their-words WORDS [--from PERSON] [--message-id ID] [--about NUMBER] [--chose NUMBER] [--FIELD VALUE] [--override]` | Hands in what someone answered, word for word. If they said different things about several, it's run once for each, with `--about`. Without `--about`, it's about everything that's still open in that question. `--meaning` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. Without `--from`, it's the person whom the message went to. If they were asked for something, like a title, each thing has a place of its own: `--title "The Good Shepherd"`. `--chose` says which one they took. After a no, `--override` decides it. | `override`, and only with `--override` | `answer`, `pass` |
 | `message new --to PERSON --words WORDS [--wants-answer]` | Sends someone a message, in the way they're reached. With `--wants-answer`, what they say is brought back. It's never a yes to anything. | None | `ask`, `tell` |
 | `worker show WORKER [--log]` | Shows something that's running in the background, and how far it is. With `--log`, what it printed. `worker list` shows all of them. | None | New |
 
@@ -58,7 +60,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `record show RECORD [--field FIELD]` | Shows a record: every field, who gave it, who said yes, and where it was posted | None | `show` |
 | `record set RECORD --field FIELD --value VALUE [--file PATH] [--from PERSON] [--message-id ID]` | Saves what a person said. It first [shows what would change](approvals.md#what-comes-in-without-being-asked), and does it after the yes. A file is given with `--file` in the place of `--value`. If the words are the agent's, even if it only improved someone's, it's `--from agent`. Part of a field has its name after a dot, like `lines.4.title`. | `change-RECORD-KIND` | `set` |
 | `record unset RECORD --field FIELD [--from PERSON] [--message-id ID]` | Takes a field off, so that a step can make it. It shows it first. | `change-RECORD-KIND` | `unset` |
-| `record find KIND [--words WORDS] [--FIELD VALUE] [--missing FIELD] [--ready-to-post PROVIDER] [--not-sung-since DATE] [--made-before VERSION]` | Looks for records. `--missing` finds those that lack a field, `--ready-to-post` those that have every yes they need and aren't posted there yet, the oldest first, `--not-sung-since` the songs that haven't been sung since that day, and `--made-before` those that an older ChurchKit made. | None | `find`, `songs`, `clips` |
+| `record find KIND [--words WORDS] [--FIELD VALUE] [--missing FIELD] [--ready-to-post PROVIDER] [--not-sung-since DATE] [--made-before VERSION]` | Looks for records. `--missing` finds those that lack a field, `--ready-to-post` those that have every yes they need, the oldest first, without the ones that are posted there or in the outbox for it already, or hidden or canceled, `--not-sung-since` the songs that haven't been sung since that day, and `--made-before` those that an older ChurchKit made. | None | `find`, `songs`, `clips` |
 | `feedback add RECORD --field FIELD --their-words WORDS [--from PERSON] [--message-id ID]` | Says what someone wants different about something that was made. It's kept with that version, and the step that made it does it over. | `change-RECORD-KIND`, or none if they were asked about it | New |
 | `log show [--about THING] [--since DATE]` | Shows what happened, with all of it or with one record, field or person | None | `show` |
 | `log add --about THING --words WORDS` | Adds a note to the log | None | `note` |
@@ -103,7 +105,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `role add ROLE --called NAME [--permission PERMISSION] [--from PERSON]` | Adds a role. `--permission` can be there several times, or not at all. | `change-person`, and every permission that is given | New |
 | `role change ROLE [--called NAME] [--add-permission PERMISSION] [--remove-permission PERMISSION] [--from PERSON]` | Changes a role. `role remove` takes one off the list, after it has shown who has it and which flows ask it. | `change-person`, and every permission that the role has or gets | New |
 | `permission list` | Lists every permission: what it allows, which commands take it, and who has it | None | New |
-| `permission check PERMISSION --from PERSON [--address ADDRESS]` | Says whether someone may do something. For a request that came in a message, `--address` is where it came from. | None | `may`, `requests` |
+| `permission check PERMISSION --from PERSON` | Says whether someone may do something, and whether the message came from them. | None | `may`, `requests` |
 | `change list` | Lists changes to flows, settings, people and `custom/` that wait for a yes. `change show` has the details of one. | None | `agree` |
 
 ### The church's settings and what it adds
@@ -118,7 +120,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `schedule show` | Lists everything that should be on the agent's own schedule: when, and with which words. It says first what's new or has changed, and what didn't start. | None | New |
 | `schedule set NAME [--cron CRON] [--at MOMENT] [--prompt WORDS] [--from PERSON]` | Adds a task to that list, or changes one. `schedule remove` takes one off. | `change-flow` | New |
 | `schedule updated [NAME]` | Says that the agent's own schedule matches the list now, for one task or for all of them | None | New |
-| `schedule started NAME` | Says that a task on the schedule has started. That's how ChurchKit notices one that didn't. If it's more than 20 hours late, it refuses, and says what to ask the owner. | None | New |
+| `schedule started NAME` | Says that a task on the schedule has started. That's how ChurchKit notices one that didn't, and for the next 24 hours, [`--from schedule.NAME`](agent.md#when-the-schedule-starts-something) counts for that task. If it's more than 20 hours late, it refuses, and says what to ask the owner. | None | New |
 | `look status` | Says how far the church's look is. `look show` shows it, `look begin` with `--design` starts from one that comes along, `look add` with `--file` and `--license` adds a font or a picture, and `look remember` with `--words` keeps what the church said about it. | None | `design` |
 | `look approve [--from PERSON] [--message-id ID]` | Saves the yes to the church's look | `change-look` | New |
 
@@ -134,7 +136,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `version show` | Says which version this is, and what's new since the last one that the agent dealt with | None | `version` |
 | `version update [--to VERSION] [--from PERSON]` | Gets a new version, and moves the data if it has to | `change-setting` | `update`, `migrate` |
 | `version updated` | Says that the agent has done its part of an update | None | New |
-| `report send --kind KIND [--about THING] [--words WORDS]` | Tells the people who make ChurchKit about something. `--about` names a bug that was kept, like `fault/0-12-0-keyerror-3f9a`, and ChurchKit writes the report from that. For everything else, `--words` says what it is. It goes out if the church has said yes to [reports](trouble.md#reporting-a-problem). | None | `report` |
+| `report send --kind KIND [--about THING] [--FIELD VALUE]` | Tells the people who make ChurchKit about something. `--about` names a bug that was kept, like `fault/0-12-0-keyerror-3f9a`, and ChurchKit writes the report from that. For everything else, each part of [the report](work-files.md#report) has a flag of its own, like `--ran` and `--happened`. It goes out if the church has said yes to [reports](trouble.md#reporting-a-problem). | None | `report` |
 | `report find --words WORDS` | Searches what others wrote. `report remove` takes one of the church's own down again. | None | New |
 
 ### What became of the others
@@ -314,6 +316,8 @@ These come with ChurchKit's program. A church's own flow is begun from the close
 
 The words of everything that ChurchKit writes to people. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox.
 
+**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Without an answer, nothing happens, apart from [reminders and the next person](approvals.md#when-nobody-answers). A message without a table only tells something.
+
 ### approval
 
 **When:** A step has made something, and has an `approval` line. **To:** whoever is asked.
@@ -335,6 +339,15 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > This {field} doesn't go out without a yes.
 
+**Kind of question:** `approval`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1, or a clear yes | `yes` | It's saved with the version that they saw. When there are enough, the step is done |
+| 2, or what should be different | `change` | Their words are kept with that version, and the step does it over |
+| 3, or a clear cancel | `stop` | It's canceled, and so is what can't be done without it. They hear what was stopped |
+| Yes, with the exact words that should be there | `yes` | The words are put in, and that version has their yes |
+
 ### approval-again
 
 **When:** It was made over because someone wanted something different. **To:** whoever the step names, and whoever wanted it different.
@@ -346,6 +359,8 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > {what it is, whole}
 >
 > Is it okay now?
+
+It's the same question as in [`approval`](#approval), with the same answers.
 
 ### change-asked
 
@@ -397,6 +412,8 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > {the question, as it was asked}
 
+It's the same question as in [`approval`](#approval), with the same answers.
+
 ### find-out
 
 **When:** The rule says `can_approve` is false. **To:** someone who can find out, and can't approve.
@@ -409,6 +426,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Could you ask them, and tell me what they say, in their own words? You don't have to decide it yourself.
 
+**Kind of question:** `approval`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| What the other person said | `found` | It's shown to whoever may say yes. It isn't a yes yet |
+| They can't find out | `no` | The next one is asked, or an admin |
+
 ### found-out
 
 **When:** Someone who can't approve brought back an answer. **To:** whoever may say yes to it.
@@ -419,6 +443,8 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Is that a yes for you, too?
 
+It's the same question as in [`approval`](#approval), with the same answers.
+
 ### reminder
 
 **When:** A day has gone by without an answer, and the step doesn't say what happens then. **To:** whoever was asked.
@@ -426,6 +452,8 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **Still waiting: {record}**
 >
 > Hi {name}, I still need your answer about the {field} for {record}. Is it okay as it is?
+
+It's the same question as in [`approval`](#approval), with the same answers.
 
 ### reminder-missing
 
@@ -435,6 +463,8 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Hi {name}, for {record}, I still need {what was asked for}. Do you have it, or do you know who does?
 
+It's the same question as in [`missing`](#missing), with the same answers.
+
 ### not-clear-to-me
 
 **When:** The answer isn't clear, or it's from their own AI and not from them. **To:** whoever answered.
@@ -443,6 +473,8 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Thanks, {name}. I'm not sure I understood you. Is the {field} for {record} okay the way it is, or should something be different?
 
+It's the same question as in [`approval`](#approval), with the same answers.
+
 ### which-one-counts
 
 **When:** A yes and a no came in from the same person at about the same time. **To:** whoever answered.
@@ -450,6 +482,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **Yes or no? {record}**
 >
 > Hi {name}, I got a yes and a no from you about the {field} for {record}. Which one counts?
+
+**Kind of question:** `approval`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| The yes | `yes` | That one counts, and the other one doesn't |
+| The no | `change` | The same, the other way around |
 
 ### change-or-cancel
 
@@ -462,6 +501,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > Reply with a number, or in your own words:
 > 1 - Change something first. Tell me what
 > 2 - Don't send it at all
+
+**Kind of question:** `approval`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1, and what to change | `change` | It's held, corrected, and shown again |
+| 2 | `stop` | It's dropped from the outbox |
 
 ### really-cancel
 
@@ -478,13 +524,30 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > This is out already, and stays: {what's posted, and where}.
 
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1 | `yes` | With `--chose 1`: only that one is dropped |
+| 2 | `yes` | With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is dropped |
+| 3 | `no` | Nothing is canceled, and what they were asked before is still open |
+
 ### nobody-answered
 
 **When:** Everyone was asked, and the yeses that are needed didn't come. After that, once a week. **To:** an admin.
 
 > **Nobody has answered: {record}**
 >
-> I still don't have the answer about the {field} for {record}. I asked {who, how and when}. You can say yes or no yourself, or tell me who else to ask. Until then, it waits.
+> I still don't have the answer about the {field} for {record}. I asked {who, how and when}. {whom a yes goes over, like "John Carter and Paul Reed turned the last one down. If you say yes, that goes over both of them."} You can say yes or no yourself, or tell me who else to ask. Until then, it waits.
+
+**Kind of question:** `approval`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Yes | `yes` | It counts, and the step is done. If the message says whom it goes over, it's handed in with `--override` |
+| What should be different | `change` | The step does it over |
+| No, not at all | `stop` | It's canceled |
+| Someone else to ask | `found` | That person is asked. Their yes counts if the admin says so |
 
 ### too-few-people
 
@@ -493,6 +556,8 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **I can't reach enough people: {record}**
 >
 > The {field} for {record} needs {how many} yeses, and I can only reach {who}. You can say yes yourself, or tell me who else to ask.
+
+It's the same question as in [`approval`](#approval), with the same answers.
 
 ### changed-their-mind
 
@@ -504,6 +569,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > It's already up: {link}. Should I change it there, or hide it?
 
+**Kind of question:** `held`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Change it there, and what it should say | `change` | `change-post` brings the new words. It takes someone who has the permission `post` |
+| Hide it | `stop` | `hide-post` hides it. That takes the same permission |
+| Leave it | `no` | It stays the way it is |
+
 ### not-one-of-us
 
 **When:** An answer came from an address that isn't saved for anyone who was asked. **To:** an admin.
@@ -511,6 +584,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **An answer from someone else: {record}**
 >
 > I got an answer about the {field} for {record} from an address that I don't know. It says that it's from {who it says}. I haven't counted it. If it really is, tell me, and I'll save the address.
+
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| It really is them | `yes` | The address is saved for that person, and then what they wrote counts |
+| It isn't | `no` | It doesn't count, and the log says so |
 
 ### answered-unasked
 
@@ -522,6 +602,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > I hadn't asked {who}, so I haven't counted it. Should I ask {who} from now on?
 
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Ask them from now on | `yes` | The flow is changed, and [shown first](people.md#how-a-change-waits-for-its-yes) |
+| No | `no` | Nothing changes |
+
 ### missing
 
 **When:** A person has to give something, and no step is left that could make it. **To:** whoever `missing` names.
@@ -529,6 +616,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **What I still need: {record}**
 >
 > Hi {name}! This is the AI agent that helps {church}. For {record}, I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
+
+**Kind of question:** `missing`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| What's missing, or a part of it | `found` | It's saved as given by that person. What's still missing is asked again |
+| They don't have it | `no` | The next person is asked, or an admin |
 
 ### help
 
@@ -542,6 +636,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > 1 - Here it is. Attach it, or tell me which file it is
 > 2 - It's there now. I'll look again
 > 3 - There won't be one this time. Cancel it
+
+**Kind of question:** `help`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1, with the file or its name | `found` | It's saved with the sermon, and the flow goes on |
+| 2 | `now` | ChurchKit looks again right away |
+| 3 | `stop` | The flow is stopped for this sermon |
 
 ### not-needed-there
 
@@ -559,6 +661,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > A recording came in from {address}, and I don't know who that is. I haven't opened it. If it's for the church, tell me who sent it and I'll go on from there.
 
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Who it is | `found` | They're saved as a person, and the recording goes the usual way |
+| It's not for the church | `no` | It's left where it is |
+
 ### is-this-the-one
 
 **When:** Someone sent a file or a detail without being asked. **To:** whoever sent it.
@@ -575,6 +684,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > 3 - Never mind
 >
 > I won't do anything with it until you say so.
+
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1 | `yes` | It's saved there |
+| 2, and which one | `change` | It's shown again, with the other one |
+| 3 | `no` | Nothing is done |
 
 ### is-this-the-change
 
@@ -595,6 +712,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > I won't change anything until you say so.
 
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1 | `yes` | Exactly what was shown is done |
+| 2, and what's different | `change` | The new change is shown |
+| 3 | `no` | Nothing is changed |
+
 ### may-they
 
 **When:** Someone asked for something that they may not do. **To:** an admin.
@@ -612,6 +737,38 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > I won't do anything until you say so.
 
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1 | `yes` | It's done, and whoever asked for it [hears that](#request-done) |
+| 2, and what's different | `change` | The new change is shown to the admin |
+| 3 | `no` | Nothing is done, and whoever asked for it [hears that](#request-turned-down) |
+
+### request-done
+
+**When:** Something that someone asked for in a message is done. **To:** whoever asked for it.
+
+> **Done: {record}**
+>
+> Hi {name}! What you asked for is done: {what was changed}.
+
+### request-turned-down
+
+**When:** An admin said no to something that someone asked for. **To:** whoever asked for it.
+
+> **Not done: {record}**
+>
+> Hi {name}! You asked me for this: "{words}" {who} said no to it, so I haven't done anything.
+
+### request-closed
+
+**When:** Nobody has answered for a week, so what someone asked for isn't done. **To:** whoever asked for it.
+
+> **Closed: {record}**
+>
+> Hi {name}! You asked me for this: "{words}" I haven't had the answer that I needed from {who} for a week, so I've closed it. Nothing was changed. If you still want it, tell me again.
+
 ### which-one
 
 **When:** Two recordings, services or songs could be right. **To:** whoever `missing` names.
@@ -623,6 +780,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > {the choices, with a number}
 >
 > Which one is it?
+
+**Kind of question:** `choose`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| One of them | `found` | With `--chose`: the tool begins again with that one |
+| None of them | `no` | It's as if none had been found, and the step goes on looking |
 
 ### opinion
 
@@ -636,6 +800,12 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Just reply in your own words. Nothing is posted because of your answer.
 
+**Kind of question:** `plain`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Anything | `found` | It's kept with the question, and whoever wanted to know hears it |
+
 ### decision
 
 **When:** The church decides something. **To:** everyone who decides.
@@ -648,6 +818,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > If you'd like it to be different, tell me how. Everyone then sees the new version before it counts.
 
+**Kind of question:** `decision`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Yes | `yes` | It counts for exactly those words |
+| Yes, but different | `change` | Everyone gets the new version |
+| No | `no` | It isn't decided. The owner hears how it came out |
+
 ### day-passed
 
 **When:** Something had a day to go out, and nothing ran on that day. **To:** whoever `missing` names.
@@ -655,6 +833,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **When should it go out? {record}**
 >
 > {record} was supposed to go out on {day}, and it didn't. It's ready. When should it go out?
+
+**Kind of question:** `missing`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| A new day | `found` | It's saved as `goes_out`, and it goes out then |
+| Not anymore | `stop` | It's dropped |
 
 ### test
 
@@ -666,6 +851,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Does everything look right? If it does, {what happens to it now}, and from now on they go out by themselves.
 
+**Kind of question:** `test`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| It looks right | `yes` | It's made public or taken down, as the message says. From now on, the others go out by themselves |
+| What's wrong | `change` | It's corrected, and shown again |
+| It shouldn't be there | `stop` | It's hidden. The others still wait for a test |
+
 ### test-waits
 
 **When:** Something is ready to go out with a tool that hasn't had its test. **To:** an admin.
@@ -676,6 +869,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > May I send this one, so that you can look at it? Until you've seen one, the others wait.
 
+**Kind of question:** `test`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Yes | `yes` | This one is posted as [the test](tools.md#the-test) |
+| No | `no` | It waits, and so do the others |
+
 ### send-again
 
 **When:** Something that went out by email was made again. **To:** whoever approves it, or an admin.
@@ -683,6 +883,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **The old one has gone out: {record}**
 >
 > There's a new {field} for {record}, because {why}. The old one went out by email to {who has it}. Should I send them the new one?
+
+**Kind of question:** `confirm`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Yes | `yes` | The new one goes to the same people |
+| No | `no` | Nobody gets it. The old one stays the last that they have |
 
 ### hello
 
@@ -702,7 +909,23 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > {each difference}
 >
-> Is that okay? Until you say yes, {what happens until then}.
+> {what is still waiting for someone's yes because of what would be taken out, like "The picture of The Good Shepherd is still waiting for John Carter."}
+>
+> Reply with a number, or in your own words:
+> 1 - Yes. {what is still waiting, like "The picture"} goes on waiting
+> 2 - Yes, and let it go out without that yes
+> 3 - No
+>
+> Until you say yes, {what happens until then}.
+
+**Kind of question:** `change`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1 | `yes` | The change counts from now on. What was already waiting for someone's yes goes on waiting |
+| 2, if it's there | `yes` | With `--override`: the change counts, and what the message names goes out without that yes. It's only offered to someone who has the permission `override` |
+| 3 | `no` | The file goes back to what it was |
+| What should be different | `change` | The change is corrected and shown again |
 
 ### new-admin
 
@@ -748,12 +971,20 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 > **This may be the only copy: {record}**
 >
-> Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. It takes up {size}.
+> Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. If it's deleted, nobody can bring it back. It takes up {size}. I won't delete it unless you say so.
 >
 > Reply with a number, or in your own words:
 > 1 - Keep it
 > 2 - Send a copy to {a folder that's set up}, then delete it here
 > 3 - Delete it
+
+**Kind of question:** `choose`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1 | `found` | With `--chose 1`: it's kept, and nobody asks again |
+| 2 | `found` | With `--chose 2`: it's copied there. It's deleted here once ChurchKit has seen the copy |
+| 3 | `found` | With `--chose 3`: it's deleted, and the log says who said so. Without this answer, it never is |
 
 ### step-failed
 
@@ -781,6 +1012,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > I can't tell whether {record} was posted on {provider}. Could you look, and tell me if it's there? I won't post it again until I know.
 
+**Kind of question:** `look`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| It's there | `found` | The entry is closed as `there`, with `--link` if they give one |
+| It isn't there | `no` | The entry is `waiting` again, and it's sent again |
+
 ### wrong-there
 
 **When:** A post is up, something about it is wrong, and it can't be corrected from here. **To:** whoever `problems` names.
@@ -789,6 +1027,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > {record} is up on {provider}: {link}. But {what's wrong}, and I can't change that from here. Could someone correct it there?
 
+**Kind of question:** `do`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| It's corrected | `now` | ChurchKit looks again |
+| Leave it | `no` | It stays as it is, and nobody asks again |
+
 ### gone-there
 
 **When:** A post isn't there anymore. **To:** whoever `problems` names.
@@ -796,6 +1041,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > **A post is gone: {record}**
 >
 > The post of {record} isn't on {provider} anymore. Did someone take it down on purpose? If so, I'll leave it. If not, I can post it again.
+
+**Kind of question:** `look`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Yes, on purpose | `yes` | It's left, and the link is taken off the record |
+| No | `no` | It's put in the outbox again. ChurchKit looks once more before it's sent |
 
 ### dropped
 
@@ -818,6 +1070,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > 2 - Fix it first. Tell me what
 > 3 - Don't send it
 
+**Kind of question:** `held`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| 1 | `yes` | It's sent |
+| 2, and what to fix | `change` | It's corrected, and gets every yes again that it needs |
+| 3 | `stop` | It's dropped |
+
 ### clip-changed
 
 **When:** The transcript now says something else in a clip that hasn't gone out, and nobody corrected it on purpose. **To:** whoever approved it, or an admin.
@@ -827,6 +1087,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > The words in the clip {record} changed. It said: "{before}" Now it says: "{now}"
 >
 > It isn't going out until someone has looked. Is it still okay?
+
+**Kind of question:** `held`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| It's still okay | `yes` | The yes counts for what it says now, and it can go out |
+| What should be different | `change` | The clip is made again, and shown |
+| Don't use it | `stop` | The clip is canceled |
 
 ### plain-design
 
@@ -852,6 +1120,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > {what} asks for a yes from {role}, and nobody has that role anymore. Who should I ask instead?
 
+**Kind of question:** `missing`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Who to ask | `found` | The flow or the setting is changed, and shown first |
+| Nobody | `no` | It stays, and an admin is asked each time |
+
 ### key-ends
 
 **When:** Two weeks before. **To:** an admin.
@@ -868,6 +1143,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > {what} should have started {when}, and it didn't. I haven't made up for it. If you still want it, tell me for which day. If this happens again, my schedule has to be looked at.
 
+**Kind of question:** `held`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| Yes, and for which day | `yes` | The agent starts it for that day |
+| No | `no` | It isn't made up |
+
 ### long-gap
 
 **When:** Nothing has run for more than 7 days. **To:** the owner.
@@ -879,6 +1161,13 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > {a list with numbers: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
 >
 > Reply with the numbers that I should still do, or in your own words. I'll drop the rest.
+
+**Kind of question:** `held`
+
+| They say | Meaning | What it does |
+| --- | --- | --- |
+| The numbers that still matter | `yes` | With `--about`, once for each: it goes on |
+| The rest | `no` | It's dropped |
 
 ### key-got-out
 

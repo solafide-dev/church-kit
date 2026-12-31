@@ -50,10 +50,11 @@ sequenceDiagram
 
 ### What each command does
 
-1. **It catches up.** If a worker was cut off, because the computer restarted, it saves what's finished and starts the rest over. It ends the flows whose time is up, and sees which questions are due. If it's been more than ten minutes, it brings in what another computer saved.
-2. **It does its own thing,** like checking an agent task that's handed in.
-3. **It starts every step that's code and can run now.**
-4. **It answers** with where the flow stands.
+1. **It looks whether there was a gap.** If nothing has run for more than 7 days, [everything from before is held](agent.md#after-a-long-time). Nothing of it is ended, sent or asked about.
+2. **It catches up.** If a worker was cut off, because the computer restarted, it saves what's finished and starts the rest over. It ends the flows whose time is up, and sees which questions are due. If it's been more than ten minutes, it brings in what another computer saved.
+3. **It does its own thing,** like checking an agent task that's handed in.
+4. **It starts every step that's code and can run now.**
+5. **It answers** with where the flow stands.
 
 Once a day, the first command also starts a worker that cleans up `work/`, looks for a new version, and tries a save again that didn't work.
 
@@ -132,7 +133,7 @@ Three more are only there after a command that has something to hand over:
 
 **With `--plain`,** a command says the same thing in plain text. That's for a person who's driving.
 
-**Whatever is still to do is there the next time, too.** If the agent stops after `flow do`, the step is in `do_now` again, with `begun`, and its command gives the same task. The instructions say since when: whoever began it goes on with it, and any other chat of the agent leaves it until its time is up. A task that sends something isn't even there until then, because another chat could post it twice. When [its time is up](agent-tasks.md#where-a-task-can-be), the first thing to do is to look whether it's there.
+**Whatever is still to do is there the next time, too.** If the agent stops after `flow do`, the step is in `do_now` again, with `begun`, and its command gives the same task. `begun` only says since when. **Any chat of the agent can go on with a task that sends nothing,** and the first answer that fits is taken. A task that sends something isn't there until its time is up, because another chat could post it twice. The same goes for [a message to someone](approvals.md#how-a-message-goes-out), for 15 minutes. When [its time is up](agent-tasks.md#where-a-task-can-be), the first thing to do is to look whether it's there.
 
 **Everything that the agent should read is in the ordinary output,** also why something was refused. Some agents never see what a program prints as an error. A command ends with the number 0 if it did what it was asked, with 1 if something failed or was refused, and with 2 if it was typed wrong.
 
@@ -152,11 +153,11 @@ Without an id, `churchkit flow status` has all of this for everything that's ope
 
 ### Waiting
 
-`churchkit flow wait` answers when there's something in `do_now` that nobody has begun, or when the flow is over. If neither happens, it answers when its time is up, and says so with `nothing_new`. [`waits`](church-files.md#the-agent) says how long that is for this agent. ChurchKit looks at its own files for that, so there's nothing to install, and it's the same on every computer.
+`churchkit flow wait` answers when there's something in `do_now` that nobody has begun, or when the flow is over. Without an id, it's about everything that's open, also a question that no flow is waiting for. If neither happens, it answers when its time is up, and says so with `nothing_new`. [`waits`](church-files.md#the-agent) says how long that is for this agent. ChurchKit looks at its own files for that, so there's nothing to install, and it's the same on every computer.
 
 **One thing it can't notice:** an answer that lands in the agent's own mailbox. If `asked` says `answer_comes_to: you`, only the agent can see the reply. So it looks there each time `wait` comes back.
 
-**When to look again.** If the agent has waited twice and there's nothing new, it sets a reminder on its own schedule and stops. `come_back` has the time and the words. It's the next moment that something is due: a step that looks again, a reminder to someone, the end of the night, or the end of the flow. If only the agent can see an answer, it's sooner: 15 minutes after the question, then 30 minutes after that, then an hour, and so on, each time twice as long, up to once a day. What would be at night is at the end of the night. So a question that nobody answers for a week wakes the agent about ten times.
+**When to look again.** If the agent has waited twice and there's nothing new, it sets a reminder on its own schedule and stops. `come_back` has the time and the words. It's the next moment that takes the agent: someone who has to be asked for help after `ask_after`, a reminder to someone, a message that nobody has said is sent after 15 minutes, a look that only the agent can take, the end of the night, or the end of the flow after `give_up_after`. What a worker does by itself isn't one of them, like looking for the recording every five minutes. If only the agent can see an answer, it's sooner: 15 minutes after the question, then 30 minutes after that, then an hour, and so on, each time twice as long, up to once a day. What would be at night is at the end of the night. So a question that nobody answers for a week wakes the agent about ten times.
 
 If a reminder gets lost, [the look each morning](agent.md#the-schedule) finds what's open.
 
@@ -258,7 +259,7 @@ The agent can type a command in a chat while another chat of it is driving a flo
 
 - **One lock for the church.** Whoever reads, decides and saves holds it, a command or a worker. That takes seconds. A second one waits for its turn, and after ten seconds it says why.
 - **A step that has a worker, a task or an entry in the outbox never gets a second one.** That's written down before anything begins.
-- **Whoever comes second gets what's left.** What another chat has begun says so, with `begun`.
+- **Whoever comes second gets what's left.** What another chat has begun says so, with `begun`. If two chats do the same task anyway, the first answer that fits counts, and the second one hears that it's done.
 - **One chat of the agent goes on, and not two.** Say John answers in a chat that has nothing to do with the flow. That chat hands the answer in. If another one is in `churchkit flow wait` for this flow at that moment, the answer says `another_has_it`. Then the first chat can stop. If nobody is waiting, it goes on with the flow itself.
 
 A lock only works on one computer. [Only one computer sends](outbox.md#only-one-computer-sends) says what happens with two.

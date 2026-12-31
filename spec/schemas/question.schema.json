@@ -48,7 +48,11 @@
     },
     {
      "const": "held",
-     "description": "Something looked off, like a clip of a sermon that was hidden, or nothing has run for a long time. The answer sends it, puts it right or drops it"
+     "description": "Something looked off, like a clip of a sermon that was hidden, or nothing has run for a long time. The answer sends it, puts it right or drops it. After a long time, `about` is the list of everything that's held"
+    },
+    {
+     "const": "look",
+     "description": "Someone has to look at a website, because ChurchKit can't, like whether a post is there"
     },
     {
      "const": "confirm",
@@ -86,18 +90,19 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about, one line for each thing. An answer can be different for each line.",
+   "description": "What it's about, one line for each thing. Each one is answered and settled by itself.",
    "items": {
     "type": "object",
     "description": "One thing.",
     "additionalProperties": false,
     "required": [
-     "thing"
+     "thing",
+     "state"
     ],
     "properties": {
      "thing": {
       "$ref": "common.schema.json#/$defs/thing",
-      "description": "A record, a flow, a setting, a person or a provider, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `flow/sunday`."
+      "description": "A record, a flow, a run, an entry in the outbox, a setting, a person or a provider, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `flow/sunday`."
      },
      "field": {
       "type": "string",
@@ -112,6 +117,27 @@
      "print": {
       "$ref": "common.schema.json#/$defs/fingerprint",
       "description": "A mark of exactly what people were shown. If it's changed after that, their answer doesn't count for the new one."
+     },
+     "state": {
+      "description": "Where this one stands. The question is `open` as long as one of them is.",
+      "oneOf": [
+       {
+        "const": "open",
+        "description": "Not enough answers yet"
+       },
+       {
+        "const": "answered",
+        "description": "It's settled"
+       },
+       {
+        "const": "withdrawn",
+        "description": "What it was about changed, like when a new version is being made"
+       },
+       {
+        "const": "closed",
+        "description": "Nobody has to answer anymore, because it was given, decided or canceled somewhere else"
+       }
+      ]
      }
     }
    }
@@ -270,7 +296,7 @@
   },
   "asked_by": {
    "type": "object",
-   "description": "For `confirm`: the request it came from.",
+   "description": "For `confirm`: the request it came from. Whoever asked always hears what came of it.",
    "additionalProperties": false,
    "required": [
     "person",
@@ -319,7 +345,7 @@
   },
   "asked": {
    "type": "array",
-   "description": "Every message so far, one for each person and each way. It's here from the moment that it's handed over.",
+   "description": "Every message, one for each person and each way. They're here from the moment that the question is made.",
    "items": {
     "type": "object",
     "description": "One message.",
@@ -327,7 +353,8 @@
     "required": [
      "message",
      "person",
-     "by"
+     "by",
+     "state"
     ],
     "properties": {
      "message": {
@@ -340,10 +367,35 @@
      },
      "by": {
       "$ref": "common.schema.json#/$defs/id",
-      "description": "Which configured provider carried it.",
+      "description": "Which configured provider carries it. That's also the way by which the answer has to come, or another one that's saved for this person.",
       "x-refers-to": [
        "provider"
       ]
+     },
+     "state": {
+      "description": "Where the message stands.",
+      "oneOf": [
+       {
+        "const": "to-send",
+        "description": "Nobody has it yet"
+       },
+       {
+        "const": "handed-over",
+        "description": "The agent has it, and hasn't said that it's sent. After 15 minutes, it's handed over again, with `look_first`"
+       },
+       {
+        "const": "sent",
+        "description": "It's sent"
+       },
+       {
+        "const": "failed",
+        "description": "It couldn't be sent, and `failed` says why. The next way has a line of its own"
+       }
+      ]
+     },
+     "handed_over": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When it was handed over the last time."
      },
      "at": {
       "$ref": "common.schema.json#/$defs/when",
@@ -382,9 +434,62 @@
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 500,
-      "description": "Why it couldn't be sent, if it couldn't."
+      "description": "If it couldn't be sent: why."
      }
-    }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "state": {
+         "const": "handed-over"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      },
+      "then": {
+       "required": [
+        "handed_over"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "state": {
+         "const": "sent"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      },
+      "then": {
+       "required": [
+        "at"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "state": {
+         "const": "failed"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      },
+      "then": {
+       "required": [
+        "failed"
+       ]
+      }
+     }
+    ]
    }
   },
   "answers": {
@@ -503,7 +608,7 @@
    }
   },
   "state": {
-   "description": "Where it stands.",
+   "description": "Where it stands as a whole. It's `open` as long as one line of `about` is.",
    "oneOf": [
     {
      "const": "open",
@@ -511,7 +616,7 @@
     },
     {
      "const": "answered",
-     "description": "It's settled"
+     "description": "Every line of `about` is settled"
     },
     {
      "const": "withdrawn",
@@ -575,7 +680,8 @@
      "thing": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
      "field": "picture",
      "version": 1,
-     "print": "sha256:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2"
+     "print": "sha256:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+     "state": "withdrawn"
     }
    ],
    "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
@@ -597,6 +703,7 @@
      "message": "5e1c",
      "person": "person.john-carter",
      "by": "gmail",
+     "state": "sent",
      "at": "2026-03-08T21:06:31Z",
      "message_id": "18e2f0",
      "why": "first"

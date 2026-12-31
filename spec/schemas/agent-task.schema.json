@@ -109,7 +109,7 @@
   },
   "tries": {
    "type": "integer",
-   "description": "How many answers didn't fit.",
+   "description": "How many answers didn't fit, or couldn't be used by the next part.",
    "minimum": 0,
    "maximum": 3
   },
@@ -156,6 +156,11 @@
    },
    "minItems": 1
   },
+  "told": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many of the lines in `wanted` the agent has been given. If there are more when it hands in its answer, it gets the task back once with the rest."
+  },
   "before": {
    "type": "object",
    "description": "If there was a version before: the newest one. The next one goes on from it and isn't begun anew.",
@@ -194,42 +199,6 @@
   "sends": {
    "type": "boolean",
    "description": "Whether it sends something out. If so, ChurchKit looks whether it's there before anyone does it again."
-  },
-  "begun_before": {
-   "type": "object",
-   "description": "What the website said when the sending began. It's saved before the last step, so that a post that broke off can be asked about and gone on with.",
-   "additionalProperties": false,
-   "required": [
-    "at"
-   ],
-   "properties": {
-    "at": {
-     "$ref": "common.schema.json#/$defs/when",
-     "description": "When."
-    },
-    "id_there": {
-     "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 200,
-     "description": "The id that the website gave it."
-    },
-    "more": {
-     "type": "object",
-     "description": "Whatever else the tool needs to go on with the same post, like the number of the upload.",
-     "propertyNames": {
-      "$ref": "common.schema.json#/$defs/field-name"
-     },
-     "additionalProperties": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 500,
-      "description": "What it says."
-     },
-     "x-key": "a name"
-    }
-   }
   },
   "instead_of": {
    "$ref": "common.schema.json#/$defs/code",

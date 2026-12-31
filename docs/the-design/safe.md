@@ -78,7 +78,7 @@ A sermon can have [`ai_content`](records.md#sermon). It's for a recording with a
 
 ## What's only done on the owner's word
 
-- **Deleting a post or anything else, spending money, or sending something private.** No [permission](people.md#permissions) hands this to someone else.
+- **Deleting a post or anything else, spending money, or sending something private.** No [permission](people.md#permissions) hands this to someone else. That's about what someone asks for. An answer to a question that ChurchKit asked isn't a request: if it asks an admin [what to do with an only copy](lists.md#only-copy), the admin can say "Delete it."
 
 And this holds for everyone:
 

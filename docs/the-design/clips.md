@@ -89,6 +89,8 @@ These steps can also be part of Sunday's flow. `make-clip` works on clips, and t
 
 **The clips begin after the yes,** and only the ones that were chosen. If an elder wants the first and the third, there are two clips. Those that are ready at the same time are shown in one message, and [the yeses are counted for each clip by itself](approvals.md#how-the-yeses-are-counted). The part that nobody wanted is remembered in `sermon.passed_over`, and isn't proposed again.
 
+**A canceled clip is canceled as a whole.** If someone cancels its video or the words of its posts, no step works on that clip anymore. An open question about it is closed, and everyone who was asked hears that. The other clips go on.
+
 **If the recording isn't on this computer anymore,** ChurchKit gets the part that it needs from wherever the sermon is posted. It asks nobody.
 
 ## Choosing a part
@@ -145,13 +147,14 @@ tasks:
     prompt: Post the next clip that's ready on the church's Facebook page, church-page. If there's none, tell Ada Vale. Use the skill churchkit-using-tools.
 ```
 
-The agent looks for the clips that have every yes they need and aren't posted there yet, and the oldest comes first. Then it posts that one:
+The agent looks for the clips that have every yes they need, and the oldest comes first. Left out are the ones that are posted there already, that are in the outbox for that page, or that someone hid or canceled. Then it posts the first one, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
 
 ```text
 churchkit record find clip --ready-to-post church-page
-churchkit tool use church-page.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680
+churchkit tool use church-page.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680 --from schedule.post-a-clip
 ```
 
+- **If Facebook is down on Monday,** Monday's clip waits in the outbox, and Wednesday takes the next one. When Facebook works again, both go out.
 - **No clip needs a day.** One that isn't approved in time simply isn't the next one.
 - **If there's none,** the agent tells the admin, with `churchkit message new`.
 - **Another task can pick an older sermon** and start this flow for it. [A skill of the church's own](agent.md#a-churchs-own-skills) says how to choose.

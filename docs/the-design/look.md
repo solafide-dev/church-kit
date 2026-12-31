@@ -44,7 +44,7 @@ For each kind of thing, the church chooses:
 | Usual for | The picture, clips | Slides, bulletins, the website |
 | Who makes it | The agent, from what the church likes | Code, in seconds |
 | Who says yes | Someone, each time, with `approval` on the step | Someone, once, to the design |
-| If a check finds a mistake | The agent corrects it before anyone sees it | ChurchKit's own plain design is used, and [the church hears why](lists.md#plain-design) |
+| If a check finds a mistake | The agent [gets its task back](agent-tasks.md#checking-the-answer) with what's wrong, and corrects it before anyone sees it | ChurchKit's own plain design is used, and [the church hears why](lists.md#plain-design) |
 
 **Something that's made new** can begin from anything in the collection, from an example, or from nothing.
 

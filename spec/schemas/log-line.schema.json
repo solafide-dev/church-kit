@@ -168,8 +168,8 @@
   "who": {
    "type": "string",
    "description": "Who or what did it.",
-   "x-write": "A person like `person.john-carter`, `agent`, `churchkit`, the id of a helper, `makers` for the people who make ChurchKit, or `hand` if someone changed the file and nobody knows who",
-   "pattern": "^(person\\.)?[a-z0-9]+(-[a-z0-9]+)*$"
+   "x-write": "A person like `person.john-carter`, a task on the schedule like `schedule.sunday`, `agent`, `churchkit`, the id of a helper, `makers` for the people who make ChurchKit, or `hand` if someone changed the file and nobody knows who",
+   "pattern": "^((person|schedule)\\.)?[a-z0-9]+(-[a-z0-9]+)*$"
   },
   "to": {
    "$ref": "common.schema.json#/$defs/person",

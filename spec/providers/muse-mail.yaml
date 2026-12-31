@@ -2,7 +2,7 @@ name: muse-mail
 title: Muse's own mailbox
 about: Email from the mailbox that Muse has. It's only for Muse.
 tools:
-  send-message: {done_by: agent, takes: use-a-connection}
+  send-message: {done_by: agent, takes: use-a-connection, message_ids: true}
   read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
 works_with: {agents: [muse], connected_to: mail}
 several: false

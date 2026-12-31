@@ -32,6 +32,8 @@ flowchart LR
 
 Checking a provider and reading through a mailbox can be agent tasks too, because those are tools as well.
 
+**So can getting a file.** If a recording is in Google Drive, only the agent's browser may be able to fetch it. That task belongs to the step that needs the file, like `transcript`, and `do_now` has it under that step: "Get the recording from Google Drive. The transcript needs it." When it's there, the step's own work begins.
+
 ## From the task to the answer
 
 ```mermaid
@@ -253,6 +255,21 @@ People wanted this. All of it counts, and what was changed already stays:
 
 ChurchKit puts that in, for every tool. It comes from the record, where [everything about the field](data.md#what-a-field-remembers) is. So it doesn't matter who heard it, or in which chat. Being done over doesn't count as one of the three tries.
 
+**If someone wants something while the agent is at it,** their words go into `task.md`, too. If the agent hands in its answer without having seen them, it gets the same task back, with `why`:
+
+```json as=flow-answer.task
+{
+  "code": "a91d",
+  "read": "/home/agent/church/work/agent-tasks/a91d/task.md",
+  "write": "/home/agent/church/work/agent-tasks/a91d/answer.json",
+  "then": ["churchkit", "task", "finished", "a91d"],
+  "until": "2026-03-08T19:20:05-05:00",
+  "why": "Paul Reed has said since then: \"The title is too small.\" Put that in too."
+}
+```
+
+That doesn't count as an answer that didn't fit. It's handed back once for what came in, and again only if something new comes in after that. If the agent is done already and code is just drawing it, the task is opened again as well, and nobody sees what was drawn.
+
 **If something that it was made from has changed,** like the title, the task has the version from before, too. Then the picture gets the new title and otherwise stays as people approved it.
 
 ## Checking the answer
@@ -260,6 +277,8 @@ ChurchKit puts that in, for every tool. It comes from the record, where [everyth
 There are two checks, and they're different.
 
 **First, the form.** Is `result` filled in? Does the link lead to YouTube, and not to another website? Is the summary as long as it should be, and in words that aren't "I'm sorry, I can't do that"? Is every topic on the church's list, or named under `new_topics`? If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. After three answers that don't fit, the task has failed, and the admin hears why. An answer is used whole or not at all.
+
+**If the next part can't use it,** the task is opened again, too. Say the agent has designed a picture, and when code draws it, the title runs off the edge. The part that draws ends as [`unusable`](tools.md#how-a-tool-can-end) and says what's wrong. Then the agent gets the same task back with that, before any person sees the picture. It counts as one of the three answers that didn't fit. That's how it is for `make-picture`, `make-clip`, `make-bulletin` and `make-slides`.
 
 **Then, what was really done.** The agent says that the video is up. ChurchKit looks:
 
@@ -279,15 +298,15 @@ If the agent was signed out, it says so with `churchkit task failed` and `--beca
 | --- | --- |
 | `open` | It's written for a helper, and none has it yet |
 | `taken` | The agent or a helper has it, since when, and for how long it may. Nobody else gets it |
-| `done` | The answer fit, and it was used |
+| `done` | The answer fit, and it was used. If the next part can't use it, it's `taken` again |
 | `failed` | It couldn't be done, or the answer didn't fit three times |
 | `withdrawn` | What it was based on changed, or its time ran out. An answer isn't used, and a new task takes its place |
 
 **If the agent disappears partway,** ChurchKit can't see that. It only sees that there's no answer. So each task has a time limit that the tool sets.
 
-- **Until then,** the step is still in `do_now`, with `begun`, and its command gives the same task again. Whoever wakes up next goes on with it.
+- **Until then,** the step is still in `do_now`, with `begun`, and its command gives the same task again. If it sends nothing, any chat of the agent can go on with it, and the first answer that fits is taken.
 - **If the task sends something,** it isn't there until the time is up. Another chat of the agent could be posting the video at that very moment.
-- **After that,** the task is `withdrawn`, and the step can be done again, with a new code. If the task was to send something, ChurchKit first has someone look whether it's there. Only when it isn't does anyone get a new task.
+- **After that,** the task is `withdrawn`, and the step can be done again, with a new code. If the task was to send something, whoever takes it up always looks first whether it's there. Only when it isn't does anyone get a new task.
 
 **An answer can come late.** The code says which task it belongs to, so it still counts the next day or in another chat, as long as the task wasn't withdrawn.
 

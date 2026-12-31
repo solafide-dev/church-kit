@@ -185,6 +185,8 @@ The agent can tell the people who make ChurchKit about it. It does that on GitHu
 | `built` | Something new that the church built and that works | What it does, who it helps, and its files. Never pictures, fonts or tables | A discussion |
 | `security` | A weakness | What someone could do with it | GitHub's private reports, never in public |
 
+Each part has a flag of its own in `churchkit report send`, like `--ran` for what was run and `--happened` for what happened. [The report's fields](work-files.md#report) have all of them.
+
 **What's left out.** A program looks for everything that belongs to the church. Names, paths and links are taken out by themselves. If there's an address, a phone number, a key or the words of a sermon in it, the report stops until the agent has written that part differently. Then the agent reads the finished text once and is asked: "Is there anybody in it, or anything that only this church knows?" No program finds everything, and ChurchKit says so.
 
 **Once and not twice.** A report goes through [the outbox](outbox.md), with the tool `post-report`. ChurchKit first looks with `find-report` whether someone has reported the same thing. If so, it goes there as a comment. Each report has a code in its last line, so that it's found again if posting it broke off. There are five a day at most, apart from a weakness.

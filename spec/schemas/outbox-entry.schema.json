@@ -157,6 +157,10 @@
    "$ref": "common.schema.json#/$defs/when",
    "description": "When it was last tried."
   },
+  "handed_over": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "If the agent sends it: when it was handed over the last time. A message that isn't reported within 15 minutes is handed over again, with `look_first`."
+  },
   "waits_for": {
    "type": "array",
    "description": "Links of other posts that it needs and that aren't there yet. It's sent once they are.",

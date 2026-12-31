@@ -2,7 +2,7 @@ name: muse-network
 title: Muse Network
 about: Messages from the church's Muse to someone else's Muse. That person sees them in their own chat and answers there.
 tools:
-  send-message: {done_by: agent, takes: use-a-connection}
+  send-message: {done_by: agent, takes: use-a-connection, message_ids: false}
   read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
 works_with: {agents: [muse], connected_to: muse-network}
 several: false

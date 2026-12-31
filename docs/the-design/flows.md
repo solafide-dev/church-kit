@@ -187,7 +187,7 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 
 **The agent starts a flow.** ChurchKit is a program that only does something when a command is run. So there are two ways:
 
-- **A task on the agent's own schedule,** like "every Sunday at three". It wakes the agent and says what it's responsible for now. The agent runs `churchkit flow start sunday --record sermon/today`, and [stays with the flow until it's over](agent.md#how-it-drives-a-flow).
+- **A task on the agent's own schedule,** like "every Sunday at three". It wakes the agent and says what it's responsible for now. The agent runs `churchkit flow start sunday --record sermon/today --from schedule.sunday`, and [stays with the flow until it's over](agent.md#how-it-drives-a-flow).
 - **A person who asks for it.** The agent does the same.
 
 **A flow doesn't say when it runs.** That's in [`config/schedule.yaml`](church-files.md#the-schedule), next to everything else that the agent should have on its schedule:
@@ -210,6 +210,8 @@ That file is a reference, and nothing runs because of it. [The agent does the sc
 ### Which record it works on
 
 **`--record` says which one.** It's a date, a title, the first characters of an id, or [one of a few words](data.md#the-id-of-a-record) like `today` or `next-sunday`. If two fit, ChurchKit asks. If it's both, the second one waits until there's room.
+
+If a task on the schedule started it, the command has [`--from schedule.sunday`](agent.md#when-the-schedule-starts-something) as well.
 
 **The answer has the id of this run,** like `7c31`. Every other command about it takes that id: `churchkit flow status 7c31`. The run keeps it until it's over, and also if it goes on later. Without an id, `churchkit flow status` lists everything that's open.
 
@@ -295,7 +297,7 @@ A flow works on one record. But a sermon can have three clips, and each one has 
 - **Each one goes its own way.** It has its own state, its own tries, its own yes, and its own list of what people wanted different. If an elder wants the second clip changed, only that one is made again.
 - **If a step requires another one that works on the clips too,** each clip waits only for its own.
 - **In [`do_now`](running.md#what-can-be-in-do_now), each one is an entry of its own.** Its command says which: `churchkit flow do 7c31 --step clip --record clip/0b7d`.
-- **The step is done when each one is done,** or was canceled. A canceled one is `skipped`.
+- **The step is done when each one is done,** or was canceled. A canceled one is `skipped`, in this step and in every other one that works on the clips.
 - **A clip that's added while the flow is running** gets its turn, too.
 
 ## When a step takes judgment
@@ -439,11 +441,23 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 
 ## When a flow is finished
 
-**A flow is finished when every step is done or skipped, or what it posts is in the outbox.** Waiting for a website is the outbox's work, and never the flow's. So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it, unless there's a step for that.
+**A flow is finished when every step is done or skipped, or what it posts is in the outbox and can't go out now.** Waiting for a website is the outbox's work, and never the flow's. So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it, unless there's a step for that.
 
-**A message to a person isn't left for later like that.** A flow with the step [`tell-ada`](approvals.md#telling-someone) isn't finished before Ada Vale has been told. There's one exception: if the message is about a post that isn't up yet, it [waits in the outbox right behind that post](approvals.md#telling-someone).
+| What's in the outbox | Is that step finished? |
+| --- | --- |
+| It can be sent now | No. Sending it is in `do_now`, or a worker is doing it |
+| It's being sent, or it was sent and ChurchKit still looks whether it's there | No, for as long as that provider says that something can take to show up |
+| Its provider is broken | Yes |
+| Its day hasn't come | Yes |
+| It needs the link of another post, or someone's yes | Yes |
+| It waits for [the test](tools.md#the-test) of a new provider | Yes |
+| Nobody can tell whether it's there, and someone was asked to look | Yes |
 
-**As long as something of it is in the outbox, what's in there is kept right.** If someone corrects the title while the video still waits for YouTube, the words and the video are made again, and whoever the steps name is asked again, just as if the flow weren't finished. Nothing goes out with the old title.
+The same goes for a message that came up along the way, like "You don't have to answer anymore." So the agent stays with a flow until its last post and its last message are out, if nothing is in the way.
+
+**A message to a person isn't left for later like that.** A flow with the step [`tell-ada`](approvals.md#telling-someone) isn't finished before Ada Vale has been told, even if her mailbox can't be reached right now. There's one exception: if the message is about a post that isn't up yet, it [waits in the outbox right behind that post](approvals.md#telling-someone).
+
+**As long as something of it is in the outbox, what's in there is kept right.** If someone corrects the title while the video still waits for YouTube, the words and the video are made again, and whoever the steps name is asked again, just as if the flow weren't finished. Nothing goes out with the old title. The run is `running` again until that's done, with the same id. It doesn't count for `max_copies`, so it's in nobody's way.
 
 **After that, only what someone picks is done again.** Say the title is corrected on Wednesday, and everything went out on Sunday. The title is right from then on, and so is the sermon's page on the website. Then ChurchKit says what still shows the old one, and offers to change it: "The picture, the title on YouTube and the post on Facebook. Should I change those too?" It never changes a post by itself, because people have already seen it and shared it.
 
@@ -465,14 +479,20 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 | --- | --- |
 | A new step | It's done |
 | A new step that sends | It's done, unless the sermon had already gone out everywhere else |
-| A step is gone | What it made stays. If it has something in the outbox, that's taken out |
+| A step is gone | What it made stays. If it has something in the outbox, that's taken out. If something of it still waits for a yes, [it goes on waiting](#when-something-is-still-waiting) |
 | A step has another name | If the tool and the settings are the same, it's the same step |
-| A step has another tool | What's done stays done. The rest is done with the new one |
+| A step has another tool | What's done stays done. The rest is done with the new one. If something is in the outbox for the old tool, it's dropped, unless it's being sent at that moment. Then that one counts, and the step isn't done with the new tool |
 | One more post in `for` | Only the words for that one are written |
 | Another setting | What's done stays done |
 | Another `approval` line | It counts for what isn't approved yet and hasn't gone out. An open question is closed, and whoever the line names now is asked |
-| No `approval` line anymore | Whoever may change flows has said yes to that, so what was waiting goes on |
+| No `approval` line anymore | From now on, nobody is asked. What was already waiting for a yes [goes on waiting](#when-something-is-still-waiting) |
 | The flow has another name | With `churchkit flow rename`, everything moves along. If the file was just renamed, it's a new flow, and ChurchKit asks which one is meant |
+
+### When something is still waiting
+
+Say an elder is looking at the picture, and someone takes the step `picture` or its `approval` line out of the flow. **That isn't a yes to this picture.** The question stays open for the same people, and the video still waits for it. The step stays on that run until what it made has its yes, or someone has let it go. So if John wants the picture different, it's still done over.
+
+**The message that shows the change names it:** "The picture of The Good Shepherd is still waiting for John Carter." If the person who's asked about the change has the permission [`override`](people.md#permissions), they can answer that [it should go out without that yes](lists.md#change-waits). Otherwise, it goes on waiting.
 
 ## Doing a step again
 

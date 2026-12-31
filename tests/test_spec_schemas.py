@@ -126,10 +126,71 @@ def test_a_clip_can_say_that_it_goes_out_ahead_of_its_sermon():
 
 def test_a_message_has_its_id_before_it_is_sent():
     question = copy.deepcopy(SCHEMAS["question.schema.json"]["examples"][0])
-    question["asked"] = [{"message": "5e1c", "person": "person.john-carter", "by": "gmail"}]
-    assert fits("question.schema.json", question)
-    del question["asked"][0]["message"]
+    message = {"message": "5e1c", "person": "person.john-carter", "by": "gmail"}
+    for state, right in (({"state": "to-send"}, True), ({"state": "handed-over", "handed_over": "2026-03-08T21:06:31Z"}, True),
+                         ({"state": "sent", "at": "2026-03-08T21:06:40Z"}, True), ({"state": "failed", "failed": "The mailbox can't be reached"}, True),
+                         ({}, False), ({"state": "handed-over"}, False), ({"state": "sent"}, False), ({"state": "failed"}, False), ({"state": "lost"}, False)):
+        question["asked"] = [{**message, **state}]
+        assert fits("question.schema.json", question) is right, state
+    question["asked"] = [{"person": "person.john-carter", "by": "gmail", "state": "to-send"}]
     assert not fits("question.schema.json", question)
+
+
+def test_each_thing_that_a_question_is_about_is_settled_by_itself():
+    question = copy.deepcopy(SCHEMAS["question.schema.json"]["examples"][0])
+    question["about"] = [{"thing": CLIP, "field": "video", "version": 1, "state": s} for s in ("answered", "withdrawn", "closed")]
+    question["state"] = "answered"
+    assert fits("question.schema.json", question)
+    del question["about"][1]["state"]
+    assert not fits("question.schema.json", question)
+
+
+def test_someone_can_be_asked_to_look():
+    question = copy.deepcopy(SCHEMAS["question.schema.json"]["examples"][0])
+    assert fits("question.schema.json", {**question, "kind": "look", "about": [{"thing": "outbox/c2d8", "state": "open"}]})
+    assert not fits("question.schema.json", {**question, "kind": "not-sure"})
+
+
+@pytest.mark.parametrize("by, right", [("schedule.sunday", True), ("person.ada-vale", True), ("schedule", False), ("sunday", False), ("role.elder", False)])
+def test_a_run_says_which_task_or_which_person_started_it(by, right):
+    assert fits("run.schema.json", run(started={"at": "2026-03-08T20:00:04Z", "by": by})) is right
+
+
+def test_a_worker_can_say_that_the_design_cannot_be_used():
+    status = {**SCHEMAS["worker-status.schema.json"]["examples"][0], "state": "failed", "why": "The title runs off the edge"}
+    assert fits("worker-status.schema.json", {**status, "problem": "unusable"})
+    assert not fits("worker-status.schema.json", {**status, "problem": "ugly"})
+
+
+def test_a_task_knows_what_the_agent_has_been_told():
+    task = SCHEMAS["agent-task.schema.json"]["examples"][0]
+    assert fits("agent-task.schema.json", {**task, "wanted": [{"person": "person.paul-reed", "words": "The title is too small.", "version": 1}], "told": 0})
+    assert not fits("agent-task.schema.json", {**task, "told": "all"})
+    assert not fits("agent-task.schema.json", {**task, "begun_before": {"at": "2026-03-08T22:20:05Z"}})  # whoever takes it up looks first
+
+
+def test_an_answer_can_hand_a_task_back_and_can_be_about_a_question_alone():
+    answer = SCHEMAS["flow-answer.schema.json"]["examples"][0]
+    task = {"code": "4f2a", "read": "/a/task.md", "write": "/a/answer.json", "then": ["churchkit", "task", "finished", "4f2a"], "until": "2026-03-08T18:20:05-05:00"}
+    assert fits("flow-answer.schema.json", {**answer, "task": {**task, "why": "The title runs off the edge."}})
+    assert not fits("flow-answer.schema.json", {**answer, "task": {**task, "why": ""}})
+    alone = {"do_now": [], "asked": answer["asked"], "wait": ["churchkit", "flow", "wait"], "come_back": answer["come_back"]}
+    assert fits("flow-answer.schema.json", alone)
+    assert not fits("flow-answer.schema.json", {k: v for k, v in alone.items() if k != "asked"})
+
+
+def test_a_provider_says_whether_its_messages_have_an_id():
+    provider = copy.deepcopy(SCHEMAS["provider.schema.json"]["examples"][0])
+    provider["tools"]["send-message"] = {"done_by": "agent", "takes": "use-a-connection", "message_ids": True}
+    assert fits("provider.schema.json", provider)
+    provider["tools"]["send-message"]["message_ids"] = "sometimes"
+    assert not fits("provider.schema.json", provider)
+
+
+def test_a_message_in_the_outbox_says_since_when_the_agent_has_it():
+    entry = {**SCHEMAS["outbox-entry.schema.json"]["examples"][0], "state": "sending"}
+    assert fits("outbox-entry.schema.json", {**entry, "handed_over": "2026-03-08T22:20:05Z"})
+    assert not fits("outbox-entry.schema.json", {**entry, "handed_over": "10:30"})
 
 
 def test_a_task_that_failed_is_not_said_in_its_answer():

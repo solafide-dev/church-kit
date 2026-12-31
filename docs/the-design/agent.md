@@ -100,8 +100,9 @@ You're responsible for the flow until it's over: until its `state` is `finished`
 or `ended`. ChurchKit does every step that's plain code, by itself. You do the ones that
 take judgment, a website or a person.
 
-To begin, run `churchkit flow start FLOW --record RECORD`. The answer has `run`, the id of
-this run. Every other command about it takes that id. If it's going already, run
+To begin, run `churchkit flow start FLOW --record RECORD`. If a task on your schedule told
+you to, add `--from schedule.NAME`, with the name of that task. The answer has `run`, the
+id of this run. Every other command about it takes that id. If it's going already, run
 `churchkit flow status RUN`. Without an id, that shows everything that's open.
 
 Every command answers with JSON: where the flow stands now. The newest answer is the only
@@ -113,7 +114,7 @@ one that counts.
    `command`, then follow what comes back.
 2. If the answer has a `task`: read the file in `read`, do exactly that, write your answer
    to `write`, and run `then`. If you can't do it, run `churchkit task failed` the way the
-   file says.
+   file says. If you get the same task back, `why` says what to do about it.
 3. If the answer has `send`: send each message through the connection in `by`, with `text`
    word for word and every file in `attach`. Then run its `then`. If the message has an id
    there, add it with `--message-id`. If it can't be sent, run `if_it_fails`. If it says
@@ -124,7 +125,9 @@ one that counts.
    soon as there's something for you.
 6. If someone in `asked` has `answer_comes_to: you`, only you can see the reply. Look in
    that connection each time `wait` comes back. When there's an answer, run
-   `when_answered` with their exact words.
+   `when_answered` with their exact words, and with the address and the id of the message
+   that they're in. If they said different things about several, run it once for each,
+   with `--about`.
 7. If `wait` came back twice with nothing new, put a reminder on your schedule, with the
    time and the words in `come_back`. Tell the owner in one sentence what you're waiting
    for, and stop.
@@ -315,6 +318,7 @@ This is the only task that every church has to have. It's a safety net: whoever 
 
 - a flow that nobody went on with, or a reminder that got lost,
 - a question that's due: someone who should be reminded, or the next person,
+- a question that no flow is waiting for, like whether an admin allows what someone asked for,
 - something in [the outbox](outbox.md#who-empties-it) that can go out now,
 - [a provider that's broken](tools.md#is-it-working), and that only the agent can check,
 - the mailbox: what came in since the last time, also from someone who [wasn't asked anything](approvals.md#what-comes-in-without-being-asked),
@@ -347,6 +351,21 @@ Put these on your schedule. Then run churchkit schedule updated
 
 **A flow that was missed isn't made up by itself.** On Tuesday, "today's sermon" would be another one. So the agent asks the owner whether it should still run, and for which day. The look each morning isn't about a day, so it just runs.
 
+### When the schedule starts something
+
+Nobody is in the chat then, so nobody can be asked whether it's right. That isn't needed either: the church said yes to this task when it went on the list. So the agent says that it comes from the schedule:
+
+```text
+churchkit schedule started post-a-clip
+churchkit tool use church-page.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680 --from schedule.post-a-clip
+```
+
+- **Only `churchkit flow start` and `churchkit tool use` take `--from schedule.NAME`.** Nothing is confirmed first, and no permission is needed.
+- **It counts only if** the task is on the list in `config/schedule.yaml`, and `churchkit schedule started` was run for it within the last 24 hours. Otherwise, the command refuses.
+- **Everything else holds as always.** What has no yes that it needs isn't sent, and nothing goes out twice.
+- **ChurchKit doesn't read the prompt** to find out what the task may do.
+- **`churchkit schedule started` reminds the agent:** its answer has the exact words to add.
+
 ### Setting it up
 
 - **When ChurchKit is first set up,** the agent puts each task on its schedule. For its first time, each one is set to a few minutes from now. So before setup is finished, everyone has seen that it starts with nobody in the chat.
@@ -358,14 +377,18 @@ A church can change when each one runs. The one from ChurchKit has to stay.
 
 Say the agent was gone for two months. Eight Sundays didn't happen, videos are waiting in the outbox, and nobody remembers what they were asked in January.
 
-**If nothing has run for more than 7 days, ChurchKit holds everything from before.** It sends nothing of that, and asks nobody about it. The first thing in `do_now` is to show the owner one list:
+**If nothing has run for more than 7 days, ChurchKit holds everything from before.** It sends nothing of that, ends nothing of that, and asks nobody about it. Looking for such a gap is the very first thing that a command does, [before everything else](running.md#what-each-command-does). The first thing in `do_now` is to show the owner one list:
 
 - what's waiting to go out, with the day it's from,
 - which flows were still open, and what they were waiting for,
 - what should have started and didn't,
 - what doesn't work anymore, like a sign-in.
 
+**The list is kept in the file of that question,** with a line under `about` for each thing, like `run/7c31` or `outbox/c2d8`. As long as its line is open, it's held.
+
 The owner says what still matters. That goes on, and the rest is dropped. What begins from now on isn't held: today's sermon goes its usual way.
+
+**Runs that are taken up again wait in line,** and go on one after the other. They never push each other out, not even if the flow says `when_full: replace`. If this Sunday's sermon comes in between, it goes first, and the old one goes back to its place in the line. The time in `give_up_after` starts again for each of them.
 
 ## When the agent forgets
 

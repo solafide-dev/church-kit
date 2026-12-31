@@ -187,9 +187,9 @@ Anyone can write to the agent's mailbox. That doesn't mean that the agent does w
 - **Someone else can ask for what their permissions allow.** Paul Reed is an elder, and elders have `change-sermon`. So he can write that a passage is wrong.
 - **If someone asks for what they may not do,** nothing is done, and [an admin is asked](lists.md#may-they). The admin's yes is enough, and then it's done. A church that wants someone to be able to do it without that gives them the permission.
 - **Whatever is allowed is still confirmed first.** [Nothing is done](approvals.md#what-comes-in-without-being-asked) before the person has seen what would change.
-- **What nobody can ask for in a message, whatever they may do:** sending something private, spending money, or deleting anything. That's for the owner, in the chat.
+- **What nobody can ask for in a message, whatever they may do:** sending something private, spending money, or deleting anything. That's for the owner, in the chat. An answer to something that ChurchKit asked isn't a request, so an admin can answer ["Delete it"](lists.md#only-copy) when ChurchKit asks about an only copy.
 
-A sender can be faked. So a request counts only if it comes from an address that's saved for that person. The agent asks ChurchKit with `churchkit permission check`, and what someone asked for gets a line in the log, whatever became of it.
+A sender can be faked. So a request counts only if it comes from an address that's saved for that person. The agent hands in where it came from, with `--by`, `--address` and `--message-id`, in every command that has `--from`. ChurchKit compares the address each time, and does nothing if it doesn't fit. Without doing anything yet, `churchkit permission check` answers whether that person may. What someone asked for gets a line in the log, whatever became of it.
 
 **Some agents have a list of their own.** Whoever is on Muse's list of verified senders can order anything that the owner can, whatever ChurchKit says. The church hears that at setup.
 

@@ -82,7 +82,7 @@ flowchart TD
 | `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and they're tried again each morning |
 | `there` | ChurchKit found it, with everything on it, and those who are meant to can see it | It's finished. The link is saved. If something about it is wrong and can't be corrected, the admin hears what |
 | `unchecked` | The provider took it, and nobody can look, like at an email | It's finished, and ChurchKit says that it couldn't check |
-| `not-sure` | The sending broke off, so it could have gone out or not | ChurchKit looks before it does anything else. If it can't tell, it asks the admin |
+| `not-sure` | The sending broke off, so it could have gone out or not | ChurchKit looks before it does anything else. If it can't tell, [someone is asked to look](lists.md#not-sure). "It's there" closes the entry, "It isn't" makes it `waiting` again, and without an answer, nothing happens |
 | `failed` | The provider refused it, like a video that's too long, or took it and never showed it | The admin hears why. When it's fixed, `churchkit outbox send CODE` sends this same entry again |
 | `dropped` | It was too late to be useful, or someone took it out | The admin is told |
 
@@ -114,7 +114,7 @@ It names the fields and their versions, and not the words themselves. It keeps t
 
 Entries are saved with the church's records, so another computer knows what has gone out too. Every change is also written in the log.
 
-A message to a person is an entry as well, and the entry's code is the id of the message. So the agent says `churchkit message sent` with it, like for every message. The entry says who gets it, and the exact words. It has no address, because the outbox is saved to the repository, and addresses are looked up only when a message is sent. If a message is about a record that stays on this computer, its entry stays here too, in `private/`.
+A message to a person is an entry as well, and the entry's code is the id of the message. So the agent says `churchkit message sent` with it, like for every message. While the agent has it, the entry is `sending`, and `handed_over` says since when. After 15 minutes, it's handed over again, and [the agent looks first](approvals.md#how-a-message-goes-out). The entry says who gets it, and the exact words. It has no address, because the outbox is saved to the repository, and addresses are looked up only when a message is sent. If a message is about a record that stays on this computer, its entry stays here too, in `private/`.
 
 **If the step has an `approval` line,** the entry has that yes, for exactly the versions that it sends.
 
@@ -157,7 +157,7 @@ The entry says who's meant to see it. If a church posts its videos so that only 
 
 A post can break off right at the end. ChurchKit doesn't know if it went out, and a website can take a while to show what it took. So "it isn't there" is only believed after some time. Each provider says how long, in `shows_within`: ten minutes for most, and an hour for Facebook and Spotify.
 
-If a website gives a post its id before the last step, that id is saved first. Then ChurchKit can ask for exactly that one, and the next try goes on with it.
+If code does the posting and the website gives a post its id before the last step, that id is saved first. Then ChurchKit can ask for exactly that one, and the next try goes on with it. An agent in a browser can't report that. So whoever takes up its task looks first.
 
 Until it's clear, nobody sends it another way, and nobody does it by hand. If the time is up and it isn't there, it's sent again. If ChurchKit can't look, like with an email, it asks the admin.
 
@@ -200,7 +200,7 @@ An email can't be replaced. If a bulletin that went out by email is corrected on
 
 ## Who empties it
 
-A flow sends what it can right away: code in the background, and the agent with what's in [`do_now`](running.md#what-can-be-in-do_now). What couldn't go out stays here, and the flow can finish without it.
+A flow sends what it can right away: code in the background, and the agent with what's in [`do_now`](running.md#what-can-be-in-do_now). It stays open until that's done. What can't go out now stays here, and [the flow finishes without it](flows.md#when-a-flow-is-finished).
 
 **What's left is part of [the look each morning](agent.md#the-look-each-morning).** It has no round of its own.
 

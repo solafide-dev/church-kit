@@ -97,6 +97,10 @@
      "description": "What it was given can't be used, like a silent recording"
     },
     {
+     "const": "unusable",
+     "description": "What the agent made can't be used, like a design whose words don't fit. The part before is done again, with `why`"
+    },
+    {
      "const": "computer",
      "description": "Something is missing on this computer, or its disk is full"
     },

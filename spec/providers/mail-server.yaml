@@ -2,7 +2,7 @@ name: mail-server
 title: A mail server
 about: A program sends email through the church's mail server. It can't read answers, so nobody can be asked anything this way.
 tools:
-  send-message: {done_by: code, try_again: [no-connection, busy]}
+  send-message: {done_by: code, try_again: [no-connection, busy], message_ids: true}
 reaches: [setting.server]
 address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}
 account: What the church calls the mailbox, never its address.
