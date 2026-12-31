@@ -694,6 +694,19 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > What's done is saved, and what was already on its way still goes out. If you still want the rest, tell me and I'll go on with it.
 
+### only-copy
+
+**When:** The time to clean up has come, and the recording isn't posted or saved anywhere else. **To:** an admin.
+
+> **This may be the only copy: {record}**
+>
+> Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. It takes up {size}.
+>
+> Reply with a number, or in your own words:
+> 1 - Keep it
+> 2 - Send a copy to {a folder that's set up}, then delete it here
+> 3 - Delete it
+
 ### step-failed
 
 **When:** A step can't be done, after every try. **To:** whoever `problems` names.

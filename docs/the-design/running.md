@@ -9,6 +9,7 @@ A flow says what a church wants. This page is about how it gets done: what a com
 - Tools ask for that status. Nothing is concluded from a file that just happens to be there.
 - Nothing in the background decides what comes next, and nothing watches over it all day. Only the command that the agent runs decides and saves.
 - If a helper can do a task, the work goes on. If not, the command stops, and the agent does it.
+- Big files are deleted seven days after everything from a sermon has been posted, and earlier if the disk gets full. If ChurchKit may have the only copy, it asks first.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -233,18 +234,21 @@ Everything else can be worked out again. An agent that wakes up knowing nothing 
 
 ## What stays in `work/`
 
-`work/` can always be deleted when nothing is running. What's missing is made again when something needs it. Only a recording that exists nowhere else would be lost, and ChurchKit says so before it removes one. What people are choosing from, like three pictures, is in `data/versions/` for as long as [the question's file](approvals.md#the-questions-file) is there.
+Big files are only there for the work. **Seven days after everything from a sermon has been posted, clips included, ChurchKit deletes its recording, the evened-out sound and the video.** The transcript, the summary and the pictures stay. A church can choose another time, with `clean_up_after` in [its settings](church-files.md#the-churchs-settings).
+
+- **If something is needed again later,** like the recording for a new clip, ChurchKit gets it from where it came from or from where it's posted.
+- **A church that wants to keep copies** sends them somewhere, like to Google Drive, with a step in its flow.
+- **If a sermon isn't anywhere else,** nothing of it is deleted. After the seven days, ChurchKit [tells an admin](lists.md#only-copy) that this could be the only copy, and asks what to do with it.
+- **If the disk gets full,** it cleans up earlier. Before a step that needs a lot of room, ChurchKit looks whether there's enough. If not, it deletes the files of sermons that are posted, the oldest first. If that isn't enough, the step waits, and the admin hears about it. An only copy is never deleted to make room.
 
 | What | How long it stays |
 | --- | --- |
-| A worker's folder | 30 days after its result was saved. If the step failed, until it has been done |
-| An agent task's folder | The same |
-| A video, and anything else that can be made again | 30 days after the flow is finished |
-| The longer recording that a sermon was cut from | The same |
-| A recording | Until someone removes it, unless it's in the folder for finished recordings too |
+| The recording, the longer one that it was cut from, the evened-out sound and the video | 7 days after everything from that sermon has been posted |
 | Anything that's waiting in the outbox | Until its entry is closed |
+| What people are choosing from, like three pictures. It's in `data/versions/` | As long as [the question's file](approvals.md#the-questions-file) is there |
+| The folder of a worker or an agent task | 30 days after its result was saved. If the step failed, until it has been done |
 
-> **Open:** [When does ChurchKit clean up?](open-questions.md#work-cleanup)
+`work/` can also be deleted by hand when nothing is running. What's missing is made again when something needs it.
 
 ## Helpers
 

@@ -7,6 +7,8 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 - Bringing a recording in is called **ingest**. It works one way, wherever the recording comes from, and a skill teaches it.
 - `ingest-recording` is a tool like any other. Every provider that has recordings can offer it, and a church can add one.
 - If ChurchKit can't tell which sermon a recording belongs to, it asks.
+- The evened-out sound is a field of its own, `sermon.leveled`. The recording stays as it is.
+- The recording, the evened-out sound and the video are deleted seven days after everything has been posted. A church that wants copies sends them somewhere.
 - A church with an unusual setup handles it with flows of its own. ChurchKit isn't built for every rare case.
 
 > **Carried over.** The rest is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: `find-sermon` as a tool of its own, and that corrected words come back after a new transcript.
@@ -172,7 +174,7 @@ flowchart TD
 - **What a person is shown is words, and not times:** the last 12 words that are left out and the first 12 that are kept, and the same at the end. If there's a song or no pause there, it says so.
 - **An answer of under 5 minutes isn't taken.** That's more often a reading or a song. A cut to under a minute is refused, no matter who asks for it.
 - **After the cut, everything counts from the new start:** the sentences, the sections, and where the sermon is in the longer copies. A sentence that's cut in two is divided by the times of its words, if this computer still has those, and otherwise by its length. ChurchKit says if it was by length. A section stays if more than half of it is inside.
-- **It can be cut again.** The sentences that were left out are in `data/versions/`, and the longer recording stays in `work/` until 30 days after the flow is finished. So a new start or end takes no new transcript, and corrections stay.
+- **It can be cut again.** The sentences that were left out are in `data/versions/`, and the longer recording stays in `work/` until [it's cleaned up](running.md#what-stays-in-work). So a new start or end takes no new transcript, and corrections stay.
 - **A sermon that's posted already isn't cut again,** unless someone says so.
 
 Then the church's own video goes up, and `hide-post` can hide the livestream. Some churches keep the whole service up on purpose, so the church is asked once, when that tool is set up.

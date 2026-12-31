@@ -377,12 +377,6 @@ questions:
     title: How long does an agent have for a task?
     why: "ChurchKit can't see that an agent has disappeared. Too short, and two agents post the same video. Too long, and Sunday's sermon waits until Monday."
     proposed: "An hour, unless the tool says something else. For something that sends, ChurchKit always looks first."
-  work-cleanup:
-    group: running
-    new: true
-    title: When does ChurchKit clean up?
-    why: "Today, nothing is ever removed. A few hundred sermons are many gigabytes."
-    proposed: "What can be made again goes 30 days after the flow is finished. A recording goes only if it's also somewhere else, and ChurchKit has seen it there."
   run-file:
     group: running
     title: Is there a file for each run?

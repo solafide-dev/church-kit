@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 79 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 78 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 67, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 41 are new, and say so.
+**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 66, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 40 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -647,16 +647,6 @@ ChurchKit can't see that an agent has disappeared. Too short, and two agents pos
 **Proposed:** An hour, unless the tool says something else. For something that sends, ChurchKit always looks first.
 
 *A yes is enough. It isn't how it works today.* On [When a tool needs an AI](agent-tasks.md), [What tools and providers say about themselves](tool-files.md), [What ChurchKit writes while it works](work-files.md).
-
-<a id="work-cleanup"></a>
-
-### When does ChurchKit clean up?
-
-Today, nothing is ever removed. A few hundred sermons are many gigabytes.
-
-**Proposed:** What can be made again goes 30 days after the flow is finished. A recording goes only if it's also somewhere else, and ChurchKit has seen it there.
-
-*A yes is enough. It isn't how it works today.* On [Running](running.md).
 
 <a id="run-file"></a>
 

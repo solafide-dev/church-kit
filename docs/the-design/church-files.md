@@ -150,6 +150,7 @@ reports: "yes"
 | `quiet_hours` | When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over. [Open](open-questions.md#numbers) | [Fields of its own](#the-churchs-settings-quiet-hours) |  |
 | `bible` | The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own. | Text, up to 40 characters |  |
 | `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
+| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `7 days` |
 | `missing` | Who is asked for something that's missing, like a title. Without it, an admin is. [Open](open-questions.md#ask-when) | [Fields of its own](church-files.md#who-is-asked) |  |
 | `problems` | Who hears when something breaks. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
 | `trusted` | Configured providers whose data counts as approved, like the church's planning program. | A list. Each one: the id of a configured provider, like `main-channel` |  |
