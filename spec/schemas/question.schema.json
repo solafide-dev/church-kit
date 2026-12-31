@@ -90,7 +90,7 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about, one line for each thing. Each one is answered and settled by itself.",
+   "description": "What it's about, one line for each thing. In the message, the first one is `A`, the second one `B`. Each one is answered and settled by itself.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -174,7 +174,7 @@
   },
   "answers_offered": {
    "type": "array",
-   "description": "The answers that the message lists, in order. Someone can always answer in their own words.",
+   "description": "The answers that this message lists, in order: the first one is number 1. So ChurchKit knows what a number meant. Someone can always answer in their own words.",
    "items": {
     "type": "object",
     "description": "One answer.",
@@ -219,6 +219,11 @@
         "description": "Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked"
        }
       ]
+     },
+     "override": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to someone who has the permission `override`."
      }
     }
    },
@@ -226,7 +231,7 @@
   },
   "choose_from": {
    "type": "array",
-   "description": "If there's something to choose from: the choices. Pictures are kept in `data/versions/` for as long as this file is there.",
+   "description": "If there's something to choose from: the choices. In the message, the first one is `A`. Pictures are kept in `data/versions/` for as long as this file is there.",
    "items": {
     "type": "string",
     "minLength": 1,
@@ -239,7 +244,7 @@
   },
   "would": {
    "type": "object",
-   "description": "For `confirm`: what the yes would do. It's done exactly like this, or not at all.",
+   "description": "For `confirm`: what the yes would do. It's done exactly like this, or not at all. If someone says what's right instead, this changes, and it's shown again.",
    "additionalProperties": false,
    "required": [
     "does"
@@ -296,7 +301,7 @@
   },
   "asked_by": {
    "type": "object",
-   "description": "For `confirm`: the request it came from. Whoever asked always hears what came of it.",
+   "description": "For `confirm`: the request it came from. It stays the same if someone says \"Not quite\" and what's right. Whoever asked always hears what came of it.",
    "additionalProperties": false,
    "required": [
     "person",
@@ -426,6 +431,10 @@
        {
         "const": "reminder",
         "description": "They hadn't answered"
+       },
+       {
+        "const": "again",
+        "description": "They said what's right, and this shows it to them"
        }
       ]
      },
@@ -541,10 +550,8 @@
        ],
        "properties": {
         "about": {
-         "type": "integer",
-         "description": "Which line of `about`, counted from 1.",
-         "minimum": 1,
-         "default": 1
+         "$ref": "common.schema.json#/$defs/letter",
+         "description": "Which line of `about`. Left out if the question is about one thing."
         },
         "means": {
          "description": "What it counts as.",
@@ -592,12 +599,11 @@
         },
         "chose": {
          "type": "array",
-         "description": "Which choices they took, counted from 1.",
+         "description": "Which choices they took.",
          "items": {
-          "type": "integer",
-          "description": "One choice.",
-          "minimum": 1
+          "$ref": "common.schema.json#/$defs/letter"
          },
+         "minItems": 1,
          "uniqueItems": true
         }
        }
@@ -717,7 +723,6 @@
      "words": "Can you use a lighter background?",
      "says": [
       {
-       "about": 1,
        "means": "change",
        "note": "Use a lighter background"
       }

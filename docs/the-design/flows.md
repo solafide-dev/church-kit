@@ -297,7 +297,7 @@ A flow works on one record. But a sermon can have three clips, and each one has 
 - **Each one goes its own way.** It has its own state, its own tries, its own yes, and its own list of what people wanted different. If an elder wants the second clip changed, only that one is made again.
 - **If a step requires another one that works on the clips too,** each clip waits only for its own.
 - **In [`do_now`](running.md#what-can-be-in-do_now), each one is an entry of its own.** Its command says which: `churchkit flow do 7c31 --step clip --record clip/0b7d`.
-- **The step is done when each one is done,** or was canceled. A canceled one is `skipped`, in this step and in every other one that works on the clips.
+- **The step is done when each one is done,** or was canceled. A canceled one is `skipped`. If the whole clip is canceled, that's so in every step that works on the clips.
 - **A clip that's added while the flow is running** gets its turn, too.
 
 ## When a step takes judgment
@@ -447,7 +447,7 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 | --- | --- |
 | It can be sent now | No. Sending it is in `do_now`, or a worker is doing it |
 | It's being sent, or it was sent and ChurchKit still looks whether it's there | No, for as long as that provider says that something can take to show up |
-| Its provider is broken | Yes |
+| Its provider is broken | Yes. When the provider works again, the flow stays finished, and the entry goes out with `churchkit outbox send` |
 | Its day hasn't come | Yes |
 | It needs the link of another post, or someone's yes | Yes |
 | It waits for [the test](tools.md#the-test) of a new provider | Yes |

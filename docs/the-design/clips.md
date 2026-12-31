@@ -89,7 +89,7 @@ These steps can also be part of Sunday's flow. `make-clip` works on clips, and t
 
 **The clips begin after the yes,** and only the ones that were chosen. If an elder wants the first and the third, there are two clips. Those that are ready at the same time are shown in one message, and [the yeses are counted for each clip by itself](approvals.md#how-the-yeses-are-counted). The part that nobody wanted is remembered in `sermon.passed_over`, and isn't proposed again.
 
-**A canceled clip is canceled as a whole.** If someone cancels its video or the words of its posts, no step works on that clip anymore. An open question about it is closed, and everyone who was asked hears that. The other clips go on.
+**If someone cancels the words for one page,** only that post is canceled. "Not on Facebook" doesn't stop the clip on YouTube. The whole clip is canceled if someone cancels its video, or all of its posts. Then no step works on it anymore, an open question about it is closed, and everyone who was asked hears that. The other clips go on. [It can be taken up again](approvals.md#after-a-no).
 
 **If the recording isn't on this computer anymore,** ChurchKit gets the part that it needs from wherever the sermon is posted. It asks nobody.
 
@@ -147,7 +147,7 @@ tasks:
     prompt: Post the next clip that's ready on the church's Facebook page, church-page. If there's none, tell Ada Vale. Use the skill churchkit-using-tools.
 ```
 
-The agent looks for the clips that have every yes they need, and the oldest comes first. Left out are the ones that are posted there already, that are in the outbox for that page, or that someone hid or canceled. Then it posts the first one, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
+The agent looks for the clips that have every yes they need, and the oldest comes first. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid, or that are canceled, as a whole or for that page. Then it posts the first one, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
 
 ```text
 churchkit record find clip --ready-to-post church-page

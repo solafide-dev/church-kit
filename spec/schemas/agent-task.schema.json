@@ -77,7 +77,7 @@
     },
     {
      "const": "taken",
-     "description": "The agent or a helper has it"
+     "description": "The agent or a helper has it. If it sends nothing, any chat of the agent can go on with it"
     },
     {
      "const": "done",

@@ -106,7 +106,7 @@ John Carter is asked. After three hours, he's asked again, another way. A day la
 - **What counts is the last clear answer of each person.**
 - **One no holds it,** however many yeses there are.
 - **When there are enough, it's settled.** The others are told that they don't have to answer anymore.
-- **If one message is about several things,** like three clips, the yeses are counted for each one by itself. "Looks good" is a yes to all of them, if all of them can be made. If only one can be used, like of three pictures, the agent asks which one.
+- **If one message is about several things,** like three clips, the yeses are counted for each one by itself. "All of them look good" is a yes to all, if all of them can be made. [Only a number isn't](#several-things-in-one-message). If only one can be used, like of three pictures, the agent asks which one.
 - **An admin can always say yes,** without being asked, and that settles it. If someone said no, it takes [an override](#after-a-no).
 - **If fewer people can be reached than yeses are needed,** ChurchKit doesn't wait for something that can't come. It asks the next ones right away, or tells an admin why.
 
@@ -241,6 +241,29 @@ Reply with a number, or in your own words:
 
 The last answer always says exactly what would be canceled, so picking it is enough.
 
+#### Several things in one message
+
+**Things have letters, and answers have numbers.** So "1" can never be taken for the first clip:
+
+```text
+These are the clips from The Good Shepherd, March 8. Is each of them okay?
+
+A: The lost sheep
+B: The open gate
+C: The hired hand
+
+Reply with a letter and a number for each, or in your own words:
+1 - Yes
+2 - No, try again. Tell me what should be different
+3 - No, don't make this clip
+```
+
+Someone can write "A 1, B 2: shorter". That's a yes to A, and B is made again. C is still open. **Only a number is `unclear`,** and the agent asks which one is meant. If the agent hands it in as something else, the command refuses. A message about one thing has no letters.
+
+It's the same if there's something to choose from, like three pictures or three parts of a sermon. "A and C" is handed in with `--chose A --chose C`.
+
+ChurchKit keeps which number meant what in each message. If someone writes just "2" and the agent hands it in with another meaning, the command refuses that, too.
+
 Where a provider can show choices to press, it does. Everywhere else, it's the numbers. An answer in someone's own words is just as good.
 
 The agent sends the message exactly as written. It hands in the reply word for word, and says whether it's a yes, a no or a change. If it isn't sure, it says `unclear`. Then the question stays open, and that person is asked once more, about just that.
@@ -318,6 +341,8 @@ People mean one of three things, and each one is other work:
 
 **A clear cancel is done right away.** "No, cancel the post" is its own confirmation, and so is picking that answer from the list. Nobody is asked again. The agent says what it stopped and what still goes out: "The YouTube video is canceled. The Facebook post still goes out at noon."
 
+**Someone can change their mind about it.** `churchkit feedback add` takes what was canceled up again, with what should be different. So does a yes from whoever canceled it, or [an override](people.md#permissions).
+
 **If it isn't clear, the agent asks first.** "Hmm, maybe not this one" could be a cancel or a wish for something else. A lot of work is behind a finished post, so it asks whether to cancel, and how much: only this post, or everything for this sermon.
 
 Then [the post is dropped](outbox.md#the-life-of-an-entry), or [the flow is stopped](flows.md#taking-a-sermon-off-a-flow). If it's going up at that moment, it can't be stopped halfway. It's taken down or hidden once it's there, after someone has said so.
@@ -354,7 +379,7 @@ The agent looks for replies each time it comes back from waiting. [Each morning]
 churchkit message answered 5e1c --meaning yes --their-words "Looks good"
 ```
 
-If an answer is only about one of several things, `--about 2` says which. If someone says something different about each one, like "The first one is good, the second one is too long," the command is run once for each. Without `--about`, it's about everything that's still open in that question. `--chose 3` says which of three pictures they took. Without `--from`, the answer is from the person whom the message went to. If someone else answered, `--from` says who. For everything that didn't come from the owner in the chat, [`--by`, `--address` and `--message-id`](lists.md#commands) say where it came from. It's the same in every other command that has `--from`, like `churchkit record set` or `churchkit person change`.
+If an answer is only about one of several things, `--about B` says which. If someone says something different about each one, like "The first one is good, the second one is too long," the command is run once for each. Without `--about`, it's about everything that's still open in that question. `--chose C` says which of three pictures they took, and it can be there several times. Without `--from`, the answer is from the person whom the message went to. If someone else answered, `--from` says who. For everything that didn't come from the owner in the chat, [`--by`, `--address` and `--message-id`](lists.md#commands) say where it came from. It's the same in every other command that has `--from`, like `churchkit record set` or `churchkit person change`.
 
 An answer to an old question still counts for what that person saw. If there's a newer version, they're told that it's coming.
 
@@ -374,7 +399,7 @@ sequenceDiagram
   K->>John: Here's the new picture
 ```
 
-Everyone who was asked hears about it, the same way they were asked. If John answers the old question anyway, that answer is saved and counts for the picture it was about. ChurchKit writes back that a newer one is coming.
+Everyone who was asked hears about it, the same way they were asked. If the message was about several things, they hear [what's settled and what still needs their answer](lists.md#still-open): "A and C still need your answer. B is being changed." If John answers the old question anyway, that answer is saved and counts for the picture it was about. ChurchKit writes back that a newer one is coming.
 
 ### When something changes while people are asked
 
@@ -524,7 +549,15 @@ $ churchkit record set sermon/2026-03-08 --field passage --value "John 10:1-21"
 
 Nothing has changed yet. After a yes, `churchkit message answered` does what was shown, and nothing else. If something has changed in the meantime, it asks again.
 
-- **By email or Muse Network,** the answer has to name the message that it was in. If ChurchKit can read that mailbox by itself, it looks whether the message is there, and whether it's from that person. If only the agent can, it's the agent's word, and the log says so.
+**If they say "Not quite," what's right comes with the answer:**
+
+```text
+churchkit message answered 7d1f --meaning change --their-words "Not quite, only to verse 20" --passage "John 10:1-20"
+```
+
+It stays the same question, from the same person who asked first. Whoever said it sees the new change and says yes to that. So if an admin corrects what Sam asked for, Sam still hears what came of it. If they didn't say what's right, the agent asks them.
+
+- **By email or Muse Network,** the answer has to say where it came from, and name the message that it was in if that provider's messages have an id. If ChurchKit can read that mailbox by itself, it looks whether the message is there, and whether it's from that person. If only the agent can, it's the agent's word, and the log says so.
 - **In the owner's own chat,** ChurchKit can't see whether the agent really asked. There, it's up to the agent, and [what it's told](agent.md#asking-before-doing).
 
 If the person can also approve what they were shown, their yes is the approval too. Nobody is asked twice.

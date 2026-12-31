@@ -9,7 +9,9 @@ messages:
     when: A step has made something, and has an `approval` line
     kind: approval
     answers:
-      - {says: "1, or a clear yes", meaning: yes, does: "It's saved with the version that they saw. When there are enough, the step is done"}
+      - {says: "1, or a clear yes. If there are several, \"A 1\"", meaning: yes, does: "It's saved with the version that they saw. When there are enough, the step is done"}
+      - {says: "Only a number, and the message shows several things", meaning: unclear, does: "Nothing counts yet. The agent asks which one is meant"}
+      - {says: "\"A and C\", if there are several to choose from, like parts of a sermon", meaning: yes, does: "With `--chose A --chose C`: those are made. The others are passed over"}
       - {says: "2, or what should be different", meaning: change, does: "Their words are kept with that version, and the step does it over"}
       - {says: "3, or a clear cancel", meaning: stop, does: "It's canceled, and so is what can't be done without it. They hear what was stopped"}
       - {says: "Yes, with the exact words that should be there", meaning: yes, does: "The words are put in, and that version has their yes"}
@@ -23,6 +25,7 @@ messages:
       Good to know: {notes}
 
       Reply with a number, or in your own words:
+      {if it shows several things: Each one has a letter, and each answer a number. So "A 1, B 2: shorter" is a yes to A, and B is made again.}
       1 - Yes. It's then used for {what comes next}
       2 - No, try again. Tell me what should be different
       3 - No, {what a cancel would stop, like "don't post this sermon"}
@@ -63,6 +66,16 @@ messages:
     when: There are enough yeses
     words: |
       {who} said yes to the {field} for {record}, so you don't have to answer anymore. Thanks!
+  - name: still-open
+    subject: "Part of it is settled: {record}"
+    to: Everyone who still has something to answer
+    when: The message that they got was about several things, and only some of them are settled. It takes the place of `change-asked`, `changed-meanwhile`, `settled` and `not-needed-anymore`
+    words: |
+      About my last message on {record}:
+
+      {what is settled, each with its letter and why, like "B, the open gate: John Carter asked for a change. You'll get the new one when it's ready."}
+
+      {what is still open, like "A, the lost sheep, and C, the hired hand, still need your answer."}
   - name: not-needed-anymore
     subject: "You don't have to answer: {record}"
     to: Everyone who was asked
@@ -150,18 +163,18 @@ messages:
     subject: "Should I cancel it? {record}"
     to: Whoever wants to cancel
     when: It sounds as if someone wants to cancel something, and it isn't clear whether they do, or how much
-    kind: confirm
+    kind: choose
     answers:
-      - {says: "1", meaning: yes, does: "With `--chose 1`: only that one is dropped"}
-      - {says: "2", meaning: yes, does: "With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is dropped"}
-      - {says: "3", meaning: no, does: "Nothing is canceled, and what they were asked before is still open"}
+      - {says: "A", meaning: found, does: "With `--chose A`: only that one is dropped"}
+      - {says: "B", meaning: found, does: "With `--chose B`: the flow is stopped, and everything of it that hasn't gone out is dropped"}
+      - {says: "C", meaning: found, does: "With `--chose C`: nothing is canceled, and what they were asked before is still open"}
     words: |
       Just to be sure, {name}. What should I cancel for {record}?
 
-      Reply with a number, or in your own words:
-      1 - Only {what it is}
-      2 - Everything that hasn't gone out yet
-      3 - Nothing. Go on as planned
+      Reply with a letter, or in your own words:
+      A - Only {what it is}
+      B - Everything that hasn't gone out yet
+      C - Nothing. Go on as planned
 
       This is out already, and stays: {what's posted, and where}.
   - name: nobody-answered
@@ -289,7 +302,7 @@ messages:
     kind: confirm
     answers:
       - {says: "1", meaning: yes, does: "Exactly what was shown is done"}
-      - {says: "2, and what's different", meaning: change, does: "The new change is shown"}
+      - {says: "2, and what's right", meaning: change, does: "What's right is handed in with it, like `--passage \"John 10:1-20\"`. It stays [the same question](approvals.md#how-the-command-holds-to-it), and the new change is shown to them"}
       - {says: "3", meaning: no, does: "Nothing is changed"}
     words: |
       Here's what I'd change for {record}:
@@ -311,7 +324,7 @@ messages:
     kind: confirm
     answers:
       - {says: "1", meaning: yes, does: "It's done, and whoever asked for it [hears that](#request-done)"}
-      - {says: "2, and what's different", meaning: change, does: "The new change is shown to the admin"}
+      - {says: "2, and what's right", meaning: change, does: "What's right is handed in with it, like `--passage \"John 10:1-20\"`. It stays [the same question](approvals.md#how-the-command-holds-to-it), and the new change is shown to them"}
       - {says: "3", meaning: no, does: "Nothing is done, and whoever asked for it [hears that](#request-turned-down)"}
     words: |
       {who} asked me for something that isn't theirs to change: "{words}"
@@ -353,7 +366,7 @@ messages:
     words: |
       Hi {name}! This is the AI agent that helps {church}. For {record}, there are two that could be right, and I don't want to guess:
 
-      {the choices, with a number}
+      {the choices, each with a letter}
 
       Which one is it?
   - name: opinion
@@ -436,6 +449,9 @@ messages:
     subject: "Hello from the AI agent that helps {church}"
     to: Someone who will be asked for something, and is new or has a new address
     when: They've been written down
+    kind: plain
+    answers:
+      - {says: "Any friendly word", meaning: found, does: "`answered` is filled in for that way of reaching them. It isn't a yes to anything, and nobody is reminded if no answer comes"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. I may write to you here when the church has a question for you. Could you write back a word or two, so I know that this reaches you?
   - name: change-waits
@@ -444,9 +460,9 @@ messages:
     when: A flow, a setting, a person or something in `custom/` was changed
     kind: change
     answers:
-      - {says: "1", meaning: yes, does: "The change counts from now on. What was already waiting for someone's yes goes on waiting"}
-      - {says: "2, if it's there", meaning: yes, does: "With `--override`: the change counts, and what the message names goes out without that yes. It's only offered to someone who has the permission `override`"}
-      - {says: "3", meaning: no, does: "The file goes back to what it was"}
+      - {says: "Yes", meaning: yes, does: "The change counts from now on. What was already waiting for someone's yes goes on waiting"}
+      - {says: "Yes, and let it go out without that yes", meaning: yes, does: "With `--override`: the change counts, and what the message names goes out without that yes. It's only offered to someone who has the permission `override`"}
+      - {says: "No", meaning: no, does: "The file goes back to what it was"}
       - {says: "What should be different", meaning: change, does: "The change is corrected and shown again"}
     words: |
       {who} changed {what}. Here's what would be different:
@@ -499,16 +515,16 @@ messages:
     when: The time to clean up has come, and the recording isn't posted or saved anywhere else
     kind: choose
     answers:
-      - {says: "1", meaning: found, does: "With `--chose 1`: it's kept, and nobody asks again"}
-      - {says: "2", meaning: found, does: "With `--chose 2`: it's copied there. It's deleted here once ChurchKit has seen the copy"}
-      - {says: "3", meaning: found, does: "With `--chose 3`: it's deleted, and the log says who said so. Without this answer, it never is"}
+      - {says: "A", meaning: found, does: "With `--chose A`: it's kept, and nobody asks again"}
+      - {says: "B", meaning: found, does: "With `--chose B`: it's copied there. It's deleted here once ChurchKit has seen the copy"}
+      - {says: "C", meaning: found, does: "With `--chose C`: it's deleted, and the log says who said so. Without this answer, it never is"}
     words: |
       Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. If it's deleted, nobody can bring it back. It takes up {size}. I won't delete it unless you say so.
 
-      Reply with a number, or in your own words:
-      1 - Keep it
-      2 - Send a copy to {a folder that's set up}, then delete it here
-      3 - Delete it
+      Reply with a letter, or in your own words:
+      A - Keep it
+      B - Send a copy to {a folder that's set up}, then delete it here
+      C - Delete it
   - name: step-failed
     subject: "I couldn't finish: {record}"
     to: Whoever `problems` names
@@ -530,7 +546,7 @@ messages:
     kind: look
     answers:
       - {says: "It's there", meaning: found, does: "The entry is closed as `there`, with `--link` if they give one"}
-      - {says: "It isn't there", meaning: no, does: "The entry is `waiting` again, and it's sent again"}
+      - {says: "It isn't there", meaning: no, does: "The entry is `waiting` again, keeps [that a person has looked](outbox.md#when-a-person-says-go-ahead), and is sent"}
     words: |
       I can't tell whether {record} was posted on {provider}. Could you look, and tell me if it's there? I won't post it again until I know.
   - name: wrong-there
@@ -565,7 +581,7 @@ messages:
     when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off)
     kind: held
     answers:
-      - {says: "1", meaning: yes, does: "It's sent"}
+      - {says: "1", meaning: yes, does: "It's sent. The entry keeps [that they settled this](outbox.md#when-a-person-says-go-ahead)"}
       - {says: "2, and what to fix", meaning: change, does: "It's corrected, and gets every yes again that it needs"}
       - {says: "3", meaning: stop, does: "It's dropped"}
     words: |
@@ -581,7 +597,7 @@ messages:
     when: The transcript now says something else in a clip that hasn't gone out, and nobody corrected it on purpose
     kind: held
     answers:
-      - {says: "It's still okay", meaning: yes, does: "The yes counts for what it says now, and it can go out"}
+      - {says: "It's still okay", meaning: yes, does: "The yes counts for what it says now, and it can go out. The entry keeps that"}
       - {says: "What should be different", meaning: change, does: "The clip is made again, and shown"}
       - {says: "Don't use it", meaning: stop, does: "The clip is canceled"}
     words: |
@@ -632,14 +648,14 @@ messages:
     when: Nothing has run for more than 7 days
     kind: held
     answers:
-      - {says: "The numbers that still matter", meaning: yes, does: "With `--about`, once for each: it goes on"}
+      - {says: "The letters that still matter", meaning: yes, does: "With `--about`, once for each: it goes on"}
       - {says: "The rest", meaning: no, does: "It's dropped"}
     words: |
       I haven't worked on anything since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 
-      {a list with numbers: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
+      {a list with letters: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
 
-      Reply with the numbers that I should still do, or in your own words. I'll drop the rest.
+      Reply with the letters that I should still do, or in your own words. I'll drop the rest.
   - name: key-got-out
     subject: "Please make a new key for {provider}"
     to: An admin

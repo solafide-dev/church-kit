@@ -649,7 +649,7 @@ def lists_page() -> str:
     out += ["", "## Example flows", "", "> **Open:** " + asks(["examples"]), "", "These come with ChurchKit's program. A church's own flow is begun from the closest one."]
     out += table(["Example", "Works on", "What it's for", "Before 0.12"], ((f"`{e['name']}`", f"`{e['works_on']}`", e["what"], code(e["was"]) if e.get("was") else "New") for e in lists("examples")["examples"]))
     out += ["", "## Messages", "", "> **Open:** " + asks(["messages"]), "", "The words of everything that ChurchKit writes to people. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox.", "",
-           "**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Without an answer, nothing happens, apart from [reminders and the next person](approvals.md#when-nobody-answers). A message without a table only tells something."]
+           "**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Answers have numbers, and things have letters. If an answer isn't offered this time, the others are counted anew, so there's never a gap. [The question's file](work-files.md#question) keeps what each number meant in that message. Without an answer, nothing happens, apart from [reminders and the next person](approvals.md#when-nobody-answers). A message without a table only tells something."]
     for m in M:
         out += ["", f"### {m['name']}", "", f"**When:** {m['when']}. **To:** {m['to'][0].lower() + m['to'][1:]}.", "", f"> **{m['subject']}**", ">", *("> " + line if line else ">" for line in m["words"].strip().split("\n"))]
         if m.get("same_as"):
@@ -1082,14 +1082,12 @@ def check_messages() -> None:
     means = {o["const"] for o in question["answers"]["items"]["properties"]["says"]["items"]["properties"]["means"]["oneOf"]}
     held = {m["name"]: m for m in lists("messages")["messages"]}
     for name, m in held.items():
-        if name == "hello":
-            continue  # an answer to it only shows that this way works
         if m.get("same_as") and not held.get(m["same_as"], {}).get("answers"):
             wrong.append(f"message {name}: '{m['same_as']}' has no answers")
         if ("kind" in m) != ("answers" in m) or m.get("kind", "plain") not in kinds:
             wrong.append(f"message {name}: a kind of question goes with answers, and is one of {', '.join(sorted(kinds))}")
         wrong.extend(f"message {name}: there's no meaning '{a['meaning']}'" for a in m.get("answers", []) if a["meaning"] not in means)
-        numbered = len(re.findall(r"^\d - ", m["words"], flags=re.M))
+        numbered = len(re.findall(r"^[1-9A-Z] - ", m["words"], flags=re.M))
         if numbered and len(m.get("answers", [])) < numbered or not numbered and m["words"].rstrip().endswith("?") and not (m.get("answers") or m.get("same_as")):
             wrong.append(f"message {name}: it asks something, and the table doesn't say what each answer does")
 

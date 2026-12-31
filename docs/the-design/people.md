@@ -88,11 +88,11 @@ roles:
 
 ### The first hello
 
-A wrong address would only be noticed three days later, when nobody has answered. So when someone new is added, or their address changes, ChurchKit sends a short hello by each way, and asks for a word back. When they answer, that way has `answered`. Until then, `churchkit person list` says that it hasn't been tried.
+A wrong address would only be noticed three days later, when nobody has answered. So when someone new is added, or their address changes, ChurchKit sends a short hello by each way, and asks for a word back. When they answer, the agent hands it in with `churchkit message answered`, like every answer. Any friendly word counts, and that way has `answered` from then on. Until then, `churchkit person list` says that it hasn't been tried.
 
 **Only people who will be asked for something get a hello:** those with a role, and those that a flow or a setting names. A list of the whole congregation that was brought in gets none.
 
-A hello isn't a question, so the answer isn't a yes to anything. A question can go out that way before it has been tried.
+The answer isn't a yes to anything, and nobody is reminded if none comes. A question can go out that way before it has been tried.
 
 ### An inbox that several people read
 

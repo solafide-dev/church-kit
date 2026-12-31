@@ -132,6 +132,16 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 8. **Is the provider working, and is every link there that it needs?**
 9. **Is it there already?**
 
+### When a person says "go ahead"
+
+If one of these checks holds something back, [someone is asked](approvals.md#when-something-looks-off). When they say "Send it anyway," the entry keeps that in `go_ahead`: which check, who, when, and for which versions. From then on, that check is skipped. The others aren't, and if a version changes, it's asked about again.
+
+It's the same if nobody could tell whether something is there, and a person looked: "It isn't there." Then it's sent without another look. That's used up as soon as the sending begins. If it breaks off again, ChurchKit has to look again, or the video could be there twice.
+
+**A yes can't be skipped like that.** For number 1, it takes the yes itself, or an override.
+
+### What always goes ahead
+
 **The first seven are only for what puts something out.** Hiding a post, taking one down, or publishing the website without a sermon always goes ahead. Otherwise, a sermon that was hidden couldn't be taken off YouTube.
 
 **The entry is taken before the sending begins.** If the agent has it, no program sends it at the same time, and the other way around. That's true for a flow, a second flow and a request in a chat.

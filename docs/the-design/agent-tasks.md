@@ -297,7 +297,7 @@ If the agent was signed out, it says so with `churchkit task failed` and `--beca
 | State | What it means |
 | --- | --- |
 | `open` | It's written for a helper, and none has it yet |
-| `taken` | The agent or a helper has it, since when, and for how long it may. Nobody else gets it |
+| `taken` | The agent or a helper has it, since when, and for how long it may. If it sends nothing, any chat of the agent can go on with it. If it sends something, nobody else gets it |
 | `done` | The answer fit, and it was used. If the next part can't use it, it's `taken` again |
 | `failed` | It couldn't be done, or the answer didn't fit three times |
 | `withdrawn` | What it was based on changed, or its time ran out. An answer isn't used, and a new task takes its place |

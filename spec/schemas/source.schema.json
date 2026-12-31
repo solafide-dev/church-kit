@@ -156,7 +156,7 @@
       },
       {
        "const": "canceled",
-       "description": "Someone doesn't want it at all. On a clip, that counts for the whole clip: no step works on it anymore"
+       "description": "Someone doesn't want it at all. A later yes, or a wish for something different, takes it up again"
       }
      ]
     },

@@ -202,3 +202,28 @@ def test_who_serves_is_said_with_does():
     service = SCHEMAS["service.schema.json"]["examples"][0]
     assert fits("service.schema.json", service)
     assert not fits("service.schema.json", {**service, "serving": [{"role": "slides", "names": ["Mia Lund"]}]})
+
+
+@pytest.mark.parametrize("says, right", [
+    ({"means": "yes", "about": "A"}, True), ({"means": "yes", "about": "AA"}, True), ({"means": "yes", "chose": ["A", "C"]}, True), ({"means": "yes"}, True),
+    ({"means": "yes", "about": 1}, False), ({"means": "yes", "about": "a"}, False), ({"means": "yes", "chose": [1, 3]}, False), ({"means": "yes", "chose": ["A", "A"]}, False),
+])
+def test_things_have_letters(says, right):
+    question = copy.deepcopy(SCHEMAS["question.schema.json"]["examples"][0])
+    question["answers"][0]["says"] = [says]
+    assert fits("question.schema.json", question) is right
+
+
+def test_a_question_keeps_what_each_number_meant():
+    question = SCHEMAS["question.schema.json"]["examples"][0]
+    offered = [{"words": "Yes", "means": "yes"}, {"words": "Yes, and let it go out without that yes", "means": "yes", "override": True}, {"words": "No", "means": "no"}]
+    assert fits("question.schema.json", {**question, "answers_offered": offered})
+    assert not fits("question.schema.json", {**question, "answers_offered": [{**offered[0], "override": "yes"}, offered[2]]})
+
+
+def test_an_entry_keeps_which_check_a_person_has_settled():
+    entry = SCHEMAS["outbox-entry.schema.json"]["examples"][0]
+    settled = {"check": "hidden", "person": "person.ada-vale", "at": "2026-03-11T17:00:00Z", "sends": {"sermon.video": 1}}
+    assert fits("outbox-entry.schema.json", {**entry, "go_ahead": [settled, {**settled, "check": "rule", "rule": "passage-on-every-sermon"}]})
+    for wrong in ({k: v for k, v in settled.items() if k != "sends"}, {**settled, "check": "waiting-for-a-yes"}, {**settled, "check": "rule"}):
+        assert not fits("outbox-entry.schema.json", {**entry, "go_ahead": [wrong]})
