@@ -100,7 +100,7 @@ steps:
   - name: words
     tool: churchkit.ask-agent
     settings:
-      instructions: Write a short reminder to sign up. Say when, where, and the cost.
+      instructions: Remind people to sign up. Say when, where, and the cost.
       fields: [retreat.reminder]
     requires: [retreat.place, retreat.cost]
     approval:
