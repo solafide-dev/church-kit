@@ -59,7 +59,7 @@ One step.
 | `name` * | What you call this step. You make it up, and each name is used once. | Small letters, digits and hyphens, like `main-channel` |
 | `tool` * | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
-| `requires` | What this church wants to wait for, in addition to what the tool needs. [Open](open-questions.md#requires) | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
+| `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
 | `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. Without it, it looks again at each regular check. If the agent does the looking, it's never more often than that. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
 | `ask_after` | If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
 | `ask` | Who is asked for help. Without it, it's whoever `missing` in the church's settings names. | One name like `title.elder`, or [who is asked](#who-is-asked) in full |

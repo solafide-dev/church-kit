@@ -212,10 +212,7 @@
        "x-write": "A field like `sermon.subtitles`, or a step like `step.songs`"
       },
       "minItems": 1,
-      "uniqueItems": true,
-      "x-open": [
-       "requires"
-      ]
+      "uniqueItems": true
      },
      "retry_every": {
       "$ref": "common.schema.json#/$defs/duration",

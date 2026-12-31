@@ -19,6 +19,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - If something is corrected after that, it's corrected on the sermon and on the website. ChurchKit lists what still shows the old version, and a person picks what else to change.
 - The commands are `churchkit flow start`, `flow continue` and `flow answer`. `flow show` has a column that says who approves what.
 - ChurchKit comes with [examples](lists.md#example-flows), and none of them is ever turned on by itself.
+- `requires` is one plain list of fields and steps, like `[sermon.subtitles, step.songs]`. It only adds to what the tool needs.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -164,8 +165,6 @@ Nobody wrote those arrows down. They come from what each step needs and what eac
 **A step only waits if it's told to.** If the flow makes subtitles and nothing says that the video needs them, it can go out without them. ChurchKit [points that out](#checked-before-it-starts) when it checks the flow. What comes too late isn't added to the post by itself.
 
 A church can add to what a tool needs. It can't take anything away.
-
-> **Open:** [What can `requires` say?](open-questions.md#requires)
 
 ### When a tool changes a field
 

@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 81 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 80 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 70, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
+**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 69, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -27,18 +27,6 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 Other pages depend on these, so they come first.
 
 ## Flows
-
-<a id="requires"></a>
-
-### What can `requires` say?
-
-A church can already write down a field or a step there. Nobody has said yes yet to how it's written, or to what it can't do.
-
-**Decided before:** The church says itself what it wants to wait for (68).
-
-**Proposed:** One plain list of fields and steps, like `[sermon.subtitles, step.level]`. It can only add to what a tool needs, and never take away.
-
-*A yes is enough.* On [What a church writes](church-files.md), [Flows](flows.md).
 
 <a id="same-field-twice"></a>
 

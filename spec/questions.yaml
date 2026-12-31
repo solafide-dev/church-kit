@@ -22,12 +22,6 @@ questions:
 
   # ------------------------------------------------------------------ the first ones
   # ------------------------------------------------------------------ flows
-  requires:
-    group: flows
-    title: What can `requires` say?
-    why: "A church can already write down a field or a step there. Nobody has said yes yet to how it's written, or to what it can't do."
-    decided: "The church says itself what it wants to wait for (68)."
-    proposed: "One plain list of fields and steps, like `[sermon.subtitles, step.level]`. It can only add to what a tool needs, and never take away."
   same-field-twice:
     group: flows
     new: true
