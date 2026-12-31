@@ -16,6 +16,7 @@ This page explains what an agent has to be able to do, what ChurchKit gives it, 
 - **The agent's own scheduled tasks do the scheduling,** the ones that repeat and the ones that run once. ChurchKit has no scheduler. It keeps a list of what should be there, so that the agent can check that everything is.
 - ChurchKit can be run by a person too. But many of its tools need an AI.
 - How the agent should act is written down for it, and the skills teach it the commands. What can be held to by a command is in the command, too.
+- **ChurchKit works with one plain agent,** and counts on nothing else: the agent runs a command, waits for it, does what it says, and runs the next one. Nothing outside can wake it. A hook, a webhook or a helper can make one kind of agent faster, and nothing depends on it.
 - Only the agent runs `churchkit flow continue`, and never a worker.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
