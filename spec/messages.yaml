@@ -391,11 +391,11 @@ messages:
     words: |
       The key for {provider} ends on {day}. After that, {what stops}. It takes a new one: {what to do}.
   - name: didnt-run
-    subject: "Something didn't start by itself"
+    subject: "Something on my schedule didn't run"
     to: Whoever `problems` names
     when: Something on the schedule, or a flow with `starts`, is more than 20 hours late
     words: |
-      {what} should have started by itself {when}, and it didn't. I've done it now. If this happens again, my schedule has to be looked at.
+      {what} should have started {when}, and it didn't. I've started it now. If this happens again, my schedule has to be looked at.
   - name: key-got-out
     subject: "Please make a new key for {provider}"
     to: An admin

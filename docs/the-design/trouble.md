@@ -62,7 +62,7 @@ Each provider has a look, and so does a tool that needs one of its own. If the a
 | The computer restarts | The next command goes on from the last finished step | Nobody |
 | The computer is gone | A new one starts from the church's repository | The admin sets it up |
 | Saving to the repository doesn't work | Everything goes on, and it's tried again | The admin, after a day |
-| Something on the schedule stopped, or a flow didn't start | Does it now | The admin |
+| Something on the schedule didn't run | Says so with the next command, and the agent runs it | The admin, if it's more than 20 hours late |
 | A flow or a setting was changed and has a mistake | Goes on with the version that was agreed to, and says which line of the new one is wrong. It only stops if the agreed one doesn't work anymore | Whoever changed it, and the admin |
 | A record's file can't be read | Leaves out what needs it. The website shows its last version that could be read | The admin |
 | Something the church built has a bug | Stops that step | The agent, who can fix it, and the admin |

@@ -74,6 +74,7 @@ A role is what someone **does** on one day: preaching, running the slides, readi
 | --- | --- |
 | `role.preacher` | On a sermon, it's `sermon.speaker`. On a clip, it's the speaker of its sermon. On a service, it's whoever leads the sermon |
 | Any other, like `role.slides` | `service.serving` of that day |
+| `role.everyone` | Everyone in `service.serving` of that day, once each, even if they do two things |
 
 A role is written like in the order of service, in small letters with hyphens: "Slide operator" is `role.slide-operator`. There's no list of roles, so ChurchKit can't know that `role.slids` is a mistake. If nobody has had that role in the last eight weeks, it points that out when the flow is checked.
 

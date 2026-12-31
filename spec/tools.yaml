@@ -226,11 +226,13 @@ groups:
         uses: [record.title, record.sermon_bounds, record.recording, record.passed_over]
         begins: clip
         gives: [new.sermon, new.title, new.stretch]
-        may_give: [new.why, new.misheard, record.passed_over]
+        may_give: [new.why, new.misheard, new.goes_out, record.passed_over]
+        only_with: {new.goes_out: {days: given}}
         remade_with: []
         settings:
           look_for: {type: string, maxLength: 1000, description: "What makes a good clip, in the church's words. Without it, a part that says one thing and makes sense by itself."}
           how_many: {type: integer, minimum: 1, maximum: 20, default: 3, description: "The most clips from one sermon. It picks fewer if there aren't that many good ones."}
+          days: {$ref: "flow.schema.json#/$defs/days", x-write: "Days and a time, like `Monday, Wednesday, Friday 12:00`", description: "On which days they go out, and at what time. The first clip gets the first of those days that's still to come, the second one the next, and so on. Without it, a person gives each clip its day, or it goes out right away."}
           shortest: {type: integer, minimum: 5, maximum: 180, default: 20, description: "The shortest one, in seconds."}
           longest: {type: integer, minimum: 10, maximum: 180, default: 60, description: "The longest one, in seconds, with the closing screen."}
           start: {type: number, minimum: 0, description: "If someone knows which part they want: where it starts, in seconds. It's one clip then, and nobody has to look."}

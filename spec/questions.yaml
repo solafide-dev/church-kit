@@ -22,19 +22,6 @@ questions:
 
   # ------------------------------------------------------------------ the first ones
   # ------------------------------------------------------------------ flows
-  flow-cant-say:
-    group: flows
-    talk: true
-    not_yet: true
-    title: What should a flow be able to say that it can't yet?
-    why: "Churches were told that they can ask for these, and nothing in The Design does them."
-    choices:
-      - "**Clips on Monday, Wednesday and Friday.** Right now, a person gives each clip its day."
-      - "**Something four weeks before a date,** like a reminder before a retreat. `starts` only knows days of the week."
-      - "**\"Remind everyone who serves on Sunday\",** without naming each role."
-      - "**Something that a person has to do:** \"Ask Ann to call them. If she hasn't by Thursday, let me know.\""
-      - "**Events on the website.** The bulletin can print a list of them, and the website doesn't show any."
-    proposed: "The first three now: a setting `days` for `find-clips`, `{ before: 4 weeks, of: retreat.date }` under `starts`, and `role.everyone`. The other two later, if a church needs them."
   requires:
     group: flows
     title: What can `requires` say?
@@ -80,9 +67,9 @@ questions:
     group: flows
     new: true
     title: How does a flow begin for sermons that nobody planned?
-    why: "A church posts a podcast, and wants a page for every new episode. The clock starts a flow for the sermon of that day. But here, nobody knows ahead of time which sermons there will be, or how many."
+    why: "A church posts a podcast, and wants a page for every new episode. A routine starts a flow for the sermon of that day. But here, nobody knows ahead of time which sermons there will be, or how many."
     decided: "A tool can't start a flow, and a flow is a short run (78)."
-    proposed: "Two short flows. The first one works on the church as a whole. It starts every morning, brings in what's new with `podcast.ingest-recording`, and ends. The second one works on one sermon, and says `starts: { new: sermon, from: podcast }`. So ChurchKit starts it for each sermon that came from there. Clips work the same way already."
+    proposed: "Two short flows. The first one works on the church as a whole. It starts every morning, brings in what's new with `podcast.ingest-recording`, and ends. The second one works on one sermon, and says `starts: { new: sermon, from: podcast }`. So the command that brought them in starts it for each sermon that came from there. Clips work the same way already."
   goes-out:
     group: flows
     new: true
@@ -191,11 +178,11 @@ questions:
     talk: true
     title: "How does a church write down its providers: one list, or a file for each?"
     why: "A church has five or ten of them, and an agent changes one at a time."
-    decided: "\"I'd almost rather providers that are enabled just live in a list that contains config\" (69)."
+    decided: "\"I'd almost rather providers that are enabled just live in a list that contains config\" (69). In the same message: \"(or a folder containing multiple files defining the connection)\"."
     choices:
       - "**One list,** `config/providers.yaml`. Everything is in one place, the way it was said."
       - "**A file for each,** like `config/providers/main-channel.yaml`. A yes then covers one provider, a mistake in one doesn't stop the others, and two people don't change the same file."
-    proposed: "A file for each. The pages have it that way, and it isn't what was said, so it needs a yes."
+    proposed: "A file for each. The pages have it that way."
     also: "Where a setting can be: with the step, with a tool of that provider, with one computer, or with the provider. The closest one to the step wins, and ChurchKit's own default comes last."
   preflight:
     group: tools
@@ -302,7 +289,7 @@ questions:
     title: What is confirmed before it's done, and what isn't?
     why: "If ChurchKit asks \"Is that right?\" about everything, people stop reading. If it asks too little, the wrong sermon gets the recording."
     decided: "\"any 'raw' request coming in deserves a confirmation before action\", and a change is answered \"with a diff or something similar\" (80)."
-    proposed: "Everything that someone asks for and that changes something. Not confirmed again: an answer to something that ChurchKit asked, looking something up, and what the clock starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, and nothing was done."
+    proposed: "Everything that someone asks for and that changes something. Not confirmed again: an answer to something that ChurchKit asked, looking something up, and what a routine starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, and nothing was done."
     also: "The rule is in the command, in the line in the agent's own instructions, and at the top of the skills. Which of those an agent has in front of it when an email wakes it still has to be found out."
   person-known:
     group: people
@@ -633,3 +620,8 @@ questions:
     why: "Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet."
     decided: "\"Shelve this and let's leave it how it is for now but revisit it later.\" And: \"Website edits outside of the bot should be allowed\" (83)."
     proposed: "GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters."
+  later-wishes:
+    group: later
+    title: What else could a church ask a flow for?
+    why: "Two things that the old guides promised aren't in The Design: a list of events on the website, and following up on something that a person has to do, like \"Ask Ann to call them, and tell me if she hasn't by Thursday.\""
+    proposed: "Nothing for now. They come up again when a church needs them."

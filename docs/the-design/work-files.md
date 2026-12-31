@@ -920,8 +920,8 @@ One flow.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `last` | When the clock last started it, even if it found nothing. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `next` | When it should start next. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `last` | When its routine last ran, even if there was nothing to do. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `next` | When it should run next. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
 ## Computers
 

@@ -53,7 +53,7 @@
    "x-write": "`sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own"
   },
   "starts": {
-   "description": "When it starts by itself, and for which record. Without it, someone has to ask for it.",
+   "description": "The routine that the agent has on its schedule for this flow, and for which record it runs. Without it, someone has to ask for the flow.",
    "oneOf": [
     {
      "$ref": "flow.schema.json#/$defs/days"
@@ -94,6 +94,28 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
+      "at",
+      "before",
+      "of"
+     ],
+     "properties": {
+      "at": {
+       "$ref": "flow.schema.json#/$defs/days"
+      },
+      "before": {
+       "$ref": "common.schema.json#/$defs/duration",
+       "description": "How long before that day."
+      },
+      "of": {
+       "$ref": "common.schema.json#/$defs/field",
+       "description": "The field with the day, like `retreat.date`."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
       "new"
      ],
      "properties": {
@@ -114,7 +136,7 @@
      }
     }
    ],
-   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday. With `for: last Sunday`, it's the one that has just been.<br>`{ new: clip }`: it starts for each new record of that kind. `{ new: sermon, from: podcast }`: only for the ones that this provider brought in",
+   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday. With `for: last Sunday`, it's the one that has just been.<br>`{ at: every day 07:00, before: 4 weeks, of: retreat.date }`: it's for each record whose day is that far away.<br>`{ new: clip }`: it starts for each new record of that kind. `{ new: sermon, from: podcast }`: only for the ones that this provider brought in",
    "x-open": [
     "new-ones"
    ]
@@ -129,7 +151,7 @@
    "oneOf": [
     {
      "const": "replace",
-     "description": "If the clock starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way"
+     "description": "If a routine starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way"
     },
     {
      "const": "wait",

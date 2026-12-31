@@ -2,7 +2,7 @@
 groups:
   - title: Flows
     commands:
-      - {use: "flow start FLOW [RECORD] [--FIELD VALUE]", does: "Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one.", was: [start, run, join]}
+      - {use: "flow start FLOW [RECORD] [--FIELD VALUE]", does: "Starts a flow. With `--scheduled`, it's for a routine on the agent's schedule. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one.", was: [start, run, join]}
       - {use: "flow continue [FLOW or RECORD]", does: "Goes on with whatever can go on. With one record, it also looks again right away for what wasn't there yet, like its recording.", was: [next, go, do]}
       - {use: flow answer CODE, does: "Hands in an agent task, and goes on with whatever it came from: a flow or the outbox", was: [do]}
       - {use: "flow status [FLOW, RECORD or CODE]", does: "Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed.", was: [next, map]}

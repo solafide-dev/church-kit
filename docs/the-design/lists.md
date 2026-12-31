@@ -16,7 +16,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
-| `flow start FLOW [RECORD] [--FIELD VALUE]` | Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one. | `start`, `run`, `join` |
+| `flow start FLOW [RECORD] [--FIELD VALUE]` | Starts a flow. With `--scheduled`, it's for a routine on the agent's schedule. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one. | `start`, `run`, `join` |
 | `flow continue [FLOW or RECORD]` | Goes on with whatever can go on. With one record, it also looks again right away for what wasn't there yet, like its recording. | `next`, `go`, `do` |
 | `flow answer CODE` | Hands in an agent task, and goes on with whatever it came from: a flow or the outbox | `do` |
 | `flow status [FLOW, RECORD or CODE]` | Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed. | `next`, `map` |
@@ -760,9 +760,9 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 **When:** Something on the schedule, or a flow with `starts`, is more than 20 hours late. **To:** whoever `problems` names.
 
-> **Something didn't start by itself**
+> **Something on my schedule didn't run**
 >
-> {what} should have started by itself {when}, and it didn't. I've done it now. If this happens again, my schedule has to be looked at.
+> {what} should have started {when}, and it didn't. I've started it now. If this happens again, my schedule has to be looked at.
 
 ### key-got-out
 

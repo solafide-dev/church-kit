@@ -4,54 +4,37 @@
 
 What isn't decided yet: 91 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**20 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**19 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-2. [Which tools are there, and what are they called?](#tool-names)
-3. [Which providers should ChurchKit come with?](#helper-tools)
-4. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-5. [What is looked at before a flow starts?](#preflight)
-6. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-7. [What does a yes cover if a step made several things?](#yes-covers)
-8. [What happens after a no?](#settling)
-9. [What exactly does each message say?](#messages)
-10. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-11. [What can keep something from going out, besides a missing yes?](#other-stops)
-12. [What are the commands called?](#commands)
-13. [Which form does a line of the log have?](#log-shape)
-14. [Which skills are there, and what are they cut by?](#skills)
-15. [How does the flag about the creeds fit with a log of everything?](#creeds)
-16. [What's still missing about recordings and clips?](#recordings)
-17. [What's still missing about services, songs, bulletins and slides?](#services)
-18. [What's still missing about the look?](#look)
-19. [What's still missing about the website?](#website)
-20. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+1. [Which tools are there, and what are they called?](#tool-names)
+2. [Which providers should ChurchKit come with?](#helper-tools)
+3. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+4. [What is looked at before a flow starts?](#preflight)
+5. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+6. [What does a yes cover if a step made several things?](#yes-covers)
+7. [What happens after a no?](#settling)
+8. [What exactly does each message say?](#messages)
+9. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+10. [What can keep something from going out, besides a missing yes?](#other-stops)
+11. [What are the commands called?](#commands)
+12. [Which form does a line of the log have?](#log-shape)
+13. [Which skills are there, and what are they cut by?](#skills)
+14. [How does the flag about the creeds fit with a log of everything?](#creeds)
+15. [What's still missing about recordings and clips?](#recordings)
+16. [What's still missing about services, songs, bulletins and slides?](#services)
+17. [What's still missing about the look?](#look)
+18. [What's still missing about the website?](#website)
+19. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
 
 ## Flows
-
-<a id="flow-cant-say"></a>
-
-### What should a flow be able to say that it can't yet?
-
-Churches were told that they can ask for these, and nothing in The Design does them.
-
-- **Clips on Monday, Wednesday and Friday.** Right now, a person gives each clip its day.
-- **Something four weeks before a date,** like a reminder before a retreat. `starts` only knows days of the week.
-- **"Remind everyone who serves on Sunday",** without naming each role.
-- **Something that a person has to do:** "Ask Ann to call them. If she hasn't by Thursday, let me know."
-- **Events on the website.** The bulletin can print a list of them, and the website doesn't show any.
-
-**Proposed:** The first three now: a setting `days` for `find-clips`, `{ before: 4 weeks, of: retreat.date }` under `starts`, and `role.everyone`. The other two later, if a church needs them.
-
-*This one has to be talked over.* *The proposal isn't on the pages yet.* On [Flows](flows.md).
 
 <a id="requires"></a>
 
@@ -131,11 +114,11 @@ Someone renames a step, or adds one that posts to Facebook, while last Sunday's 
 
 ### How does a flow begin for sermons that nobody planned?
 
-A church posts a podcast, and wants a page for every new episode. The clock starts a flow for the sermon of that day. But here, nobody knows ahead of time which sermons there will be, or how many.
+A church posts a podcast, and wants a page for every new episode. A routine starts a flow for the sermon of that day. But here, nobody knows ahead of time which sermons there will be, or how many.
 
 **Decided before:** A tool can't start a flow, and a flow is a short run (78).
 
-**Proposed:** Two short flows. The first one works on the church as a whole. It starts every morning, brings in what's new with `podcast.ingest-recording`, and ends. The second one works on one sermon, and says `starts: { new: sermon, from: podcast }`. So ChurchKit starts it for each sermon that came from there. Clips work the same way already.
+**Proposed:** Two short flows. The first one works on the church as a whole. It starts every morning, brings in what's new with `podcast.ingest-recording`, and ends. The second one works on one sermon, and says `starts: { new: sermon, from: podcast }`. So the command that brought them in starts it for each sermon that came from there. Clips work the same way already.
 
 *A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [Flows](flows.md).
 
@@ -323,12 +306,12 @@ The providers for a new session of Muse and of GrokBot are still to be designed.
 
 A church has five or ten of them, and an agent changes one at a time.
 
-**Decided before:** "I'd almost rather providers that are enabled just live in a list that contains config" (69).
+**Decided before:** "I'd almost rather providers that are enabled just live in a list that contains config" (69). In the same message: "(or a folder containing multiple files defining the connection)".
 
 - **One list,** `config/providers.yaml`. Everything is in one place, the way it was said.
 - **A file for each,** like `config/providers/main-channel.yaml`. A yes then covers one provider, a mistake in one doesn't stop the others, and two people don't change the same file.
 
-**Proposed:** A file for each. The pages have it that way, and it isn't what was said, so it needs a yes.
+**Proposed:** A file for each. The pages have it that way.
 
 Where a setting can be: with the step, with a tool of that provider, with one computer, or with the provider. The closest one to the step wins, and ChurchKit's own default comes last.
 
@@ -506,7 +489,7 @@ If ChurchKit asks "Is that right?" about everything, people stop reading. If it 
 
 **Decided before:** "any 'raw' request coming in deserves a confirmation before action", and a change is answered "with a diff or something similar" (80).
 
-**Proposed:** Everything that someone asks for and that changes something. Not confirmed again: an answer to something that ChurchKit asked, looking something up, and what the clock starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, and nothing was done.
+**Proposed:** Everything that someone asks for and that changes something. Not confirmed again: an answer to something that ChurchKit asked, looking something up, and what a routine starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, and nothing was done.
 
 The rule is in the command, in the line in the agent's own instructions, and at the top of the skills. Which of those an agent has in front of it when an email wakes it still has to be found out.
 
@@ -1047,6 +1030,16 @@ Today, GitHub makes the website by itself whenever something it shows is saved. 
 **Proposed:** GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters.
 
 *This one has to be talked over.* On [The website](website.md).
+
+<a id="later-wishes"></a>
+
+### What else could a church ask a flow for?
+
+Two things that the old guides promised aren't in The Design: a list of events on the website, and following up on something that a person has to do, like "Ask Ann to call them, and tell me if she hasn't by Thursday."
+
+**Proposed:** Nothing for now. They come up again when a church needs them.
+
+*A yes is enough.* On [Flows](flows.md).
 
 ## Parts that nobody has gone over
 

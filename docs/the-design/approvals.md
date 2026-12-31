@@ -335,7 +335,7 @@ The second command does what was shown, and nothing else. If something has chang
 
 If the person can also approve what they were shown, their yes is the approval too. Nobody is asked twice.
 
-**Not confirmed again:** an answer to something that ChurchKit asked, looking something up, and what the clock starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, nothing is done.
+**Not confirmed again:** an answer to something that ChurchKit asked, looking something up, and what a routine starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, nothing is done.
 
 > **Open:** [What is confirmed before it's done, and what isn't?](open-questions.md#confirm-what)
 

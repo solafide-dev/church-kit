@@ -41,6 +41,7 @@ That's two flows. The sermon's own flow has a step that looks for clips:
   tool: churchkit.find-clips
   settings:
     how_many: 3
+    days: Monday, Wednesday, Friday 12:00
   approval: title.elder
 ```
 

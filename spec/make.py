@@ -97,7 +97,7 @@ class World:
 
     titles = {"admin", "elder", "pastor", "office", "deacon"}
     given = {"churchkit.make-website": {"title", "url"}}  # settings that the church in the examples has with the provider
-    roles = {"preacher", "slides", "media", "music"}
+    roles = {"preacher", "slides", "media", "music", "everyone"}
     people = {"ada-vale", "john-carter", "ruth-hale"}
     set_up = {"churchkit": "churchkit", "whisper": "whisper", "youtube": "youtube-browser", "main-channel": "youtube-browser", "youth-channel": "youtube-browser", "youtube-public": "youtube-public",
               "facebook": "facebook-browser", "church-page": "facebook-browser", "drive": "drive-browser", "github-pages": "github-pages-action", "gmail": "gmail", "muse-network": "muse-network", "gemini": "gemini",

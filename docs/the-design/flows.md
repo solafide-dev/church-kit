@@ -8,7 +8,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - A step runs when the data that it needs is there, no matter who made it. There's no order to write down.
 - A flow works on one kind of record.
 - **A flow is a short run,** like "we run this on Sunday". Flows that go on for days aren't the norm. Several flows can work on the same sermon on different days.
-- The clock or a person starts a flow. A tool never does. Bringing in the recording is a step like any other.
+- **ChurchKit never starts a flow by itself.** A scheduled routine of the agent does, or a person who asks. A tool never does. Bringing in the recording is a step like any other.
 - A step can say how long to wait before it looks again, and after how long a person is asked for help.
 - A flow can say how long it goes on before it gives up. It says how many copies of it can run at once, and what happens when it starts and they're all running.
 - A step with an `approval` line isn't done until someone has said yes to what it made.
@@ -179,18 +179,26 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 
 ## What starts a flow
 
-**The clock starts a flow, or a person does.** ChurchKit doesn't run by itself all day, so someone has to run a command. It's always the agent: because its schedule woke it, or because someone wrote to it.
+**The agent starts a flow.** ChurchKit is a program that only does something when a command is run. So there are two ways:
 
-| Written like this | When it starts, and for which record |
+- **A routine on the agent's schedule.** "Every Sunday at three" is a routine that the agent has, like any other it was given. It wakes the agent with the skill `flows`, and the agent runs `churchkit flow start sunday --scheduled`.
+- **A person who asks for it.** The agent runs the same command, without `--scheduled`.
+
+`starts` in the flow says what the routine has to be. It doesn't make it happen. When someone says yes to a new flow or to another time, ChurchKit prints the routine that the agent has to set up or change.
+
+| Written like this | When the routine runs, and for which record |
 | --- | --- |
 | `starts: Sunday 15:00` | Every Sunday at three, for the sermon of that day |
 | `starts: { at: Thursday 09:00, for: Sunday }` | Every Thursday at nine, for next Sunday's service |
 | `starts: { at: Monday 09:00, for: last Sunday }` | Every Monday at nine, for the Sunday that has just been |
 | `starts: Monday, Thursday 18:30` | On both days |
-| `starts: { new: clip }` | As soon as there's a new clip. If someone has to approve the step that begins clips, it's after the yes. Clips that are there when the flow is turned on aren't new |
+| `starts: { at: every day 07:00, before: 4 weeks, of: retreat.date }` | Every day at seven, for each retreat that's four weeks away. On any other day, it ends right away |
+| `starts: { new: clip }` | No routine. A command that the agent runs, like the one that made the clips, starts it for each new clip. If someone has to approve the step that begins clips, it's after the yes. Clips that are there when the flow is turned on aren't new |
 | No `starts` | When someone asks |
 
-The time is by the church's clock. [The agent puts it on its schedule](agent.md#the-schedule). Whatever runs next starts a flow whose time has come. The admin only hears about it if it's more than 20 hours late.
+The time is by the church's clock. If a routine didn't run, the next command that the agent runs says so: "Sunday's flow should have started at three. Run `churchkit flow start sunday --scheduled`." The admin only hears about it if it's more than 20 hours late.
+
+**On a computer of the church's own,** a timer like cron can run the same command. It gets as far as code can go. What takes an AI then goes to [a helper](agent-tasks.md#who-does-it-the-agent-or-a-helper), or waits for the agent.
 
 Someone can also just ask for it: "Run Sunday's flow for March 8." Then the agent runs:
 
@@ -202,9 +210,9 @@ churchkit flow start sunday --date 2026-03-08
 
 ### Which record it works on
 
-**When the clock starts a flow for sermons, it works on the sermon of that day.** If someone gave its title on Tuesday, that sermon is there already. If not, one begins now, because a sermon needs only an id and a date. If there are two that day, ChurchKit asks which one it is. If it's both, the second one waits until there's room.
+**When a routine starts a flow for sermons, it works on the sermon of that day.** If someone gave its title on Tuesday, that sermon is there already. If not, one begins now, because a sermon needs only an id and a date. If there are two that day, ChurchKit asks which one it is. If it's both, the second one waits until there's room.
 
-It's the same for services. If the planning program has a second one that day, the flow runs for that one too, after the first. Of a church's own kind, the clock begins nothing.
+It's the same for services. If the planning program has a second one that day, the flow runs for that one too, after the first. Of a church's own kind, a routine begins nothing.
 
 If a flow has ended and nothing was ever filled in on its sermon, that empty sermon is removed, unless another flow or an open question is about it. So a Sunday that was missed leaves nothing behind.
 
@@ -240,7 +248,7 @@ If the title is there already, nobody is asked, and the flow is finished right a
 
 Every flow has both lines, because neither answer is right for all of them. A run that's [finished](#when-a-flow-is-finished) doesn't count, even if something of it is still in the outbox.
 
-**Only the clock replaces a run by itself.** If a person starts Sunday's flow for an older sermon while this Sunday's is running, it waits until there's room. With `--replace`, it takes the other one's place.
+**Only a routine replaces a run without being asked.** If a person starts Sunday's flow for an older sermon while this Sunday's is running, it waits until there's room. With `--replace`, it takes the other one's place.
 
 **`give_up_after`** says how long one run can go on. Without it, a run ends when it's finished, stopped or replaced. If someone starts it again, the time starts again too.
 
@@ -262,7 +270,7 @@ steps:
       since: 2026-01-01
 ```
 
-The second one has `works_on: sermon` and `starts: { new: sermon, from: podcast }`. ChurchKit starts it for each sermon that came in from there, also if that sermon was here already and only got its recording. On a morning with nothing new, the first flow is finished right away. It's how [clips](clips.md#from-the-sermon-to-the-clip) work, too.
+The second one has `works_on: sermon` and `starts: { new: sermon, from: podcast }`. The command that brought them in starts it for each sermon that came from there, also if that sermon was here already and only got its recording. On a morning with nothing new, the first flow is finished right away. It's how [clips](clips.md#from-the-sermon-to-the-clip) work, too.
 
 If there are 200 of them, each one goes through the flow by itself, as many at a time as `max_copies` says. ChurchKit starts only as many steps as [the computer can handle](running.md#how-many-at-once).
 
@@ -535,7 +543,7 @@ steps:
 
 There's one record for the church, and what the steps make is saved with it, like `church.sermon_website`. Each start is a new run, with the day in its name, and what was made the last time doesn't count as done. If one is still open, `when_full` says what happens. A second run on the same day ends in `-2`.
 
-> **Open:** [What should a flow be able to say that it can't yet?](open-questions.md#flow-cant-say)
+> **Open:** [What else could a church ask a flow for?](open-questions.md#later-wishes)
 
 ## A church's own rules
 
