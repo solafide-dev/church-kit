@@ -505,9 +505,6 @@
    },
    "description": "The same recording, with the volume evened out.",
    "x-kept": "this computer",
-   "x-open": [
-    "leveled"
-   ],
    "x-given": "churchkit"
   },
   "loudness": {

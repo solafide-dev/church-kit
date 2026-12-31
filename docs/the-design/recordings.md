@@ -190,8 +190,6 @@ Then the church's own video goes up, and `hide-post` can hide the livestream. So
 
 Each number is a setting. [The list of tools](tool-list.md) has them all.
 
-> **Open:** [Is the evened-out sound a field of its own?](open-questions.md#leveled)
-
 ## Hundreds of old sermons
 
 - **Three first.** Then the church looks at them, and the rest comes in small batches.

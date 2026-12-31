@@ -35,12 +35,6 @@ questions:
     title: What if a step changes a field that other steps use?
     why: "`cut-recording` cuts the recording down to the sermon, and moves every time in the transcript. If the subtitles are made at the same moment, they're wrong. A step runs when its data is there, and the transcript is there both before and after."
     proposed: "Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays."
-  leveled:
-    group: flows
-    new: true
-    title: Is the evened-out sound a field of its own?
-    why: "If `level-audio` changed `sermon.recording`, then the transcript would be made from an older one."
-    proposed: "Yes: `sermon.leveled`. The recording stays as it is, and a step can wait for `sermon.leveled` by name. `make-video` then also works for a sermon that was filmed: it puts the new sound with the film."
   out-of-date:
     group: flows
     title: What is made again when something changes?

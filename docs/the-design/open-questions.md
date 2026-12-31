@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 80 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 79 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 68, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 42 are new, and say so.
+**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 67, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 41 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -50,16 +50,6 @@ The passage can come from the order of service, from the name of the file, or fr
 **Proposed:** Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays.
 
 *A yes is enough. It isn't how it works today.* On [Flows](flows.md), [What tools and providers say about themselves](tool-files.md).
-
-<a id="leveled"></a>
-
-### Is the evened-out sound a field of its own?
-
-If `level-audio` changed `sermon.recording`, then the transcript would be made from an older one.
-
-**Proposed:** Yes: `sermon.leveled`. The recording stays as it is, and a step can wait for `sermon.leveled` by name. `make-video` then also works for a sermon that was filmed: it puts the new sound with the film.
-
-*A yes is enough. It isn't how it works today.* On [Recordings and transcripts](recordings.md), [Records, field by field](records.md).
 
 <a id="out-of-date"></a>
 

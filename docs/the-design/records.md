@@ -121,7 +121,7 @@ One sermon that a church preached, or is going to preach.
 | `sermon_bounds` | Where the sermon starts and stops in the recording that the transcript was made from. | [Fields of its own](#sermon-sermon-bounds) |  |
 | `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |  |
 | `recording` | The audio or video file that the work is done with. *Its file is only on this computer.* | [Fields of its own](#sermon-recording) |  |
-| `leveled` | The same recording, with the volume evened out. *Its file is only on this computer.* *Only ChurchKit writes it.* [Open](open-questions.md#leveled) | [Fields of its own](#sermon-leveled) |  |
+| `leveled` | The same recording, with the volume evened out. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#sermon-leveled) |  |
 | `loudness` | How loud the recording was when it was measured, in LUFS. *Only ChurchKit writes it.* | A number |  |
 | `video` | The video that goes out. `make-video` makes it, from the film or from the sermon's picture, with the evened-out sound. *Its file is only on this computer.* | [Fields of its own](#sermon-video) |  |
 | `subtitles` | A file with the subtitles, made from the transcript. *Its file is only on this computer.* | [Fields of its own](#sermon-subtitles) |  |
