@@ -18,7 +18,7 @@ how = "Install ffmpeg from ffmpeg.org, or with the machine's package manager (`w
 [[setup]]
 what = "The program that runs the two finders of people is installed"
 check = "python:onnxruntime"
-how = "Run `uv sync --extra transcribe`, with any other extra this machine uses."
+how = "ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch transcribe`."
 
 [[setup]]
 what = "The two finders of people are on this machine"

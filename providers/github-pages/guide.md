@@ -9,7 +9,7 @@ It takes one command. Run it where someone is signed in to GitHub (`gh auth logi
 the church's organization:
 
 ```sh
-uv run kit setup website
+churchkit setup website
 ```
 
 It tells you what it's going to do. Because it makes something public, it doesn't do anything until you run it again with `--yes`. It skips any
@@ -17,11 +17,11 @@ step that's already done. If a step has to be done by hand, it tells you what to
 
 **Be careful if your website is already online.** With `--yes` or `--new-key --yes`, this command rebuilds the website from the folder you run it in, and publishes it. An old copy
 of the folder would publish an old website, and an unsaved change would become public. So run
-`uv run kit pull` first, and make sure nothing is unsaved (`git status --short` prints nothing) or unsent (`git log --oneline @{u}..` prints
+`churchkit pull` first, and make sure nothing is unsaved (`git status --short` prints nothing) or unsent (`git log --oneline @{u}..` prints
 nothing).
 
 **If your agent only has a token,** the owner can run the command on their own computer
-([here's how](../updating.md#step-4-on-the-owners-computer)). If that isn't possible either, `uv run kit setup website --by-hand` prints every step for a browser. If your website is
+([here's how](../updating.md#step-4-on-the-owners-computer)). If that isn't possible either, `churchkit setup website --by-hand` prints every step for a browser. If your website is
 already online, it will be down while you do them.
 
 **The address.** A GitHub address comes from the repository's name. If your church's own repository serves the
@@ -37,7 +37,7 @@ for `main`, doesn't find it, and stops, so your private files don't end up there
 
 - **`key`** is what most churches use, and you don't have to choose it. GitHub rebuilds and publishes the website every time you save something it
   shows, with a key that only opens the website's repository. If you ever need to publish it from your own computer:
-  `uv run kit send website --way git-push`, or `--way token`.
+  `churchkit send website --way git-push`, or `--way token`.
 - **`token`** or **`git-push`** is for publishing the website from your agent's computer, or your own,
   instead of from GitHub. Write `made_by = "agent"` in `config/make-website.toml`, so they don't both do it.
 
@@ -69,9 +69,9 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
 
 ## Traps
 
-- **GitHub didn't accept the key.** Run `uv run kit pull` first, in a folder with nothing unsaved. Then run `uv run kit setup website --new-key --yes`. It makes a new
+- **GitHub didn't accept the key.** Run `churchkit pull` first, in a folder with nothing unsaved. Then run `churchkit setup website --new-key --yes`. It makes a new
   key, replaces the old one, and saves it as the secret.
-- **Deploy keys are turned off.** GitHub turns them off in new organizations. If an owner is signed in, `uv run kit setup
+- **Deploy keys are turned off.** GitHub turns them off in new organizations. If an owner is signed in, `churchkit setup
   website` tells you and then turns them on. **That also turns every older deploy key back on,**
   in every repository in the organization. The command lists the ones that can make changes. If you don't need one, delete it in that repository's **Settings**, **Deploy keys**.
 - **The old repository is still using the address.** Only one repository can use an address at
@@ -80,7 +80,7 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
   **Settings**, **Features**.
 - **Your church's own repository used to serve the website.** GitHub stops that when the repository becomes private. You don't have to turn anything off.
 - **"The website to be sent has 2 sermons, and the one that is there has 40".** ChurchKit didn't publish it, because something is
-  probably missing. If you meant to do that, run `uv run kit send website --fewer`. On GitHub, use the Action's **Run workflow** and
+  probably missing. If you meant to do that, run `churchkit send website --fewer`. On GitHub, use the Action's **Run workflow** and
   check the box.
 - **Don't name your church's own repository here.** Publishing the website replaces everything in the repository you name, so
   ChurchKit refuses this one.

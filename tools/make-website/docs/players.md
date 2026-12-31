@@ -16,7 +16,7 @@ If a sermon has neither one, people can still read the transcript.
 If you take a post down or make it private, tell the page not to play it:
 
 ```sh
-uv run kit set SERMON media '{"at": "youtube", "play": false}'
+churchkit set SERMON media '{"at": "youtube", "play": false}'
 ```
 
 ## Audio first, or video first
@@ -44,7 +44,7 @@ knows this when it cuts the sermon from your livestream
 service yourself, tell ChurchKit where the sermon starts and ends, in seconds:
 
 ```sh
-uv run kit set SERMON media '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "sermon_bounds": {"start": 1680, "end": 4370}}'
+churchkit set SERMON media '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "sermon_bounds": {"start": 1680, "end": 4370}}'
 ```
 
 ## Where people follow your sermons

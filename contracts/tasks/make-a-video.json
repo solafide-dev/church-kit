@@ -13,5 +13,7 @@
   ],
   "may_give": [],
   "changes": [],
-  "shows": ["recording", "picture"]
+  "shows": ["recording", "picture"],
+  "says": ["The video is made", "the card, with the sound"],
+  "asks": "Is the video okay?"
 }

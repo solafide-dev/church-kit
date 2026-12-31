@@ -207,7 +207,7 @@ def find_bounds(job, text: str, segments: list[list]) -> dict | None:
     agent's answer is refused, so that it can put it right. The rest of a program's is taken: it
     would only be asked the same again."""
     ref = records.ref(job.record)
-    by_hand = lambda start, end: f"uv run kit set {ref} sermon_bounds '{{\"start\": {start}, \"end\": {end}}}'"
+    by_hand = lambda start, end: f"churchkit set {ref} sermon_bounds '{{\"start\": {start}, \"end\": {end}}}'"
     try:
         bounds = sermon_bounds(text, segments, job.needs["transcript"]["duration"])
     except Refused as refused:

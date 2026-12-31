@@ -52,7 +52,7 @@ def members(item: str) -> list[dict]:
 def problems(item: str = "") -> list[str]:
     """Each member of the collection that cannot be used, and is passed over: which, and why."""
     folders = sorted(p for one in ([item] if item else DRAWN) for p in (HELD / one).glob("*") if p.is_dir())
-    return [f"{_rel(folder)} is passed over in the collection: {why}. Put that file back as git has it, or take the member out (uv run kit design drop {_rel(folder).removeprefix('design/')})"
+    return [f"{_rel(folder)} is passed over in the collection: {why}. Put that file back as git has it, or take the member out (churchkit design drop {_rel(folder).removeprefix('design/')})"
             for folder in folders if (why := _fault(folder))]
 
 
@@ -283,7 +283,7 @@ def at_the_yes(flow, step, record: dict, by: str, note: str = "") -> list[str]:
         try:
             out += _join(item, record, by, note, [p for p in flows.gives(flow.steps[earlier])])
         except OSError as err:
-            out.append(f"{NAMES[item]} could not be put in the collection ({err}): uv run kit design keep {record['id']}")
+            out.append(f"{NAMES[item]} could not be put in the collection ({err}): churchkit design keep {record['id']}")
     return out
 
 
@@ -304,7 +304,7 @@ def _join(item: str, record: dict, by: str, note: str, gives: list[str]) -> list
         else:
             target = alone(item, record["id"], picture, **said)
             more = ["it is a picture alone, to learn from: " + ("it is none of the cards that were made for this week" if waiting(record, item).is_dir() else
-                    f"what drew it is not on this machine. On the one where it was made: uv run kit design keep {record['id']} --by WHO")]
+                    f"what drew it is not on this machine. On the one where it was made: churchkit design keep {record['id']} --by WHO")]
     else:
         made = waiting(record, item)
         if not (made / "about.json").is_file() or any(records.source_of(record, piece).get("by") == "person" for piece in gives):

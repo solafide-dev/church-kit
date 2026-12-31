@@ -133,7 +133,7 @@ def _faces(places: tuple) -> dict:
                 style = re.sub(r"[\s_-]", "", f"{names.getDebugName(17) or names.getDebugName(2) or ''}|{family}|{file.stem}").casefold()
                 said = [name for name in sorted(WEIGHTS, key=len, reverse=True) if name in style and WEIGHTS[name] != 400]  # a bold file may call its style "Regular"
                 weight = WEIGHTS[said[0]] if said else 400 if "regular" in style else int(font["OS/2"].usWeightClass)
-            except Exception:  # not a font that can be read: `uv run kit design fonts` says so
+            except Exception:  # not a font that can be read: `churchkit design fonts` says so
                 continue
             out.setdefault(_plain(family), []).append((weight, "italic" in style or "oblique" in style, str(file), _written(family)))
     return out
@@ -278,7 +278,7 @@ class Clip:
         faces = _faces(tuple(self._look["places"])).get(_plain(family))
         if not faces:
             have = sorted({face[3] for held in _faces(tuple(self._look["places"])).values() for face in held})
-            raise Stop(f"There is no font {family!r} here. There are: {', '.join(have)}. Bring one in: uv run kit design take FILE-OR-ADDRESS.")
+            raise Stop(f"There is no font {family!r} here. There are: {', '.join(have)}. Bring one in: churchkit design take FILE-OR-ADDRESS.")
         wanted = {"regular": 400, "medium": 500, "semibold": 600, "bold": 700, "black": 900, "light": 300}.get(weight, weight)
         if not isinstance(wanted, (int, float)):
             raise Stop(f"{weight!r} is not a weight. It is a number (400 is regular, 700 is bold), or regular, medium, semibold, bold.")
@@ -290,7 +290,7 @@ class Clip:
         for folder in self.held.get("pictures") or []:
             if (path := Path(folder) / name).is_file():
                 return str(path)
-        raise Stop(f"There is no picture {name!r} in design/art/. Bring it in: uv run kit design take FILE --from \"...\"")
+        raise Stop(f"There is no picture {name!r} in design/art/. Bring it in: churchkit design take FILE --from \"...\"")
 
 
 @lru_cache(maxsize=256)

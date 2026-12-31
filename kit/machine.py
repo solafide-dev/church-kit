@@ -40,7 +40,7 @@ def processors() -> int:
 
 
 def at_once() -> int:
-    """How many steps `kit go` does at the same time: `at_once` under [work] in
+    """How many steps `churchkit go` does at the same time: `at_once` under [work] in
     church.toml, or two on a machine with four processors or more, and otherwise one."""
     return settings()["work"]["at_once"] or (2 if processors() >= 4 else 1)
 

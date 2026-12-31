@@ -66,6 +66,9 @@ class Task:
     on: str = SERMON  # the type of thing it works on: the scope, where that is a type
 
     follows: tuple[str, ...] = ()  # the pieces the kit writes down itself once it is done: a post is a copy of the recording too
+    says: tuple[str, ...] = ()  # in a picture of a flow: a few words a person at church knows, and a few more below them
+    asks: str = ""  # the question where a person says yes to what it made
+    says_with: dict = field(default_factory=dict, hash=False, compare=False)  # the words for it and the task before it, where the two are one box
     old_names: tuple[str, ...] = ()  # what a church's own task calls by a name from before 0.8
 
     shows: tuple[str, ...] = ()  # the pieces that show in what it makes; "recording.fingerprint" is one part of a piece
@@ -133,7 +136,7 @@ def _is_scripture(value) -> bool:
 
 _TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept", "folder", "told_apart")
 _PIECE_KEYS = ("name", "title", "about", "kept", "on_record", "schema", "on")
-_TASK_KEYS = ("name", "title", "about", "on", "scope", "needs", "uses", "gives", "may_give", "changes", "shows", "follows")
+_TASK_KEYS = ("name", "title", "about", "on", "scope", "needs", "uses", "gives", "may_give", "changes", "shows", "follows", "says", "asks", "says_with")
 _broken: list[str] = []  # custom contract files that could not be used, for problems()
 
 
@@ -267,6 +270,7 @@ def tasks() -> dict[str, Task]:
         for key in ("needs", "uses", "gives", "may_give", "changes", "shows", "follows"):  # one that says nothing of `shows` is done once
             names = [called_now(p, key in ("gives", "may_give", "changes")) if is_custom(t["name"]) else p for p in t.get(key, ())]
             t[key] = tuple(dict.fromkeys(n for n in names if n))
+        t["says"] = tuple([t["says"]] if isinstance(t.get("says"), str) else t.get("says", ()))
         out[t["name"]] = Task(**t)
     return out
 

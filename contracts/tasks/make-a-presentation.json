@@ -33,5 +33,7 @@
     "passage_words",
     "songs",
     "song_words"
-  ]
+  ],
+  "says": ["The slides are made"],
+  "asks": "Are the slides okay?"
 }

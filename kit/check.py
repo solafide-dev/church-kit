@@ -3,7 +3,7 @@ and its flows.
 
 Run it after anything changes, and before a commit:
 
-    uv run kit check
+    churchkit check
 
 A problem that would break the website, lose a sermon or stop a flow is an error, and
 the command exits with 1. Anything odd but harmless is a warning. Nothing is changed.
@@ -25,7 +25,7 @@ import subprocess
 from pathlib import Path
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, reports, rules, services, tools, unheard, version, who_may
+from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, reports, rules, skills, services, tools, unheard, version, who_may
 from .settings import CHURCH_TOML, settings
 from .text import clock, slugify
 
@@ -59,13 +59,13 @@ PRIVATE = (
 PUBLIC_FOLDERS = ("agent", "config", "custom", "design", "flows", "resources")
 
 # The tools that come with the kit. Anything else in tools/ is a church's own from before
-# custom/ existed, and `uv run kit migrate` moves it there. tests/test_contracts.py holds
+# custom/ existed, and `churchkit migrate` moves it there. tests/test_contracts.py holds
 # this list to the folder.
 KIT_TOOLS = (
     "clip-from-video", "cut-recording", "details-from-service", "fetch-recording", "file-in-storage", "find-clips", "find-post", "grab-frame",
     "hand-over", "hide-stream", "import-archive", "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp",
     "library-from-planner", "make-bulletin", "make-card", "make-clip", "make-openlp", "make-presentation", "make-subtitles", "make-video", "make-website",
-    "plan", "post", "post-clip", "post-story", "read-picture", "read-transcript", "save", "send", "service-from-a-person", "service-from-planner",
+    "plan", "post", "post-clip", "post-story", "read-picture", "read-transcript", "remind", "save", "send", "service-from-a-person", "service-from-planner",
     "service-from-saved-order", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "time-words", "transcribe",
     "who-is-preaching", "words-for-service", "words-in-lines", "write-clip-posts", "write-posts",
 )
@@ -116,7 +116,7 @@ def check_record(path: Path, known_topics: set[str], known_flows: dict, report: 
         return None
     old = [key for key in OLD_KEYS if key in record]
     if old:
-        report.error(path, f"is in the earlier data format (it has '{old[0]}'). Run `uv run kit migrate`.")
+        report.error(path, f"is in the earlier data format (it has '{old[0]}'). Run `churchkit migrate`.")
         return None
     if record.get("id") != path.stem:
         report.error(path, f"'id' is {record.get('id')!r} but the file is named {path.name}.")
@@ -157,7 +157,7 @@ def check_record(path: Path, known_topics: set[str], known_flows: dict, report: 
     if apart := copies.lengths_differ(record):
         report.warn(path, "is not as long in each copy: " + ", ".join(f"{name} {clock(seconds)}" for name, seconds in apart)
                     + ". It is one sermon, so where it starts or ends is wrong in one of them, or a copy was edited. "
-                    f"`uv run kit show {record['id']}` has where it is in each.")
+                    f"`churchkit show {record['id']}` has where it is in each.")
     return record
 
 
@@ -172,7 +172,7 @@ def _check_pieces(path: Path, record: dict, kind: contracts.Type, report: Report
             if piece.startswith(CUSTOM_PREFIX):
                 report.warn(path, f"has '{piece}', but {contracts.where(piece, 'pieces')} is not there to say what it is.")
             elif piece in WAS_ON_RECORD:
-                report.error(path, f"has '{piece}', which was in data format 2. Take in what `uv run kit version` says of 0.8, and run `uv run kit migrate`.")
+                report.error(path, f"has '{piece}', which was in data format 2. Take in what `churchkit version` says of 0.8, and run `churchkit migrate`.")
             else:
                 report.warn(path, f"has a key '{piece}' that the kit does not know.")
         elif piece not in kind.pieces:
@@ -233,15 +233,16 @@ def _work_of(path: Path, record: dict, known_flows: dict, report: Report) -> dic
             report.error(where, f"the flow {name!r} should hold what is noted of each step.")
             return {}
         if name not in known_flows:
-            report.warn(where, f"is on the flow {name!r}, which is not in flows/. To take it off: uv run kit leave {name} {records.ref(record)}")
+            report.warn(where, f"is on the flow {name!r}, which is not in flows/. To take it off: churchkit leave {name} {records.ref(record)}")
             continue
         for step in steps:
             if step not in known_flows[name].steps and step != asking.MISSING:
-                report.warn(where, f"notes a step '{step}' that the flow {name!r} no longer has.")
+                report.warn(where, f"notes a step '{step}' that the flow {name!r} no longer has. If it was taken out: churchkit flows tidy {name} (what was done there, and any yes, stays in the history). "
+                                   "If it only has another name now: give it its old one back, or it is done again.")
     for place in work.get("words") or {}:
         if copies.posted(record, place):
             report.warn(where, f"has words waiting for {place}, and the sermon is posted there. To take them off: "
-                        f"uv run kit unset {records.ref(record)} wording.{place}")
+                        f"churchkit unset {records.ref(record)} wording.{place}")
     return work
 
 
@@ -257,7 +258,7 @@ def _check_strays(report: Report) -> None:
             many = f"{len(wrong)} records of the type {kind!r}" if len(wrong) > 1 else f"a record of the type {kind!r}"
             report.error(wrong[0].parent if contracts.kept(kind) == "machine" else wrong[0].parent.parent,
                          f"holds {many}, and the church has them kept {'on this machine' if contracts.kept(kind) == 'machine' else 'in the repository'} "
-                         "(config/data.toml), so they are not seen. `uv run kit migrate` moves them.")
+                         "(config/data.toml), so they are not seen. `churchkit migrate` moves them.")
 
 
 def check_things(known_flows: dict, report: Report) -> None:
@@ -325,10 +326,10 @@ def check_people(known_flows: dict, report: Report) -> None:
              **{f"config/{who_may.FILE}, {key}": rule for key, rule in (("approve", rules.approve), ("missing", rules.missing), *((repr(a), r) for a, r in rules.asked.items())) if rule}}
     if not here:
         if asked and not agreed.begun():
-            report.warnings.append(f"{next(iter(asked))} says whom to ask, and nobody is written down, so it is passed as before. The first is an admin: uv run kit people add \"NAME\" --title admin --reach chat")
+            report.warnings.append(f"{next(iter(asked))} says whom to ask, and nobody is written down, so it is passed as before. The first is an admin: churchkit people add \"NAME\" --title admin --reach chat")
         return
     if not agreed.begun():
-        report.warnings.append("people are written down, and the church has no admin yet, so nobody's titles count: uv run kit people admin NAME")
+        report.warnings.append("people are written down, and the church has no admin yet, so nobody's titles count: churchkit people admin NAME")
     for one, other in agreed._at_one_place(here):
         report.notes.append(f"{one['name']} and {other['name']} are reached at the same place, so a yes from there may be either's, and the kit counts one for each. Give each a way of their own.")
     titles = rules.counts([t for r in here for t in r.get("titles", ())])
@@ -399,7 +400,7 @@ def check_transcript(path: Path, report: Report) -> None:
                               "It is a person's transcript, so the kit leaves it: listen there and add what is missing by hand.")
         else:
             report.warn(path, f"is missing what was said where the recording has sound: {unheard.describe(lacking)}. "
-                              f"Transcribe it again: uv run kit transcripts --fix {path.stem}")
+                              f"Transcribe it again: churchkit transcripts --fix {path.stem}")
 
 
 def check_topics(path: Path, report: Report) -> set[str]:
@@ -459,7 +460,7 @@ def check_tools(report: Report) -> None:
             report.error(f"{tool.where}/tool.toml", problem)
     if (CUSTOM / "products").is_dir() and any((CUSTOM / "products").iterdir()):
         report.error("custom/products", "is read by nothing since version 0.8. What makes something from the church's data is a tool of the "
-                     "church's own in custom/tools/, called make-<what it makes>, and `uv run kit make` runs it (docs/custom.md).")
+                     "church's own in custom/tools/, called make-<what it makes>, and `churchkit make` runs it (docs/custom.md).")
     for provider in providers.every().values():
         for problem in provider.problems:
             report.error(f"{provider.where}/provider.toml", problem)
@@ -490,7 +491,7 @@ def check_tools(report: Report) -> None:
             if all("__pycache__" in f.parts for f in folder.rglob("*") if f.is_file()):
                 continue  # what is left of a folder that has moved
             report.error(f"tools/{folder.name}", "did not come with the kit. What a church makes for itself lives in custom/tools/, "
-                         f"and is called {CUSTOM_PREFIX}{folder.name}. Run `uv run kit migrate` to move it.")
+                         f"and is called {CUSTOM_PREFIX}{folder.name}. Run `churchkit migrate` to move it.")
     if CONFIG.is_dir():
         for path in sorted(CONFIG.glob("*.toml")):
             tool = known.get(path.stem)
@@ -506,10 +507,10 @@ def check_tools(report: Report) -> None:
                 hint = (f" A tool of the church's own is called {CUSTOM_PREFIX}{path.stem}, so its settings are in "
                         f"config/{CUSTOM_PREFIX}{path.stem}.toml." if (CUSTOM_PREFIX + path.stem) in known else "")
                 if path.stem in ("post-youtube", "post-podcast", "post-facebook", "push-to-github", "send-to-github"):
-                    hint = " Posting and saving work through providers now: run `uv run kit migrate`."
+                    hint = " Posting and saving work through providers now: run `churchkit migrate`."
                 if path.stem in tools.WAS.values():
-                    hint = " It has another name since version 0.8: run `uv run kit migrate`."
-                report.error(path, f"is named for {path.stem!r}, which is not a tool or a provider. `uv run kit tools` lists the tools, `uv run kit providers` the providers, and `uv run kit checks` the checks.{hint}")
+                    hint = " It has another name since version 0.8: run `churchkit migrate`."
+                report.error(path, f"is named for {path.stem!r}, which is not a tool or a provider. `churchkit tools` lists the tools, `churchkit providers` the providers, and `churchkit checks` the checks.{hint}")
                 continue
             for problem in tools.settings_problems(tool, tools.config(tool.name), _name(path)):
                 report.errors.append(problem)
@@ -606,7 +607,7 @@ def check_design(report: Report) -> None:
         report.warn(path, f"{line}.")
     if left := collection.left_over():
         report.warn(path, f"{', '.join(where.relative_to(ROOT).as_posix() for _, _, where in left[:4])}{' and more' if len(left) > 4 else ''}: from before there was a collection, and not in it yet. "
-                    "Run `uv run kit migrate`: they become its first members, and nothing is asked again.")
+                    "Run `churchkit migrate`: they become its first members, and nothing is asked again.")
     for line in design.inks(design.look())[1]:
         report.warn(path, line[0].upper() + line[1:] + ".")
     if any(tool.item == "card" for flow in flows.every().values() for step in flow.steps.values() if (tool := flows.tool_of(step))) and (first := design.make_first()):
@@ -626,7 +627,7 @@ def check_design(report: Report) -> None:
             said = ""
         if lacking := engine.lacking(said):
             report.warn(path, f"No font here has the letters {' '.join(lacking[:24])}{' ...' if len(lacking) > 24 else ''}, which the church's own sermons have in a title, a passage or a "
-                        "speaker's name. A card or a slide with them is not made until one is brought in: uv run kit design take FILE-OR-ADDRESS (the Noto fonts are free, and "
+                        "speaker's name. A card or a slide with them is not made until one is brought in: churchkit design take FILE-OR-ADDRESS (the Noto fonts are free, and "
                         "cover most writing), then name it under [fonts] in design/design.toml.")
         for item in design.DRAWN:
             if not lock.has_own(item) or design.way(item) != "template":
@@ -638,7 +639,7 @@ def check_design(report: Report) -> None:
                 continue
             if not good:
                 report.warn(lock.path(item) if lock.read(item) else path, f"{why[0].upper()}{why[1:]}. Until a person has, the kit's plain version of {design.NAMES[item]} "
-                            f"{'goes out' if item in used else 'would go out'} in its place. Show it (uv run kit design show {item}) and record the yes (uv run kit design approve {item} --by WHO).")
+                            f"{'goes out' if item in used else 'would go out'} in its place. Show it (churchkit design show {item}) and record the yes (churchkit design approve {item} --by WHO).")
     except design.Busy as busy:  # the machine's, and nothing that is wrong here: it holds nobody's save up
         report.warn(path, str(busy))
     except (design.Stop, SystemExit) as stop:
@@ -658,16 +659,22 @@ def check_flows(report: Report) -> dict:
     for path in flows.stale():
         # A warning, not an error: an update to the kit can change a tool's description,
         # and that must not stop a church's website from being built.
-        report.warn(path, "no longer matches its flow or the tools it names. Run `uv run kit flows write`.")
+        report.warn(path, "no longer matches its flow or the tools it names. Run `churchkit flows write`.")
     from . import reference
 
     for path in reference.stale(kit=False):
         # A church's own provider with a guide.md: its page is written beside it.
-        report.warn(path, "is not there or no longer matches the provider's guide.md and provider.toml. Run `uv run kit reference`.")
+        report.warn(path, "is not there or no longer matches the provider's guide.md and provider.toml. Run `churchkit reference`.")
     return found
 
 
 def check(report: Report | None = None) -> Report:
+    """Everything as it is written: also what waits for a yes, and does not count yet."""
+    with agreed.as_written():
+        return _check(report)
+
+
+def _check(report: Report | None = None) -> Report:
     report = report or Report()
     settings()  # stops with a plain message if church.toml has a problem
     if gone := agreed.lost():
@@ -679,11 +686,11 @@ def check(report: Report | None = None) -> Report:
     marker = records.data_format()
     has_data = any(SERMON_DIR.glob("*.json"))
     if (DATA / "summaries").is_dir() or (DATA / "overrides.json").exists() or (marker is None and has_data):
-        report.error(DATA, "is in the earlier data format. Run `uv run kit migrate`.")
+        report.error(DATA, "is in the earlier data format. Run `churchkit migrate`.")
         return report
     if marker is not None and marker != FORMAT:
         report.error(records.MARKER, f"says format {marker}; this version of the kit reads format {FORMAT}."
-                     + (" Run `uv run kit migrate`: it moves the data, and says what it did." if marker < FORMAT else " Take in the newest version of the kit: uv run kit update."))
+                     + (" Run `churchkit migrate`: it moves the data, and says what it did." if marker < FORMAT else " Take in the newest version of the kit: churchkit update."))
         return report
 
     known_topics = check_topics(DATA / "topics.json", report)
@@ -712,6 +719,7 @@ def check(report: Report | None = None) -> Report:
     check_rules(found, report)
     check_things(known_flows, report)
     check_people(known_flows, report)
+    report.warnings += skills.for_check()
     _check_strays(report)
 
     pointed = {(r.get("transcript") or {}).get("file") for r in found.values() if isinstance(r.get("transcript"), dict)}
@@ -744,35 +752,35 @@ def check(report: Report | None = None) -> Report:
 
     if kept := notes_here():
         report.notes.append(f"this machine noted what was asked and said about {len(kept)} sermon{'s' if len(kept) > 1 else ''} before the data was moved "
-                            "to format 3 on another. To take it in: uv run kit migrate")
+                            "to format 3 on another. To take it in: churchkit migrate")
     if unmeasured:
         report.notes.append(f"{unmeasured} transcript{' was' if unmeasured == 1 else 's were'} made before 0.6 and "
                             f"{'has' if unmeasured == 1 else 'have'} not been measured for short stretches of words left out. "
-                            "To measure them: uv run kit transcripts")
+                            "To measure them: churchkit transcripts")
     if older:
         report.notes.append(f"{older} transcript{' was' if older == 1 else 's were'} made by 0.6.0 to 0.6.2, whose transcriber "
                             "could leave out a sentence of two or three seconds. To transcribe them again: "
-                            "uv run kit transcripts --fix")
+                            "churchkit transcripts --fix")
     if joined := badly_joined():
         newest = sorted(joined, reverse=True)[:10]  # each takes many minutes: some at a time, and those that are looked at most
         report.notes.append(f"{len(joined)} transcript{' was' if len(joined) == 1 else 's were'} made by 0.8.0 to 0.8.4, which could write a few sentences wrong where two "
-                            f"pieces of what was heard met. To transcribe {'it' if len(joined) == 1 else 'them' if len(joined) <= 10 else 'the newest ten'} again: uv run kit transcripts --again {' '.join(newest)}"
+                            f"pieces of what was heard met. To transcribe {'it' if len(joined) == 1 else 'them' if len(joined) <= 10 else 'the newest ten'} again: churchkit transcripts --again {' '.join(newest)}"
                             + (f" (and {len(joined) - 10} more, named here when these are done)" if len(joined) > 10 else ""))
     if unpunctuated:
         report.notes.append(f"{unpunctuated} transcript{' runs' if unpunctuated == 1 else 's run'} on for a minute or more "
                             "without a full stop (Whisper left out the punctuation, most often in 0.6.3 and 0.6.4). "
-                            "To list them: uv run kit transcripts; to transcribe them again: uv run kit transcripts --fix")
+                            "To list them: churchkit transcripts; to transcribe them again: churchkit transcripts --fix")
     if made_up:
         report.notes.append(f"{made_up} transcript{' has' if made_up == 1 else 's have'} lines Whisper made up in music or a "
                             "pause, such as \"We'll be right back.\" or \"For more information, visit www...\". "
-                            "To list them: uv run kit transcripts; to take them out: uv run kit transcripts --fix")
+                            "To list them: churchkit transcripts; to take them out: churchkit transcripts --fix")
     if version.notice():
         report.warnings.append(version.notice())
     return report
 
 
 def before_sending() -> list[str]:
-    """What stops the church's work being sent: every error `kit check` finds, a settings
+    """What stops the church's work being sent: every error `churchkit check` finds, a settings
     file that cannot be read among them. The website's run would stop on the same errors
     once it had arrived, so it is said here, before anything leaves the machine."""
     try:

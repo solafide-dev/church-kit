@@ -10,7 +10,8 @@
   "also_called",
   "titles",
   "reach",
-  "at_once"
+  "at_once",
+  "owner"
  ],
  "kept": "repository",
  "folder": "people"

@@ -86,7 +86,7 @@ def keep_commit(about: dict) -> None:
             keep("commit", content)
             return
     raise SystemExit(f"The saved change {about['sha'][:7]} cannot be read through GitHub's web address as git keeps it, so nothing was "
-                     "brought in. Make a fresh copy of the repository beside this folder instead (`uv run kit pull --new FOLDER`), "
+                     "brought in. Make a fresh copy of the repository beside this folder instead (`churchkit pull --new FOLDER`), "
                      "and move `work/` and `.env` into it.")
 
 
@@ -233,7 +233,7 @@ def _together(there: str) -> tuple[subprocess.CompletedProcess, list[str]]:
     can clash then, and not one that came to be the same by another road. A join that was made
     here (an update by a kit older than 0.8) is never made again, since what was settled in it
     would be lost. git is told not to guess that a new file belongs in the folder its neighbours
-    went to: a file stays where whoever saved it put it, as `kit update` has it too."""
+    went to: a file stays where whoever saved it put it, as `churchkit update` has it too."""
     if not git("rev-list", "--merges", f"{there}..HEAD").strip():
         done = run(*NO_GUESS, "rebase", "--quiet", there)
         if done.returncode == 0:
@@ -259,7 +259,7 @@ def _take_in(there: str, log) -> str:
         same = [p for p in both if git("hash-object", "--", p).strip() == run("rev-parse", f"{there}:{p}").stdout.decode().strip()]
         if len(same) < len(both):
             raise SystemExit("Nothing was brought in: these files are new here and new on GitHub too, and differ: "
-                             f"{', '.join(p for p in both if p not in same)}. Move yours aside, run `uv run kit pull`, and put into the "
+                             f"{', '.join(p for p in both if p not in same)}. Move yours aside, run `churchkit pull`, and put into the "
                              "one that came what yours had.")
     aside = {path: (ROOT / path).read_bytes() for path in both}
     for path in aside:
@@ -296,7 +296,7 @@ def _take_in(there: str, log) -> str:
         back()
         raise SystemExit("Nothing was brought in: these files were changed here, and not saved, in the same places as on GitHub: "
                          f"{', '.join(both) or 'see git status'}. This folder is as it was. Put your change to each aside, run "
-                         "`uv run kit pull`, and make it again on what came.")
+                         "`churchkit pull`, and make it again on what came.")
     if kept:
         unsaved.let_go(kept)
     now = git("rev-parse", "HEAD").strip()

@@ -42,7 +42,7 @@ def given(job) -> list[dict] | None:
     stretch = clips.filled(clips.to_sentences(stretch, sermon), sermon)
     title = str(job.args.get("title") or "") or " ".join(stretch["said"].split()[:6]).strip(" ,.;:?!\"'")
     if there := _there(sermon, stretch):
-        raise Refused([f"That piece is a clip already: {records.ref(there)}. To move its ends: uv run kit set {records.ref(there)} stretch {stretch['start']}-{stretch['end']}"])
+        raise Refused([f"That piece is a clip already: {records.ref(there)}. To move its ends: churchkit set {records.ref(there)} stretch {stretch['start']}-{stretch['end']}"])
     job.log(f"the words there: {clips.ends(stretch['said'])}")
     if long := _too_long(stretch, clips.MOST - clips.CARD):  # a person chose it, and it may be for another place
         job.log(f"caution: it {long}. Facebook takes no more than {clips.MOST} from a program")

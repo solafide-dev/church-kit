@@ -15,11 +15,11 @@ The website's layout has its own settings: a theme, a few options, and a stylesh
 more. They're under `[website]` in `design/design.toml`, and the
 files go in `design/website/`.
 
-A new copy of ChurchKit starts with a sample look, and `uv run kit check` reminds you until
+A new copy of ChurchKit starts with a sample look, and `churchkit check` reminds you until
 you replace it. To try things out on your own computer:
 
 ```sh
-uv run kit make website --quick
+churchkit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
@@ -74,7 +74,7 @@ theme's fonts: a page cannot show a font it was not told where to load.
 
 A card or a slide is drawn by a program, which needs the font's files on this machine
 (`design/fonts/`). A font the website loads from the web is not there until its files are
-brought in: `uv run kit design take`, and `uv run kit check` says which are missing.
+brought in: `churchkit design take`, and `churchkit check` says which are missing.
 
 ## Name, logo and icons
 
@@ -142,5 +142,5 @@ blocked by it.
 
 ## A church that set this up before version 0.8
 
-Its look was `[branding]` in `church.toml` and the folder `branding/`. `uv run kit migrate`
+Its look was `[branding]` in `church.toml` and the folder `branding/`. `churchkit migrate`
 moves both to `design/`, and every page comes out as it did.

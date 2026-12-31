@@ -1,5 +1,5 @@
 # This church's settings for the website (the tool `make-website`, the Sermon Indexer). Anything left out
-# takes its default. `uv run kit tool make-website` shows every setting, what it
+# takes its default. `churchkit tool make-website` shows every setting, what it
 # means and what is in force.
 
 # Required. The website's name, used in page titles and link previews.

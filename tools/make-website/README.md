@@ -37,7 +37,7 @@ You can also [add your own sections](docs/sections.md) to each sermon, like smal
 | --- | --- |
 | Want an AI agent to set it up | [Start here](../../docs/start.md), in ChurchKit's guides. Tell the agent you want the sermon website. |
 | Only want the website, and don't want to change how your church posts | [Add it beside what your church already does](docs/beside-what-you-have.md) |
-| Already use ChurchKit | Ask your agent to put your sermon website online. `uv run kit make website` builds it, and `uv run kit setup website` publishes it. |
+| Already use ChurchKit | Ask your agent to put your sermon website online. `churchkit make website` builds it, and `churchkit setup website` publishes it. |
 
 ## The documentation
 

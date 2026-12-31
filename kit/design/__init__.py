@@ -188,7 +188,7 @@ def inks(held: dict) -> tuple[dict, list[str]]:
 
 
 def can_draw() -> bool:
-    """Whether the programs that draw and check are on this machine (`uv sync --extra services`).
+    """Whether the programs that draw and check are on this machine (`churchkit fetch services`).
     The machine that only checks the data and makes the website has none of them, and nothing
     it runs may need them."""
     try:
@@ -268,7 +268,7 @@ WERE_BLANK = """For people and for models. Programs do not read this file: what 
 design.toml and the templates. Keep it short enough to read every time.
 (The look in words: what it should feel like, and what it must never be.)
 (Newest first. Each with its date and who said it, in their own words where you can.
-`uv run kit design remark` writes here.)
+`churchkit design remark` writes here.)
 (What follows from that: colours, letters, where things go, what pictures suit. Name the
 colour and the font as design.toml does.)
 (For whoever makes the card's picture: where it comes from, what it shows, in what manner,
@@ -326,15 +326,15 @@ def make_first(at: Path | None = None) -> str:
         if not has or collection.members("card") or collection.left_over():
             return ""
         return (f"This church has {' and '.join(has)}, and no card in its collection yet. Before the next card, talk with the church about how it wants its cards, and make a "
-                "sketch or a few to talk over (`uv run kit design sketch NAME`, `uv run kit design show card --sketch NAME`), and keep each that a person likes "
-                "(`uv run kit design keep --sketch NAME --by \"WHO\"`). docs/design-language.md, \"The first talk\".")
+                "sketch or a few to talk over (`churchkit design sketch NAME`, `churchkit design show card --sketch NAME`), and keep each that a person likes "
+                "(`churchkit design keep --sketch NAME --by \"WHO\"`). docs/design-language.md, \"The first talk\".")
     if not has or not begins_plain("card", at):
         return ""
     there = (folder(at) / "templates" / "card.typ").is_file()
     return (f"This church has {' and '.join(has)}, and no card of its own made from {'them' if len(has) > 1 else 'it'}: " + ("design/templates/card.typ is still the kit's plain card, unchanged"
             if there else "there is no design/templates/card.typ") + ". So its card is the kit's plain one, which does not look like this church. Make the church's card, once: "
-            + ("" if there else "`uv run kit design start card` puts a template there; ") + "change design/templates/card.typ until it is what the words say; look at it "
-            "(`uv run kit design show card`); show it to the church; and when a person has said yes, `uv run kit design approve card --by \"WHO\"`.")
+            + ("" if there else "`churchkit design start card` puts a template there; ") + "change design/templates/card.typ until it is what the words say; look at it "
+            "(`churchkit design show card`); show it to the church; and when a person has said yes, `churchkit design approve card --by \"WHO\"`.")
 
 
 def by_code(item: str, at: Path | None = None) -> bool:

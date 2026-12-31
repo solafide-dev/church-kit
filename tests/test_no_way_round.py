@@ -106,21 +106,26 @@ def test_nor_is_a_post_by_a_tool_that_is_run_by_itself(folk):
     assert code == 1 and "waits for the answer at 'approve'" in said, said
 
 
-def test_where_github_serves_what_it_makes_nothing_is_made_by_a_setting_without_a_word(folk, monkeypatch):
+def test_where_github_makes_the_website_a_setting_without_a_word_does_not_count(folk, monkeypatch):
     begin(folk)
     folk.write("config/make-website.toml", 'made_by = "github"\nreadable = false\n')
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
-    code, said = folk.do("make", "website")
-    assert code == 1 and "config/make-website.toml was changed" in said
+    assert "readable" not in folk.tools.config("make-website") and "made_by" not in folk.tools.config("make-website")
+    with folk.agreed.as_written():
+        assert folk.tools.config("make-website")["made_by"] == "github"
 
 
-def test_a_check_that_was_turned_off_without_a_word_stops_what_goes_out(folk):
+def test_a_check_that_was_turned_off_without_a_word_goes_on_holding(folk):
     begin(folk)
     check = next(iter(folk.rules.every()))
+    folk.write(f"config/{check}.toml", "on = true\n")
+    agree(folk)
     folk.write(f"config/{check}.toml", "on = false\n")
-    post = folk.flows.Step(id="p", tool="post", settings={"place": "youtube"})
-    assert f"config/{check}.toml says how a check is kept" in folk.agreed.stops(None, post)
-    assert folk.agreed.stops(None, folk.flows.Step(id="q", tool="make-card")) == ""
+    folk.agreed._read_again()
+    assert folk.rules.every()[check].on
+    (folk.home / f"config/{check}.toml").unlink()
+    folk.agreed._read_again()
+    assert folk.rules.every()[check].on
 
 
 # 170, 179: settling, and when nobody answers -----------------------------------------------------------
@@ -264,7 +269,7 @@ def test_what_is_in_something_new_is_shown_and_who_else_somebody_is(folk):
     folk.write("config/custom-look.toml", 'instructions = "Name them all."\n')
     folk.do("people", "add", "Sam Oak", "--also", "Pastor Tom", "--email", "sam@example.org")
     said = folk.do("agree")[1]
-    assert 'steps.keep.tool: "custom-look"' in said and "Name them all." in said and "also called Pastor Tom" in said, said
+    assert "“Look” (“Look”)" in said and "Name them all." in said and "also called Pastor Tom" in said, said
 
 
 def test_true_is_not_one(folk):
@@ -280,7 +285,7 @@ def test_a_prompt_of_the_churchs_own_is_held(folk):
     folk.write("config/read-transcript.prompt.md", "Write kindly.\n")
     said = folk.do("agree")[1]
     assert "Write kindly." in said
-    assert "config/read-transcript.prompt.md was changed" in folk.agreed.stops(None, folk.flows.Step(id="r", tool="read-transcript"))
+    assert "Write kindly." not in folk.tools.prompt(folk.tools.get("read-transcript"))
 
 
 # 174: what was agreed to is lost ------------------------------------------------------------------------------
@@ -410,7 +415,7 @@ def test_people_who_are_kept_elsewhere_now_are_to_be_moved_first(folk):
     folk.write("config/data.toml", '[kept]\nperson = "machine"\n')
     folk.contracts._church_kept.cache_clear()
     code, said = folk.do("agree")
-    assert code == 1 and "uv run kit migrate" in said
+    assert code == 1 and "churchkit migrate" in said
     folk.do("migrate")
     assert [p.id for p in folk.agreed.those_who("change_this")] == ["ada-vale"]
 
@@ -532,7 +537,7 @@ def test_nor_is_it_posted_by_a_tool_run_by_itself(folk, after):
     else:
         (folk.home / "flows/sunday.toml").unlink()
     code, said = folk.do("use", "post", ID, "--place", "youtube")
-    assert code == 1 and ("before it had its answer" in said or "is not known" in said), said
+    assert code == 1 and ("before it had its answer" in said or "waits for the answer at 'approve'" in said), said
 
 
 def test_nor_by_a_flow_that_posts_and_asks_nobody(folk):
@@ -704,7 +709,7 @@ def test_a_flow_that_asks_nobody_is_no_way_round_one_that_waits(folk):
     assert "waits for the answer" in quick(folk)
     path = folk.home / "flows/sunday.toml"
     path.rename(folk.home / "flows/sunday.off")
-    assert "sunday.toml is not there" in quick(folk)
+    assert "waits for the answer" in quick(folk)  # a file that is gone lets nothing out: what was agreed to goes on
     (folk.home / "flows/sunday.off").rename(path)
     assert said_by(folk, "john-carter", "yes", words="Now it may be posted.")[0] == 0
     assert "waits for the answer" not in quick(folk)

@@ -17,7 +17,7 @@ The rest of this page is for your agent, or for you at a command line.
 ## Look at it on your own computer first
 
 ```sh
-uv run kit make website --quick
+churchkit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
@@ -26,19 +26,19 @@ uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ## Put it online, once
 
 ```sh
-uv run kit setup website
+churchkit setup website
 ```
 
 This only tells you what it's going to do. Read it first, because the next command makes something public:
 
 ```sh
-uv run kit setup website --yes
+churchkit setup website --yes
 ```
 
 If you want your own address, add it the first time:
 
 ```sh
-uv run kit setup website --address https://sermons.yourchurch.org
+churchkit setup website --address https://sermons.yourchurch.org
 ```
 
 **If your website is already at a GitHub address** (`OWNER.github.io/NAME`) and comes from your church's own repository, it keeps that
@@ -49,12 +49,12 @@ The command creates the public repository, makes a key that only opens that one,
 on GitHub Pages, and sets the address. If it gets interrupted, run it again, and it picks up where it left off.
 
 <a id="before-it-is-run-again"></a>
-**If your website is already online, run `uv run kit pull` before you run this again with `--yes`, and make sure nothing is unsaved** (`git status --short` prints
+**If your website is already online, run `churchkit pull` before you run this again with `--yes`, and make sure nothing is unsaved** (`git status --short` prints
 nothing). The command rebuilds the website from that folder every time. An old copy could bring back a sermon that
 you took down, and an unsaved change would become public.
 
 An owner of your church's organization has to be signed in to GitHub on that computer
-(`gh auth login`). It can be the owner's own computer instead of the agent's. If that isn't possible, `uv run kit setup website --by-hand` prints each
+(`gh auth login`). It can be the owner's own computer instead of the agent's. If that isn't possible, `churchkit setup website --by-hand` prints each
 step for a browser. A website that's already online will be down until you finish the last step. [GitHub Pages](../../../docs/providers/github-pages.md) has more.
 
 You don't need any sermons yet. Until you have one, the home page says that sermons
@@ -66,7 +66,7 @@ When you save a change to something the website shows, GitHub rebuilds the websi
 of service or your agent's notes doesn't change the website.
 
 ```sh
-uv run kit show latest
+churchkit show latest
 ```
 
 tells you whether the latest version of that sermon's page is live, and since when.
@@ -75,7 +75,7 @@ tells you whether the latest version of that sermon's page is live, and since wh
   **Make the website and send it**. If something is wrong with a file, the log tells you which one. The old website stays up until it's fixed.
 - **If it says the website has far fewer sermons than before,** something is probably
   missing, so ChurchKit didn't publish it. If you meant to remove that many, click **Run workflow** there and check the box, or run
-  `uv run kit send website --fewer`.
+  `churchkit send website --fewer`.
 
 ### Or have your own machine make it
 
@@ -88,8 +88,8 @@ made_by = "agent"
 ```
 
 ```sh
-uv run kit make website
-uv run kit send website
+churchkit make website
+churchkit send website
 ```
 
 Both can be steps in a flow ([How it fits together](../../../docs/how-it-works.md#make-and-send)). If
@@ -97,7 +97,7 @@ something changed after the website was built, `send` rebuilds it first and tell
 two steps so someone can approve the website, ChurchKit only publishes the version they saw. If it has changed, it asks them
 again.
 
-You can publish the website somewhere other than GitHub. `uv run kit send website --to folder` puts it in a
+You can publish the website somewhere other than GitHub. `churchkit send website --to folder` puts it in a
 folder that another web server can use.
 
 <a id="the-websites-address"></a>
@@ -106,9 +106,9 @@ folder that another web server can use.
 If you don't choose an address, your website is at `https://OWNER.github.io/sermons`.
 
 For `sermons.yourchurch.org`, run the setup with `--address`, as above. Then the person who manages your church's
-domain adds one record, which `kit setup website` prints: a `CNAME` for `sermons` that points to
+domain adds one record, which `churchkit setup website` prints: a `CNAME` for `sermons` that points to
 `OWNER.github.io`. (At Cloudflare, set it to "DNS only".) This doesn't affect your main website
-or your email. GitHub needs up to an hour to set up security. Then run the setup one more time ([`uv run kit pull` first](#before-it-is-run-again))
+or your email. GitHub needs up to an hour to set up security. Then run the setup one more time ([`churchkit pull` first](#before-it-is-run-again))
 to turn on https.
 
 Choose your address before you share it widely. The end of a sermon's address never changes
@@ -121,8 +121,8 @@ menu and colors, see [Inside the church's own website](inside.md).
 ## Taking a sermon down
 
 ```sh
-uv run kit set SERMON public false
-uv run kit save "Take a sermon down"
+churchkit set SERMON public false
+churchkit save "Take a sermon down"
 ```
 
 In a few minutes, the sermon is gone from the website, its lists and its search. Your church still has it in its private files, and `public true` puts it
@@ -131,7 +131,7 @@ back.
 **If your sermon pages are also in your main website** ([Inside the church's own website](inside.md)), the sermon stays up there until that website
 is rebuilt. ChurchKit starts the rebuild. If it can't, or nobody has set that up, the run in the **Actions** tab fails and
 names the sermons that are still up. Rebuild the main website by hand. ChurchKit can't tell whether a rebuild failed after it started, so check:
-`uv run kit show SERMON` looks for the page in both places.
+`churchkit show SERMON` looks for the page in both places.
 
 **GitHub may keep showing the old page for a while** to someone who has the exact address of the
 old version. Nobody would run across it, but a search engine may also keep its own copy for a few days.
@@ -144,8 +144,8 @@ danger:
 2. Take down the recording where you posted it. The website plays it from there.
 3. Delete the website's public repository. On GitHub, open its **Settings**, scroll to the bottom, and choose **Delete this
    repository**. This removes every old copy. An owner has to do it, or tell the agent to.
-4. Create it again. Run `uv run kit pull` first, in a folder with nothing unsaved, because an older copy still has what you're trying to
-   remove. Then run `uv run kit setup website --yes`. The website will be down for a few minutes and come
+4. Create it again. Run `churchkit pull` first, in a folder with nothing unsaved, because an older copy still has what you're trying to
+   remove. Then run `churchkit setup website --yes`. The website will be down for a few minutes and come
    back at the same address. If your sermon pages are in your main website too, rebuild it now, because this command doesn't. Its web
    host may keep old versions at their own addresses (Cloudflare Pages and Netlify do), so delete those there. If the main website's repository ever saved a
    copy of the sermon pages, they're in its history too.

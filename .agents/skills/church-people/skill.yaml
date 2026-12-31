@@ -1,0 +1,6 @@
+# Written by `churchkit reference` from SKILL.md. Change that, and run it again.
+name: "church_people"
+title: "Church People"
+description: "Use when somebody at the church talks about its people or about who decides: who is on the list, somebody new or somebody who left, a new email, name or title (elder, pastor, deacon, office), how a person likes to be asked, who approves something or is allowed to change it, or when they want you to ask or tell one person something. Use it for a plain sentence too, such as a name with a title and an address. Not for who serves on a Sunday (church-service) or reminders (church-reminders)."
+category: "Communication"
+include_in_prompt: true

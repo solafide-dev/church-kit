@@ -1,6 +1,6 @@
 title = "A clean sermon video out of the live stream"
 about = "The church streams its whole service to YouTube. The sermon is found in the stream, cut out, levelled, and posted as a video of its own with a card and subtitles. The stream is then hidden, and the website plays the sermon."
-starts = "After each service, run `uv run kit go --start`. It finds the new stream and does every step that code can do, on a home or office connection. `uv run kit next` then says what is left, and for whom."
+starts = "After each service, run `churchkit go --start`. It finds the new stream and does every step that code can do, on a home or office connection. `churchkit next` then says what is left, and for whom."
 
 [steps.import]
 tool = "import-youtube"
@@ -24,7 +24,7 @@ with = { whole_service = true }
 [steps.check-the-cut]
 pause = "Does the sermon start and end in the right place? The words at each end are below, with what is cut off. If an end is off, where should it be?"
 after = ["read"]
-note = "For the agent: `uv run kit next` has the words at each end, kept and left out, with their times. If an end is off, move it with `uv run kit set SERMON sermon_bounds '{\"start\": 1680, \"end\": 4370}'`, and ask again."
+note = "For the agent: `churchkit next` has the words at each end, kept and left out, with their times. If an end is off, move it with `churchkit set SERMON sermon_bounds '{\"start\": 1680, \"end\": 4370}'`, and ask again."
 
 [steps.cut]
 tool = "cut-recording"

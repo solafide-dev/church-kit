@@ -17,7 +17,7 @@ Where the preacher is small in one shot and not in the others, that shot may com
 softer: twice as close is about as far as a 1080p recording goes. Leave it out where he is large enough.
 
 **If you cannot see pictures,** do not guess from the numbers. Send each picture to a person at
-the church, in the way the church chose (`uv run kit ask "..."`), and ask: "Which number is the
+the church, in the way the church chose (`churchkit ask "..."`), and ask: "Which number is the
 preacher?" Their answer is yours.
 
 Look at one more thing while the picture is open, and write it in `remarks` when it is so: a

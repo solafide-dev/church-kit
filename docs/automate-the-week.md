@@ -55,7 +55,7 @@ Nothing is posted until someone approves it.
 
 ```sh
 cp flows/examples/weekly.toml flows/weekly.toml
-uv sync --extra transcribe --extra services      # add --extra gpu on a machine with an NVIDIA card
+churchkit fetch transcribe services
 ```
 
 **Take out what you don't need.** Open `flows/weekly.toml`. If you don't post to one of
@@ -90,22 +90,22 @@ test that you check together.
 
 You can also change how the sermon's card looks
 ([Your church's look](design-language.md)) and how the summary refers to the preacher
-(`config/read-transcript.toml`). `uv run kit tool NAME` shows each tool's settings.
+(`config/read-transcript.toml`). `churchkit tool NAME` shows each tool's settings.
 
 **See what is still missing:**
 
 ```sh
-uv run kit flows          # says "ready", or lists what each step still needs
-uv run kit flows write    # writes the flow's page, with its picture
-uv run kit check
+churchkit flows          # says "ready", or lists what each step still needs
+churchkit flows write    # writes the flow's page, with its picture
+churchkit check
 ```
 
 ## Each week
 
 ```sh
-uv run kit start weekly --file "path/to/Sunday.wav"
-uv run kit go
-uv run kit next
+churchkit start weekly --file "path/to/Sunday.wav"
+churchkit go
+churchkit next
 ```
 
 - **`start`** takes in the recording. You only need the file, but add anything else you know:
@@ -116,29 +116,29 @@ uv run kit next
   something.
 - **`next`** shows what's waiting, with the command for each step.
 
-Then do these in order, and run `uv run kit go` in between:
+Then do these in order, and run `churchkit go` in between:
 
-1. **The agent reads the transcript.** `uv run kit do latest read` writes the job. The
+1. **The agent reads the transcript.** `churchkit do latest read` writes the job. The
    agent writes its answer and runs the same command again to save it.
    [Working with an AI agent](ai-agents.md) shows how. If nobody gave a title,
    the agent writes one, and you see it when you approve the sermon.
-2. **The agent makes the card:** `uv run kit do latest slide`, with new artwork for this sermon. If you'd rather use the same design
-   every week, see [below](#make-it-yours). Then `uv run kit go` makes the video.
-3. **The agent writes the posts:** `uv run kit do latest posts`.
+2. **The agent makes the card:** `churchkit do latest slide`, with new artwork for this sermon. If you'd rather use the same design
+   every week, see [below](#make-it-yours). Then `churchkit go` makes the video.
+3. **The agent writes the posts:** `churchkit do latest posts`.
 4. **Someone approves it.** The agent shows them the title, the summary, the card and each
-   post (`uv run kit show latest` lists them, and the card is
+   post (`churchkit show latest` lists them, and the card is
    `data/pictures/<id>.jpg`). To fix the title or speaker, use
-   `uv run kit set latest title "..."`. ChurchKit then makes the card and the video
-   again, `uv run kit next` says whether the posts have to be rewritten, and the agent shows them the new ones. When they say yes:
+   `churchkit set latest title "..."`. ChurchKit then makes the card and the video
+   again, `churchkit next` says whether the posts have to be rewritten, and the agent shows them the new ones. When they say yes:
 
    ```sh
-   uv run kit pass latest approve --by "the pastor" --note "by email"
+   churchkit pass latest approve --by "the pastor" --note "by email"
    ```
 
-5. **The agent posts** to each place: `uv run kit do latest youtube`, and so on. Each job
+5. **The agent posts** to each place: `churchkit do latest youtube`, and so on. Each job
    says exactly what to upload and what to hand back.
-6. `uv run kit go` saves everything. A few minutes later, the sermon's page is live.
-   `uv run kit show latest` tells you when.
+6. `churchkit go` saves everything. A few minutes later, the sermon's page is live.
+   `churchkit show latest` tells you when.
 
 An agent can do all of this by itself. It only has to ask you for approval.
 
@@ -149,20 +149,20 @@ A file from the sound desk or somebody's phone, and nobody wrote down the title,
 
 ```sh
 cp flows/examples/from-a-file.toml flows/from-a-file.toml
-uv run kit start from-a-file --file "path/to/recording.mp3" --date 2026-03-08
+churchkit start from-a-file --file "path/to/recording.mp3" --date 2026-03-08
 ```
 
 | Detail | Where it comes from |
 | --- | --- |
 | The title | The agent writes it from the sermon: the preacher's own name for it when there is one, otherwise the main point. |
 | The passage | The agent finds it in the transcript. A sermon that draws on many passages is marked topical. |
-| The date | `--date`, or a date in the file's name (`2026-03-08 sermon.mp3`, `20260308.wav`). With neither, set it afterward: `uv run kit set latest date 2026-03-08`. The website shows no sermon without a date. |
+| The date | `--date`, or a date in the file's name (`2026-03-08 sermon.mp3`, `20260308.wav`). With neither, set it afterward: `churchkit set latest date 2026-03-08`. The website shows no sermon without a date. |
 | The speaker | `--speaker`, or your regular preacher, as `speaker = "Sam Lee"` in `config/take-in.toml`. With neither, the sermon names no one. |
 
 Everything the agent worked out is shown at the pause, so it can be corrected before it goes out.
 
 **A sermon can have no speaker.** Maybe nobody knows who it was, or the church would rather not say. Then nothing names anyone: not the
-card, not the summary, not the posts, not the website. To add a name later: `uv run kit set latest speaker "Sam Lee"`.
+card, not the summary, not the posts, not the website. To add a name later: `churchkit set latest speaker "Sam Lee"`.
 
 **Recordings are told apart by what is in them,** not by their names. A recorder that calls every week's file "Sunday service.mp3"
 begins a new sermon each week, and the same file handed over twice updates its own sermon.
@@ -179,11 +179,11 @@ private first, if the site allows it, and write down any problems in `agent/hurd
 
 ## Make it yours
 
-- **New artwork each week, or the same design:** `uv run kit design way card weekly` or `template`
+- **New artwork each week, or the same design:** `churchkit design way card weekly` or `template`
   ([Your church's look](design-language.md#which-way-for-each-item)). Normally it's new each week, which needs an agent that
   can make or find pictures. It starts from your church's look and remembers what you've said about earlier ones. With one design, ChurchKit fills it in, and nobody has to check new artwork each week. The card is still part of what you approve before the sermon is posted.
 - **To do it all without an agent's writing,** set `answered_by = "gemini"` in
-  `config/read-transcript.toml` and `config/write-posts.toml`, and run `uv run kit design way card template`. `go` then does those steps too
+  `config/read-transcript.toml` and `config/write-posts.toml`, and run `churchkit design way card template`. `go` then does those steps too
   ([Settings](settings.md)).
 - **If you record the whole service,** set `whole_service = true` on the `read` step, so it finds where the
   sermon starts and ends. Then add a step with the tool `cut-recording` after it and

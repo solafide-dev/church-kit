@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import KIT, ROOT
 
 CHURCH_TOML = ROOT / "church.toml"
-SCHEMA = 3  # 2 kept the church's look here, in [branding]; it is in design/ now, and `kit migrate` moves it
+SCHEMA = 3  # 2 kept the church's look here, in [branding]; it is in design/ now, and `churchkit migrate` moves it
 
 
 class ConfigError(SystemExit):
@@ -77,17 +77,23 @@ def load(path: Path | str = CHURCH_TOML) -> dict:
     path = Path(path)
     if not path.exists():
         raise ConfigError(f"{path} not found. Copy church.toml from the starter repo and fill in your church's details.")
+    from . import agreed
+
     try:
         given = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as err:
-        raise ConfigError(f"{path.name} is not valid TOML: {err}") from None
+        if path != CHURCH_TOML or not agreed.waits(path.name):
+            raise ConfigError(f"{path.name} is not valid TOML: {err}") from None
+        given = None
+    if path == CHURCH_TOML:
+        given = agreed.in_force(path, given)
 
     schema = given.get("schema")
     old = [name for name in MOVED if name in given]
     if schema == 1 or (schema is None and old):
         raise ConfigError(
             "this file is in the earlier layout, where each tool's settings were kept here. "
-            "Run `uv run kit migrate` to move them to config/ and bring the data up to date."
+            "Run `churchkit migrate` to move them to config/ and bring the data up to date."
         )
     if schema is None:
         raise ConfigError(f"missing 'schema = {SCHEMA}' at the top of the file.")

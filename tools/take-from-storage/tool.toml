@@ -13,7 +13,7 @@ default = "ask"
 choices = ["ask", "last-sunday", "today"]
 
 [settings.speaker]
-about = "Your regular preacher's name, to use when nobody gives one. You can still change it for one sermon with `uv run kit set`. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website."
+about = "Your regular preacher's name, to use when nobody gives one. You can still change it for one sermon with `churchkit set`. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website."
 default = ""
 
 [[setup]]

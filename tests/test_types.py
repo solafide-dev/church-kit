@@ -125,7 +125,7 @@ def test_two_services_on_a_day_are_told_apart_by_name_and_neither_is_sent_when_k
     assert [r["id"] for r in church.records.every(on="service")] == ["2026-12-24-hymn-sing", "2026-12-24-morning-worship"]
     code, said = church.kit("do", "service/2026-12-24-hymn", "look", capsys=capsys)
     job = (church.home / "work/service/2026-12-24-hymn-sing/look/job.md").read_text(encoding="utf-8")
-    assert "# Look: Hymn sing" in job and "uv run kit do service/2026-12-24-hymn-sing look" in job
+    assert "# Look: Hymn sing" in job and "churchkit do service/2026-12-24-hymn-sing look" in job
     subprocess.run(["git", "init", "-q"], cwd=church.home, check=True)
     assert any("never sent" in e and "`work/`" in e for e in church.check.check().errors)  # git would carry it
     church.write(".gitignore", "work/\n")
@@ -163,7 +163,7 @@ def test_a_copy_of_an_outside_record_is_fetched_again(church, capsys):
     record.work["flows"] = {"services": {}}
     del record["custom-checked"]
     where = church.flows.state(flow, record)["theme"]
-    assert where["state"] == "blocked" and 'uv run kit start services --date "2026-12-27"' in where["why"]
+    assert where["state"] == "blocked" and 'churchkit start services --date "2026-12-27"' in where["why"]
 
 
 def test_a_persons_change_to_a_copy_is_kept_and_what_differs_is_said(church, capsys):
@@ -322,6 +322,6 @@ def test_next_says_which_service_to_come_has_a_sermon_nobody_has_begun(church, c
     for day, lines in (("2099-01-04", [line]), ("2099-01-11", [{"label": "Hymn", "kind": "song"}]), ("2020-01-05", [line])):
         church.records.save(church.records.new("service", f"{day}-morning", date=day, name="Morning", lines=lines))
     said = church.kit("next", capsys=capsys)[1]
-    assert "uv run kit start sunday --date 2099-01-04" in said and "2099-01-11" not in said and "2020-01-05" not in said, said
+    assert "churchkit start sunday --date 2099-01-04" in said and "2099-01-11" not in said and "2020-01-05" not in said, said
     church.kit("start", "sunday", "--date", "2099-01-04", capsys=capsys)
     assert "no sermon is begun" not in church.kit("next", capsys=capsys)[1]

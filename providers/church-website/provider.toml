@@ -13,7 +13,7 @@ about = "Have it built again, now."
 name = "key"
 kind = "program"
 about = "For a website that GitHub Actions builds. ChurchKit moves a tag, `sermon-pages`, in the website's repository, and a small workflow there starts the rebuild. It uses a key that only opens that repository, and it doesn't touch any branch."
-needs = "The website's repository, named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `uv run kit setup website` makes the key and saves it where the Action can find it."
+needs = "The website's repository, named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `churchkit setup website` makes the key and saves it where the Action can find it."
 
 [[ways.setup]]
 what = "git is installed"
@@ -33,7 +33,7 @@ how = "Write `repository = \"owner/name\"` in config/church-website.toml."
 [[ways.setup]]
 what = "The key is here as CHURCH_WEBSITE_KEY"
 check = "secret:CHURCH_WEBSITE_KEY"
-how = "For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --yes`, where an owner is signed in to GitHub, makes it. First `uv run kit pull` there, in a folder with nothing unsaved."
+how = "For the GitHub Action it is a secret of the church's repository: `churchkit setup website --yes`, where an owner is signed in to GitHub, makes it. First `churchkit pull` there, in a folder with nothing unsaved."
 
 [[ways]]
 name = "hook"

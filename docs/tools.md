@@ -1,12 +1,12 @@
-<!-- Written by `uv run kit reference` from each tool's tool.toml. Do not edit this page: change the tool and run that again. -->
+<!-- Written by `churchkit reference` from each tool's tool.toml. Do not edit this page: change the tool and run that again. -->
 
 # The tools
 
-A tool does one [task](tasks.md). Every tool has a name of its own, and a flow's step names the exact tool that does it. Each tool says what it does, where it works best, what it costs, the settings it has, and the set-up it needs before it can run. `uv run kit tools` lists them with whether each is set up here, and `uv run kit tool NAME` shows one with the settings in force.
+A tool does one [task](tasks.md). Every tool has a name of its own, and a flow's step names the exact tool that does it. Each tool says what it does, where it works best, what it costs, the settings it has, and the set-up it needs before it can run. `churchkit tools` lists them with whether each is set up here, and `churchkit tool NAME` shows one with the settings in force.
 
 A tool's settings have defaults. A church changes one by writing it in `config/<tool>.toml`, and a flow's step can change it again for that step alone with `with = { ... }`. Files a tool needs from the church (a logo, a font, a design) go in `resources/<tool>/`. [Settings](settings.md) explains all three.
 
-Most tools change a sermon's data. One called `make-...` reads it and makes something, such as the website, and `send` takes what was made to where it is needed: `uv run kit make website` and `uv run kit send website` do the same by hand.
+Most tools change a sermon's data. One called `make-...` reads it and makes something, such as the website, and `send` takes what was made to where it is needed: `churchkit make website` and `churchkit send website` do the same by hand.
 
 A church can make tools of its own in `custom/tools/`, called with `custom-` in front of their names: [make your own](custom.md).
 
@@ -43,6 +43,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [post-story](#post-story) | Post a clip as a story | code or the agent, by the provider's way in |
 | [read-picture](#read-picture) | Read the sermon's details from its picture | the agent |
 | [read-transcript](#read-transcript) | Read the transcript | the agent |
+| [remind](#remind) | Remind somebody | the agent |
 | [save](#save) | Save the church's work to its repository | code or the agent, by the provider's way in |
 | [send](#send) | Send what was made to where it is needed | code or the agent, by the provider's way in |
 | [service-from-a-person](#service-from-a-person) | Take an order of service from a person | the agent |
@@ -62,7 +63,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 
 ## Tools that are code
 
-They run with no agent and no person: `uv run kit go` runs them.
+They run with no agent and no person: `churchkit go` runs them.
 
 ### <a id="clip-from-video"></a>Make a clip from the sermon's video
 
@@ -83,7 +84,7 @@ Settings (the church's go in `config/clip-from-video.toml`):
 Set-up:
 
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
-- The programs that draw the words are installed. Run `uv sync --extra services --extra transcribe`, with any other extra this machine uses.
+- The programs that draw the words are installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services transcribe`.
 
 ### <a id="cut-recording"></a>Cut the recording to the sermon
 
@@ -145,7 +146,7 @@ Set-up:
 - **Works best for:** You have years of recordings on a hard drive with consistent file names. Run it on the computer that has them.
 - **Cost:** Free. It copies each recording, so do a few at a time (`--limit`) if your disk is almost full.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--folder` (required): The folder that holds the recordings. It also looks in the folders inside it.
 - `--limit`: The most new recordings to bring in at once, starting with the oldest.
@@ -157,7 +158,7 @@ Settings (the church's go in `config/import-archive.toml`):
 | `name_pattern` | How your files are named, without the ending: the words {date}, {title}, {speaker} and {passage}, with whatever comes between them. "{date} - {title}" matches "2019-04-21 - He Is Risen.mp3". Files that don't match are still brought in if the name has a date that starts with the year. | `"{date} - {title}"` |
 | `date_format` | How dates are written in the names, in Python's strptime letters. "%Y-%m-%d" is 2019-04-21, "%m-%d-%y" is 04-21-19, and "%B %d, %Y" is April 21, 2019. | `"%Y-%m-%d"` |
 | `speaker` | The preacher's name, for files that don't have one. Leave it empty for none. | `""` |
-| `endings` | Which kinds of files are recordings. | see `uv run kit tool import-archive` |
+| `endings` | Which kinds of files are recordings. | see `churchkit tool import-archive` |
 
 Set-up:
 
@@ -200,7 +201,7 @@ Set-up:
 - **Works best for:** Your songs are in OpenLP, or another program that can export OpenLyrics files.
 - **Cost:** Free. A few hundred songs take seconds.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--folder` (required): The folder you exported the songs to, or one file. In OpenLP: File, Export, Song.
 
@@ -216,7 +217,7 @@ Settings (the church's go in `config/make-openlp.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
-| `arrangement` | Which version of the song to use, by its id. Leave it empty for the first one. `uv run kit songs --openlp FOLDER` makes a file for every version. | `""` |
+| `arrangement` | Which version of the song to use, by its id. Leave it empty for the first one. `churchkit songs --openlp FOLDER` makes a file for every version. | `""` |
 
 ### <a id="make-subtitles"></a>Make subtitles from the transcript
 
@@ -272,25 +273,25 @@ Settings (the church's go in `config/make-website.toml`):
 | `inside` | The address in your church's main website where the sermon pages go, such as https://yourchurch.org/sermons. Use this if your main website adds its own header, menu, footer, colors and fonts to them. ChurchKit then also makes the pages without a frame, in the folder `inside/` (docs/inside.md). Leave it empty if you don't need this. | `""` |
 | `moved` | Set this to true when the sermon pages are in your main website, at `inside`, and you want people to find them there. Each old page at `url` then sends people to the new one. Only turn it on once the pages are there. ChurchKit checks first, and doesn't move anything until they are. | `false` |
 | `looked` | If your main website blocks ChurchKit from checking it, open the address in `inside` in a browser. If the sermon pages are there, write the same address here, and `moved` can go ahead. It only counts for that one address, and only if ChurchKit can't check for itself. | `""` |
-| `made_by` | Who builds and publishes the website. "github": a GitHub Action in your church's own repository does it whenever you save something the website shows. "agent": your agent does it, with the steps `make-website` and `send` in a flow, or with `uv run kit make website` and `uv run kit send website`. Only one of them does it, so they don't overwrite each other. | `"github"` |
+| `made_by` | Who builds and publishes the website. "github": a GitHub Action in your church's own repository does it whenever you save something the website shows. "agent": your agent does it, with the steps `make-website` and `send` in a flow, or with `churchkit make website` and `churchkit send website`. Only one of them does it, so they don't overwrite each other. | `"github"` |
 | `readable` | Whether to show a sermon that has a title, a date and a transcript, but nowhere to play it yet. People can read the transcript, the Scripture, the summary and the topics, and find it in the lists and the search. If your flow has a pause, it has to be approved first. When you post the sermon, its page gets a player and keeps its address. Set it to false to only show sermons people can play. | `true` |
 | `player` | Which one to show first if a sermon has both audio and video: "audio" or "video". | `"audio"` |
 | `switch` | Whether to show a button to switch between audio and video. | `true` |
 | `listen_label` | The name of the place where people can follow your sermons, such as "Spotify" or "YouTube". It shows up as "Listen on ..." at the bottom of the page, and as "Open on ..." next to the audio player. | `""` |
 | `listen_url` | The address for listen_label. Leave it empty to hide the link at the bottom of the page. | `""` |
 | `credit` | Whether to show "Created with the Sermon Indexer tool from solafide.dev" at the bottom of the page. | `true` |
-| `bible` | The Bible shown on the site, and the ones used to spot Scripture read aloud. 'display' names a file in tools/make-website/bible/ and must be public domain or licensed for this use (never the ESV); 'display_name', 'display_abbreviation', 'display_url' and 'display_license' credit it; 'match' lists the translations compared with the transcript, which are never shown; 'link' is an optional link to read a passage elsewhere, with 'label', 'url' ({ref} becomes the reference, like "John+3:16") and 'note'. | see `uv run kit tool make-website` |
+| `bible` | The Bible shown on the site, and the ones used to spot Scripture read aloud. 'display' names a file in tools/make-website/bible/ and must be public domain or licensed for this use (never the ESV); 'display_name', 'display_abbreviation', 'display_url' and 'display_license' credit it; 'match' lists the translations compared with the transcript, which are never shown; 'link' is an optional link to read a passage elsewhere, with 'label', 'url' ({ref} becomes the reference, like "John+3:16") and 'note'. | see `churchkit tool make-website` |
 | `blocks` | Your own sections on each sermon's page. Each one shows one piece of the sermon's data, and needs a 'title' (the heading), a 'piece' (what to show: text, a list, a link as {url, label}, or a list of links) and 'after' (which part of the page it follows: "player", "scripture", "summary" or "transcript"; "summary" if you leave it out). If a sermon doesn't have that piece, its page doesn't show the section. | `[]` |
 
 ### <a id="service-from-saved-order"></a>Begin a service from a saved order
 
-`service-from-saved-order`. Starts an order of service from one you've saved, with everything that stays the same each week. Then you add that week's songs, readings and sermon. `uv run kit save-order` saves one from a service.
+`service-from-saved-order`. Starts an order of service from one you've saved, with everything that stays the same each week. Then you add that week's songs, readings and sermon. `churchkit save-order` saves one from a service.
 
 - **Task:** [Take an order of service](tasks.md#take-an-order-of-service).
 - **Works best for:** Your services follow the same order every week, and you plan them in ChurchKit.
 - **Cost:** Free. Instant.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--date` (required): The day of the service, as YYYY-MM-DD.
 - `--order`: The name of the saved order. You can leave it out if you only have one.
@@ -320,7 +321,7 @@ Settings (the church's go in `config/time-words.toml`):
 
 Set-up:
 
-- The transcriber is installed. Run `uv sync --extra transcribe`, with any other extra this machine uses.
+- The transcriber is installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch transcribe`.
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
 - The transcriber's model is on this machine. It is downloaded once, the first time it is needed: about 1.6 GB for the default model, from huggingface.co.
 
@@ -337,7 +338,7 @@ Settings (the church's go in `config/transcribe.toml`):
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `model` | The Whisper model. | `"large-v3-turbo"` |
-| `hint` | A word that Whisper gets wrong in every sermon, like a name. Leave it empty unless you need it, because a hint makes Whisper more likely to skip a sentence. Test it first: `uv run kit transcripts --hint --words "..." SERMON` transcribes a sermon with and without the hint, and tells you which is better. | `""` |
+| `hint` | A word that Whisper gets wrong in every sermon, like a name. Leave it empty unless you need it, because a hint makes Whisper more likely to skip a sentence. Test it first: `churchkit transcripts --hint --words "..." SERMON` transcribes a sermon with and without the hint, and tells you which is better. | `""` |
 | `language` | The language people speak in the recording, as a two-letter code. | `"en"` |
 | `device` | What to run the model on. "auto" uses a graphics card if this computer has one that works, and the processor if not. All your computers share this setting, so leave it on "auto" unless they're all the same. "cuda" or "cpu" forces one. | `"auto"` |
 | `batch_size` | Only for a graphics card: how many parts of the recording to transcribe at once, such as 8. It's faster, but some words get lost or misheard where two parts meet, and some periods end up in the wrong place. 0 goes through the recording in order. A computer without a graphics card always does that. | `0` |
@@ -345,7 +346,7 @@ Settings (the church's go in `config/transcribe.toml`):
 
 Set-up:
 
-- The Whisper program (faster-whisper) is installed. Run `uv sync --extra transcribe` in the church's folder. On a machine with an NVIDIA graphics card, run `uv sync --extra transcribe --extra gpu` instead. Other extras the church uses go in the same command (`--extra youtube`), since `uv sync` takes away what it is not told to keep.
+- The Whisper program (faster-whisper) is installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch transcribe`.
 - The Whisper model is on this machine. faster-whisper downloads the model (a CTranslate2 model, about 1.6 GB for the default) by itself the first time this tool runs: let it, and run the step. It comes one file at a time from huggingface.co and one Hugging Face download server (a name ending in hf.co), then loads from disk with no more requests. Do not download the model's files yourself. An agent whose machine asks its person to approve each network request asks them once, before the first run, to always allow huggingface.co and hf.co; a download that stopped carries on from where it stopped when the step is run again.
 
 ### <a id="words-for-service"></a>Add the words of the passages
@@ -374,7 +375,7 @@ The kit writes the job (what to do, with what, and what to hand back), the agent
 - **Works best for:** You want short clips of your sermons for social media. The sermon needs a transcript first.
 - **Cost:** The agent reads about 15,000 words for an hour-long sermon.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--sermon` (required): The sermon to look in: its id, any part of the id that no other sermon has, or "latest".
 - `--start`: Where the clip starts, if you've already picked it: 7:27, or the number of seconds.
@@ -434,21 +435,21 @@ Settings (the church's go in `config/make-bulletin.toml`):
 | `readings` | How to print Scripture readings: "words" for the full text, or "reference" for just the reference. A responsive reading is always printed in full. | `"words"` |
 | `leaders` | Whether to print who leads each part. The preacher's name is always printed. | `false` |
 | `posture` | How to show when to stand, sit or kneel: "words" next to each part, a "star" where people stand, with a note at the end, or "none". | `"words"` |
-| `postures` | Your church's own words for these: `stand`, `sit`, `kneel`, and `star`, for what the star means. | see `uv run kit tool make-bulletin` |
+| `postures` | Your church's own words for these: `stand`, `sit`, `kneel`, and `star`, for what the star means. | see `churchkit tool make-bulletin` |
 | `ccli_licence` | Your church's CCLI license number. It's printed with the lyrics of any song that has a CCLI number. Leave it empty for none. | `""` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 Set-up:
 
-- The program that prints the bulletin is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
-- The program that draws codes to scan is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- The program that prints the bulletin is installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services`.
+- The program that draws codes to scan is installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services`.
 
 ### <a id="make-card"></a>Make the sermon's card
 
-`make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using.
+`make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `churchkit design status` shows which way you're using.
 
 - **Task:** [Make a slide](tasks.md#make-a-slide).
-- **Works best for:** Every church. If nobody has time to approve a card each week, use one design: uv run kit design way card template.
+- **Works best for:** Every church. If nobody has time to approve a card each week, use one design: churchkit design way card template.
 - **Cost:** Free with one design. For a new card each week, it depends on the tools your agent uses to make the art.
 
 Settings (the church's go in `config/make-card.toml`):
@@ -460,11 +461,11 @@ Settings (the church's go in `config/make-card.toml`):
 
 Set-up:
 
-- The programs that draw and check a card are installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- The programs that draw and check a card are installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services`.
 
 ### <a id="make-clip"></a>Make a clip from its sound
 
-`make-clip`. Makes a short vertical video from the audio of a sermon, with graphics that move with the preacher's voice, captions that light up as they're spoken, and a closing screen. Normally, the agent designs each clip, using light, shapes, a photo or older artwork. ChurchKit draws it and checks it, and you approve it. You can also approve one design, and ChurchKit uses it for every clip. If it can't use that design, it makes a plain clip and tells the person who approves it. `uv run kit design status` shows which way you're using.
+`make-clip`. Makes a short vertical video from the audio of a sermon, with graphics that move with the preacher's voice, captions that light up as they're spoken, and a closing screen. Normally, the agent designs each clip, using light, shapes, a photo or older artwork. ChurchKit draws it and checks it, and you approve it. You can also approve one design, and ChurchKit uses it for every clip. If it can't use that design, it makes a plain clip and tells the person who approves it. `churchkit design status` shows which way you're using.
 
 - **Task:** [Make a clip from sound](tasks.md#make-a-clip-from-sound).
 - **Works best for:** You only have audio of your sermons. You don't need a graphics card. On a computer with two processors it takes several minutes, and it tells you how long before it starts.
@@ -479,7 +480,7 @@ Settings (the church's go in `config/make-clip.toml`):
 
 Set-up:
 
-- The programs that draw a clip are installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- The programs that draw a clip are installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services`.
 - ffmpeg is installed. Install ffmpeg (ffmpeg.org), which the kit uses for every recording and video.
 
 ### <a id="make-presentation"></a>Make the slides
@@ -501,7 +502,7 @@ Settings (the church's go in `config/make-presentation.toml`):
 
 Set-up:
 
-- The program that writes PowerPoint files is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- The program that writes PowerPoint files is installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services`.
 
 ### <a id="read-picture"></a>Read the sermon's details from its picture
 
@@ -515,7 +516,7 @@ Settings (the church's go in `config/read-picture.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
-| `answered_by` | Who answers: a provider that offers the service `answering` (`uv run kit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
+| `answered_by` | Who answers: a provider that offers the service `answering` (`churchkit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
 | `model` | With a provider that answers, the model to ask; left empty, the provider's own `model` setting. With the agent, a label saved with the answer. | `""` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
@@ -531,13 +532,31 @@ Settings (the church's go in `config/read-transcript.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
-| `answered_by` | Who answers: a provider that offers the service `answering` (`uv run kit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
+| `answered_by` | Who answers: a provider that offers the service `answering` (`churchkit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
 | `model` | With a provider that answers, the model to ask; left empty, the provider's own `model` setting. With the agent, a label saved with the answer. | `""` |
-| `preacher` | How summaries should refer to the preacher. It completes the sentence "Refer to the preacher ...". If a sermon has no speaker, the summary doesn't name anyone. | see `uv run kit tool read-transcript` |
+| `preacher` | How summaries should refer to the preacher. It completes the sentence "Refer to the preacher ...". If a sermon has no speaker, the summary doesn't name anyone. | see `churchkit tool read-transcript` |
 | `title_from` | Where the title comes from. "details" keeps the title the sermon already has and cleans it up. "picture" reads it from the sermon's picture, which helps if your recordings all have names like "Sunday Service - June 14". If the picture has no title, the sermon keeps the one it has. | `"details"` |
 | `title_when_missing` | What to do if a sermon has no title. "leave" waits for someone to add one. "write" writes one from the sermon, using the preacher's own name for it if there is one. Only use "write" if someone checks the title before it goes out. | `"leave"` |
 | `whole_service` | Set this to true if the recording is the whole service. It then finds where the sermon starts and ends. | `false` |
 | `new_topics` | Whether it can add a new topic to data/topics.json when nothing on your list fits. | `true` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="remind"></a>Remind somebody
+
+`remind`. Reminds a person, everyone with a title, or whoever has a role at the next service. ChurchKit looks up who that is and writes the message. Your agent sends it, in the way each person is reached.
+
+- **Task:** [Remind somebody](tasks.md#remind-somebody).
+- **Works best for:** A reminder that comes around, like telling whoever runs the slides on Saturday morning. `churchkit remind` writes the flow for it.
+- **Cost:** Free. Seconds.
+
+Settings (the church's go in `config/remind.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `role` | Whoever does this at the next service, in the words your order of service uses for it, such as "slides". | `""` |
+| `title` | Everyone with this title, such as "deacon". | `""` |
+| `person` | One person, by the name you've saved. | `""` |
+| `message` | What the reminder says. These blanks are filled in: {name}, {role}, {service}, {day} and {time}. Leave it empty for a short message about the role at the next service. | `""` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="service-from-a-person"></a>Take an order of service from a person
@@ -548,7 +567,7 @@ Settings (the church's go in `config/read-transcript.toml`):
 - **Works best for:** You don't plan your services in software ChurchKit can read.
 - **Cost:** The agent reads one page.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--date`: The day of the service, as YYYY-MM-DD.
 - `--name`: What the church calls the service.
@@ -579,7 +598,7 @@ Settings (the church's go in `config/who-is-preaching.toml`):
 Set-up:
 
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
-- The program that runs the two finders of people is installed. Run `uv sync --extra transcribe`, with any other extra this machine uses.
+- The program that runs the two finders of people is installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch transcribe`.
 - The two finders of people are on this machine. They are fetched once, the first time they are needed, from their own projects: YOLOX-tiny (20 MB, Apache 2.0, github.com/Megvii-BaseDetection/YOLOX) and YuNet (0.2 MB, MIT, github.com/opencv/opencv_zoo).
 
 ### <a id="words-in-lines"></a>Put a clip's words in lines
@@ -610,10 +629,10 @@ Settings (the church's go in `config/write-clip-posts.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
-| `answered_by` | Who answers: a provider that offers the service `answering` (`uv run kit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
+| `answered_by` | Who answers: a provider that offers the service `answering` (`churchkit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
 | `model` | With a provider that answers, the model to ask; left empty, the provider's own `model` setting. With the agent, a label saved with the answer. | `""` |
 | `places` | Where you post clips, such as ["facebook", "youtube"]. You can include a place where you post by hand from your phone, such as "instagram". | none: the church gives it |
-| `voice` | How your captions should sound, in a sentence or two. Write it together with your church. | see `uv run kit tool write-clip-posts` |
+| `voice` | How your captions should sound, in a sentence or two. Write it together with your church. | see `churchkit tool write-clip-posts` |
 | `title` | The pattern for a clip's title, using {clip} (the clip's own title), {title} (the sermon's), {speaker} and {passage}. If the sermon doesn't have one of these, it's left out, along with its punctuation. | `"{clip}"` |
 | `whole_sermon` | A sentence that tells people where to find the full sermon, such as "The whole sermon is on our YouTube channel and at sermons.example.org." Write it in words, because links under a YouTube Short or on Instagram don't work. Leave it empty to say nothing. | `""` |
 | `per_place` | For a place that needs its own style: a table with its own 'voice', its own 'title' pattern, or both. | `{}` |
@@ -631,10 +650,10 @@ Settings (the church's go in `config/write-posts.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
-| `answered_by` | Who answers: a provider that offers the service `answering` (`uv run kit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
+| `answered_by` | Who answers: a provider that offers the service `answering` (`churchkit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
 | `model` | With a provider that answers, the model to ask; left empty, the provider's own `model` setting. With the agent, a label saved with the answer. | `""` |
 | `places` | Where you post sermons, such as ["youtube", "facebook"]. | none: the church gives it |
-| `voice` | How your posts should sound, in a sentence or two. Write it together with your church. | see `uv run kit tool write-posts` |
+| `voice` | How your posts should sound, in a sentence or two. Write it together with your church. | see `churchkit tool write-posts` |
 | `title` | The pattern for a post's title, using {title}, {speaker}, {passage} and {date}. If the sermon doesn't have one of these, it's left out, along with its punctuation. | `"{title} \| {passage}"` |
 | `per_place` | For a place that needs its own style: a table with its own 'voice', its own 'title' pattern, or both. It replaces the settings above for that place only. For example: per_place = { facebook = { voice = "Two short lines. No speaker, no link.", title = "{title}" } }. | `{}` |
 | `from_transcript` | Give the writer the whole transcript instead of just the summary. The posts turn out better, but there's about fifty times as much to read. | `false` |
@@ -668,7 +687,7 @@ Set-up:
 - **Works best for:** You want the artwork or the posts ready before Sunday. Add the recording later with hand-over.
 - **Cost:** Free.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--date` (required): The day it will be preached, written like 2026-03-08.
 - `--title`: The sermon's title, if you know it.
@@ -683,7 +702,7 @@ Given when a sermon is begun (`uv run kit start FLOW --name value`):
 - **Works best for:** Your sermon starts as a file, like a video from a camera or a recording from the sound board.
 - **Cost:** Free.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--file` (required): The recording: an audio or video file on this computer. ChurchKit keeps its own copy in work/, so you can move or change the original afterward.
 - `--date`: The day it was preached, such as 2026-03-08.
@@ -696,7 +715,7 @@ Settings (the church's go in `config/take-in.toml`):
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `date_when_missing` | What date to use when you don't give one and the file name doesn't have one: "ask" leaves it blank for someone to fill in, "last-sunday" uses the most recent Sunday, and "today" uses today. | `"ask"` |
-| `speaker` | Your regular preacher's name, to use when nobody gives one. You can still change it for one sermon with `uv run kit set`. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website. | `""` |
+| `speaker` | Your regular preacher's name, to use when nobody gives one. You can still change it for one sermon with `churchkit set`. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website. | `""` |
 
 Set-up:
 
@@ -763,7 +782,7 @@ Settings (the church's go in `config/find-post.toml`):
 - **Works best for:** You already post your sermons as a podcast. It runs anywhere, including on GitHub.
 - **Cost:** Free. It checks the feed once each time it runs.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--limit`: The most new sermons to add at once, starting with the newest. Use it to try a few before you bring in the rest.
 - `--feed_file`: Read the feed from a file on this computer instead of from the web.
@@ -786,7 +805,7 @@ Settings (the church's go in `config/import-podcast.toml`):
 - **Works best for:** You already post your sermons or livestreams on YouTube. You need a home or office internet connection, because YouTube blocks GitHub and most online servers.
 - **Cost:** Free. It checks the list once, then looks up each new video, two seconds apart.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--video`: The address of one video to bring in, instead of what `import_from` names.
 - `--limit`: The most new videos to look up at once, in the order they're listed.
@@ -809,7 +828,7 @@ Settings (the church's go in `config/import-youtube.toml`):
 - **Works best for:** You keep your songs in your planning software.
 - **Cost:** The agent reads about a page for each song.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--titles`: Only bring in songs with these titles, separated by "; ". Leave it out to bring in every song.
 - `--file`: The songs the agent read, as a JSON file.
@@ -898,8 +917,8 @@ Settings (the church's go in `config/send.toml`):
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `provider` | The provider this is done through. Left empty, it is the provider named like the place, or the only one that offers what the tool needs. | `""` |
-| `what` | What to send: "website" (what `uv run kit make website` built), or a piece that's a file, such as "bulletin". `uv run kit pieces` lists them. | none: the church gives it |
-| `to` | Where to send it: "github-pages", "folder", "drive", "email", or another provider that accepts files. `uv run kit providers` lists them. | none: the church gives it |
+| `what` | What to send: "website" (what `churchkit make website` built), or a piece that's a file, such as "bulletin". `churchkit pieces` lists them. | none: the church gives it |
+| `to` | Where to send it: "github-pages", "folder", "drive", "email", or another provider that accepts files. `churchkit providers` lists them. | none: the church gives it |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="service-from-planner"></a>Take an order of service from the church's planning system
@@ -910,7 +929,7 @@ Settings (the church's go in `config/send.toml`):
 - **Works best for:** You plan your services in software that ChurchKit has a provider for.
 - **Cost:** Your agent reads the service in a web browser.
 
-Given when a sermon is begun (`uv run kit start FLOW --name value`):
+Given when a sermon is begun (`churchkit start FLOW --name value`):
 
 - `--date` (required): The day of the service, as YYYY-MM-DD.
 - `--name`: What the church calls the service, when there is more than one that day.
@@ -951,7 +970,7 @@ Settings (the church's go in `config/take-from-storage.toml`):
 | --- | --- | --- |
 | `provider` | The provider this is done through. Left empty, it is the provider named like the place, or the only one that offers what the tool needs. | `""` |
 | `date_when_missing` | What date to use when the file name doesn't have a date: "ask" leaves it blank for someone to fill in, "last-sunday" uses the most recent Sunday, and "today" uses today. | `"ask"` |
-| `speaker` | Your regular preacher's name, to use when nobody gives one. You can still change it for one sermon with `uv run kit set`. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website. | `""` |
+| `speaker` | Your regular preacher's name, to use when nobody gives one. You can still change it for one sermon with `churchkit set`. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website. | `""` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 Set-up:

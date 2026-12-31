@@ -83,7 +83,7 @@ when the episode is posted, the step hands back `spotify` alone, and the next ru
 
 ## Reference
 
-This part is written from `providers/spotify/provider.toml` by `uv run kit reference`. `uv run kit provider spotify` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/spotify/provider.toml` by `churchkit reference`. `churchkit provider spotify` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `spotify`. Spotify for Creators, which hosts your church's podcast. ChurchKit can post each sermon there as an episode. Spotify also publishes your podcast's feed, which other podcast apps read.
 

@@ -217,7 +217,7 @@ def made_up(which: str = "full") -> dict:
 
 
 def example(settings: dict, church: dict, which: str = "full", log=print) -> list[Path]:
-    """`uv run kit make bulletin --example`: the bulletin of a made-up service, and a picture
+    """`churchkit make bulletin --example`: the bulletin of a made-up service, and a picture
     of each side of it."""
     from PIL import Image
 
@@ -237,7 +237,7 @@ def example(settings: dict, church: dict, which: str = "full", log=print) -> lis
 
 
 def trial(settings: dict) -> list[str]:
-    """For `kit check`: print what the church made with the made-up service. Raises SystemExit
+    """For `churchkit check`: print what the church made with the made-up service. Raises SystemExit
     with what is wrong. A block or a design that is made and not used yet is tried too."""
     import tempfile
 

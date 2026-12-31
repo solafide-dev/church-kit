@@ -1,4 +1,4 @@
-"""Moving a church's data from format 2 to format 3, once. `uv run kit migrate` does it.
+"""Moving a church's data from format 2 to format 3, once. `churchkit migrate` does it.
 
 Every record is converted in memory first, and nothing is written unless all of them can be.
 Then each is written: the work on it first, and the record after it, whole or not at all. So
@@ -186,7 +186,7 @@ def move(dry_run: bool, say) -> bool:
     if broken := sorted({name for _, r in ready for name in flows.unread(r) if name in flows.every()}):
         raise SystemExit("Nothing was moved, because what these flows ask for cannot be read, and sermons are on them:\n  "
                          + "\n  ".join(f"flows/{name}.toml: {flows.every()[name].problems[0]}" for name in broken)
-                         + "\nPut them right (`uv run kit flows` says how), and run it again.")
+                         + "\nPut them right (`churchkit flows` says how), and run it again.")
     many = lambda n, one, more: f"{n} {one if n == 1 else more}"
     if ready:
         kinds = Counter(contracts.types()[records.kind_of(r)].title.lower() for _, r in ready)
@@ -277,7 +277,7 @@ def _already_there(path: Path, there: Path, record: records.Record, dry_run: boo
     if differ:
         print(f"note: {_said(there)} was moved already, on another machine, and is kept as it is. This machine's own copy is not the same "
               f"({', '.join(differ)}), and is kept in {_said(aside)}. Look at both. What is missing from the first is put in with "
-              f"`uv run kit set {records.ref(record)} PIECE VALUE`; if nothing is, there is nothing to do.")
+              f"`churchkit set {records.ref(record)} PIECE VALUE`; if nothing is, there is nothing to do.")
 
 
 def _run_already_there(path: Path, there: Path, name: str, work: dict) -> None:
@@ -302,7 +302,7 @@ def _write(path: Path, record: records.Record, read: str) -> None:
     `read` is what its file said when it was converted."""
     with records.BOOKS:
         if path.read_text(encoding="utf-8") != read:
-            raise SystemExit(f"{_said(path)} was changed while the data was being moved, so it was left as it is. Run `uv run kit migrate` again.")
+            raise SystemExit(f"{_said(path)} was changed while the data was being moved, so it was left as it is. Run `churchkit migrate` again.")
         there, folder = records.path_for(records.ref(record)), records.work_folder(record)
         if record.kept and folder.is_dir():
             records.write_json(folder / flows.LAST, record.kept)
@@ -342,7 +342,7 @@ def _report(lost: dict, dry_run: bool) -> list[str]:
         else:
             odd[what] = found
     text = ["# What was left out in the move to data format 3", "",
-            "Written by `uv run kit migrate`. Everything else of the old records is in the new ones. The old files are in git.", "", "## Left out on purpose", ""]
+            "Written by `churchkit migrate`. Everything else of the old records is in the new ones. The old files are in git.", "", "## Left out on purpose", ""]
     text += [f"- Of {len(set(names))} records: {why}." for why, names in groups.items()] or ["Nothing."]
     text += ["", "## Not expected", ""]
     text += [f"- `{what}`: " + "; ".join(f"{name}: {json.dumps(value, ensure_ascii=False)}" for name, value in found) for what, found in odd.items()] or ["Nothing."]

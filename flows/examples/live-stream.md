@@ -1,10 +1,12 @@
-<!-- Written by `uv run kit flows write` from live-stream.toml. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from live-stream.toml. Do not edit this page: change the .toml and run that again. -->
 
 # A clean sermon video out of the live stream
 
+To show or explain this flow to somebody, send them the picture that `churchkit map examples/live-stream` makes. Never draw or describe it yourself.
+
 The church streams its whole service to YouTube. The sermon is found in the stream, cut out, levelled, and posted as a video of its own with a card and subtitles. The stream is then hidden, and the website plays the sermon.
 
-**What starts it:** After each service, run `uv run kit go --start`. It finds the new stream and does every step that code can do, on a home or office connection. `uv run kit next` then says what is left, and for whom.
+**What starts it:** After each service, run `churchkit go --start`. It finds the new stream and does every step that code can do, on a home or office connection. `churchkit next` then says what is left, and for whom.
 
 ```mermaid
 flowchart TD
@@ -92,7 +94,7 @@ Does the sermon start and end in the right place? The words at each end are belo
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Read the transcript.
 
-For the agent: `uv run kit next` has the words at each end, kept and left out, with their times. If an end is off, move it with `uv run kit set SERMON sermon_bounds '{"start": 1680, "end": 4370}'`, and ask again.
+For the agent: `churchkit next` has the words at each end, kept and left out, with their times. If an end is off, move it with `churchkit set SERMON sermon_bounds '{"start": 1680, "end": 4370}'`, and ask again.
 
 ### 6. Cut the recording to the sermon
 
@@ -113,7 +115,7 @@ For the agent: `uv run kit next` has the words at each end, kept and left out, w
 
 ### 8. Make the sermon's card
 
-- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using.
+- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `churchkit design status` shows which way you're using.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **Gives:** picture.

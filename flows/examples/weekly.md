@@ -1,10 +1,12 @@
-<!-- Written by `uv run kit flows write` from weekly.toml. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from weekly.toml. Do not edit this page: change the .toml and run that again. -->
 
 # The whole week, from a recording to everywhere
 
+To show or explain this flow to somebody, send them the picture that `churchkit map examples/weekly` makes. Never draw or describe it yourself.
+
 Someone hands over Sunday's recording. It is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; and it goes up everywhere the church posts, and onto the website.
 
-**What starts it:** When the recording is ready, run `uv run kit start weekly --file PATH`. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.
+**What starts it:** When the recording is ready, run `churchkit start weekly --file PATH`. Then `churchkit go` does every step code can do, and `churchkit next` says what is waiting for the agent or for a person.
 
 ```mermaid
 flowchart TD
@@ -87,11 +89,11 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Set for this step:** `title_when_missing` = `write`.
 - **Comes after:** Transcribe with Whisper.
 
-When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `uv run kit set SERMON title "..."`.
+When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `churchkit set SERMON title "..."`.
 
 ### 5. Make the sermon's card
 
-- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using.
+- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `churchkit design status` shows which way you're using.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **Gives:** picture.

@@ -78,7 +78,7 @@ def test_a_flow_that_cannot_be_read_lets_nothing_out(waiting, capsys, broken):
 def test_leaving_a_flow_that_waits_for_a_yes_is_not_one(waiting, capsys):
     church = waiting
     code, said = church.kit("leave", "weekly", church.name, capsys=capsys)
-    assert code == 0 and "stays off the website" in said and f"uv run kit set {church.name} public true" in said
+    assert code == 0 and "stays off the website" in said and f"churchkit set {church.name} public true" in said
     church.kit("set", church.name, "speaker", "John Smith", capsys=capsys)
     assert not shown(church) and "before anyone said yes" in church.kit("show", church.name, capsys=capsys)[1]
     church.kit("set", church.name, "public", "true", capsys=capsys)
@@ -164,8 +164,8 @@ def test_every_command_but_those_that_lead_there_waits_for_the_move(church, caps
         needed = [("website" if a.choices else "x") for a in command._actions if not a.option_strings and a.required for _ in range(1)]
         needed += [w for a in command._actions if a.option_strings and a.required for w in (a.option_strings[0], "x")]
         code, said = church.kit(name, *needed, capsys=capsys)
-        assert code == 1 and "uv run kit migrate" in said, (name, code, said)
-    assert "uv run kit migrate" in church.kit("ask", "--missing", "x", capsys=capsys)[1]
+        assert code == 1 and "churchkit migrate" in said, (name, code, said)
+    assert "churchkit migrate" in church.kit("ask", "--missing", "x", capsys=capsys)[1]
 
 
 @pytest.mark.parametrize("where, held", [
@@ -177,7 +177,7 @@ def test_what_is_no_sermon_waits_for_the_move_as_well(church, capsys, where, hel
     put(church, where, held)
     for command in (("next",), ("run", "rota"), ("songs",)):
         code, said = church.kit(*command, capsys=capsys)
-        assert code == 1 and "uv run kit migrate" in said, said
+        assert code == 1 and "churchkit migrate" in said, said
     assert church.kit("migrate", capsys=capsys)[0] == 0 and church.kit("next", capsys=capsys)[0] == 0
 
 
@@ -282,7 +282,7 @@ def test_a_pull_that_was_stopped_loses_nothing_and_the_next_command_says_so(push
     assert "NOT SAVED" not in church.read("church.toml") and "not saved yet" in git(church.home, "stash", "list")
     monkeypatch.setattr(reading, "run", real)
     church.kit("next", capsys=capsys)
-    assert "stopped half way" in church.err and "uv run kit pull" in church.err
+    assert "stopped half way" in church.err and "churchkit pull" in church.err
     code, said = church.kit("pull", capsys=capsys)
     assert code == 0 and "put back" in said and "NOT SAVED" in church.read("church.toml") and church.read("agent/setup.md") == "Theirs\n", said
     assert git(church.home, "stash", "list") == ""
@@ -325,7 +325,7 @@ def test_only_what_the_church_names_is_sent(sending, capsys, way):
         church.write("config/github.toml", church.read("config/github.toml").replace('"token"', '"git-push"').replace("can_send", "can_push"))
         church.providers.config.cache_clear()
     church.write("agent/kit.json", "{}")
-    church.write("kit/new.py", "one\n")  # as `kit update` saves the kit's own files
+    church.write("kit/new.py", "one\n")  # as `churchkit update` saves the kit's own files
     git(church.home, "add", "agent/kit.json", "kit")
     git(church.home, "commit", "-q", "-m", "Take in a newer kit")
     church.write("volunteers.csv", "Jane Doe,555-0100\n")
@@ -377,7 +377,7 @@ def test_two_machines_that_save_at_one_moment(sending, tmp_path, capsys, words):
     church.github.meanwhile = lambda: save(other, agent__theirs_dot_md="Theirs\n")
     church.write("agent/mine.md", "Mine\n")
     code, said = church.kit("save", "Mine", capsys=capsys)
-    assert code != 0 and "uv run kit pull" in said and "422" not in said, said
+    assert code != 0 and "churchkit pull" in said and "422" not in said, said
     assert church.kit("pull", capsys=capsys)[0] == 0 and church.kit("save", "Mine", capsys=capsys)[0] == 0
     assert {"agent/mine.md", "agent/theirs.md"} <= set(git(church.remote, "ls-tree", "-r", "--name-only", "main").split())
 
@@ -406,7 +406,7 @@ def test_another_address_is_another_copy_and_it_is_said(church, capsys):
     name = church.sermon()["id"]
     church.kit("set", name, "media", '{"at": "youtube", "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa"}', capsys=capsys)
     code, said = church.kit("set", name, "media", '{"at": "youtube", "url": "https://www.youtube.com/watch?v=bbbbbbbbbbb"}', capsys=capsys)
-    assert f"uv run kit unset {name} media.youtube" in said
+    assert f"churchkit unset {name} media.youtube" in said
     church.kit("unset", name, "media.youtube", capsys=capsys)
     assert [m["url"][-1] for m in church.records.read(name)["media"]] == ["b"]
 
@@ -572,7 +572,7 @@ def test_the_websites_repository_is_not_taken_for_the_churchs_own(sending, tmp_p
     church.write("agent/setup.md", "Mine\n")
     for command in (("pull",), ("save", "Mine")):
         code, said = church.kit(*command, capsys=capsys)
-        assert code != 0 and ("nothing in common" in said or "uv run kit pull" in said), said
+        assert code != 0 and ("nothing in common" in said or "churchkit pull" in said), said
     church.github.private = False  # as a website's repository is: it is not to be made private, and nothing goes on any word
     for words in ((), ("--still-public",), ("--still-public", "--still-public")):
         code, said = church.kit("save", *words, "Mine", capsys=capsys)

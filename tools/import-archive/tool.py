@@ -161,7 +161,7 @@ def start(job) -> list[dict]:
         job.log(f"and {len(unread) - 20} more with no date in their names")
     if odd:
         job.log(f"{len(odd)} do not fit the name pattern, so only the date and a title were read from them, and no speaker was given. "
-                "Look at each, and give the speaker with `uv run kit set SERMON speaker \"...\"`:")
+                "Look at each, and give the speaker with `churchkit set SERMON speaker \"...\"`:")
         for name in odd:
             job.log(f"  {name}")
     return out

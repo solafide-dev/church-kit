@@ -112,7 +112,7 @@ def _old(path: Path) -> bool:
     try:
         held = json.loads(text)
     except ValueError:
-        return False  # `kit check` says what is wrong with it
+        return False  # `churchkit check` says what is wrong with it
     return isinstance(held, dict) and (format3.is_old(held) if held.get("type") else any(k in held for k in ("flow", "filled", "places")))
 
 
@@ -477,7 +477,7 @@ def read_transcript(record: dict) -> dict | None:
 
 NONE_READY = ("No sermon is ready for the website yet. A sermon is shown once it has a title, a date, and "
               "somewhere to play or a transcript to read, and has been approved where its flow has a pause. "
-              "`uv run kit next` says what each one is waiting for.")
+              "`churchkit next` says what each one is waiting for.")
 
 
 def settle_public(record: dict) -> None:

@@ -3,8 +3,8 @@
 This page is for programmers. It describes every file in `data/`, in case you're writing a tool or connecting a system of your own. This is
 data format 3.
 
-You don't need any of this to correct a sermon. Use `uv run kit set` for that
-([Fixing things](fixing-things.md)). To see what's saved for one sermon, run `uv run kit show SERMON`.
+You don't need any of this to correct a sermon. Use `churchkit set` for that
+([Fixing things](fixing-things.md)). To see what's saved for one sermon, run `churchkit show SERMON`.
 
 ```
 data/
@@ -28,8 +28,8 @@ work/
 ```
 
 `data/` is saved in the church's repository. `work/` stays on the computer. The records are UTF-8 JSON.
-`uv run kit check` checks every file and doesn't change anything. The shape of each piece is a JSON Schema in
-`contracts/pieces/`, and `uv run kit pieces --schema` prints them all.
+`churchkit check` checks every file and doesn't change anything. The shape of each piece is a JSON Schema in
+`contracts/pieces/`, and `churchkit pieces --schema` prints them all.
 
 **A sermon has two files.** The record has everything that lasts: what the sermon is, where its recording
 is, what was posted, where each detail came from, and its history. The progress file has the work that's still going
@@ -52,7 +52,7 @@ the last flow is finished, ChurchKit deletes the progress file and adds a line t
 ```
 
 That's enough for a page on the website. Use ChurchKit's commands instead of writing files yourself, if you can. They check
-the format and record where each detail came from. If your program does write files, run `uv run kit check` afterward.
+the format and record where each detail came from. If your program does write files, run `churchkit check` afterward.
 
 ## A sermon
 
@@ -178,10 +178,11 @@ A list of events, oldest first. ChurchKit only adds to it and never rewrites it.
 | --- | --- |
 | `made` | The record was started. |
 | `finished` | It finished a flow. This has the `flow`, the `steps` that were done, who `approved` it and when, details about the recording (`recording`), and any text that was never posted (`unsent`). If the pause named people, it also has who was asked and what they answered. |
+| `left` | It was taken off a `flow` before it finished, or the flow lost a step while it was on it (`still_on`, and the `note` says which). This has the `steps` that were done, who `approved` them, and what was `asked` and never settled. |
 | `changed` | Something changed after that: which `parts`, what it `was` if that's short, and a `note` that says why. |
 | `repaired` | Something was repaired, such as a transcript that was made again. |
 | `moved` | It was converted to a newer data format. |
-| `noted` | Someone added a note (`uv run kit note`). |
+| `noted` | Someone added a note (`churchkit note`). |
 
 Normal weekly steps don't add anything here. You'll find those in `sources`.
 
@@ -270,7 +271,7 @@ Their times are in seconds, too:
 | `filled` | Each part that had sound but no words after the first pass, and was transcribed again by itself. This includes speech between songs that was found by listening to a long part once more. |
 | `refill` | The shortest part it looked for, in seconds. |
 | `punctuated` | How many words in a row without a period make ChurchKit read a passage again for its punctuation. It's there even if no passage needed it. |
-| `invented` | Everything that was left out, with its times: lines the transcriber probably made up during music or a pause, lines it kept repeating, and words it wrote twice where two parts meet. If something was really said, put it back with `uv run kit transcripts SERMON --put-back "LINE"`. |
+| `invented` | Everything that was left out, with its times: lines the transcriber probably made up during music or a pause, lines it kept repeating, and words it wrote twice where two parts meet. If something was really said, put it back with `churchkit transcripts SERMON --put-back "LINE"`. |
 | `unheard` | Each part that has sound but still no words: the start, the end, and how many seconds have sound. |
 | `measured` | The shortest part ChurchKit looked for when it checked an older transcript later. |
 
@@ -295,4 +296,4 @@ Their times are in seconds, too:
 
 `synonyms` help the agent choose a topic, and help people find it when they search. Each topic needs a different
 name. If a sermon uses a topic that isn't on this list, the website doesn't show that topic, and
-`uv run kit check` tells you.
+`churchkit check` tells you.

@@ -97,7 +97,7 @@ def as_timed(job, sermon: dict, stretch: dict) -> dict | None:
     words, differ = clip_words.beside(was["words"], stretch["said"])
     new = job.folder / "heard.json"
     new.write_text(json.dumps({**was, "words": words, "differ": differ, "transcript": stretch["said"], "stretch": [given["start"], given["end"]]}, ensure_ascii=False), encoding="utf-8", newline="\n")
-    job.log(f"only its words were put right, so it stays where it is, with its sound and the times it has. To have it heard again: uv run kit do {records.ref(clip)} {job.step} --again")
+    job.log(f"only its words were put right, so it stays where it is, with its sound and the times it has. To have it heard again: churchkit do {records.ref(clip)} {job.step} --again")
     return {"stretch": {"start": given["start"], "end": given["end"], "said": stretch["said"], **({"of": mark} if mark else {})}, "sound": {"file": str(there)}, "heard": {"file": str(new)}}
 
 

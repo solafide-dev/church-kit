@@ -65,7 +65,7 @@ def test_an_update_is_one_ordinary_change_and_the_churchs_edits_stay(apart, caps
     git(church.home, "commit", "-q", "-m", "Ours")
     before, church_toml, topics = git(church.home, "rev-parse", "HEAD"), church.read("church.toml"), church.read("data/topics.json")
     code, said = church.kit("update", "--to", "1.1.0", capsys=capsys)
-    assert "uv run kit migrate" in said and "one change in this folder's own history" in said, said  # it named neither, and said that all goes as one change
+    assert "churchkit migrate" in said and "one change in this folder's own history" in said, said  # it named neither, and said that all goes as one change
     assert f"tag v1.1.0, commit {church.one}" in said and said.index("What was brought in") < said.index("How to compare it") < said.index("kit version")
     assert not any(line.strip().startswith("uv ") for line in said.splitlines()), "it reports, and gives an agent no list of orders"
     assert code == 0 and "ChurchKit 1.1.0; it had 1.0.0" in said, said
@@ -158,7 +158,7 @@ def test_a_machine_whose_git_was_given_no_name_can_still_update(apart, capsys, m
 
 
 def test_a_fork_brought_here_by_an_older_kit_goes_on_without_one(apart, capsys):
-    """0.7's own `kit update` merges, as a fork does, and records nothing."""
+    """0.7's own `churchkit update` merges, as a fork does, and records nothing."""
     church = apart
     git(church.home, "fetch", "-q", "--no-tags", str(church.upstream), "refs/tags/v1.1.0")
     git(church.home, "merge", "-q", "--allow-unrelated-histories", "-X", "theirs", "-m", "Take in the kit's newest version", "FETCH_HEAD")

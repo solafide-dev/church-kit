@@ -157,7 +157,7 @@ def test_a_card_new_each_week_is_the_agents_and_goes_through_the_same_checks(wee
     church.kit("design", "remark", "Quiet, please. Nothing that shouts.", "--by", "the pastor", "--about", "card", capsys=capsys)
     code, said = church.kit("do", record["id"], "slide", capsys=capsys)
     job = (church.home / "work" / record["id"] / "slide" / "job.md").read_text(encoding="utf-8")
-    assert "Nothing that shouts" in job and f"uv run kit design picture FILE --for {record['id']}" in job and "made new each week" in job, job
+    assert "Nothing that shouts" in job and f"churchkit design picture FILE --for {record['id']}" in job and "made new each week" in job, job
     own = church.home / "work" / record["id"] / "design" / "card" / "card.typ"
     assert not own.exists() and "--from WHAT" in job
     code, said = church.kit("design", "week", "card", record["id"], capsys=capsys)
@@ -356,7 +356,7 @@ def test_migrate_moves_the_look_to_one_folder_and_the_website_reads_the_same(old
     assert "(Newest first." not in language and [line for line in language.splitlines() if line.startswith("## ")] == ["## What the church said", "## What the church agreed"]  # no empty headings
     assert "schema = 3\n\n[church]" in church  # the blank line is as the church had it
     assert "No program can draw in Lora (`display`) yet" in said and "Figtree (`" not in said, said
-    assert "BEFORE THE NEXT CARD" in said and "uv run kit design status" in said and "made as it was" not in said, said
+    assert "BEFORE THE NEXT CARD" in said and "churchkit design status" in said and "made as it was" not in said, said
     assert held(old) == ["joy"] and not (old.home / "design" / "examples").exists()  # the cards it chose are the first of its collection
     assert 'tool = "make-card"' in old.read("flows/weekly.toml") and not (old.home / "config" / "slide-designed.toml").exists()
     assert old.flows.doer(old.flows.get("weekly").steps["slide"]) == "agent"
@@ -704,7 +704,7 @@ def test_a_step_with_settings_of_its_own_is_still_a_flow_after_the_move(old, cap
 
 def test_a_design_begun_before_the_move_takes_nothing_from_the_website(old, capsys):
     code, said = old.kit("design", "start", capsys=capsys)
-    assert code != 0 and "uv run kit migrate" in said and not (old.home / "design").exists(), said
+    assert code != 0 and "churchkit migrate" in said and not (old.home / "design").exists(), said
     assert old.kit("design", "starts", capsys=capsys)[0] == 0  # looking is allowed
     # One made by hand all the same: the church's look stays where it is, and the kit says the truth.
     before = old.settings.load(old.home / "church.toml")["branding"]
@@ -805,8 +805,8 @@ main(sys.argv[1:])
 @pytest.mark.parametrize("command", [("check",), ("next",), ("version",), ("flows",), ("make", "website", "--quick"), ("migrate", "--dry-run"), ("migrate",), ("design", "status")],
                          ids=lambda c: " ".join(c))
 def test_a_machine_with_no_drawing_programs_runs_what_github_and_a_saving_machine_run(looked, command):
-    """GitHub runs `uv sync --locked` and `uv run kit check`, with no extras, before it makes
-    any church's website; `kit save` runs the same check. None of these may need the programs
+    """GitHub runs `uv sync --locked` and `churchkit check`, with no extras, before it makes
+    any church's website; `churchkit save` runs the same check. None of these may need the programs
     that draw. Each is run here in a process of its own with those programs hidden."""
     import os
     import subprocess
@@ -842,7 +842,7 @@ def test_the_logo_for_what_is_drawn_is_not_asked_of_the_website(church, capsys):
 
 
 def test_the_old_folder_keeps_a_page_so_that_no_update_moves_a_churchs_files_by_itself():
-    """The Pursuit's copy, on the road from 0.6.8: when the kit only renamed branding/README.md to
+    """One church's copy, on the road from 0.6.8: when the kit only renamed branding/README.md to
     design/website/README.md, git took the whole folder for renamed, the older kit's update (which did
     not forbid that) carried the church's logo and stylesheet along to a place it then held to be the
     kit's, and they were gone. So the old page stays where it was, and the new one is another page."""
@@ -901,7 +901,7 @@ def test_a_title_no_font_can_draw_is_not_sent_out_as_empty_boxes(church, capsys,
     church.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')  # with no pause after it
     record = church.sermon(flow="c", title=title, speaker=speaker, passage="Matthew 6:12")
     code, said = church.kit("go", capsys=capsys)
-    assert "was not made" in said and "No font here has the letters" in said and title[0] in said and "uv run kit design take" in said, said
+    assert "was not made" in said and "No font here has the letters" in said and title[0] in said and "churchkit design take" in said, said
     assert not church.records.get(church.records.read(record["id"]), "picture")
     code, said = church.kit("check", capsys=capsys)
     assert "No font here has the letters" in said and "the church's own sermons have" in said, said
@@ -935,7 +935,7 @@ def test_the_plain_ones_own_fault_is_told_to_the_person_who_approves(looked, cap
 
 
 def test_a_card_that_cannot_be_read_over_its_picture_is_foreseen(looked, capsys):
-    """60: `kit next` drew the words alone, so it could not foresee what cannot be read. A card is drawn whole."""
+    """60: `churchkit next` drew the words alone, so it could not foresee what cannot be read. A card is drawn whole."""
     lock, engine = design(looked).lock, design(looked).engine
     Image.new("RGB", (1920, 1080), "#f4efe6").save(looked.home / "design" / "art" / "pale.png")  # the colour of the words
     looked.write("design/design.toml", DESIGN.replace('picture = "none"', 'picture = "pale.png"'))
@@ -1262,7 +1262,7 @@ def in_words(church, capsys):
 
 
 def test_a_reading_of_the_fonts_that_fails_is_tried_again_and_then_said_plainly(looked, capsys, monkeypatch):
-    """74: two readings of the fonts were tried once alone, and `kit go` could end on a raw error."""
+    """74: two readings of the fonts were tried once alone, and `churchkit go` could end on a raw error."""
     import typst
 
     assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
@@ -1848,7 +1848,7 @@ def test_the_job_says_nothing_of_how_a_card_should_look_and_says_what_each_membe
                                       ("layout", "`layout` in its about.json"), ("by", "`by` in its about.json is not a text"), ("list", "its about.json is not a record of a member"),
                                       ("empty", "it has no about.json")])
 def test_a_member_that_cannot_be_used_is_passed_over_and_named(based, capsys, how, why):
-    """87: one bad file ended the job, and `design show`, `design status` and `kit check`, in a raw error."""
+    """87: one bad file ended the job, and `design show`, `design status` and `churchkit check`, in a raw error."""
     bad, good = _card(based, "2026-03-01", "The Vine", capsys=capsys), _card(based, "2026-03-08", "The Gate", _dark, capsys=capsys)
     folder = based.home / "design" / "collection" / "card" / bad
     about = json.loads((folder / "about.json").read_text(encoding="utf-8"))
@@ -2025,7 +2025,7 @@ def test_a_finished_picture_of_the_churchs_script_goes_to_the_yes_and_joins(base
     based.write("design/design.toml", BOTH + "options = 2\n")
     ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
     job = based.kit("do", ID, "slide", capsys=capsys) and (based.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8")
-    assert f"uv run kit design picture FILE --for {ID} --whole" in job, job
+    assert f"churchkit design picture FILE --for {ID} --whole" in job, job
     Image.new("RGB", (1920, 1080), "#224466").save(tmp_path / "by-script.png")
     Image.new("RGB", (1920, 1200), "#224466").save(tmp_path / "tall.png")
     if option == 2:
@@ -2056,7 +2056,7 @@ def test_a_finished_picture_of_the_churchs_script_goes_to_the_yes_and_joins(base
 
 @pytest.mark.parametrize("sent, asked", [("option", False), ("option and a title", True), ("her own", True), ("made again", True), ("from an email", True)])
 def test_to_choose_an_option_answers_the_question_that_offered_it(based, capsys, tmp_path, sent, asked):
-    """`kit pass` refused it, as a change since the question was put."""
+    """`churchkit pass` refused it, as a change since the question was put."""
     ID = _two(based, capsys)
     option = based.home / "work" / ID / "slide" / "option-2.png"
     if sent == "her own":

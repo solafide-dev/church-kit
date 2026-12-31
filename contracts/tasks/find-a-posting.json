@@ -19,5 +19,6 @@
   "shows": [],
   "follows": [
     "media"
-  ]
+  ],
+  "says": ["The post is found", "and its link is kept"]
 }

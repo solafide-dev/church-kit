@@ -58,7 +58,7 @@ def test_planning_a_day_again_fills_what_is_empty_and_never_replaces_the_title(p
     assert code == 0 and "0 new, 1 updated" in said and len(ids(planned)) == 1
     code, said = start("--title", "Evening: Rest")
     assert code == 1 and "Nothing was changed" in said, said
-    assert 'uv run kit set 2027-01-03-saved-by-grace title "Evening: Rest"' in said and "--another" in said
+    assert 'churchkit set 2027-01-03-saved-by-grace title "Evening: Rest"' in said and "--another" in said
     assert planned.records.every()[0]["title"] == "Saved by Grace"
     code, said = start("--passage", "Romans 8")  # another passage is not taken either, and it says so
     assert planned.records.every()[0]["passage"] == "Ephesians 2:1-10" and "its passage is left as it was" in said, said
@@ -76,7 +76,7 @@ def test_a_recording_joins_the_one_sermon_begun_for_its_day_and_asks_where_there
     file = sound(tmp_path)
     planned.kit("start", "sunday", "--date", "2027-01-03", "--title", "Saved by Grace", capsys=capsys)
     code, said = planned.kit("start", "weekly", "--file", file, "--date", "2027-01-03", "--title", "Rest", capsys=capsys)
-    assert code == 1 and "then: uv run kit start" in said and "recording" not in planned.records.every()[0]
+    assert code == 1 and "then: churchkit start" in said and "recording" not in planned.records.every()[0]
     code, said = planned.kit("start", "weekly", "--file", file, "--date", "2027-01-03", capsys=capsys)
     assert code == 0 and "the recording joins the sermon begun for 2027-01-03" in said and "is on weekly from here on" in said, said
     record = planned.records.read("2027-01-03-saved-by-grace")
@@ -149,8 +149,8 @@ def test_next_begins_with_one_line_to_send_and_which_jobs_wait_for_it(planned, c
     planned.kit("start", "sunday", "--date", "2027-01-03", capsys=capsys)
     said = planned.kit("next", capsys=capsys)[1].splitlines()
     assert said[1] == "  ask     For the sermon on Sunday 3 January, please send the title, the speaker and the recording."
-    assert "title: slide waits for it. uv run kit set 2027-01-03-sermon title" in said[2] and "speaker: slide waits" in said[3]
-    assert "recording: level waits for it. uv run kit do 2027-01-03-sermon recording --file PATH" in said[4]
+    assert "title: slide waits for it. churchkit set 2027-01-03-sermon title" in said[2] and "speaker: slide waits" in said[3]
+    assert "recording: level waits for it. churchkit do 2027-01-03-sermon recording --file PATH" in said[4]
     code, said = planned.kit("ask", "--missing", "2027-01-03", capsys=capsys)
     assert code == 0 and "Ask the church this" in said and "please send the title, the speaker and the recording." in said
     planned.kit("set", "2027-01-03", "title", "Saved by Grace", capsys=capsys)

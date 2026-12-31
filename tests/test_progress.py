@@ -31,7 +31,7 @@ def two(sunday, capsys):  # noqa: F811
     sunday.flow("midweek", MIDWEEK)
     code, said = sunday.kit("join", "midweek", ID, capsys=capsys)
     assert sunday.flows.problems(sunday.flows.get("midweek")) == []
-    assert code == 0 and "still on sunday as well" in said and "uv run kit leave sunday" in said, said
+    assert code == 0 and "still on sunday as well" in said and "churchkit leave sunday" in said, said
     return sunday
 
 
@@ -42,7 +42,7 @@ def read(church):
 def test_one_sermon_is_on_two_flows_and_each_has_its_own_yes(two, capsys):
     two.kit("go", capsys=capsys)
     said = two.kit("next", ID, capsys=capsys)[1]
-    assert f"uv run kit pass {ID} sunday.approve --by WHO" in said and f"uv run kit pass {ID} midweek.approve --by WHO" in said, said
+    assert f"churchkit pass {ID} sunday.approve --by WHO" in said and f"churchkit pass {ID} midweek.approve --by WHO" in said, said
     code, said = two.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     assert code == 1 and "Say which: sunday.approve or midweek.approve" in said, said
     assert two.kit("pass", ID, "midweek.approve", "--by", "the office", capsys=capsys)[0] == 0
@@ -118,7 +118,7 @@ def test_a_kit_that_stopped_after_a_post_does_not_post_again(two, capsys):
 
 
 def test_a_tool_is_tried_on_a_sermon_that_has_finished(church, capsys):
-    """`kit use` takes up the files this machine kept of it, and puts them back."""
+    """`churchkit use` takes up the files this machine kept of it, and puts them back."""
     church.flow("weekly", 'title = "W"\n[steps.take]\ntool = "hand-over"\n')
     record = church.sermon(flow="weekly")
     church.write("work/x.mp3", "sound")

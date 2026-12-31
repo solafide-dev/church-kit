@@ -57,7 +57,7 @@ def run(job) -> dict:
     if bounds.get("of") == "whole":  # cut again, from what the last cut was made from
         held, why = edges.whole(job.record)
         if held is None:
-            raise SystemExit(f"Nothing was cut. {why} To leave the sermon as it is cut now: uv run kit unset {job.record['id']} sermon_bounds")
+            raise SystemExit(f"Nothing was cut. {why} To leave the sermon as it is cut now: churchkit unset {job.record['id']} sermon_bounds")
         recording, words = {**held["recording"], "file": held["path"]}, held["words"]
         transcript, sections = from_the_whole(job, held)
         before_it = held["start"]  # where the recording as it is now begins in the longer one

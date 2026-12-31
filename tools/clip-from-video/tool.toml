@@ -27,4 +27,4 @@ how = "Install ffmpeg from ffmpeg.org, or with the machine's package manager (`w
 [[setup]]
 what = "The programs that draw the words are installed"
 check = "python:typst"
-how = "Run `uv sync --extra services --extra transcribe`, with any other extra this machine uses."
+how = "ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services transcribe`."

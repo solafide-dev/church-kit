@@ -211,7 +211,7 @@ def _finders(log) -> Finders | None:
     try:
         import numpy, onnxruntime  # noqa: E401, F401
     except ImportError:
-        log("onnxruntime is not installed (`uv sync --extra transcribe`), so nobody is found in the picture, and the frame will stand still")
+        log("onnxruntime is not installed (`churchkit fetch transcribe`), so nobody is found in the picture, and the frame will stand still")
         return None
     try:
         get_models(log)

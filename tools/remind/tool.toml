@@ -1,0 +1,23 @@
+name = "remind"
+task = "remind-somebody"
+kind = "agent"
+title = "Remind somebody"
+about = "Reminds a person, everyone with a title, or whoever has a role at the next service. ChurchKit looks up who that is and writes the message. Your agent sends it, in the way each person is reached."
+best = "A reminder that comes around, like telling whoever runs the slides on Saturday morning. `churchkit remind` writes the flow for it."
+cost = "Free. Seconds."
+
+[settings.role]
+about = "Whoever does this at the next service, in the words your order of service uses for it, such as \"slides\"."
+default = ""
+
+[settings.title]
+about = "Everyone with this title, such as \"deacon\"."
+default = ""
+
+[settings.person]
+about = "One person, by the name you've saved."
+default = ""
+
+[settings.message]
+about = "What the reminder says. These blanks are filled in: {name}, {role}, {service}, {day} and {time}. Leave it empty for a short message about the role at the next service."
+default = ""

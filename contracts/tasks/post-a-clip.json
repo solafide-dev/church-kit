@@ -22,5 +22,6 @@
   "title",
   "wording",
   "video"
- ]
+ ],
+  "says": ["{place}"]
 }

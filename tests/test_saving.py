@@ -317,7 +317,7 @@ def test_nothing_is_sent_when_github_has_changes_this_folder_does_not(cut_off, t
     save(elsewhere(church, tmp_path), elsewhere_dot_txt="someone else's change")
     church.sermon(flow="send", summary="Jesus knows his sheep.")
     code, said = church.kit("go", capsys=capsys)
-    assert "GitHub has changes this folder does not" in said and "uv run kit pull" in said
+    assert "GitHub has changes this folder does not" in said and "churchkit pull" in said
     assert git(church.remote, "log", "-1", "--format=%s") == "Elsewhere"
     record = church.records.read("2026-03-08-the-good-shepherd")
     assert "publish" not in steps(record) and not church.flows.finished(flow, record)
@@ -416,7 +416,7 @@ def test_when_the_way_in_fails_the_agent_is_given_the_next_way_and_does_the_work
     assert "If it says Public beside its name, send nothing" in job
     assert "fall back" in job and 'Getting in to GitHub: the way "built-in"' in job
     assert "The connection is under Settings, then Apps." in job  # this church's notes
-    assert "never do it twice" in job and "costs money" in job and "uv run kit tell" in job
+    assert "never do it twice" in job and "costs money" in job and "churchkit tell" in job
     # The agent did it by the other way, and hands it in.
     (church.home / "work" / record["id"] / "publish" / "answer.json").write_text("{}", encoding="utf-8")
     code, said = church.kit("do", record["id"], "publish", capsys=capsys)
@@ -443,7 +443,7 @@ def test_nothing_is_saved_where_the_public_can_read_it_but_on_purpose(sending, c
     church.github.private = False
     church.write("agent/notes.md", "One\n")
     code, said = church.kit("save", "One", capsys=capsys)  # the kit is newer than the data: the data is moved first, and then saved
-    assert code != 0 and "uv run kit migrate" in said, said
+    assert code != 0 and "churchkit migrate" in said, said
 
     church.write("data/kit.json", '{"format": 3}')
     before = git(church.remote, "rev-parse", "main")
@@ -546,7 +546,7 @@ def test_a_newer_version_is_told_of_once_a_day_with_one_request_that_says_nothin
     church.sermon("2026-03-08-a-secret-title")
     church.kit("next", capsys=capsys)
     lines = [line for line in church.err.splitlines() if "is out" in line]
-    assert len(lines) == 1 and "ChurchKit 99.10.1 is out" in lines[0] and "uv run kit update" in lines[0], church.err
+    assert len(lines) == 1 and "ChurchKit 99.10.1 is out" in lines[0] and "churchkit update" in lines[0], church.err
     ((path, headers),) = church.asked
     assert path == "/kit.git/info/refs?service=git-upload-pack"
     assert headers["User-Agent"] == "church-kit" and set(headers) <= {"Host", "User-Agent", "Accept-Encoding", "Connection"}

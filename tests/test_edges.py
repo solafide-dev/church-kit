@@ -179,7 +179,7 @@ def test_an_end_inside_a_sentence_is_heard_again_or_said_to_be_a_guess(cutting, 
     church, sermon = cutting, cutting.id
     (church.work / "words.json").unlink()  # transcribed by a version before 0.7.2
     code, said = church.kit("set", sermon, "sermon_bounds", '{"start": 20, "end": 145}', capsys=capsys)
-    assert "only guessed" in said and f"uv run kit edges {sermon}" in said, said
+    assert "only guessed" in said and f"churchkit edges {sermon}" in said, said
     with pytest.raises(SystemExit, match="not set up on this machine"):
         edges.main(church.records.read(sermon))
     asked = []
@@ -260,7 +260,7 @@ def test_a_move_is_not_lost_to_a_cut_that_is_running_and_can_be_taken_back(cut, 
     church, sermon = cut, cut.id
     was = church.records.read(sermon)
     code, said = _asks(church, capsys, 22, 146)
-    assert code == 0 and f"Ask first. Run `uv run kit next {sermon}`" in said, said
+    assert code == 0 and f"Ask first. Run `churchkit next {sermon}`" in said, said
     asked = church.records.read(sermon)
     # What was printed is not all there is to tell them: the question is put by `next`.
     assert church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)[0] == 1
@@ -331,7 +331,7 @@ def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, ca
     church.records.save(record)
     for more in ((), ("--further",)):
         code, said = _asks(church, capsys, 1, 120, *more)
-        assert code == 1 and "a person gave its video" in said and f"uv run kit unset {sermon} video" in said, said
+        assert code == 1 and "a person gave its video" in said and f"churchkit unset {sermon} video" in said, said
     church.kit("unset", sermon, "video", capsys=capsys)
 
     # Nor is one taken while a move waits: it would keep the ends the sermon has now.

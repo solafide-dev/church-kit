@@ -5,7 +5,7 @@
     "history": [{"at": "...", "kit": "0.8.0", "what": "made", "by": "tool", "tool": "take-in"}]
 
 A part with no source is a person's word: that is how a record written by hand reads. A line
-of history is added when a record is made, when it finishes a flow, and for what is changed,
+of history is added when a record is made, when it finishes a flow or is taken off one, and for what is changed,
 repaired, moved to a new data format or noted after that. The ordinary steps of a week get
 none: the sources have them. A line is never rewritten.
 """
@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 
 BY = ("person", "agent", "tool")
-WHAT = ("made", "finished", "changed", "repaired", "moved", "noted")
+WHAT = ("made", "finished", "left", "changed", "repaired", "moved", "noted")
 SHORT = 300  # an old value longer than this is not kept in a line: git has it
 
 

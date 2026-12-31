@@ -36,21 +36,21 @@ The rest of this page is for your agent, or for you at a command line.
 
 ```sh
 cp flows/examples/songs.toml flows/songs.toml
-uv run kit flows write
+churchkit flows write
 ```
 
 **From OpenLP.** In OpenLP: **File**, **Export**, **Song**, choose the songs and a folder. Then:
 
 ```sh
-uv run kit start songs --folder "C:\Songs"
+churchkit start songs --folder "C:\Songs"
 ```
 
 **From your planning software,** if ChurchKit has a provider for it ([ChurchTrac](providers/churchtrac.md)): change the
-step in `flows/songs.toml` to `tool = "library-from-planner"`, and run `uv run kit start songs`. If the agent has to use the
+step in `flows/songs.toml` to `tool = "library-from-planner"`, and run `churchkit start songs`. If the agent has to use the
 website, it reads one song at a time, about a page each, so a large library takes a while.
 
 **One at a time.** Give your agent the lyrics, typed or in a photo, and have it write the song's file
-([What a song holds](#what-a-song-holds)). Then run `uv run kit check`.
+([What a song holds](#what-a-song-holds)). Then run `churchkit check`.
 
 **You can bring them in again any time.** ChurchKit recognizes the songs it already has and only adds what's new. If you've
 changed a song in ChurchKit, your version stays, and you're told where the two differ.
@@ -58,12 +58,12 @@ changed a song in ChurchKit, your version stays, and you're told where the two d
 ## Look
 
 ```sh
-uv run kit songs                 # all of them
-uv run kit songs solid rock      # by title, words, a writer's name, or the hymnal's number
-uv run kit show song/the-solid-rock
+churchkit songs                 # all of them
+churchkit songs solid rock      # by title, words, a writer's name, or the hymnal's number
+churchkit show song/the-solid-rock
 ```
 
-If only one song matches, `kit songs` also shows when you sang it.
+If only one song matches, `churchkit songs` also shows when you sang it.
 
 ChurchKit knows this from your services. The step `sung` in the service flow saves what you sang the day after. For a bigger question, like
 "What haven't we sung in a year?", your agent looks through `data/services/` and `data/songs/`. If you ask that often, have it build a small
@@ -74,19 +74,19 @@ ChurchKit knows this from your services. The step `sung` in the service flow sav
 Most song libraries have duplicates, like "My Hope Is Built" and "The Solid Rock." ChurchKit finds them and lets you decide:
 
 ```sh
-uv run kit songs --alike
+churchkit songs --alike
 ```
 
 This lists each pair, how they differ, and a command for each answer:
 
 ```sh
-uv run kit songs --same the-solid-rock my-hope-is-built     # they are one: the first stays
-uv run kit songs --apart the-solid-rock rock-of-ages        # they are two: never asked again
+churchkit songs --same the-solid-rock my-hope-is-built     # they are one: the first stays
+churchkit songs --apart the-solid-rock rock-of-ages        # they are two: never asked again
 ```
 
 If the lyrics are different, say which ones to keep: `--words the-solid-rock`. The song you keep
 gets anything only the other one had, including its arrangements if the lyrics match. Every service that used the other song now uses
-this one. `uv run kit next` tells you when a pair is waiting for you.
+this one. `churchkit next` tells you when a pair is waiting for you.
 
 ## In a service
 
@@ -94,7 +94,7 @@ The step `songs` in the flow for [orders of service](orders-of-service.md) finds
 songs have the same title, it asks you which one:
 
 ```sh
-uv run kit songs --for service/2026-12-27 "The Solid Rock" the-solid-rock
+churchkit songs --for service/2026-12-27 "The Solid Rock" the-solid-rock
 ```
 
 To use a different arrangement than the first one, add `--arrangement short`. If you correct a song,
@@ -106,20 +106,20 @@ later, that record stays the same.
 ## Put one right
 
 ```sh
-uv run kit set song/holy-holy-holy tune '{"name": "NICAEA", "meter": "11.12.12.10"}'
-uv run kit set song/doxology arrangements '[{"id": "main", "order": ["v1"], "key": "G"}]'
-uv run kit note song/the-solid-rock "We sing the second verse softly."
+churchkit set song/holy-holy-holy tune '{"name": "NICAEA", "meter": "11.12.12.10"}'
+churchkit set song/doxology arrangements '[{"id": "main", "order": ["v1"], "key": "G"}]'
+churchkit note song/the-solid-rock "We sing the second verse softly."
 ```
 
-`uv run kit show song/...` shows each detail the way it's written. Your corrections stay, even if you bring the songs
+`churchkit show song/...` shows each detail the way it's written. Your corrections stay, even if you bring the songs
 in again.
 
 <a id="to-and-from-openlp"></a>
 ## To and from OpenLP
 
 ```sh
-uv run kit songs --openlp "C:\For OpenLP"         # every song
-uv run kit songs --openlp "C:\For OpenLP" rock    # only these
+churchkit songs --openlp "C:\For OpenLP"         # every song
+churchkit songs --openlp "C:\For OpenLP" rock    # only these
 ```
 
 This makes a file for each arrangement. In OpenLP, choose **File**, **Import**, **Song**, **OpenLyrics**. The command tells you

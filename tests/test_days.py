@@ -296,7 +296,7 @@ def at(church):
 
 @pytest.mark.parametrize("when", ["the yes was given", "it was posted"])
 def test_a_step_that_is_new_does_not_reach_back(church, capsys, monkeypatch, clock, when):
-    """Faith Alone, 0.9.2: with the story's step in the flow, the next `kit go` was about to put up every old clip."""
+    """At one church, 0.9.2: with the story's step in the flow, the next `churchkit go` was about to put up every old clip."""
     end = '[steps.keep]\npause = "Is it there?"\nafter = "reel"\n'
     stories = by_flow(church, monkeypatch, LOOKED + end)
     if when == "it was posted":
@@ -355,7 +355,7 @@ def test_a_step_for_those_that_are_named_asks_and_settles_the_rest(church, capsy
     church.kit("go", capsys=capsys)
     assert at(church) == ["facebook"] and not stories.asked and church.flows.closed("posting", church.records.read(CLIP))  # and nothing of it stands ready for ever
     code, said = church.kit("set", CLIP, "goes_to", "also facebook-story", capsys=capsys)
-    assert code == 0 and f"uv run kit do {CLIP} story --again" in said, said
+    assert code == 0 and f"churchkit do {CLIP} story --again" in said, said
     code, said = church.kit("do", CLIP, "story", "--again", capsys=capsys)
     assert code == 0 and at(church) == ["facebook", "facebook-story"], said
 

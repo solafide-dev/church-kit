@@ -96,7 +96,7 @@ def test_a_week_starts_from_the_newest_recording_in_drive_and_ends_by_filing_it(
     assert church.records.recordings(record)[0]["filed"] and [n for n, _, _ in script.done.values()] == ["2026-03-08 Sunday.mp3"]
     assert church.flows.state(flow, record)["file"]["state"] == "done"
 
-    # `kit providers` says Drive is how this church's storage is reached, and why.
+    # `churchkit providers` says Drive is how this church's storage is reached, and why.
     code, said = church.kit("providers", capsys=capsys)
     assert "storage      drive" in said and "the only provider that offers storage.fetch" in said
 
@@ -249,7 +249,7 @@ def test_an_undated_recording_is_asked_about_when_a_sermon_of_another_day_waits(
     # Nobody waits for one: it begins a sermon, and says what is not known.
     code, said = church.kit(*start, capsys=capsys)
     (first,) = church.records.every()
-    assert code == 0 and "nothing says what day the recording of" in said and f"uv run kit set {first['id']} date YYYY-MM-DD" in said, said
+    assert code == 0 and "nothing says what day the recording of" in said and f"churchkit set {first['id']} date YYYY-MM-DD" in said, said
     assert ("is a guess" in said) == bool(first.get("date")) == (when_missing != "ask"), said
     code, said = church.kit(*start, capsys=capsys)  # the same one again is the same sermon
     assert code == 0 and "0 new" in said and "nothing says" not in said, said
@@ -271,8 +271,8 @@ def test_an_undated_recording_is_asked_about_when_a_sermon_of_another_day_waits(
 
 
 def _commands(said: str) -> list[list[str]]:
-    """Each command the question gives, as a shell reads it, without `uv run kit`."""
-    return [shlex.split(line[line.index("uv run kit"):])[3:] for line in said.splitlines() if "uv run kit start" in line]
+    """Each command the question gives, as a shell reads it, without `churchkit`."""
+    return [shlex.split(line[line.index("churchkit"):])[1:] for line in said.splitlines() if "churchkit start" in line]
 
 
 @pytest.mark.parametrize("day", ["", "2031-01-05 "])
@@ -298,7 +298,7 @@ def test_each_answer_to_which_sermon_is_a_whole_command_that_works(church, tmp_p
         assert code == (0 if by == "go" else 1) and "Nothing was taken in" in said, said
         # The question is one piece, and the last thing printed.
         last = said[said.index("2031-01-05 has 2 sermons" if day else "Nothing says what day"):].rstrip().splitlines()
-        assert "uv run kit start" in last[-1] and last[-1].endswith("--another") and "ran " not in "".join(last), said
+        assert "churchkit start" in last[-1] and last[-1].endswith("--another") and "ran " not in "".join(last), said
         assert len(last) == len(_commands(said)) + 1 == 4 + (tool == "take-in" and not day), said
         command = next(c for c in _commands(said) if answer in c)
         command = ["2031-02-02" if word == "YYYY-MM-DD" else word for word in command]

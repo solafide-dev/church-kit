@@ -58,7 +58,7 @@ class Place(_pages.Place):
     """The repository of the church's own website, reached with a key of its own."""
 
     KEY = "CHURCH_WEBSITE_KEY"
-    NO_KEY = "There is no key for the repository of the church's own website: CHURCH_WEBSITE_KEY is not set. `uv run kit setup website` makes it."
+    NO_KEY = "There is no key for the repository of the church's own website: CHURCH_WEBSITE_KEY is not set. `churchkit setup website` makes it."
 
     def named(self, settings: dict) -> str:
         name = str(settings.get("repository") or "")
@@ -68,8 +68,8 @@ class Place(_pages.Place):
 
     def what_to_do(self, said: str) -> str:
         if re.search(r"Permission denied|read only|marked as read|Repository not found", said):
-            return (f"\nGitHub did not take the key for {self.name}. `uv run kit setup website --new-key --yes`, where an owner is signed in to GitHub, makes a new "
-                    "one. First `uv run kit pull` there, in a folder with nothing unsaved.")
+            return (f"\nGitHub did not take the key for {self.name}. `churchkit setup website --new-key --yes`, where an owner is signed in to GitHub, makes a new "
+                    "one. First `churchkit pull` there, in a folder with nothing unsaved.")
         return ""
 
     def newest(self) -> str:

@@ -1,7 +1,7 @@
 """Bring a church from an earlier version's layout to this one.
 
-    uv run kit migrate --dry-run     say what would change, and change nothing
-    uv run kit migrate               do it
+    churchkit migrate --dry-run     say what would change, and change nothing
+    churchkit migrate               do it
 
 The earlier layout kept every tool's settings in church.toml, a sermon's summary in its
 own file in data/summaries/, a person's corrections in data/overrides.json, and no note
@@ -86,7 +86,7 @@ def config_text(tool: str, values: dict) -> str:
     """A tool's settings file: plain keys first, then one table for each group."""
     lines = [
         f"# This church's settings for the tool `{tool}`. Anything left out takes the tool's default.",
-        f"# `uv run kit tool {tool}` shows every setting, what it means and what is in force.",
+        f"# `churchkit tool {tool}` shows every setting, what it means and what is in force.",
         "",
     ]
     lines += [f"{key} = {_toml(value)}" for key, value in values.items() if not isinstance(value, dict)]
@@ -184,7 +184,7 @@ def configs(old: dict) -> dict[str, dict]:
 HEADER = """# This church's settings: who the church is, and how its pages and pictures look.
 # Keys marked "required" must be set. Any other key can be left out to use its default.
 #
-# Each tool has its own settings in config/<tool>.toml. `uv run kit tools` lists the
+# Each tool has its own settings in config/<tool>.toml. `churchkit tools` lists the
 # tools, and docs/settings.md explains both files.
 
 # Version of this file's layout. Do not change it by hand.
@@ -227,7 +227,7 @@ def flow_text(import_tool: str) -> str:
     where = "podcast feed" if import_tool == "import-podcast" else "YouTube playlist"
     return f'''title = "Website from what is already posted"
 about = "Every sermon in the church's {where} gets a transcript, a summary and topics, and a page on the website."
-starts = "Whenever a new sermon has been posted, run `uv run kit go --start`. It finds new sermons and does every step that code can do. `uv run kit next` then says what is left, and for whom."
+starts = "Whenever a new sermon has been posted, run `churchkit go --start`. It finds new sermons and does every step that code can do. `churchkit next` then says what is left, and for whom."
 
 [steps.import]
 tool = "{import_tool}"
@@ -481,7 +481,7 @@ PROVIDER_SETTINGS = {"youtube": ("visibility", "playlist"), "spotify": ("send",)
 
 def _provider_text(provider: str, values: dict, why: str) -> str:
     lines = [f"# How this church gets in to the provider `{provider}`, and its settings for it.",
-             f"# `uv run kit provider {provider}` shows every way in, every setting and what is in force.",
+             f"# `churchkit provider {provider}` shows every way in, every setting and what is in force.",
              f"# {why}", ""]
     lines += [f"{key} = {_toml(value)}" for key, value in values.items() if not isinstance(value, dict)]
     for key, table in values.items():
@@ -591,7 +591,7 @@ def to_providers(dry_run: bool) -> bool:
             continue
         target = CONFIG / f"{provider}.toml"
         if not target.exists():
-            target.write_text(_provider_text(provider, values, f"Moved here from config/{old}.toml by `uv run kit migrate`."), encoding="utf-8", newline="\n")
+            target.write_text(_provider_text(provider, values, f"Moved here from config/{old}.toml by `churchkit migrate`."), encoding="utf-8", newline="\n")
         elif lost := {k: v for k, v in values.items() if tomllib.loads(target.read_text(encoding="utf-8")).get(k, v) != v}:
             print(f"note: config/{provider}.toml is there already, and is kept. config/{old}.toml said otherwise of "
                   f"{', '.join(f'{k} ({_toml(v)})' if not isinstance(v, dict) else k for k, v in lost.items())}. Check which is right.")
@@ -626,7 +626,7 @@ def to_providers(dry_run: bool) -> bool:
             target = CONFIG / "github.toml"
             if not target.exists():
                 CONFIG.mkdir(parents=True, exist_ok=True)
-                target.write_text(_provider_text("github", values, "Moved here by `uv run kit migrate` from the tool this church saved with."),
+                target.write_text(_provider_text("github", values, "Moved here by `churchkit migrate` from the tool this church saved with."),
                                   encoding="utf-8", newline="\n")
             if message is not None and not (CONFIG / "send.toml").exists():
                 (CONFIG / "send.toml").write_text(config_text("send", {"message": message}), encoding="utf-8", newline="\n")
@@ -665,8 +665,8 @@ def to_providers(dry_run: bool) -> bool:
             did = True
             say(f"{waiting} sermon(s) not yet through their flow have wording written for the podcast: copy it for \"spotify\"")
     if did:
-        print("note: posting and saving now work through providers. `uv run kit providers` lists them with the way in chosen "
-              "for each; `uv run kit provider NAME` says what each way needs. Read docs/providers-and-ways-in.md.")
+        print("note: posting and saving now work through providers. `churchkit providers` lists them with the way in chosen "
+              "for each; `churchkit provider NAME` says what each way needs. Read docs/providers-and-ways-in.md.")
         print("note: the church is told and asked things in the agent's chat unless config/notify.toml says otherwise. A church "
               "that approves by email wants `ask = \"email\"` there (docs/providers-and-ways-in.md, \"Telling and asking the church\").")
     return did
@@ -780,7 +780,7 @@ def to_sources(dry_run: bool) -> bool:
         if fresh:
             say(f"config/{provider}.toml: " + ", ".join(f"`{k}` (from {values[k][1]})" for k in fresh))
             if not dry_run:
-                _add_keys(target, fresh, "Moved here by `uv run kit migrate`: sermons come in through providers now.")
+                _add_keys(target, fresh, "Moved here by `churchkit migrate`: sermons come in through providers now.")
     for path, keys in dropping.items():
         say(f"config/{path.name}: take out {', '.join(f'`{k}`' for k in keys)}, which the provider holds now")
         if not dry_run:
@@ -840,7 +840,7 @@ def to_make_and_send(dry_run: bool) -> bool:
             say(f"point {path.relative_to(ROOT).as_posix()} at tools/make-website/, where the website's files now are")
             if not dry_run:
                 path.write_text(text.replace("products/sermon-index/", "tools/make-website/"), encoding="utf-8", newline="\n")
-    # What the file says of itself in its remarks, in the kit's own words (what the church wrote of its past is its own): `kit update` may have renamed it already, and leaves what is in it.
+    # What the file says of itself in its remarks, in the kit's own words (what the church wrote of its past is its own): `churchkit update` may have renamed it already, and leaves what is in it.
     for name, was, now in (("make-website", "sermon-index", "make-website"), ("save", "send", "save")):
         path = CONFIG / f"{name}.toml"
         if dry_run and not path.exists():
@@ -946,10 +946,10 @@ def main(dry_run: bool = False) -> int:
                 _write_pages()
             print("Nothing to move: this church is already in the new layout.")
         elif dry_run:
-            print("Nothing was changed. Run `uv run kit migrate` to do it.")
+            print("Nothing was changed. Run `churchkit migrate` to do it.")
         else:
             _write_pages()
-            print("Done. Now run `uv run kit check`." + (" Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\"." if moved else ""))
+            print("Done. Now run `churchkit check`." + (" Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\"." if moved else ""))
         return 0
 
     def say(line: str) -> None:
@@ -1001,7 +1001,7 @@ def main(dry_run: bool = False) -> int:
         say("write config/github.toml: this church saved its work with `git push`, so that is the way in chosen")
         if not dry_run:
             github.parent.mkdir(parents=True, exist_ok=True)
-            github.write_text("# How this church gets in to GitHub. `uv run kit provider github` describes each way.\n"
+            github.write_text("# How this church gets in to GitHub. `churchkit provider github` describes each way.\n"
                               "way = \"git-push\"\n", encoding="utf-8", newline="\n")
 
     # 2. Sermon data.
@@ -1068,13 +1068,13 @@ def main(dry_run: bool = False) -> int:
     if dry_run:
         say("move the data on from there to data format 3")
         to_design(dry_run)
-        print("Nothing was changed. Run `uv run kit migrate` to do it.")
+        print("Nothing was changed. Run `churchkit migrate` to do it.")
         return 0
     _forget()
     moving.move(False, say)
     to_design(False)
     _write_pages()
-    print("Done. Now run `uv run kit check`. Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\".")
+    print("Done. Now run `churchkit check`. Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\".")
     return 0
 
 

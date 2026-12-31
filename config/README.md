@@ -31,13 +31,13 @@ when it is given (in the step's `with`, or the tool's file here), and otherwise 
 provider named like the step's place, or the only provider that offers what the tool
 needs. A thinking tool's `answered_by` names the provider that answers for it: `agent`,
 the church's own agent, unless it says otherwise.
-`uv run kit providers` prints which provider does each thing, and why
+`churchkit providers` prints which provider does each thing, and why
 (`docs/providers-and-ways-in.md`).
 
-- `uv run kit tools` lists every tool and whether it is set up.
-- `uv run kit tool NAME` shows one tool's settings, what each means, where the value in
+- `churchkit tools` lists every tool and whether it is set up.
+- `churchkit tool NAME` shows one tool's settings, what each means, where the value in
   force came from, and what set-up is still to do.
-- `uv run kit providers` and `uv run kit provider NAME` do the same for providers.
+- `churchkit providers` and `churchkit provider NAME` do the same for providers.
 - `docs/settings.md` explains this folder and `church.toml`.
 
 What is saved here stays in the repository's history. Never write a password, a key, a sign-in

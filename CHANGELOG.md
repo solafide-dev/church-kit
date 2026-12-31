@@ -3,6 +3,94 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.12.0: see your flows and your people, and look after your flows (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, one last time by its old name. Then `./churchkit flows write`: the new command gets whatever it needs by itself.
+2. **Ask your agent, "Show me our flows."** You get one picture of all of them. If a flow looks left over, your agent asks you once: keep it, or put it away?
+3. **If your agent doesn't have you written down yet,** it asks you once what to call you and how you like to be reached. You can say no.
+4. **If you've told ChurchKit who's who, ask, "Show me who gets asked what."** You get two pictures.
+5. **See to the part below.** It ends with `churchkit version --read` and one save.
+
+There is nothing to move, and none of the church's flows changes.
+
+### For the church's agent
+
+1. **Run `./churchkit skills link`,** and do what it says. The command is `churchkit` now, typed `./churchkit` where that is not found.
+2. **Read `AGENTS.md` again.** It is new and short. The rest is in `docs/for-the-agent.md`, for when you need it.
+3. **Whoever writes in your own chat is the owner,** and what they write there counts, however else they are asked. `churchkit people` says who that is. If it names nobody and there are several admins: ask one of them by a way of theirs, and then `churchkit people change WHO --owner`.
+4. **A change that waits for a yes no longer stops anything.** Run `churchkit agree`: it says each in words, and takes a yes or a no to each. If something of yours waits there from before, ask about it now.
+5. **Is nobody written down?** Ask the person you work with once what name to use and how to reach them, and make them the first admin. After a no, don't ask again.
+6. **Run `churchkit map`, and look.** Where a step's words aren't what people at church would say, give it `says` (`docs/looking-after-flows.md`). Then send the church the picture and its words. If something "goes out without a yes", ask whether they want that. If it says "Still needed?", ask once: `churchkit flows keep NAME --by WHO`, or `away`.
+7. **Send the admin `churchkit map people`,** where people are written down, and ask once about anybody it says can't be reached.
+8. **If you wrote a tool of your own for a reminder,** look at `churchkit remind`. Yours goes on working.
+9. **If a check says something "notes a step" its flow no longer has:** `churchkit flows tidy FLOW` (#3).
+10. **Over Muse Network,** a word for word quote that answers your question is that person's answer. A bare "approved" isn't.
+11. **Last,** `churchkit version --read`, and `churchkit save "Take in ChurchKit 0.12.0"`.
+
+Leave alone: what flows did before, and everything that is posted or approved.
+
+### What changed
+
+**Your word counts where you are**
+
+- **What you write in your agent's own chat counts,** however else you're usually asked. Before, the agent had to refuse it if you'd asked to be reached by email. Everybody else's yes still has to come from them.
+- **You're asked in the chat when you're in the chat,** and not by email at the same time.
+- **A change that waits for a yes doesn't stop anything.** Everything goes on the way it was last approved. Before, changing a flow without a yes froze it, and clips that already had their yes didn't go out.
+- **Each change can be approved or refused by itself,** and `churchkit agree` says in plain words what each one means.
+- **"Add John Carter, he's an elder"** takes one command, and the hello comes with it. If ChurchKit can't tell whether your repository is private, it finds out another way, or asks for one simple thing.
+
+**Ordinary requests**
+
+- **"Who has to say yes before a sermon goes out?"** `churchkit who sermon` answers in a sentence.
+- **"Remind whoever is on slides every Saturday morning."** `churchkit remind` writes the flow, with no program to write, and says what to put on the schedule. If it was due and didn't run, `churchkit next` says so. `churchkit serving` writes down who's on.
+- **"Take Spotify out."** `churchkit place spotify` lists everything that names it, and what your website plays from there. `churchkit agree` says so too when a change leaves something behind.
+- **`AGENTS.md` is a quarter of its old length,** and starts with what people really write. The rest moved to [For the agent: the details](docs/for-the-agent.md).
+
+**When something breaks, and starting**
+
+- **ChurchKit says when it broke itself,** in a few lines and not a page of code, and gives your agent one command to report it, with nothing to fill in: `churchkit report fault`. If you've said yes to reports, that yes covers it. `churchkit next` keeps naming it until it's reported or dropped.
+- **The command is `churchkit` now,** as in `churchkit people`. It works in every shell and from any folder, and it gets what it needs by itself, also for drawing, transcribing and YouTube. `uv run kit` still works, so your notes and schedules don't break.
+- **`churchkit skills link`** links ChurchKit's skills where your agent looks for its own, and puts one line in the agent's own instructions. It's safe to run at any time, and an update runs it by itself.
+
+**Pictures**
+
+- **The picture of a flow is new.** It uses words that people at church know, where it said "Card yes" and "Propose". What a person does is green, a no leads back to what gets fixed, and the flow that comes next is at the bottom. If your church has said who gets asked, each question says it: any elder, every elder,
+  one after the other, and who is next if nobody answers.
+- **A sermon's picture has the same look.** What's done is checked off, and what's waiting for a person stands out.
+- **All your flows in one look:** `churchkit map`, as a picture and in words. For each flow: what it's for, how it starts, what it needs from people, when it last ran, and what's on it now. Every yes is named with its question, and if something goes out that nobody said yes to, it says so.
+- **A change to a flow, before and after:** `churchkit map FLOW --to DRAFT`. ChurchKit finds every difference itself, so nothing goes away unseen. `--was HEAD` and `--was agreed` show what has already changed.
+- **`says`** gives a step the church's own words.
+
+**People**
+
+- **Who's who, and who gets asked what,** as two pictures for a phone and in words: `churchkit map people`. The first has each person's titles, how they're reached (never an address), what they may do, and who may ask the agent for what. The second has every question, who has to say yes, who's next if
+  nobody answers, and what happens in the end. A question that several flows ask is there once.
+- **It points out what's missing:** somebody who gets asked and can't be reached, a title nobody has, or something nobody is named for.
+
+- **You come first at setup.** Your agent asks what to call you and how you like to be reached, and you're the first admin. It offers a second one, for when you're away.
+- **"Add John, he's an elder. Email is best."** is enough. Your agent asks for what's missing, an admin says yes, and John gets a short hello.
+- **Each way is tried before it counts:** `churchkit people hello WHO` writes the message, and `churchkit people` says which ways nobody has seen an answer from. A shared inbox is pointed out once.
+- **`churchkit ask` goes to the admin by the ways saved for them,** all at once if that's how they're asked. Before, it went by the one way in `config/notify.toml`. Where nobody is written down, nothing changes.
+- **What somebody said is kept as they wrote it.** The kit now says so wherever it asks for `--words`, and a summary is marked as one.
+
+**Looking after flows**
+
+- **ChurchKit says when a flow looks left over, and why.** It was never used, it was used once and that's finished, or another flow does the same job. A flow that was used or set up in the last month is left alone, unless it did its job in one go and another flow you use does all of that and more. Your agent asks you once.
+- **`churchkit flows away` and `back`** put a flow away and take it back. What it did stays known. If something on it isn't finished, ChurchKit names it and puts nothing away.
+- **`churchkit flows` starts with how to show them,** and so does each flow's page.
+
+**What was done stays known**
+
+- **A step that was taken out of a flow no longer gives a warning at every check for good.** `churchkit flows tidy FLOW` settles it, and what was done there and who said yes stay in the history. A church's agent reported this: #3.
+- **`churchkit leave` keeps what was done and who said yes,** in the history. Before, that was lost.
+
+**Guides**
+
+- **[Looking after your flows](docs/looking-after-flows.md)** is new. [People](docs/people.md) and [Start here](docs/start.md) begin with the person who sets the agent up, and `AGENTS.md` says what a short sentence asks for.
+- **[Muse Network](docs/providers/muse-network.md)** says when an answer counts. The other person's Muse passes it on as a quote. If that's word for word, and answers the question asked there, it's their answer. A bare "approved" or a retelling isn't.
+
 ## 0.11.1: questions that read like a note, and reports that get through (December 2026)
 
 ### What a church has to do

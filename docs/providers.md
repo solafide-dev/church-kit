@@ -2,7 +2,7 @@
 
 A provider is one outside system the church's work reaches: where its files are kept, where its sermons are posted, how its people are told things. It says what the system can be asked to do, and every way of getting in to it. [Providers and ways in](providers-and-ways-in.md) explains how they work and how a church chooses a way in.
 
-Each provider has a page of its own: what it is for, which way in to choose, what to have ready, what to ask the agent to do and what only a person can do, and then its ways in and settings. `uv run kit providers` prints the list with the way in this church chose, and `uv run kit provider NAME` everything about one.
+Each provider has a page of its own: what it is for, which way in to choose, what to have ready, what to ask the agent to do and what only a person can do, and then its ways in and settings. `churchkit providers` prints the list with the way in this church chose, and `churchkit provider NAME` everything about one.
 
 ## By what they give
 
@@ -91,4 +91,4 @@ Each provider offers one or more **services**, and a service is the same thing w
 
 ## A provider of the church's own
 
-A church can make providers of its own in `custom/providers/`, called with `custom-` in front of their names ([Make your own](custom.md#a-provider)). One with a `guide.md` beside its `provider.toml` gets a page the same way, written by `uv run kit reference` as `README.md` in its own folder, where GitHub shows it.
+A church can make providers of its own in `custom/providers/`, called with `custom-` in front of their names ([Make your own](custom.md#a-provider)). One with a `guide.md` beside its `provider.toml` gets a page the same way, written by `churchkit reference` as `README.md` in its own folder, where GitHub shows it.

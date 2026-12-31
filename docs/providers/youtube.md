@@ -64,9 +64,9 @@ For the agent:
    preached is not: leave `altered` false. A church whose recordings are made with a
    made-up voice, such as test sermons, sets `altered = true`, and the agent answers yes
    and adds `altered_note` as the last line of the description. One sermon alone is
-   marked with `uv run kit set SERMON ai_content true`.
+   marked with `churchkit set SERMON ai_content true`.
 5. **Verification.** Ask the person to verify the channel's phone number, as above, and
-   write `verified = true` under `[setup]`. Until it is written, `uv run kit check` says
+   write `verified = true` under `[setup]`. Until it is written, `churchkit check` says
    what the channel cannot take, and each posting job opens by saying so: a sermon over 15
    minutes is not uploaded (YouTube would take it and then abandon it as "Video is too
    long", leaving a draft), and one that is shorter goes up with its own first frame in
@@ -74,7 +74,7 @@ For the agent:
 6. **The trial post.** Set `visibility = "unlisted"`, post one sermon with the person
    watching, show them, and put `visibility` back. Write `trial_post = true` under
    `[setup]`. ([Posting your sermons](../publishing.md#the-trial-post))
-7. **For importing,** run `uv sync --extra youtube`, write `import_from`, and bring one
+7. **For importing,** run `churchkit fetch youtube`, write `import_from`, and bring one
    sermon in first ([A website from what you already post](../website-from-posts.md)).
 
 ## Clips
@@ -109,14 +109,14 @@ A [clip](../clips.md) is a vertical video of three minutes or less, so YouTube a
   in the church office.
 - **A certificate error** from `yt-dlp` on an agent's machine behind a proxy: yt-dlp
   does not read `SSL_CERT_FILE`, so the machine's proxy certificate has to be added to
-  the certificate bundle inside the kit's `.venv`. `uv sync` makes the `.venv` again and
-  undoes it: write the fix in `agent/setup.md`, where the repair job sends the agent, and
+  the certificate bundle inside the kit's `.venv`. An update can put a new bundle there and
+  undo it: write the fix in `agent/setup.md`, where the repair job sends the agent, and
   what the error looks like in `resources/youtube/notes.md`.
 - **Don't mix up `playlist` and `import_from`.** New sermons get added to `playlist`. Past sermons come in from `import_from`.
 
 ## Reference
 
-This part is written from `providers/youtube/provider.toml` by `uv run kit reference`. `uv run kit provider youtube` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/youtube/provider.toml` by `churchkit reference`. `churchkit provider youtube` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `youtube`. Your church's YouTube channel. ChurchKit can post sermon videos there, and clips as Shorts.
 
@@ -146,8 +146,8 @@ In the order they are preferred. The church chooses one, as `way` in `config/you
   - Set-up: The agent has posted to YouTube once as a trial in the browser, and the church has seen it. Post one sermon as a trial, set so that only people with the link can see it, show the church, and write what you learned in resources/youtube/notes.md.
   - Set-up: The channel is verified, so it can put up a video longer than 15 minutes and a custom thumbnail. A channel that has not verified a phone number cannot put up a video longer than 15 minutes (YouTube takes it and then abandons it as "Video is too long") or set a custom thumbnail. In YouTube Studio: Settings, Channel, Feature eligibility, Intermediate features, Verify phone number. YouTube sends a code to the phone, so a person at the church does it. Then write verified = true under [setup] in config/youtube.toml.
   - Set-up: A clip has been posted to the channel once as a trial in the browser, and the church has seen it. Post one clip as a trial, set so that only people with the link can see it, and show the church. Then set who can see it as the church has it.
-- **`yt-dlp`** (a program; for importing only). ChurchKit reads YouTube with yt-dlp, a free program. You don't need an account, because it only sees what's public. It's used to import sermons, and you don't have to choose it. *Needs:* yt-dlp, installed with `uv sync --extra youtube`, and a home or office internet connection. YouTube blocks video details and downloads from GitHub and most online servers. Listing a playlist works anywhere.
-  - Set-up: The program that reads YouTube (yt-dlp) is installed. Run `uv sync --extra youtube` in the church's folder.
+- **`yt-dlp`** (a program; for importing only). ChurchKit reads YouTube with yt-dlp, a free program. You don't need an account, because it only sees what's public. It's used to import sermons, and you don't have to choose it. *Needs:* yt-dlp, installed with `churchkit fetch youtube`, and a home or office internet connection. YouTube blocks video details and downloads from GitHub and most online servers. Listing a playlist works anywhere.
+  - Set-up: The program that reads YouTube (yt-dlp) is installed. ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch youtube`.
 
 ### Settings
 
@@ -161,5 +161,5 @@ In `config/youtube.toml`, beside `way` and `fallback`:
 | `visibility` | Who can see a new video: "public", "unlisted" or "private". | `"public"` |
 | `playlist` | The address of a playlist to add each new video to. Leave it empty for none. | `""` |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. For a sermon, it's no. | `false` |
-| `altered` | What to answer when YouTube asks whether a video has altered or synthetic content. Set it to true only if all your recordings are AI-generated or altered, such as test sermons with an AI voice. Leave it false for real sermons. For just one sermon, use `uv run kit set SERMON ai_content true`. | `false` |
+| `altered` | What to answer when YouTube asks whether a video has altered or synthetic content. Set it to true only if all your recordings are AI-generated or altered, such as test sermons with an AI voice. Leave it false for real sermons. For just one sermon, use `churchkit set SERMON ai_content true`. | `false` |
 | `altered_note` | A line to add at the end of the description of an altered or synthetic video, so viewers know. | `"This video contains AI-generated or altered content."` |

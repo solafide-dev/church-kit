@@ -423,7 +423,7 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
                 strangers.setdefault(font, []).append(word.seen)
     for font, seen in strangers.items():
         faults.append(f"{_named(seen)} {'was' if len(set(seen)) == 1 else 'were'} drawn in {font}, which is not one of the church's fonts ({', '.join(families) or 'design/fonts/ is empty'}). "
-                      "Either the template names a font that is not in design/fonts/ (`uv run kit design fonts` lists them as they must be written), or the church's font lacks some of these letters: "
+                      "Either the template names a font that is not in design/fonts/ (`churchkit design fonts` lists them as they must be written), or the church's font lacks some of these letters: "
                       "then use a font that has them, for those words or for all.")
 
     # Everything that must be there is there, spelled as given, and large enough.

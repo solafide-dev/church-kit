@@ -209,7 +209,7 @@ answers with into the store.
 3. **Write the steps you took** in `agent/setup.md`: the portfolio, the Page, the app,
    the system user and its two assets, the token's permissions, and where the token is
    kept. Write names and ids, never the token.
-4. **Check:** `uv run kit provider facebook --check`. It reads the Page back by its id and
+4. **Check:** `churchkit provider facebook --check`. It reads the Page back by its id and
    its newest videos, and changes nothing. When it passes, write `token_reads = true`
    under `[setup]` in `config/facebook.toml`.
 5. **The trial post.** Post one sermon with the person watching. The token way posts it
@@ -217,8 +217,8 @@ answers with into the store.
    the post afterwards. Then **look at it signed out of Facebook**, or in a private
    window: a post the public cannot see means the app is still unpublished (step 3.7).
    When the church has seen it, write `trial_post = true` under `[setup]`. Until then
-   `uv run kit go` posts nothing to Facebook, however many sermons are approved: the
-   trial is posted on purpose, one sermon, with `uv run kit do SERMON STEP`.
+   `churchkit go` posts nothing to Facebook, however many sermons are approved: the
+   trial is posted on purpose, one sermon, with `churchkit do SERMON STEP`.
 
 ## Clips
 
@@ -230,7 +230,7 @@ anything.
   anything else, so nothing goes up twice.
 - The clip goes up the same way a sermon does, with its title, its description and its cover, and Facebook turns it into a Reel. A token in secure storage only
   needs to work for `graph.facebook.com`.
-- **Do a test first.** Post one clip with `uv run kit do clip/... STEP`, look at it while you're signed out, and write
+- **Do a test first.** Post one clip with `churchkit do clip/... STEP`, look at it while you're signed out, and write
   `trial_clip = true` under `[setup]` in `config/facebook.toml`. You need this even if you've already tested a sermon.
 - With `website`, use **Create reel** for a clip. Don't use it for a whole sermon.
 
@@ -239,15 +239,15 @@ anything.
 A clip can go up as a Reel, as **a story**, or as both. Each one is its own step in your
 flow. The Reel uses `post-clip` with `facebook` as its place. The story uses `post-story`, with nothing else to set.
 
-If you only want some clips to be stories, write `only_when_named = true` on the story's step. Then choose the clips one at a time: `uv run kit set clip/... goes_to "also facebook-story"`. Without that line, every clip in the flow becomes a story
+If you only want some clips to be stories, write `only_when_named = true` on the story's step. Then choose the clips one at a time: `churchkit set clip/... goes_to "also facebook-story"`. Without that line, every clip in the flow becomes a story
 ([Where it goes](../clips.md#where-it-goes)).
 
 - **A story has no description, and it's gone after a day.** ChurchKit can't check Facebook later to see whether a clip was a story, so it keeps its own record, as a post at `facebook-story`.
-  A clip only becomes a story once. To post it again on purpose, run `uv run kit unset clip/... posts.facebook-story` and do the step again.
+  A clip only becomes a story once. To post it again on purpose, run `churchkit unset clip/... posts.facebook-story` and do the step again.
 - **A story lasts 3 to 60 seconds.** If only the closing screen runs past a minute, ChurchKit cuts it there and tells the person who approves it. If the preacher talks for more than
   a minute, the clip can't be a story. A Reel can be up to 90 seconds.
 - Facebook won't reuse a file from an earlier post, so ChurchKit uploads it again.
-- **Do a test first.** Post one with `uv run kit do clip/... STEP`. Look at it the same day while you're signed in, because Facebook doesn't show stories to people who are signed out. Then write `trial_story = true` under `[setup]` in `config/facebook.toml`.
+- **Do a test first.** Post one with `churchkit do clip/... STEP`. Look at it the same day while you're signed in, because Facebook doesn't show stories to people who are signed out. Then write `trial_story = true` under `[setup]` in `config/facebook.toml`.
 - If the clip was made with AI, Facebook's own label goes with the story.
 
 With `token`, a story uses the same token and the same permissions as a sermon.
@@ -255,7 +255,7 @@ With `token`, a story uses the same token and the same permissions as a sermon.
 **To post one yourself:** on your page or in Meta Business Suite, choose **Create story**, pick the clip's video, don't add anything, and click **Share**. Then tell ChurchKit, so it doesn't get posted again:
 
 ```sh
-uv run kit set clip/... posts '[{"at": "facebook-story"}]'
+churchkit set clip/... posts '[{"at": "facebook-story"}]'
 ```
 
 ## A recording made by AI
@@ -266,7 +266,7 @@ If a sermon is marked `ai_content`, ChurchKit adds Facebook's AI label to the se
   settings.
 - **People may not see the label.** It might only show in Facebook's app, or not at all, and signed-out visitors may not see it. ChurchKit has no reliable way to check.
 - So **say it in the description too,** near the beginning, before Facebook cuts it off with "See more." When you approve the post, ChurchKit tells you whether the description says it.
-- **If the post is already up,** run `uv run kit set SERMON ai_content true`, then `uv run kit do SERMON STEP --again` with the step that posts to Facebook. It adds the label and doesn't
+- **If the post is already up,** run `churchkit set SERMON ai_content true`, then `churchkit do SERMON STEP --again` with the step that posts to Facebook. It adds the label and doesn't
   post again. Facebook only lets a program change posts that the same app made.
 
 <a id="the-privacy-page"></a>
@@ -360,7 +360,7 @@ The agent explains each one before you agree.
   upload.** The video is on your page, but Facebook isn't finished with it. ChurchKit keeps checking for half
   an hour. If it still stops there, the next try finds the video, doesn't post it again, and adds any missing captions.
 - **"An earlier try may have put this out, and Facebook does not say how it stands".** ChurchKit sent the last request but never got an answer. Don't post it some other way or by hand, because it may still
-  show up. Check your page. If the post is there, save its address with `uv run kit set`. If it isn't there after an
+  show up. Check your page. If the post is there, save its address with `churchkit set`. If it isn't there after an
   hour, delete the file that the message names, and do the step again.
 - **Facebook refused something.** The message says what it was: the start of the upload, the file, or the last request, which publishes the post. If Facebook refused the last request, the post isn't up, and the next try starts over.
 - **Nobody can open the privacy page.** If it's in your church's own repository, it stops working
@@ -381,12 +381,12 @@ changes their password or deletes the app.
 4. With the long-lived token, ask for the Page with `fields=access_token,name`. The
    `access_token` that comes back is the Page token. Keep it as in step 6.
 
-Run `uv run kit provider facebook --check` again the next day: a token made without step
+Run `churchkit provider facebook --check` again the next day: a token made without step
 3 stops after an hour or two.
 
 ## Reference
 
-This part is written from `providers/facebook/provider.toml` by `uv run kit reference`. `uv run kit provider facebook` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/facebook/provider.toml` by `churchkit reference`. `churchkit provider facebook` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `facebook`. Your church's Facebook page. ChurchKit can post sermon videos there, and clips as Reels, stories, or both.
 
@@ -414,7 +414,7 @@ In the order they are preferred. The church chooses one, as `way` in `config/fac
   - Set-up: A clip has been posted to the Page once as a trial in the browser, and the church has seen it. Post one clip as a trial, show the church, and look at it signed out of Facebook as well.
   - Set-up: A clip has been a story of the Page once as a trial in the browser, and the church has seen it. Post one clip as a story as a trial, and show the church on the same day: a story is gone after a day.
 - **`token`** (a program). A program sends the video to Facebook with a token for your page, waits while Facebook processes it, and saves the link. Nobody has to approve each post. *Needs:* A token that can post to your church's page, and the page's ID. It's best to make the token with a Meta system user, so it belongs to your church's Business portfolio and doesn't expire (docs/providers/facebook.md). Choose this if your agent works on its own, or if its own connection asks you to approve every post or turns sermons into Reels.
-  - Set-up: The token reads the church's Page. Make the token and keep it as docs/providers/facebook.md says, write page_id in config/facebook.toml, and run `uv run kit provider facebook --check`. It reads the Page back and changes nothing.
+  - Set-up: The token reads the church's Page. Make the token and keep it as docs/providers/facebook.md says, write page_id in config/facebook.toml, and run `churchkit provider facebook --check`. It reads the Page back and changes nothing.
   - Set-up: A sermon has been posted to the Page once as a trial with the token, and the church has seen it. Post one sermon as a trial and show the church. Look at the post signed out as well: a post only its makers can see means the Meta app is not yet live.
   - Set-up: A clip has been posted to the Page once as a trial with the token, and the church has seen it. Post one clip as a trial, show the church, and look at it signed out of Facebook as well.
   - Set-up: A clip has been a story of the Page once as a trial with the token, and the church has seen it. Post one clip as a story as a trial, and show the church on the same day: a story is gone after a day.

@@ -1,7 +1,7 @@
 """Whisper, run on this machine with faster-whisper: the model, and how it is asked. What is
 done with what it says, and would be with what any other program says, is in kit.hearing.
 
-Uses a graphics card when CUDA is available (`uv sync --extra transcribe --extra gpu`),
+Uses a graphics card when CUDA is available (`churchkit fetch transcribe gpu`),
 otherwise the processor.
 """
 
@@ -52,7 +52,7 @@ def model_path(model_name: str) -> str | None:
         return download_model(model_name, local_files_only=True)
     except ValueError:
         raise SystemExit(f"There is no Whisper model called {model_name!r}. Set `model` in config/transcribe.toml "
-                         "to one faster-whisper knows, such as large-v3-turbo (`uv run kit tool transcribe`).")
+                         "to one faster-whisper knows, such as large-v3-turbo (`churchkit tool transcribe`).")
     except Exception:  # not in the Hugging Face cache
         return None
 

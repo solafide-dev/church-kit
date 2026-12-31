@@ -545,7 +545,7 @@ def clean(text: str, held: Known, fine: tuple[str, ...] = (), code: bool = False
     _may_be_somebody(done, held, code, ask, whole or not code)
     if not code and not weakness:
         for m in WEAK.finditer(done.text):
-            ask(m[0], "sounds like something that could be used against a church. If it could: uv run kit report security, which is private. If not, say it another way", True)
+            ask(m[0], "sounds like something that could be used against a church. If it could: churchkit report security, which is private. If not, say it another way", True)
     return done
 
 

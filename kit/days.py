@@ -23,6 +23,34 @@ WEEK = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sun
 _WRITTEN = re.compile(r"(\d{4}-\d{2}-\d{2}|[a-z]+)(?:[ T](\d{1,2}:\d{2}))?")
 
 
+WEEK = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def comes_around(text: str) -> tuple[set[int], int, int] | None:
+    """"Saturday 09:00" as its days of the week and its time; None when it says no such thing."""
+    found = re.fullmatch(r"\s*(?:every\s+)?([a-z ,]+?)\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*", text.casefold())
+    if not found or int(found[2]) > 23 or int(found[3]) > 59:
+        return None
+    named = [w for w in re.split(r"[\s,]+|\band\b", found[1]) if w and w != "and"]
+    if named == ["day"]:
+        return set(range(7)), int(found[2]), int(found[3])
+    which = {n for w in named for n, day in enumerate(WEEK) if w.rstrip("s") == day}
+    return (which, int(found[2]), int(found[3])) if named and all(w.rstrip("s") in WEEK for w in named) else None
+
+
+def last_due(text: str):
+    """When something that comes around was due last, by the church's own clock; None when it never is."""
+    if (said := comes_around(text)) is None:
+        return None
+    which, hour, minute = said
+    here = now()
+    for back in range(8):
+        at = (here - timedelta(days=back)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if at.weekday() in which and at <= here:
+            return at
+    return None
+
+
 def now() -> datetime:
     """What the church's clock says, with no zone on it: a day is compared as it is written, also when the clocks change."""
     from .settings import settings
@@ -86,7 +114,7 @@ def sent_off(step, record: dict) -> bool:
 def only_ask(flow, step, record: dict, by_name: bool = False) -> str:
     """Why a post that was sent off may be asked after and no more: today is not its day, or it does not go to this
     place. Then nothing is put out, neither its last request nor another file. "" when it may be. `by_name` is
-    a step that was asked for by itself (`kit do --again`), which goes to its place whatever is said of places."""
+    a step that was asked for by itself (`churchkit do --again`), which goes to its place whatever is said of places."""
     from . import flows
 
     if flow is None or not flows.is_posting(step) or not sent_off(step, record):
@@ -126,7 +154,7 @@ def holds(step, record: dict, sent: bool = True, flow=None) -> dict:
     if day == "to come":
         return {"day": day, "why": f"it goes out on {said(record[PIECE])}"}
     return {"day": day, "why": f"its day, {said(record[PIECE]).partition(' from ')[0]}, went by without it, and nothing goes out late by itself. "
-                               f"To put it out on another: uv run kit set {records.ref(record)} {PIECE} DAY (a date, today, or friday)" + (f". It waits for something else too: {first}" if first else "")}
+                               f"To put it out on another: churchkit set {records.ref(record)} {PIECE} DAY (a date, today, or friday)" + (f". It waits for something else too: {first}" if first else "")}
 
 
 def place_of(step) -> str:
@@ -153,9 +181,9 @@ def settled(flow, step, record: dict, sent: bool = True) -> dict:
         return {}
     place, ref = place_of(step), records.ref(record)
     if record.get(WHERE):
-        return {} if place in record[WHERE] else {"why": f"it does not go to {place}. If it should: uv run kit set {ref} {WHERE} \"also {place}\""}
+        return {} if place in record[WHERE] else {"why": f"it does not go to {place}. If it should: churchkit set {ref} {WHERE} \"also {place}\""}
     if step.only_when_named:
-        return {"why": f"it goes to {place} only when that is said of it: uv run kit set {ref} {WHERE} \"also {place}\""}
+        return {"why": f"it goes to {place} only when that is said of it: churchkit set {ref} {WHERE} \"also {place}\""}
     held = flows.ledger(flow, record)
     first = flows.ancestors(flow, step.id)
     pauses = [held.get(s.id) or {} for s in flows.order(flow) if s.is_yes and s.id in first]
@@ -166,7 +194,7 @@ def settled(flow, step, record: dict, sent: bool = True) -> dict:
     unknown = [] if flows.tool_of(step).contract.name == "post-a-story" else [place]
     before = asked or [e for s, e in held.items() if s != step.id and s in flow.steps and flows.is_posting(flow.steps[s]) and "done" in (e or {})]
     if any(place not in e.get("places", unknown) for e in before):
-        return {"new": place, "why": f"{place} was not among its places {'when it had its yes' if asked else 'when it was first posted'}, so it was not put out there. If it should go there too: uv run kit set {ref} {WHERE} \"also {place}\""}
+        return {"new": place, "why": f"{place} was not among its places {'when it had its yes' if asked else 'when it was first posted'}, so it was not put out there. If it should go there too: churchkit set {ref} {WHERE} \"also {place}\""}
     return {}
 
 
@@ -189,7 +217,7 @@ def read_places(record: dict, text) -> list[str]:
     now_ = record.get(WHERE) or [p for f in on for s in f.steps.values() if flows.is_posting(s) and (p := place_of(s)) and (copies.posted(record, p) or not flows.closed(f, record) and not settled(f, s, record))]
     out = named if first not in ("also", "not") else [*now_, *named] if first == "also" else [p for p in now_ if p not in named]
     if not out:
-        raise ValueError(f"It would go nowhere then. To be done with it: uv run kit leave FLOW {_ref(record)}")
+        raise ValueError(f"It would go nowhere then. To be done with it: churchkit leave FLOW {_ref(record)}")
     return list(dict.fromkeys(out))
 
 
@@ -228,7 +256,7 @@ def to_tell(flow, step, record: dict) -> list[str]:
     after = [s for s in flow.steps.values() if flows.is_posting(s) and step.id in flows.ancestors(flow, s.id)]
     if not after:
         return []
-    asks = [] if record.get(WHERE) else [f"it is not put out at {place_of(s)} unless that is said: ask. If it should be: uv run kit set {_ref(record)} {WHERE} \"also {place_of(s)}\"" for s in after if s.only_when_named]
+    asks = [] if record.get(WHERE) else [f"it is not put out at {place_of(s)} unless that is said: ask. If it should be: churchkit set {_ref(record)} {WHERE} \"also {place_of(s)}\"" for s in after if s.only_when_named]
     if not (told := line(record)):
         return asks
     return [*asks, told + (". With a yes it still waits for another day" if stands(record) == "over" else "")]
@@ -247,6 +275,6 @@ def missed(sermons: list[dict]) -> list[str]:
         late = [place_of(s) for s, _ in now_ if not sent_off(s, record)]
         if late:
             out.append(f"{records.ref(record)} was to go out on {said(record[PIECE]).partition(' from ')[0]}, and is not out: {', '.join(dict.fromkeys(late))}. It was not put out late. "
-                       f"Ask for another day: uv run kit set {records.ref(record)} {PIECE} DAY"
-                       + (f". It waits for something else too: {first}" if (first := next(filter(None, (sermon_first(f, record) for f in flows.under_way(record))), "")) else "" if any(w.get("day") for _, w in now_) else f". It waits for something else too: uv run kit next {records.ref(record)}"))
+                       f"Ask for another day: churchkit set {records.ref(record)} {PIECE} DAY"
+                       + (f". It waits for something else too: {first}" if (first := next(filter(None, (sermon_first(f, record) for f in flows.under_way(record))), "")) else "" if any(w.get("day") for _, w in now_) else f". It waits for something else too: churchkit next {records.ref(record)}"))
     return out

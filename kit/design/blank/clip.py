@@ -2,8 +2,8 @@
 plain ground so that there is something to see. What it looks like and how it moves is yours.
 
 See some moments of it, with everything a program can find wrong:
-    uv run kit design show clip --week CLIP            (or --sketch NAME)
-    uv run kit design show clip --week CLIP --at 3-4   how it moves: ten moments of one second
+    churchkit design show clip --week CLIP            (or --sketch NAME)
+    churchkit design show clip --week CLIP --at 3-4   how it moves: ten moments of one second
 
 docs/clips-look.md has every part, and how to draw for yourself."""
 

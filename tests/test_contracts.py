@@ -7,12 +7,12 @@ from kit import KIT, check, contracts, tools
 
 def test_the_contracts_agree_with_each_other():
     assert contracts.problems() == []
-    assert len(contracts.pieces()) == 67 and len(contracts.tasks()) == 42
+    assert len(contracts.pieces()) == 68 and len(contracts.tasks()) == 43
 
 
 def test_every_tool_is_sound_and_fulfils_a_task():
     every = tools.every()
-    assert len(every) == 47
+    assert len(every) == 48
     assert sorted(every) == sorted(check.KIT_TOOLS) == sorted(p.name for p in (KIT / "tools").iterdir() if (p / "tool.toml").exists())
     for tool in every.values():
         assert tool.problems == [], tool.name
@@ -82,20 +82,20 @@ def test_a_tasks_answer_may_only_hold_what_the_task_gives():
 
 
 def test_the_reference_guides_match_the_kit():
-    """docs/tasks.md, docs/tools.md and the website's docs/settings.md are written by `uv run kit reference`."""
+    """docs/tasks.md, docs/tools.md and the website's docs/settings.md are written by `churchkit reference`."""
     from kit import reference
 
-    assert reference.stale() == [], "run `uv run kit reference`"
+    assert reference.stale() == [], "run `churchkit reference`"
 
 
 def test_settings_come_from_the_tool_then_the_church_then_the_step(church):
     tools = church.tools
     tool = tools.get("transcribe")
     assert tools.settings_for(tool)["model"] == "large-v3-turbo"
-    church.write("config/transcribe.toml", 'model = "small"\nhint = "Pastor Chad"\n')
+    church.write("config/transcribe.toml", 'model = "small"\nhint = "Pastor Amos"\n')
     tools.config.cache_clear()
     assert tools.settings_for(tool)["model"] == "small"
     assert tools.settings_for(tool, {"model": "tiny"}) == {**tools.settings_for(tool), "model": "tiny"}
-    assert tools.settings_for(tool)["hint"] == "Pastor Chad"
+    assert tools.settings_for(tool)["hint"] == "Pastor Amos"
     assert any("'colour' is not a setting" in p for p in tools.settings_problems(tool, {"colour": "red"}, "config/transcribe.toml"))
     assert any("device" in p for p in tools.settings_problems(tool, {"device": 5}, "config/transcribe.toml"))

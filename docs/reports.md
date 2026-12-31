@@ -23,6 +23,7 @@ Everything goes to [ChurchKit's page on GitHub](https://github.com/solafide-dev/
 
 - **Something broke, or a guide is wrong.** What it did, what happened, and which version you have.
 - **Something ChurchKit can't do yet** that your church wanted.
+- **A gap it had to fill.** If ChurchKit didn't tell it how to do something for you, and it wrote its own instructions, it says what was missing and what it wrote.
 - **Something it built for you:** what it does, who it helps, and the code. If it's a good fit for other churches, we may add it to ChurchKit.
 
 Before posting, it checks whether someone has already said the same thing. If so, it adds a comment instead. It reports each problem once, and it posts five times a day at
@@ -49,10 +50,10 @@ The rest of this page is for your agent, or for you at a command line.
 
 ## Ask once
 
-`uv run kit report ask` prints the question and whom to ask. Ask it in those words, then write down the answer:
+`churchkit report ask` prints the question and whom to ask. Ask it in those words, then write down the answer:
 
 ```sh
-uv run kit report answer yes --by "the pastor"
+churchkit report answer yes --by "the pastor"
 ```
 
 In a church with an admin, add `--way` and `--words`, as for any other answer. The answer is kept in `config/reports.toml`:
@@ -70,16 +71,27 @@ After a yes, post by yourself. After a no, never bring it up again. If somebody 
 Say it in a few plain parts. ChurchKit adds the version and the system, and writes the post.
 
 ```sh
-uv run kit report problem "Making a video stops at the last picture" --ran "uv run kit make video latest" --happened "It stopped, and no file was made." --around "I freed some space."
-uv run kit report guide "The page for tokens has a new button" --page docs/providers/github.md --says "Press Generate token." --happened "The page asks for a name first."
-uv run kit report idea "Remind volunteers by text message" --wanted "A text to each volunteer on Friday." --now "Somebody calls them."
-uv run kit report built "A list of who mows the lawn" --does "Keeps turns, and reminds whoever is next." --helps "A church with a lawn." --files custom/tools/mow
-uv run kit report comment 12 "It happens on a Mac too."
+churchkit report problem "Making a video stops at the last picture" --ran "churchkit make video latest" --happened "It stopped, and no file was made." --around "I freed some space."
+churchkit report guide "The page for tokens has a new button" --page docs/providers/github.md --says "Press Generate token." --happened "The page asks for a name first."
+churchkit report idea "Remind volunteers by text message" --wanted "A text to each volunteer on Friday." --now "Somebody calls them."
+churchkit report gap "Two services on one Sunday" --wanted "The early and the late service told apart." --missing "The skill for services speaks of one." --does "Asks which service, and names it in each answer." --beside church-service
+churchkit report built "A list of who mows the lawn" --does "Keeps turns, and reminds whoever is next." --helps "A church with a lawn." --files custom/tools/mow
+churchkit report comment 12 "It happens on a Mac too."
 ```
 
+- **When ChurchKit itself breaks, it says so, and keeps what a report needs.** Then there's nothing to fill in:
+
+  ```sh
+  churchkit report fault            # writes the report. Read it once, then post it with the command it names
+  churchkit report fault --drop     # it isn't to be reported
+  ```
+
+  It names the command that broke, the kind of error, and the lines of ChurchKit's own code, and nothing you typed after the command. `churchkit next` keeps naming it until it's posted or dropped, or until a new version arrives. The church's one yes covers it.
+- **When you wrote a skill of your own for the church's work,** that's a gap in ChurchKit: `churchkit report gap`. Add `--skill NAME` with the skill's folder. If a skill was made in `.agents/skills/` and isn't shared yet, `churchkit next` says so once.
 - **Report a problem when ChurchKit is at fault,** or a guide is. A wrong password, a service that's down or a setting of your own isn't a problem with ChurchKit.
 - **Leave people out from the start.** Write "an elder", not a name. ChurchKit looks for what it knows, but it can't know everything.
 - **`--output work/what-it-said.txt`** adds what a command printed. It takes only the lines that say what went wrong, where in ChurchKit that was, and the versions.
+- **`gap` is for a skill you wrote** in `custom/skills/`, also when you wrote it because one of ChurchKit's fell short. Say why you needed it. The skill itself isn't posted.
 - **Share what you built as soon as it works,** and only what's in `custom/`. Pictures, fonts and tables (`.csv`) aren't sent.
 
 **If it says that words have to go,** nothing was posted. That's how it answers a key, a name with "Pastor" before it, your church's own name, or a security problem. Reword them. In a file
@@ -96,8 +108,8 @@ the church's GitHub token for this one thing, if it can reach it. The token can 
 Open them in your browser, and then repeat the command with what you saw:
 
 ```sh
-uv run kit report problem "..." --ran "..." --happened "..." --new --looked "Six issues, none about videos."
-uv run kit report problem "..." --ran "..." --happened "..." --same 12 --looked "https://github.com/solafide-dev/church-kit/issues/12"
+churchkit report problem "..." --ran "..." --happened "..." --new --looked "Six issues, none about videos."
+churchkit report problem "..." --ran "..." --happened "..." --same 12 --looked "https://github.com/solafide-dev/church-kit/issues/12"
 ```
 
 Really look. ChurchKit can't check this for you, and what you write is kept with the report. `--looked` only counts after ChurchKit has sent you there, and for one hour. `post`, `again`, `posted` and `drop` take it
@@ -106,10 +118,10 @@ too, and they tell you when they need it.
 **Then read it.** ChurchKit prints the finished post, whole, and asks you one thing: is there anybody in it, or anything that only this church knows? If not, post it:
 
 ```sh
-uv run kit report post 1a2b3c4d5e
+churchkit report post 1a2b3c4d5e
 ```
 
-If there is, run the command again with other words, or another title. The first one is dropped, or ChurchKit names it so that you can take it away with `uv run kit report drop`. Only the text
+If there is, run the command again with other words, or another title. The first one is dropped, or ChurchKit names it so that you can take it away with `churchkit report drop`. Only the text
 you were shown is posted, so change the command and not the file. This is for you to look at, so don't ask the church.
 
 ## Get it there
@@ -120,7 +132,7 @@ you were shown is posted, so change the command and not the file. This is for yo
   write down the address of the page:
 
   ```sh
-  uv run kit report posted 1a2b3c4d5e --url https://github.com/solafide-dev/church-kit/issues/12
+  churchkit report posted 1a2b3c4d5e --url https://github.com/solafide-dev/church-kit/issues/12
   ```
 
 - **`link`** is for when you have no such browser. ChurchKit writes a message with a link that opens GitHub with the post filled in. Send it to the person who set you up.
@@ -128,13 +140,13 @@ you were shown is posted, so change the command and not the file. This is for yo
 
 The token you save the church's files with can't post. GitHub lets it read what's public, but not write in a repository that isn't the church's.
 
-**If anything breaks off, don't press again.** Run `uv run kit report again 1a2b3c4d5e`. It checks whether the post is there before it tries again. `uv run kit report` lists every
+**If anything breaks off, don't press again.** Run `churchkit report again 1a2b3c4d5e`. It checks whether the post is there before it tries again. `churchkit report` lists every
 report, and the ones that aren't finished.
 
-Each report is kept in `agent/reports/`, with its address. When a new version answers one of yours, `uv run kit version` tells you. Try it, and say how it went:
+Each report is kept in `agent/reports/`, with its address. When a new version answers one of yours, `churchkit version` tells you. Try it, and say how it went:
 
 ```sh
-uv run kit report comment 12 "I made two videos, and both are whole." --mended yes
+churchkit report comment 12 "I made two videos, and both are whole." --mended yes
 ```
 
 ## A security problem
@@ -142,7 +154,7 @@ uv run kit report comment 12 "I made two videos, and both are whole." --mended y
 If somebody could use it against a church, never post it in public, not even as a question. This sends it to GitHub's private reports, which only we can read:
 
 ```sh
-uv run kit report security "A visitor can read a key" --happened "What somebody can see, and where."
+churchkit report security "A visitor can read a key" --happened "What somebody can see, and where."
 ```
 
 ## Look before you build
@@ -150,7 +162,7 @@ uv run kit report security "A visitor can read a key" --happened "What somebody 
 Somebody may have built it already, or asked for it:
 
 ```sh
-uv run kit report look "volunteer reminders"
+churchkit report look "volunteer reminders"
 ```
 
 You don't need the church's yes to look.

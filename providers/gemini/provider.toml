@@ -19,7 +19,7 @@ needs = "A free Gemini key, made at aistudio.google.com with a Google account. S
 [[ways.setup]]
 what = "A Gemini key is available to this machine"
 check = "credential:GEMINI_API_KEY"
-how = "Make a free key at aistudio.google.com and put it in .env as GEMINI_API_KEY, or in the machine's environment. On an agent with a secure store of its own, keep it there and write its name as 'credential' in config/gemini.toml. Then run `uv run kit provider gemini --check`."
+how = "Make a free key at aistudio.google.com and put it in .env as GEMINI_API_KEY, or in the machine's environment. On an agent with a secure store of its own, keep it there and write its name as 'credential' in config/gemini.toml. Then run `churchkit provider gemini --check`."
 
 [settings.model]
 about = "Which Gemini model to use. If a tool has its own `model` setting, that one is used instead."

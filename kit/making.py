@@ -1,4 +1,4 @@
-"""Make and send, by hand: `uv run kit make website`, `uv run kit send website`.
+"""Make and send, by hand: `churchkit make website`, `churchkit send website`.
 
 Make reads the church's data and gives files, and never changes what it read. Send takes
 what was made to a place. Both are tools, and steps in a flow like any other; these two
@@ -71,7 +71,7 @@ def example(what: str, which: str = "full") -> None:
         _ready(tool, tools.settings_for(tool))
         raise
     if not hasattr(module, "example"):
-        raise SystemExit(f"{tool.name} has no example to make. A bulletin has: uv run kit make bulletin --example")
+        raise SystemExit(f"{tool.name} has no example to make. A bulletin has: churchkit make bulletin --example")
     values = tools.settings_for(tool)
     _ready(tool, values)
     made = module.example(values, settings(), which, lambda line: print(f"  {line}"))
@@ -93,7 +93,7 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
         to = str(tools.config("send").get("to") or "") or ("github-pages" if what == "website" else "")
     if not to:
         able = ", ".join(p.name for p in providers.offering("delivery", "send"))
-        raise SystemExit(f"Say where: uv run kit send {what} ... --to PLACE. The places: {able}.")
+        raise SystemExit(f"Say where: churchkit send {what} ... --to PLACE. The places: {able}.")
     values = {"what": what, "to": to}
     from . import agreed
 
@@ -103,7 +103,7 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
     if wrong := tools.provider_problems(tool, values, "--to"):
         raise SystemExit("\n".join(wrong))
     if what != "website" and record is None:
-        raise SystemExit(f"Say whose: uv run kit send {what} SERMON --to {to} (or service/..., for an order of service).")
+        raise SystemExit(f"Say whose: churchkit send {what} SERMON --to {to} (or service/..., for an order of service).")
     job = runner.make_job(flows.Step(id="send", tool="send", settings=values), record)
     job.in_flow, job.args = False, {"fewer": fewer, "build": build}
     if way:
@@ -112,7 +112,7 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
             raise SystemExit(f"{job.provider.title} has no way {way!r}. Its ways in: "
                              f"{', '.join(w.name for w in providers.ways_for(job.provider, 'delivery'))}.")
     if job.way is None and (alone := providers.by_itself(job.provider)[1]):
-        raise SystemExit(f"Nothing was sent. {alone}\nTo send it from this machine all the same, say how this machine gets in: `uv run kit send {what} --way git-push` where it is signed in to "
+        raise SystemExit(f"Nothing was sent. {alone}\nTo send it from this machine all the same, say how this machine gets in: `churchkit send {what} --way git-push` where it is signed in to "
                          "GitHub, or `--way token` where it has a token for that repository. For a church whose agent is to send it each time, write `made_by = \"agent\"` in config/make-website.toml.")
     if lacking := providers.lacking(job.provider, job.way, "delivery", "delivery.send"):
         raise SystemExit("\n".join(lacking))
@@ -178,7 +178,7 @@ def _built(own: str, log) -> None:
     has, held, why = live.has_pages(own)
     if held and held.get("inside") == live.pages_made(DIST):
         kept, unasked = live.not_taken_down(own)
-        silent = (f"Of the sermons taken down, {len(unasked)} could not be asked about there, and may still be up: {_names(unasked)}. `uv run kit show SERMON` asks again" if unasked else "")
+        silent = (f"Of the sermons taken down, {len(unasked)} could not be asked about there, and may still be up: {_names(unasked)}. `churchkit show SERMON` asks again" if unasked else "")
         if kept:
             raise SystemExit(f"The website was sent. But STILL UP in the church's own website ({own}), though not to be shown any more: {_names(kept)}. {live.KEPT}." + (f" {silent}." if silent else ""))
         if silent:
@@ -220,9 +220,9 @@ def the_website_is_made() -> str:
     if not values.get("url") or values["url"] == "https://sermons.example.org":
         return ""
     if values.get("made_by") == "agent":
-        return "Saved. That is not live yet: `uv run kit make website`, then `uv run kit send website` (steps in a flow do the same)."
+        return "Saved. That is not live yet: `churchkit make website`, then `churchkit send website` (steps in a flow do the same)."
     return ("Saved. GitHub now makes the website, if what was saved shows on it, and it is live some minutes later. "
-            "`uv run kit show SERMON` says when.")
+            "`churchkit show SERMON` says when.")
 
 
 def used_by(flow: flows.Flow) -> list[flows.Step]:

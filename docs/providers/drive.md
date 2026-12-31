@@ -4,7 +4,7 @@ Your agent can pick up sermon recordings from a Google Drive folder. Whoever rec
 there. After the sermon is posted, it moves the recording to a "Done" folder. It never deletes your recordings.
 [The week from a Drive folder](../from-drive.md) explains the whole week.
 
-ChurchKit can also put what it makes in Drive, like a bulletin. `uv run kit send bulletin SERVICE --to drive` saves it in the folder you name
+ChurchKit can also put what it makes in Drive, like a bulletin. `churchkit send bulletin SERVICE --to drive` saves it in the folder you name
 as `made`.
 
 ## Which way in to choose
@@ -34,7 +34,7 @@ script", step by step. In short: make a new project at script.google.com signed 
 church, paste in `providers/drive/apps-script.gs`, and put the two folders' ids at its top. Run
 `testMove` once with the person there to approve it. Deploy it as a web app that runs as the
 church's account, keep its address as `DRIVE_SCRIPT_URL`, and run
-`uv run kit provider drive --check`. Write the folders by name in `config/drive.toml`:
+`churchkit provider drive --check`. Write the folders by name in `config/drive.toml`:
 
 ```toml
 # config/drive.toml
@@ -73,7 +73,7 @@ ids.
 
 ## Reference
 
-This part is written from `providers/drive/provider.toml` by `uv run kit reference`. `uv run kit provider drive` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/drive/provider.toml` by `churchkit reference`. `churchkit provider drive` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `drive`. Your church's Google Drive. ChurchKit picks up new recordings from one folder, and moves them to another when the sermon is done.
 
@@ -98,7 +98,7 @@ In the order they are preferred. The church chooses one, as `way` in `config/dri
   - Set-up: The agent has fetched a recording and filed one in the browser, and the church has seen the file land in the done folder. Follow "Check" in providers/drive/website.md with a person watching, then write what you learned in resources/drive/notes.md.
 - **`apps-script`** (a program; for storage only). A small script in your church's own Google account finds, downloads and moves recordings for ChurchKit. It can only use the two folders. You don't have to make a key in Google Cloud. The script's web address works as the key. *Needs:* The script in providers/drive/apps-script.gs, added to your church's Google account and deployed as a web app (your agent can do this in a browser), and its address saved as DRIVE_SCRIPT_URL in .env or the computer's environment.
   - Set-up: The script's address is available to this machine as DRIVE_SCRIPT_URL. Deploy the script as docs/from-drive.md says, and put its address in .env as DRIVE_SCRIPT_URL. Never write it in the repository.
-  - Set-up: The script answers, and has moved a test file from the arrivals folder to the done folder. Run the script's testMove once from the script editor with a file named kit-test.txt in the arrivals folder, and see it land in the done folder (docs/from-drive.md). Then run `uv run kit provider drive --check`, which asks the deployed script which folders it knows and changes nothing.
+  - Set-up: The script answers, and has moved a test file from the arrivals folder to the done folder. Run the script's testMove once from the script editor with a file named kit-test.txt in the arrivals folder, and see it land in the done folder (docs/from-drive.md). Then run `churchkit provider drive --check`, which asks the deployed script which folders it knows and changes nothing.
 
 ### Settings
 

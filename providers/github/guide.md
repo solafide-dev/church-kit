@@ -64,10 +64,10 @@ For the agent:
    your store's page there. That is the one copy and paste in the whole setup.
 3. **Write the steps** in `agent/setup.md`, as you did them: the account, each field and
    choice, the expiry date, and where the token is kept. Never the token.
-4. **Check:** `uv run kit provider github --check`. It reads the repository back, says
+4. **Check:** `churchkit provider github --check`. It reads the repository back, says
    whether the token can write and what is waiting, and changes nothing. When it passes,
    write `can_send = true` under `[setup]` in `config/github.toml`.
-5. **Give the website a repository of its own:** `uv run kit setup website`
+5. **Give the website a repository of its own:** `churchkit setup website`
    ([GitHub Pages](github-pages.md)).
 
 <a id="a-change-to-a-workflow"></a>
@@ -75,7 +75,7 @@ For the agent:
 
 A workflow is something GitHub runs by itself, like `.github/workflows/site.yml`, which builds your website. Some ChurchKit updates change that file, and
 GitHub only accepts the change from someone who's allowed to change workflows. If your token only has **Contents**, GitHub refuses the whole
-save. `uv run kit save` tells you which file caused it. The changelog says when a version changes this file.
+save. `churchkit save` tells you which file caused it. The changelog says when a version changes this file.
 
 You can fix it either of these ways.
 
@@ -98,11 +98,11 @@ Keep `[skip ci]` in the note. The new file may need parts of ChurchKit that aren
 push is refused for a workflow there too, run `gh auth refresh -s workflow` and push again. Then, on your own machine:
 
 ```sh
-uv run kit pull
-uv run kit save "Take in the newest ChurchKit"
+churchkit pull
+churchkit save "Take in the newest ChurchKit"
 ```
 
-`kit pull` sees that the file is already there and goes on. You can delete the folder `workflow-ahead` afterward.
+`churchkit pull` sees that the file is already there and goes on. You can delete the folder `workflow-ahead` afterward.
 
 <a id="reports"></a>
 ## Your token can't post reports
@@ -134,6 +134,6 @@ Don't make a classic token for it. That kind can change every public repository 
 - **"Resource not accessible by integration"** from a built-in connection means it isn't
   installed on the church's organization with this repository chosen.
 - **GitHub has a change this folder doesn't.** The `token` way won't send anything until you run
-  `uv run kit pull`. On a machine that only has the token, plain `git pull` can't read a private repository.
+  `churchkit pull`. On a machine that only has the token, plain `git pull` can't read a private repository.
 - **The token runs out.** Saving stops on that day. Write the date in `agent/setup.md`, and
   tell the person ahead of time.

@@ -121,7 +121,7 @@ def test_after_the_day_nothing_is_made_again_and_that_is_said(made, finished, ca
     before = made.read_it(made)
     monkeypatch.setattr(made.flows, "to_come", lambda record: False)
     said = made.kit("set", SERVICE, "lines", LINE, capsys=capsys)[1]
-    assert f"The day is over, so nothing is made again by itself. To make it again: uv run kit do {SERVICE} make --again" in said, said
+    assert f"The day is over, so nothing is made again by itself. To make it again: churchkit do {SERVICE} make --again" in said, said
     made.kit("set", "song/rock", "parts", SONG, capsys=capsys)
     made.kit("go", capsys=capsys)
     assert made.read_it(made) == before and "ready   approve" not in made.kit("next", capsys=capsys)[1]

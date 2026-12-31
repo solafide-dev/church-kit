@@ -97,7 +97,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}  # to ask GitHub which keys its machines answer with
         run: uv run kit send website --to github-pages --way key ${{ inputs.fewer && '--fewer' || '' }}
 
-  # Until the website has a repository of its own (`uv run kit setup website`), it is served
+  # Until the website has a repository of its own (`churchkit setup website`), it is served
   # from this one, as it was before version 0.8.
   build:
     needs: website

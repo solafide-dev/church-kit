@@ -58,7 +58,7 @@ how = "Deploy the script as docs/from-drive.md says, and put its address in .env
 [[ways.setup]]
 what = "The script answers, and has moved a test file from the arrivals folder to the done folder"
 check = "confirm:script_works"
-how = "Run the script's testMove once from the script editor with a file named kit-test.txt in the arrivals folder, and see it land in the done folder (docs/from-drive.md). Then run `uv run kit provider drive --check`, which asks the deployed script which folders it knows and changes nothing."
+how = "Run the script's testMove once from the script editor with a file named kit-test.txt in the arrivals folder, and see it land in the done folder (docs/from-drive.md). Then run `churchkit provider drive --check`, which asks the deployed script which folders it knows and changes nothing."
 
 [settings.inbox]
 about = "The folder for new recordings, by its name in Drive (\"Sermon uploads\"). Never write its address or id, because those are private."

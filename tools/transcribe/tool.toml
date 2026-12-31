@@ -11,7 +11,7 @@ about = "The Whisper model."
 default = "large-v3-turbo"
 
 [settings.hint]
-about = "A word that Whisper gets wrong in every sermon, like a name. Leave it empty unless you need it, because a hint makes Whisper more likely to skip a sentence. Test it first: `uv run kit transcripts --hint --words \"...\" SERMON` transcribes a sermon with and without the hint, and tells you which is better."
+about = "A word that Whisper gets wrong in every sermon, like a name. Leave it empty unless you need it, because a hint makes Whisper more likely to skip a sentence. Test it first: `churchkit transcripts --hint --words \"...\" SERMON` transcribes a sermon with and without the hint, and tells you which is better."
 default = ""
 
 [settings.language]
@@ -34,7 +34,7 @@ default = 5
 [[setup]]
 what = "The Whisper program (faster-whisper) is installed"
 check = "python:faster_whisper"
-how = "Run `uv sync --extra transcribe` in the church's folder. On a machine with an NVIDIA graphics card, run `uv sync --extra transcribe --extra gpu` instead. Other extras the church uses go in the same command (`--extra youtube`), since `uv sync` takes away what it is not told to keep."
+how = "ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch transcribe`."
 
 [[setup]]
 what = "The Whisper model is on this machine"

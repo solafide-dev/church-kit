@@ -46,7 +46,7 @@ def cautions(need: str, settings: dict, confirmed: dict, needs: dict) -> list[st
                    "verified (config/youtube.toml does not say `verified = true` under [setup]). YouTube would take the upload "
                    "and then abandon it as \"Video is too long\", leaving a draft behind. Verifying is a code sent to the "
                    "church's phone, so it is a person's to do: in YouTube Studio, Settings, Channel, Feature eligibility. Tell the "
-                   "church that (`uv run kit tell`), leave this step waiting, and post it once they have. When the channel is "
+                   "church that (`churchkit tell`), leave this step waiting, and post it once they have. When the channel is "
                    "verified, write verified = true under [setup] in config/youtube.toml.")
     if needs.get("picture"):
         out.append("The channel is not verified, so YouTube refuses a custom thumbnail (\"To add custom thumbnails, verify "
@@ -163,10 +163,13 @@ class _Log:
 
 
 def ydl(**options):
+    from kit import start
+
+    start.need("yt_dlp")
     try:
         import yt_dlp
     except ImportError:
-        raise SystemExit("yt-dlp, the program that reads YouTube, is not installed here. Run `uv sync --extra youtube`.") from None
+        raise SystemExit("yt-dlp, the program that reads YouTube, is not installed here. Run `churchkit fetch youtube`.") from None
     return yt_dlp.YoutubeDL({"quiet": True, "noprogress": True, "logger": _Log(), **options})
 
 

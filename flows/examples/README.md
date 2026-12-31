@@ -1,8 +1,8 @@
-<!-- Written by `uv run kit flows write` from the .toml files in this folder. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from the .toml files in this folder. Do not edit this page: change the .toml and run that again. -->
 
 # Example flows
 
-Starting points that come with the kit. To use one, copy its `.toml` file into `flows/`, change it to fit the church, and run `uv run kit flows write`. Each has a page with a picture of it.
+Starting points that come with the kit. To use one, copy its `.toml` file into `flows/`, change it to fit the church, and run `churchkit flows write`. Each has a page with a picture of it.
 
 | Example | What it is |
 | --- | --- |

@@ -28,7 +28,7 @@ from .settings import ConfigError
 from .text import slugify
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-WRITTEN = "<!-- Written by `uv run kit flows write` from {source}. Do not edit this page: change the .toml and run that again. -->"
+WRITTEN = "<!-- Written by `churchkit flows write` from {source}. Do not edit this page: change the .toml and run that again. -->"
 
 
 @dataclass
@@ -43,6 +43,7 @@ class Step:
     needs: tuple[str, ...] = ()  # pieces this church insists on, on top of the task's own
     only_when_named: bool = False  # a posting step that is done only for those whose record names its place (`goes_to`)
     rule: who_may.Rule | None = None  # of a pause: whom it asks, where the flow says so
+    says: tuple[str, ...] = ()  # in a picture: this church's own few words for it, and a few more below them
     by_agent: bool = False  # of a pause: the agent looks for itself, and no yes to what goes out is asked here
 
     @property
@@ -69,17 +70,21 @@ class Flow:
     on: str = "sermon"  # the type of thing that goes through it, or "church": it runs for the church as a whole
     ahead: bool = False  # of clips: they may go out before their sermon has its own yes
     missing: who_may.Rule | None = None  # whom to ask for what is missing
+    every: str = ""  # when a flow for the church as a whole comes around: "Saturday 09:00"
     action: str = ""  # the sentence of the church's table that this asks people about, where it is no file of its own
 
 
-def load(path: Path) -> Flow:
-    name = path.stem
+def load(path: Path, raw: dict | None = None, name: str = "") -> Flow:
+    """A flow from its file; or from what was read of it already (`raw`), as it was at another time, say."""
+    name = name or path.stem
     try:
-        raw = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as err:
+        raw = tomllib.loads(path.read_text(encoding="utf-8")) if raw is None else raw
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
         return Flow(name, path, name, problems=[f"cannot be read as TOML ({err})."])
     flow = Flow(name, path, raw.get("title") or name, raw.get("about", ""), raw.get("starts", ""),
-                _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")), ahead=raw.get("ahead") is True)
+                _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")), ahead=raw.get("ahead") is True, every=str(raw.get("every", "")))
+    if "every" in raw and (flow.on != "church" or days.comes_around(flow.every) is None):
+        flow.problems.append("'every' says when a flow for the church as a whole (on = \"church\") comes around: a day or several, and a time, such as \"Saturday 09:00\", \"Monday, Thursday 18:30\" or \"day 07:00\".")
     if "ahead" in raw and (flow.on != "clip" or raw["ahead"] not in (True, False)):
         flow.problems.append("'ahead' is true or false, and is for a flow of clips (on = \"clip\"): with true they may go out before their sermon has its own yes.")
     if flow.on != "church" and flow.on not in contracts.types():
@@ -89,9 +94,14 @@ def load(path: Path) -> Flow:
         flow.problems.append("its file name should be lower case words joined by hyphens, such as weekly.toml.")
     if not raw.get("title"):
         flow.problems.append("missing 'title'.")
+    for step_id, body in (raw.get("steps") or {}).items():
+        said = body.get("says", []) if isinstance(body, dict) else []
+        if not (isinstance(said, str) or isinstance(said, list) and len(said) < 3 and all(isinstance(s, str) for s in said)):
+            flow.problems.append(f"step '{step_id}': 'says' is its few words in a picture, or two of them, the second for the line below: says = [\"You get one email\", \"the summary and every post\"].")
+            body["says"] = []
     for key in raw:
-        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead", "missing"):
-            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask, ahead, [missing] and [steps.<id>].")
+        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead", "missing", "every"):
+            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, every, starts, expects, ask, ahead, [missing] and [steps.<id>].")
     if "missing" in raw:
         flow.missing = _whom(raw["missing"], "[missing]", flow.problems)
     for step_id, body in (raw.get("steps") or {}).items():
@@ -99,9 +109,9 @@ def load(path: Path) -> Flow:
             flow.problems.append(f"step '{step_id}' should be a table: [steps.{step_id}].")
             continue
         for key in body:
-            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named", *who_may._KEYS):
+            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named", "says", *who_may._KEYS):
                 of_all = key in ("title", "about", "starts", "expects", "ask", "on", "ahead")
-                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named and note; a pause also who, yes, in_turn and no_answer."))
+                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named, says and note; a pause also who, yes, in_turn and no_answer."))
         after = body.get("after", [])
         asked = {k: body[k] for k in ("what", "to") if k in body}  # what is sent and where, written on the step itself
         if body.get("only_when_named", False) not in (True, False):
@@ -122,7 +132,7 @@ def load(path: Path) -> Flow:
             after=tuple([after] if isinstance(after, str) else after),
             gives=_called_now(body["gives"], given=True) if "gives" in body else None,
             settings={**(was := tools.meant(body.get("tool", ""))), **asked, **{k: v for k, v in dict(body.get("with", {})).items() if not was or k == "way"}},
-            only_when_named=body.get("only_when_named") is True, rule=rule, by_agent=bool(body.get("pause")) and body.get("who") == who_may.AGENT, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
+            says=tuple([body["says"]] if isinstance(body.get("says"), str) else body.get("says", ())), only_when_named=body.get("only_when_named") is True, rule=rule, by_agent=bool(body.get("pause")) and body.get("who") == who_may.AGENT, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
         )
     _work_out_after(flow)
     for step in flow.steps.values():
@@ -190,13 +200,18 @@ def every(folder: Path | None = None) -> dict[str, Flow]:
     church, folder = folder is None, folder or FLOWS
     out = {p.stem: load(p) for p in sorted(folder.glob("*.toml"))} if folder.is_dir() else {}
     if church:
-        out = {**_of_the_table(), **out}
+        out = {**_of_the_table(), **agreed.flows_in_force(out)}
     return out
+
+
+def put_away(name: str) -> Path:
+    """Where a flow is kept that the church does not use now. Nothing reads it there but the command that takes it back."""
+    return FLOWS / "put-away" / f"{name}.toml"
 
 
 def _of_the_table() -> dict[str, Flow]:
     """A sentence of the church's own table that takes the word of several is put to them as the
-    one pause of a flow for the church as a whole, and kept as one: `uv run kit run "..." --about "..."`."""
+    one pause of a flow for the church as a whole, and kept as one: `churchkit run "..." --about "..."`."""
     if not agreed.TABLE.exists() and not (CONFIG / who_may.FILE).exists():
         return {}
     out = {}
@@ -314,6 +329,8 @@ def waits_for_a_word(record: dict) -> str:
 
 def get(name: str) -> Flow:
     found = every().get(name)
+    if found is None and put_away(name).exists():
+        raise ConfigError(f"the flow {name!r} was put away. To take it back: churchkit flows back {name}", "flows")
     if found is None:
         known = ", ".join(every()) or "none yet"
         raise ConfigError(f"there is no flow named {name!r}. This church's flows: {known}.", "flows")
@@ -472,8 +489,8 @@ def problems(flow: Flow) -> list[str]:
         if tool is None:
             gone = step.tool in ("sermon-index", "post-youtube", "post-podcast", "post-facebook", "push-to-github", "send-to-github")
             out.append(f"{where}: names the tool {step.tool!r}, which does not exist. "
-                       + ("It has another name now: run `uv run kit migrate`." if gone
-                          else "`uv run kit tools` lists them."))
+                       + ("It has another name now: run `churchkit migrate`." if gone
+                          else "`churchkit tools` lists them."))
             continue
         out += [f"{where}: its tool {tool.name}: {p}" for p in tool.problems]
         if tool.contract is None:
@@ -482,7 +499,7 @@ def problems(flow: Flow) -> list[str]:
         out += tools.settings_problems(tool, step.settings, f"{where}, 'with'")
         if tool.name == "send" and not {"what", "to"} & {*step.settings, *tools.config("send")}:
             out.append(f"{where}: the tool `send` takes what was made to a place, and needs 'what' and 'to'. What saves the church's work is `save` "
-                       "since version 0.8: `uv run kit migrate` puts that right.")
+                       "since version 0.8: `churchkit migrate` puts that right.")
         elif tool.name == "send" and (sent := settings(step).get("what")) != "website" and (sent not in known_pieces or known_pieces[sent].kept not in ("work", "file")):
             out.append(f"{where}: 'what' is {sent!r}. It is \"website\", or a piece that is a file.")
         for piece in step.gives or ():
@@ -554,7 +571,7 @@ def _cautions(flow: Flow) -> list[str]:
                        "them, name them in 'after'.")
     for steps in loops(flow):
         out.append(f"steps {_and([repr(s) for s in steps])} each change what another of them works from, so they would be done again and again. "
-                   "`kit go` stops after three times, and what comes after them is not done. Take out of one task's `shows` what need not "
+                   "`churchkit go` stops after three times, and what comes after them is not done. Take out of one task's `shows` what need not "
                    "be done again for, or have one tool do both jobs.")
     return out
 
@@ -1064,24 +1081,24 @@ def still_old(flow: Flow, record: dict) -> list[str]:
             made = _and(_words([p]) for p in gives(step) if records.has(record, p, settings(step)))
             out.append(f"the {made} a person gave is kept as it is, though {said.replace('it was made', 'then')}. If it shows the old one, give a new one.")
         elif taken:
-            out.append(f"{step.id} is as it was: {said}. `uv run kit go` makes it again, and the yes is asked for again.")
+            out.append(f"{step.id} is as it was: {said}. `churchkit go` makes it again, and the yes is asked for again.")
         elif past:
-            out.append(f"{step.id} is as it was: {said}. The day is over, so nothing is made again by itself. To make it again: uv run kit do {name} --again")
+            out.append(f"{step.id} is as it was: {said}. The day is over, so nothing is made again by itself. To make it again: churchkit do {name} --again")
         elif over:
             out.append(f"{step.id} is as it was: {said}. This one has finished its flow, so nothing is done again by itself. "
-                       f"To make it again: uv run kit do {name} --again")
+                       f"To make it again: churchkit do {name} --again")
         elif entry.get("old"):
             out.append(f"{step.id} was done before ChurchKit 0.7.0, and {said.replace('it was made', 'then')}. It may show the old one, and is "
-                       f"not made again by itself. To make it again: uv run kit do {name} --again")
+                       f"not made again by itself. To make it again: churchkit do {name} --again")
         elif _stays(record, different):
             out.append(f"{step.id} is as it was: {said}. This one is posted already, so nothing is changed by itself. "
-                       f"To take the new details: uv run kit do {name} --again")
+                       f"To take the new details: churchkit do {name} --again")
     for place in progress.words(record):
         different = _old(record, records.source_of(record, f"wording.{place}"))
         if different and records.who_gave(record, f"wording.{place}") == "person":
             out.append(f"the words for {place} are a person's, and {_changed_words(different, 'they were given')}. If they show the old one, "
-                       f"give new ones: uv run kit set {records.ref(record)} wording '{{\"{place}\": {{\"title\": \"...\", \"words\": \"...\"}}}}' "
-                       f"(or have them written again: uv run kit unset {records.ref(record)} wording.{place})")
+                       f"give new ones: churchkit set {records.ref(record)} wording '{{\"{place}\": {{\"title\": \"...\", \"words\": \"...\"}}}}' "
+                       f"(or have them written again: churchkit unset {records.ref(record)} wording.{place})")
     return out
 
 
@@ -1129,7 +1146,7 @@ def _old_since(step: Step, record: dict, since: dict) -> list[str]:
 
 
 LEFT = ("left as it is, because what it works from kept changing while it was done. It is done again when something else changes. "
-        "`uv run kit check` says which steps keep changing it")
+        "`churchkit check` says which steps keep changing it")
 
 
 def _begun_whole(step: Step, record: dict) -> bool:
@@ -1199,7 +1216,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if again:
             remade[step.id] = (*gives(step), *changes(step))
         if over and not again and "done" not in entry:
-            out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it"}
+            out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it", "without": True}
             continue
         if "done" in entry and not again:
             if step.is_pause and not stays:
@@ -1215,7 +1232,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         tool = tool_of(step)
         # What a clip's step made is on another machine. It is not made anew for that, which would want another yes: `--again` does it.
         if flow.on == "clip" and "again" not in entry and not step.is_pause and tool and tool.contract and (theirs := [p for p in gives(step) if p in away]):
-            made = f"{', '.join(away[p] for p in theirs)}, {records.AWAY}. To make it anew here, which asks for its yes again: uv run kit do {records.ref(record)} {step.id} --again"
+            made = f"{', '.join(away[p] for p in theirs)}, {records.AWAY}. To make it anew here, which asks for its yes again: churchkit do {records.ref(record)} {step.id} --again"
             out[step.id] = {"state": "blocked", "why": f"{why_again}. It needs {made}"} if again else {"state": "skipped", "why": f"a clip already has what this gives: {made}"}
             continue
         if not again and not step.is_pause and (settled := days.settled(flow, step, record)) and not copies.posted(record, days.place_of(step)):
@@ -1322,7 +1339,7 @@ def goes_out_unasked(flow: Flow | None, step: Step, record: dict) -> str:
 
 def to_settle(record: dict) -> str:
     """Who may let something out that was left without its answer, that they are to be asked first, and how their word is written down."""
-    return f"{agreed.whom_for('settle')}. Ask them first, and then: uv run kit set {records.ref(record)} public true --by WHO --way WAY --words \"what they said\""
+    return f"{agreed.whom_for('settle')}. Ask them first, and then: churchkit set {records.ref(record)} public true --by WHO --way WAY --words \"what they said\""
 
 
 _beside: set[str] = set()  # the flows that are being asked just now, so that two that ask each other come to an end
@@ -1354,7 +1371,7 @@ def _waits_beside(flow: Flow | None, step: Step, record: dict) -> str:
         finally:
             _beside.difference_update(asked_by)
         if waits := next((a for a in asks if now[a]["state"] not in ("done", "skipped")), ""):
-            return f"it waits for the answer at '{waits}' on the flow {other.name}: uv run kit next {records.ref(record)}"
+            return f"it waits for the answer at '{waits}' on the flow {other.name}: churchkit next {records.ref(record)}"
     return ""
 
 
@@ -1392,7 +1409,7 @@ def kept_back(record: dict) -> str:
     """Why a sermon that is not on the website may not be shown yet, nor anything go out that points to it; "" when it may.
     The one place that says so: its page (`records.settle_public`) and its clips (`days.sermon_first`) both ask here."""
     if gone := unread(record):
-        return f"it is on the flow {gone[0]}, which cannot be read, so whether it has had its yes is not known (uv run kit flows)"
+        return f"it is on the flow {gone[0]}, which cannot be read, so whether it has had its yes is not known (churchkit flows)"
     if records.left_waiting(record) and not said_yes(record) or left_unanswered(record):
         return "it was taken off a flow before it had its yes there"
     if pause := unapproved(record):
@@ -1433,7 +1450,7 @@ def to_ask(flow: Flow, record: dict) -> list[dict]:
         return []
     now = state(flow, record)
     left = [flow.steps[s] for s, w in now.items() if w["state"] not in ("done", "skipped") and not flow.steps[s].is_pause]
-    away = records.elsewhere(record)  # there, on another machine: `kit next` says so by the step
+    away = records.elsewhere(record)  # there, on another machine: `churchkit next` says so by the step
     lacks = lambda s, p: p != "media" and p not in away and not records.has(record, p, settings(s))
     needed = [p for s in left for p in needs(s) if lacks(s, p)]
     out = []
@@ -1499,7 +1516,7 @@ def stale_copy(flow: Flow, record: dict) -> str:
     given = "".join(f" --{p} {json.dumps(str(record[p]), ensure_ascii=False)}" for p in contracts.types()[flow.on].told_by
                     if tool and p in tool.takes and record.get(p))
     return (f"this is a copy from {source['at']}, fetched {source['fetched'][:10]}. Fetch it again first, in case it changed there: "
-            f"uv run kit start {flow.name}{given}")
+            f"churchkit start {flow.name}{given}")
 
 
 def _only_a_file(step: Step) -> bool:
@@ -1811,6 +1828,7 @@ def leave(name: str, record: dict) -> bool:
     if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record) or waits_for_a_word(record)):
         record["public"] = False
         history.set_source(record, "public", "tool", records.LEFT)
+    keep_known(record, name, progress.steps(record, name))
     work = progress.of(record)  # the files and the words stay: another flow may want them
     del work["flows"][name]
     (work.get("finished") or {}).pop(name, None)
@@ -1818,6 +1836,41 @@ def leave(name: str, record: dict) -> bool:
         if not work.get(key):
             work.pop(key, None)
     return True
+
+
+def keep_known(record: dict, name: str, held: dict, note: str = "") -> None:
+    """Before steps are let go that did not end with their flow: a line of history with what was done at them,
+    who said yes and what everybody said. Nothing when nothing was done or said."""
+    asked = [{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e.get("done") or e.get("asked")), ("note", e.get("note")), *((k, e.get(k)) for k in asking.KEPT)) if v}}
+             for s, e in held.items() if "tool" not in e and s != asking.MISSING and ("done" in e or e.get("asked") or any(e.get(k) for k in asking.KEPT))]
+    done = [s for s, e in held.items() if "done" in e]
+    if done or asked:
+        history.add(record, "left", flow=name, steps=done, approved=[a for a in asked if a["step"] in done], asked=[a for a in asked if a["step"] not in done], note=note, still_on=bool(note))
+
+
+def twice(flow: Flow, record: dict) -> list[str]:
+    """Of one that was taken off this flow and is on it again: the steps that were done then, and that leave nothing on it by
+    which the kit could tell. A post is there, and is not made again; a message to somebody would be."""
+    if not (line := next((h for h in reversed(history.lines(record, "left")) if h.get("flow") == flow.name and not h.get("still_on")), None)):
+        return []
+    quiet = [s.id for s in flow.steps.values() if s.id in (line.get("steps") or []) and not s.is_pause and not gives(s) and (t := tool_of(s)) and t.contract and t.contract.name not in ("save-the-work", "make-the-website")]
+    now = state(flow, record)
+    return [s for s in quiet if now[s]["state"] not in ("done", "skipped")]
+
+
+def gone_steps(flow: Flow, record: dict) -> dict:
+    """What is noted of steps that the flow no longer has."""
+    return {s: e for s, e in progress.steps(record, flow.name).items() if s not in flow.steps and s != asking.MISSING}
+
+
+def tidy(flow: Flow, record: dict) -> list[str]:
+    """Let go what is noted of steps the flow no longer has, once it stands in the record's history. The caller saves."""
+    if not (gone := gone_steps(flow, record)):
+        return []
+    keep_known(record, flow.name, gone, f"the flow no longer has {_and(gone)}")
+    for step in gone:
+        del progress.steps(record, flow.name)[step]
+    return list(gone)
 
 
 # Drawing a flow ----------------------------------------------------------------------
@@ -1862,6 +1915,7 @@ def page(flow: Flow) -> str:
     """The flow as a page for a person or an agent: the graph, then each step in words."""
     steps = order(flow)
     lines = [WRITTEN.format(source=flow.path.name), "", f"# {flow.title}", ""]
+    lines += [f"To show or explain this flow to somebody, send them the picture that `churchkit map {'examples/' if flow.path.parent.name == 'examples' else ''}{flow.name}` makes. Never draw or describe it yourself.", ""]
     if flow.about:
         lines += [flow.about.strip(), ""]
     if flow.starts:
@@ -1877,8 +1931,10 @@ def page(flow: Flow) -> str:
     if flow.on not in ("church", contracts.SERMON):
         lines += [f"**This flow works on {contracts.one(flow.on)}, and not on a sermon.**", ""]
     if flow.on == "church":
-        lines += [f"**This flow runs for the church as a whole, and not on a sermon.** Begin a run with `uv run kit run {flow.name}`; "
-                  f"then `uv run kit go {flow.name}` and `uv run kit next {flow.name}` as for any flow.", ""]
+        lines += [f"**This flow runs for the church as a whole, and not on a sermon.** Begin a run with `churchkit run {flow.name}`; "
+                  f"then `churchkit go {flow.name}` and `churchkit next {flow.name}` as for any flow.", ""]
+    if flow.every:
+        lines += [f"**It comes around:** every {flow.every}. The kit starts nothing by itself: the agent's own schedule runs `churchkit run {flow.name} --again` then, and goes on with what `churchkit next {flow.name}` says.", ""]
     lines += ["```mermaid", "flowchart TD"]
     node = lambda step_id: step_id.replace("-", "_")
     for step in steps:
@@ -1948,11 +2004,14 @@ def readme(folder: Path | None = None) -> str:
     found = every(folder)
     lines = [WRITTEN.format(source="the .toml files in this folder"), "", "# This church's flows", ""]
     if found:
-        lines += ["A flow is the church's job for a sermon, written down as steps. Each has a page with a picture of it.", ""]
+        lines += ["A flow is the church's job for a sermon, written down as steps. Each has a page with a drawing of it.", "",
+                  "To show or explain them to somebody, send the picture and the words that `churchkit map` makes: all of them in one look. `churchkit map FLOW` makes the picture of one. Never draw or describe a flow yourself.", ""]
         lines += ["| Flow | What it is |", "| --- | --- |"]
         lines += [f"| [{f.title}]({f.name}.md) | {' '.join(f.about.split())} |" for f in found.values()]
     else:
         lines += ["There are no flows here yet."]
+    if away := sorted(put_away("x").parent.glob("*.toml")):
+        lines += ["", f"Put away, and not in use: {', '.join(p.stem for p in away)}. To take one back: `churchkit flows back NAME`."]
     lines += ["", "Examples that come with the kit are in [`examples/`](examples/README.md). Copy one into this folder and "
               "make it yours, or write one from nothing. `docs/flows.md` says how."]
     return "\n".join(lines) + "\n"
@@ -1962,7 +2021,7 @@ def examples_readme(folder: Path) -> str:
     found = every(folder)
     lines = [WRITTEN.format(source="the .toml files in this folder"), "", "# Example flows", "",
              "Starting points that come with the kit. To use one, copy its `.toml` file into `flows/`, change it to fit "
-             "the church, and run `uv run kit flows write`. Each has a page with a picture of it.", "",
+             "the church, and run `churchkit flows write`. Each has a page with a picture of it.", "",
              "| Example | What it is |", "| --- | --- |"]
     lines += [f"| [{f.title}]({f.name}.md) | {' '.join(f.about.split())} |" for f in found.values()]
     return "\n".join(lines) + "\n"

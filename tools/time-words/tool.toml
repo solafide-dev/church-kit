@@ -13,7 +13,7 @@ default = -14.0
 [[setup]]
 what = "The transcriber is installed"
 check = "python:faster_whisper"
-how = "Run `uv sync --extra transcribe`, with any other extra this machine uses."
+how = "ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch transcribe`."
 
 [[setup]]
 what = "ffmpeg is installed"

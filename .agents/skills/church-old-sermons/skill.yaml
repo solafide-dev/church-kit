@@ -1,0 +1,6 @@
+# Written by `churchkit reference` from SKILL.md. Change that, and run it again.
+name: "church_old_sermons"
+title: "Church Old Sermons"
+description: "Use when the church has sermons from before that should be brought in or finished: a folder or hard drive of old recordings, everything on their YouTube channel, podcast or Facebook, years of sermons without a summary, a transcript, topics or a passage, or transcripts with parts missing."
+category: "Communication"
+include_in_prompt: true

@@ -15,5 +15,6 @@
   "changes": [
     "songs"
   ],
-  "shows": []
+  "shows": [],
+  "says": ["What was sung is written down", "songs, verses and keys"]
 }

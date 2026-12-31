@@ -127,6 +127,7 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 | [What you could do with it](docs/ideas.md) | Ideas for your week and the whole church year, with a message you can send your agent for each one. |
 | [Start here](docs/start.md) | The one message that gets an AI agent to set everything up with you. |
 | [Working with an AI agent](docs/ai-agents.md) | What to ask your agent for, how it does the work, and what it won't do. |
+| [For the agent: the details](docs/for-the-agent.md) | What your agent reads when it needs it, beside `AGENTS.md`. |
 | [Set up by yourself](docs/by-yourself.md) | The same setup, done by hand at a command line. |
 
 ### Sermons every week
@@ -183,6 +184,7 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 | --- | --- |
 | [Keeping track of anything else](docs/data-types.md) | Retreats, weddings, events, maintenance: track each one and its steps. |
 | [Your own flow](docs/your-own-flow.md) | Change how a job gets done, or set up a new one. |
+| [Looking after your flows](docs/looking-after-flows.md) | See all your flows in one picture, look at a change before you say yes, and put away what you don't need. |
 | [Build your own](docs/custom.md) | Add tools, connections and rules of your own. |
 | [Report a problem, share what you built](docs/reports.md) | Let your agent tell us what's broken, and share what it builds with other churches. |
 
@@ -256,7 +258,7 @@ processed.
 
 ## For developers
 
-`uv sync --all-extras`, then `uv run pytest` runs the tests, and `uv run kit check` checks a fresh copy of ChurchKit. The
+`uv sync --all-extras`, then `uv run pytest` runs the tests, and `churchkit check` checks a fresh copy of ChurchKit. The
 contracts are in `contracts/`, the code that reads them in `kit/`, each tool in `tools/`, each provider in
 `providers/`. [Build your own](docs/custom.md) says how each is made. If something does not work as a guide says, please
 [open an issue](https://github.com/solafide-dev/church-kit/issues).

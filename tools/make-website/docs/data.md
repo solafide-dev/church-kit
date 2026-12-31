@@ -10,14 +10,14 @@ A sermon gets a page when it's approved and it has a **title**, a **date**, and 
 read.
 
 **It's approved** (`public` in its file) when someone says yes at the pause in its flow, or right away if the flow doesn't have
-a pause. You can also decide yourself: `uv run kit set SERMON public false` keeps a sermon off the website, and `true` puts it on.
+a pause. You can also decide yourself: `churchkit set SERMON public false` keeps a sermon off the website, and `true` puts it on.
 
 If you import your podcast with a flow that has no pause, each sermon gets a page and a player right away. The transcript
 and summary show up when they're ready. If a sermon has a transcript but isn't posted anywhere, people can still read it and find it in the
 search. It gets a player once you post it. If you only
 want sermons that people can play, set `readable = false` in `config/make-website.toml`.
 
-`uv run kit show SERMON` tells you whether a sermon is on the website, why it isn't, or how long its page has been live.
+`churchkit show SERMON` tells you whether a sermon is on the website, why it isn't, or how long its page has been live.
 
 ## What each piece adds
 
@@ -64,7 +64,7 @@ ChurchKit collects it. The easiest way is the flow `website`, which reads your p
 ([Add it beside what your church already does](beside-what-you-have.md)). If ChurchKit posts your sermons, you already have everything the website needs.
 
 If you have your own system, it can write the files itself. They're plain JSON, described in
-[the data format](../../../docs/data-format.md), and `uv run kit check` checks each one. This is the least a sermon needs:
+[the data format](../../../docs/data-format.md), and `churchkit check` checks each one. This is the least a sermon needs:
 
 ```json
 {

@@ -1,3 +1,5 @@
-from .cli import main
+"""`python -m kit`."""
+
+from .start import main
 
 main()

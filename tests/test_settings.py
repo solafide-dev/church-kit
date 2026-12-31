@@ -64,7 +64,7 @@ def test_a_missing_file(tmp_path):
     '[church]\nname = "A"\ntimezone = "UTC"\n[source]\ntype = "rss"\n',
 ])
 def test_the_earlier_layout_points_to_migrate(tmp_path, text):
-    with pytest.raises(ConfigError, match="uv run kit migrate"):
+    with pytest.raises(ConfigError, match="churchkit migrate"):
         load(write(tmp_path, text))
 
 

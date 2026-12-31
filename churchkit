@@ -1,0 +1,33 @@
+#!/bin/sh
+# ChurchKit's one command, from any shell: ./churchkit next, or churchkit next once `churchkit skills link` has put it on the path
+# What it needs to run is its own business: uv is found where it was last seen or where it is put, and fetched where there is none.
+here=$(cd "$(dirname "$0")" && pwd) || exit 1
+own="$here/work/_kit/uv"
+seen=""
+[ -f "$here/.venv/uv-was-here" ] && seen=$(cat "$here/.venv/uv-was-here")
+extras=""
+[ -f "$here/.venv/kit-extras" ] && extras=$(cat "$here/.venv/kit-extras")
+with_uv() {
+  uv=$1
+  shift
+  # shellcheck disable=SC2086
+  exec "$uv" run -q --project "$here" $extras kit "$@"
+}
+for uv in "$(command -v uv 2>/dev/null)" "$seen" "$own/uv" "$HOME/.local/bin/uv" "$HOME/.cargo/bin/uv" /opt/homebrew/bin/uv /usr/local/bin/uv \
+          "$here/../uv" "$here/../uv/uv" "$here/../bin/uv" "$here/../uv/bin/uv" "$here/../.uv/uv" "$here/../tools/uv" "$here/../tools/uv/uv"; do
+  if [ -n "$uv" ] && [ -f "$uv" ] && [ -x "$uv" ]; then
+    with_uv "$uv" "$@"
+  fi
+done
+if [ -x "$here/.venv/bin/python" ]; then
+  PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$here/.venv/bin/python" -m kit "$@"
+fi
+echo "ChurchKit is getting what it runs on (uv, from astral.sh). This happens once." >&2
+if command -v curl >/dev/null 2>&1; then
+  curl -LsSf https://astral.sh/uv/install.sh | UV_UNMANAGED_INSTALL="$own" sh >/dev/null 2>&1
+elif command -v wget >/dev/null 2>&1; then
+  wget -qO- https://astral.sh/uv/install.sh | UV_UNMANAGED_INSTALL="$own" sh >/dev/null 2>&1
+fi
+[ -x "$own/uv" ] && with_uv "$own/uv" "$@"
+echo "That did not work: this machine could not get uv from astral.sh. Install uv another way (https://docs.astral.sh/uv/getting-started/installation/), and run the same command again." >&2
+exit 127

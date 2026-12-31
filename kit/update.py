@@ -1,4 +1,4 @@
-"""Bringing a newer version of the kit into the church's folder: `uv run kit update`.
+"""Bringing a newer version of the kit into the church's folder: `churchkit update`.
 
 A church's repository shares no history with the kit's: it may be private, and GitHub
 keeps the two apart. So the folder records which commit of the kit it has
@@ -13,7 +13,7 @@ What a church wrote in its own files is never changed. What it changed in the ki
 is kept where the kit did not change the same lines; where it did, the kit's stands, and it
 is said (docs/updating.md, "Whose files are whose"). Nothing is sent: the church's own way
 of saving sends the update, with whatever it asks the church to change, as one saved
-change (`uv run kit save`).
+change (`churchkit save`).
 """
 
 from __future__ import annotations
@@ -50,8 +50,8 @@ def whose(path: str) -> str:
     return "kit"
 
 
-OF_THE_KIT = ("kit/", "contracts/", "docs/", "tests/", "tools/", "providers/", "checks/", "flows/examples/")
-ITS_FILES = ("AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", ".gitattributes", ".env.example")
+OF_THE_KIT = ("kit/", "contracts/", "docs/", "tests/", "tools/", "providers/", "checks/", "flows/examples/", ".agents/skills/")
+ITS_FILES = ("AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", ".gitattributes", ".env.example", ".claude/skills", ".grok/skills", "churchkit", "churchkit.cmd")
 
 
 def of_the_kit(path: str) -> bool:
@@ -257,7 +257,7 @@ def update(to: str = "", branch: str = "", log=print) -> dict:
     the newest. Returns {"merged": bool, "version", "settled": {path: whose}}. Changes
     nothing when the folder already has it."""
     if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
-        raise SystemExit("This folder has changes that are not saved yet. Save them first (`uv run kit save \"...\"`), so "
+        raise SystemExit("This folder has changes that are not saved yet. Save them first (`churchkit save \"...\"`), so "
                          "that the update arrives by itself and nothing of the church's is mixed into it.")
     source = upstream()
     log(f"fetching the kit from {source}")

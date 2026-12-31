@@ -9,7 +9,7 @@ somebody is reached is held as a mark that says nothing. What is under [setup] i
 what somebody has seen to work.
 
 A change without a word is said, what hangs on it stops, and one command agrees to all of it once
-somebody who may has said so (`uv run kit agree`). Until then the table, the titles and the ways
+somebody who may has said so (`churchkit agree`). Until then the table, the titles and the ways
 that count are the ones agreed to: what was added counts for nothing yet, and what was taken away still does.
 
 This makes a change seen. It is no wall against the agent, nor against anybody who can write to
@@ -41,7 +41,7 @@ FOLDER = DATA / "agreed"
 TABLE = FOLDER / "table.json"  # who may do what, and who may ask: it is there from the first admin on
 WEBSITE = ("make-website", "github-pages", "church-website")  # what GitHub's own run sends by. A word for one of these is kept in data/ itself, where a change has the website made again
 SHOWN = WORK / "_kit" / "agree.json"
-HOW = "uv run kit agree"
+HOW = "churchkit agree"
 
 
 def _people_folders() -> tuple[Path, Path]:
@@ -136,7 +136,7 @@ def elsewhere() -> str:
     if contracts.kept(KIND) == "machine":
         name = _json(TABLE).get("people_on")
         return (f"The church's people are kept on {f'the machine {name!r}' if name else 'another machine'} alone (`person = \"machine\"` in config/data.toml), so they are written down and changed there, "
-                "and their answers taken. To have them on every machine: write `person = \"repository\"` there, in a private repository, and run `uv run kit migrate` on that machine. "
+                "and their answers taken. To have them on every machine: write `person = \"repository\"` there, in a private repository, and run `churchkit migrate` on that machine. "
                 "If it is gone for good with everybody on it: take data/agreed/ out, save that with git, and begin again with an admin")
     return "data/people/ is empty or gone: put back the last one that was saved (`git checkout HEAD -- data/people`)"
 
@@ -144,7 +144,7 @@ def elsewhere() -> str:
 def misplaced() -> str:
     """That people are where they are not kept now, or ""."""
     if KIND in contracts.types() and records.misplaced(KIND):
-        return "the church has its people kept somewhere else now (config/data.toml), and they were not moved: uv run kit migrate"
+        return "the church has its people kept somewhere else now (config/data.toml), and they were not moved: churchkit migrate"
     return ""
 
 
@@ -175,7 +175,7 @@ def mark(person_id: str, value: str) -> str:
 def _person_now(record: dict) -> dict:
     names = [record.get("name", ""), *record.get("also_called", ())]
     return {"titles": list(record.get("titles", ())), "names": [mark(record["id"], fold(n)) for n in names],
-            "reach": {e["by"]: mark(record["id"], e.get("at", "")) for e in record.get("reach", ())}}
+            "reach": {e["by"]: mark(record["id"], e.get("at", "")) for e in record.get("reach", ())}, **({"owner": True} if record.get("owner") else {})}
 
 
 def stamp_of_people() -> tuple:
@@ -194,7 +194,7 @@ def _as_agreed(record: dict, has: bool, held: dict | None) -> Person:
     reach = [(e["by"], e.get("at", "")) for e in record.get("reach", ()) if isinstance(e, dict) and e.get("by")]
     name, also = record.get("name", ""), list(record.get("also_called", ()))
     if not has:
-        return Person(record["id"], name, tuple(record.get("titles", ())), tuple(reach), tuple(also), record)
+        return Person(record["id"], name, tuple(record.get("titles", ())), tuple(reach), tuple(also), bool(record.get("owner")), record)
     held = held or {"titles": [], "names": [], "reach": {}}
     good = lambda n: mark(record["id"], fold(n)) in held["names"]
     past = [line["was"] for line in reversed(history.lines(record, "changed")) if line.get("was")]
@@ -205,7 +205,32 @@ def _as_agreed(record: dict, has: bool, held: dict | None) -> Person:
         been = [at for by, at in reach if by == way] + [str(w[f"reach.{way}"]) for w in past if w.get(f"reach.{way}")] + [""]
         if (at := next((a for a in been if mark(record["id"], a) == held["reach"].get(way)), None)) is not None:
             ways.append((way, at))
-    return Person(record["id"], names[0] if names else "", tuple(held["titles"]), tuple(ways), tuple(others), record)
+    return Person(record["id"], names[0] if names else "", tuple(held["titles"]), tuple(ways), tuple(others), bool(held.get("owner")), record)
+
+
+CHAT = "chat"  # the agent's own chat, where whoever writes is the owner
+
+
+def owner() -> Person | None:
+    """The person the agent works for, who is whoever writes in its own chat: the one it was agreed of; or, where nobody
+    is named so, the one admin there is. None where several could be meant: then nobody's word counts there by that alone."""
+    if not begun():
+        return None
+    everybody = people.every()
+    if named := [p for p in everybody if p.owner]:
+        return named[0] if len(named) == 1 else None
+    alone = those_who("change_this")
+    return alone[0] if len(alone) == 1 else None
+
+
+def is_owner(person: Person) -> bool:
+    return (it := owner()) is not None and it.id == person.id
+
+
+def heard_by(person: Person) -> list[str]:
+    """The ways by which their word counts: those they are reached by; and of the owner the agent's own chat too, by whatever
+    way they are asked. Where somebody is asked and where they may answer are two things."""
+    return [*person.ways, *([CHAT] if CHAT not in person.ways and is_owner(person) else [])]
 
 
 def moved(person: Person) -> list[str]:
@@ -269,12 +294,16 @@ def word_of(by: str, way: str, words: str, action: str) -> Person:
 
 
 def check_way(person: Person, way: str) -> None:
+    known = heard_by(person)
     if not way:
-        raise SystemExit(f"Say by which way their answer came: --way {' or --way '.join(person.ways) or 'WAY'}")
-    if way not in person.ways:
+        raise SystemExit(f"Say by which way their answer came: --way {' or --way '.join(known) or 'WAY'}")
+    if way not in known:
+        if way == CHAT and owner() is None and may(person, "change_this"):
+            raise SystemExit(f"The church has several admins, and it is not written down which of them writes in your chat. Ask one of them, by a way of theirs, whether it is {person.name or person.id}: "
+                             f"churchkit people change {person.id} --owner")
         waits = any(e.get("by") == way for e in person.record.get("reach", ()))  # new, and not agreed to
         raise SystemExit(f"{person.name or person.id} is not written down with the way {way!r}" + (", or that is new and nobody has agreed to it" if waits else "")
-                         + f", so an answer by it is not taken. Their ways: {', '.join(person.ways) or 'none'}.")
+                         + f", so an answer by it is not taken. Their ways: {', '.join(known) or 'none'}." + (f" The agent's own chat is {it.name}'s: what they pass on from somebody else is no word of that person." if way == CHAT and (it := owner()) else ""))
 
 
 # What changed ---------------------------------------------------------------------------------
@@ -282,11 +311,12 @@ def check_way(person: Person, way: str) -> None:
 
 @dataclass
 class Change:
-    key: str  # "flow weekly", "setting config/post.toml", "table", "requests", "person john-carter"
+    key: str  # "flow weekly", "setting config/post.toml", "table approve", "requests", "person john-carter"
     action: str  # who may agree to it
     said: list[str] = field(default_factory=list)
     more: list[str] = field(default_factory=list)  # what is in something new: shown before anybody says yes to it
     now: object = None
+    was: object = None
     person: str = ""
     only_ways: bool = False  # only how they are reached: their own word, by a way they had, is enough
     gone: bool = False
@@ -300,13 +330,77 @@ def _toml(path: Path):
     try:
         return _plain(tomllib.loads(path.read_text(encoding="utf-8")))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
-        return {"": "it cannot be read"}  # which `kit check` says too
+        return {"": "it cannot be read"}  # which `churchkit check` says too
 
 
 def _flat(value, at: str = "") -> dict:
     if isinstance(value, dict) and value:
         return {k: v for key, held in value.items() for k, v in _flat(held, f"{at}.{key}" if at else str(key)).items()}
     return {at: value}
+
+
+_written = 0  # more than 0 while the files are read as they are written, also what waits for a word
+
+
+@contextmanager
+def as_written():
+    """While files are looked at as they are written, and not as they count: to check them, or to show what would be."""
+    global _written
+    _written += 1
+    _read_again()
+    try:
+        yield
+    finally:
+        _written -= 1
+        _read_again()
+
+
+def _read_again() -> None:
+    from . import providers, rules, settings, tools
+
+    for held in (settings.settings, tools.config, tools._lacking, providers.config, rules.every):
+        if hasattr(held, "cache_clear"):
+            held.cache_clear()
+
+
+def waits(name: str) -> bool:
+    """Whether a file of settings ("config/post.toml") is not as it was agreed to."""
+    return not _written and TABLE.exists() and any(c.key == f"setting {name}" for c in changes())
+
+
+def in_force(path: Path, given: dict | None) -> dict:
+    """What a file of settings says as it counts: what was agreed to last, where it was changed since and that waits
+    for a word. What is under [setup] is no setting, and counts as it is seen."""
+    if path.parent not in (CONFIG, ROOT) or not waits(name := path.relative_to(ROOT).as_posix()):
+        return given or {}
+    held = copy.deepcopy(lock()["settings"].get(name) or {})
+    return {**held, **({"setup": given["setup"]} if given and "setup" in given else {})}
+
+
+def prompt_in_force(path: Path) -> str | None:
+    """The church's own prompt for a tool as it counts, or None where the kit's own does."""
+    if waits(name := path.relative_to(ROOT).as_posix()):
+        return (lock()["settings"].get(name) or {}).get("prompt")
+    return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def requests() -> dict:
+    """config/requests.toml as it counts."""
+    return lock()["requests"] if TABLE.exists() and not _written else _requests()
+
+
+def flows_in_force(found: dict) -> dict:
+    """The church's flows as they count: each as it was agreed to last, also one whose file is gone since. A new one stands
+    among them, and does nothing before somebody who may has said yes to it (`stops`)."""
+    if _written or not TABLE.exists():
+        return found
+    from . import flows
+
+    held, now, out = lock()["flows"], _flows(), dict(found)
+    for name, raw in held.items():
+        if name not in now or not _same(raw, now[name]):
+            out[name] = flows.load(FLOWS / f"{name}.toml", raw=raw)
+    return dict(sorted(out.items()))
 
 
 def _pieces(old: str, new: str) -> str:
@@ -388,25 +482,25 @@ def _changes() -> list[Change]:
         for name in sorted({*was, *now}):
             if name in was and name in now and _same(was[name], now[name]):
                 continue
-            what = f"flows/{name}.toml" if kind == "flow" else name
-            said = ([f"{what} is new"] if name not in was else [f"{what} is gone"] if name not in now else [f"{what}: {line}" for line in _differs(was[name], now[name])])
-            more = [f"{what}: {line.removesuffix(' is new')}" for line in _differs({}, now[name])] if name not in was else []
-            out.append(Change(f"{kind} {name}", action, said, more, now.get(name), gone=name not in now))
-    for key, where, now in (("table", f"config/{who_may.FILE}", _plain(who_may.written())), ("requests", "config/requests.toml", _requests())):
-        if not _same(held.get(key) or {}, now):
-            out.append(Change(key, "change_this", [f"{where}: {line}" for line in _differs(held.get(key), now)], now=now))
+            out.append(Change(f"{kind} {name}", action, now=now.get(name), was=was.get(name), gone=name not in now))
+    before, after = held.get("table") or {}, _plain(who_may.written())
+    for line in dict.fromkeys((*before, *after)):  # each line of the table by itself
+        if not _same(before.get(line), after.get(line)):
+            out.append(Change(f"table {line}", "change_this", now=after.get(line), was=before.get(line), gone=line not in after))
+    if not _same(held.get("requests") or {}, now := _requests()):
+        out.append(Change("requests", "change_this", now=now, was=held.get("requests")))
     agreed_people, here = _people_lock(), {r["id"]: r for r in people.all_records()}
     for person_id in sorted({*agreed_people, *here}):
         was, record = agreed_people.get(person_id), here.get(person_id)
         now = _person_now(record) if record else None
         if was == now:
             continue
-        change = Change(f"person {person_id}", "change_people", now=now, person=person_id, gone=record is None)
+        change = Change(f"person {person_id}", "change_people", now=now, was=was, person=person_id, gone=record is None)
         if record is None:
             change.said = [f"{person_id} is no longer written down"]
         elif was is None:
             titles, also = ", ".join(now["titles"]), ", ".join(record.get("also_called", ()))
-            change.said = [f"{record.get('name')} is new{f', with the title {titles}' if titles else ''}{f', also called {also}' if also else ''}, reached by {', '.join(now['reach']) or 'nothing yet'}"]
+            change.said = [f"{record.get('name')} is new{f', with the title {titles}' if titles else ''}{f', also called {also}' if also else ''}, reached by {', '.join(now['reach']) or 'nothing yet'}" + (", and the owner, who writes in the agent's own chat" if now.get("owner") else "")]
         else:
             name = record.get("name") or person_id
             if was["titles"] != now["titles"]:
@@ -415,10 +509,12 @@ def _changes() -> list[Change]:
                 change.said.append(f"what {name} is called changed ({', '.join([name, *record.get('also_called', ())])})")
             for way in dict.fromkeys((*was["reach"], *now["reach"])):
                 if was["reach"].get(way) != now["reach"].get(way):
-                    change.said.append(f"{name} is " + (f"reached by {way} now" if way not in was["reach"] else f"no longer reached by {way}" if way not in now["reach"] else f"reached by {way} in another place than before (`uv run kit people show {person_id}` says where)"))
+                    change.said.append(f"{name} is " + (f"reached by {way} now" if way not in was["reach"] else f"no longer reached by {way}" if way not in now["reach"] else f"reached by {way} in another place than before (`churchkit people show {person_id}` says where)"))
+            if bool(was.get("owner")) != bool(now.get("owner")):
+                change.said.append(f"{name} is {'the owner now: whoever writes in the agent\u2019s own chat is taken for them' if now.get('owner') else 'no longer the owner, who writes in the agent\u2019s own chat'}")
             if not change.said:  # the same titles in another order
                 continue
-            change.only_ways = was["titles"] == now["titles"] and was["names"] == now["names"]
+            change.only_ways = was["titles"] == now["titles"] and was["names"] == now["names"] and bool(was.get("owner")) == bool(now.get("owner"))
         out.append(change)
     plain = [c for c in out if c.key.startswith("person ") and c.now and c.person not in agreed_people and not c.now["titles"]]
     if len(plain) > 5:  # a list of the congregation: one thing to say yes to, with everybody named
@@ -447,97 +543,321 @@ def _at_one_place(here: list[dict]) -> list[tuple[dict, dict]]:
     return out
 
 
-def in_short(limit: int = 6) -> list[str]:
-    """For the commands that are run each week: that something changed without a word, and what to do."""
+def in_short(limit: int = 4) -> list[str]:
+    """For the commands that are run each week: that a change waits for a yes, and that everything goes on as it was."""
     found = changes()
     if not found:
         return []
-    said = [line for change in found for line in change.said]
-    lines = [f"changed, and nobody who may has said yes to it: {line if len(line) < 300 else line[:297] + '...'}" for line in said[:limit]]
-    if len(said) > limit:
-        lines.append(f"and {len(said) - limit} more changes")
-    return [*lines, f"`{HOW}` says what each is, whose word it takes, and how to give it"]
+    names = [plain_name(c) for c in found]
+    more = f" and {len(names) - limit} more" if len(names) > limit else ""
+    return [f"{'a change waits' if len(found) == 1 else f'{len(found)} changes wait'} for a yes: {'; '.join(names[:limit])}{more}. Until then everything goes on as it was agreed to last. `{HOW}` says what each is, and whom to ask"]
 
 
 def stops(flow, step, answered=None) -> str:
-    """Why a step is not to be done now: its flow, or a setting of its tool or of the provider it
-    goes through, was changed and nobody who may has agreed. "" when it may go on."""
-    if not (found := changes()):
+    """Why a step is not to be done: its flow is new, and nobody who may has said yes to it yet. "" when it may go on. A flow
+    or a setting that was changed stops nothing: what was agreed to last goes on until the yes."""
+    if flow is None or flow.action or not TABLE.exists() or flow.name in lock()["flows"] or not (FLOWS / f"{flow.name}.toml").exists():
         return ""
-    keys = {c.key for c in found}
-    if flow is not None and f"flow {flow.name}" in keys:
-        return f"flows/{flow.name}.toml was changed, and nobody who may has said yes to that: {HOW}"
-    if step is None or not step.tool:
-        return ""
-    from . import flows, rules, tools
-
-    tool = tools.every().get(step.tool)
-    if tool is None:
-        return ""
-    values = tools.settings_for(tool, step.settings)
-    provider = tools.provider_of(tool, values) if tool.kind == "provider" else None
-    named = [tool.name, provider.name if provider else "", str(values.get("answered_by") or "")]
-    for name in filter(None, dict.fromkeys(named)):
-        for file in (f"config/{name}.toml", f"config/{name}.prompt.md"):
-            if f"setting {file}" in keys:
-                return f"{file} was changed, and nobody who may has said yes to that: {HOW}"
-    if flows.is_posting(step) or tool.name in ("save", "send", "make-website"):  # what a check of the church's keeps from going out
-        for check in rules.every():
-            if f"setting config/{check}.toml" in keys:
-                return f"config/{check}.toml says how a check is kept. It was changed, and nobody who may has said yes to that: {HOW}"
-    return ""
+    return f"the flow {flow.name!r} is new, and nobody who may has said yes to it yet: {HOW}"
 
 
 # The word ---------------------------------------------------------------------------------------
 
 
-def _mark_of(found: list[Change]) -> str:
-    return hashlib.sha256(json.dumps([[c.key, c.now] for c in found], sort_keys=True).encode()).hexdigest()[:16]
+def plain_name(change: Change) -> str:
+    """What was changed, in a few words."""
+    kind, _, name = change.key.partition(" ")
+    if kind == "person":
+        return change.said[0] if change.said else change.person
+    if kind == "flow":
+        raw = change.was or change.now or {}
+        title = str(raw.get("title") or name) if isinstance(raw, dict) else name
+        return f"the flow \u201c{title}\u201d" + (" is new" if change.was is None else " goes away" if change.gone else "")
+    if kind == "setting":
+        return ("new settings for " if change.was is None else "no more settings for " if change.gone else "the settings for ") + _whose(name)
+    return f"who may {_does(name)}" if kind == "table" else "who may ask the agent for what"
+
+
+def _whose(name: str) -> str:
+    """Whose settings a file holds, as people call it."""
+    from . import providers, rules, tools
+
+    stem = Path(name).name.removesuffix(".toml").removesuffix(".prompt.md")
+    known = {"church": "the church itself (church.toml)", "notify": "how the church is told things", "reports": "reports about ChurchKit", "data": "where things are kept", "people": "where the list of people is"}
+    if stem in known:
+        return known[stem]
+    held = tools.every().get(stem) or providers.every().get(stem) or rules.every().get(stem)
+    return f"\u201c{held.title}\u201d ({stem})" if held and held.title else stem
+
+
+def _does(line: str) -> str:
+    return {"counts_as": "count as something else (which titles count as others)", "missing": "be asked for what is missing", "approve": "say yes where a question names nobody"}.get(line) or who_may.ACTIONS.get(line) or line
+
+
+def _means(change: Change) -> list[str]:
+    """What a change comes to, a sentence for each thing that is different. Nothing is cut short: a yes covers what was shown."""
+    from . import difference, flows, plainly
+
+    kind, _, name = change.key.partition(" ")
+    if kind == "person":
+        return change.said
+    if kind == "flow":
+        path = FLOWS / f"{name}.toml"
+        old = flows.load(path, raw=change.was) if isinstance(change.was, dict) else None
+        new = flows.load(path, raw=change.now) if isinstance(change.now, dict) else None
+        if old is None:
+            said = [f"It is new. {' '.join(filter(None, [plainly.purpose(new), f'It starts {plainly.starting(new)}.', f'It needs: {plainly.wanted(new)}.', plainly.unasked(new)]))}"]
+        elif new is None:
+            said = ["It goes away, and nothing starts it any more. What was done on it stays known."]
+        else:
+            said = difference.sentences(old, new) or [f"{line}." for line in _differs(change.was, change.now)]
+        if old is None:  # all that is in it, since the yes is to all of it
+            for step in new.steps.values():
+                more = [f"{k}: {v}" for k, v in step.settings.items()] + ([f"asks: {' '.join(step.pause.split())}"] if step.pause else []) + ([f"note: {' '.join(step.note.split())}"] if step.note else [])
+                said.append(f"\u201c{plainly._said(new, step)[0]}\u201d ({difference._tool(step) if step.tool else difference._who(new, step)})" + (f". {'; '.join(more)}" if more else "") + ".")
+        wrong = flows.problems(new) if new else []
+        return [*said, *(f"It can't work as it is written: {w}" for w in wrong)]
+    if kind == "table":
+        show = lambda raw: _line_in_words(name, raw)
+        return [f"Before: {show(change.was)}. After: {show(change.now)}."]
+    return [f"{line}." for line in _differs(change.was or {}, change.now or {})]
+
+
+def _line_in_words(name: str, raw) -> str:
+    from . import plainly
+
+    if raw is None:
+        return "nobody is named" if name in who_may.OPEN or name == "missing" else "no such line" if name not in who_may.ACTIONS else "an admin"
+    if name == "counts_as":
+        return ", ".join(f"{k} counts as {', '.join(who_may._names(v))}" for k, v in raw.items()) if isinstance(raw, dict) else str(raw)
+    made = who_may.table({name: raw})
+    rule = made.approve or made.missing or (made.asked or {}).get(name)
+    if rule:
+        return (plainly.among(rule.who) if name == "missing" else plainly.asked_how(rule)).replace("\n", "; ")
+    then = {"do": ", and the agent does it", "propose": ", and the owner has to say yes too"}.get((made.then or {}).get(name), "")
+    return plainly.among(made.may[name]) + then if made.may.get(name) else json.dumps(raw, ensure_ascii=False)
+
+
+def _digest(change: Change) -> str:
+    return hashlib.sha256(json.dumps([change.key, change.now], sort_keys=True).encode()).hexdigest()[:16]
 
 
 def show() -> list[str]:
-    """Each change whole, with whose word it takes; what is shown is noted, so that a word is
-    never taken for something nobody was shown."""
-    found = changes()
+    """Each change by itself, in words, with whose yes it takes; what is shown is noted, so that a word is never taken for
+    something nobody was shown."""
+    found = [c for c in changes() if c.said or not c.key.startswith("person ")]
     if not found:
         return ["Everything is as it was agreed to."]
-    out = ["Changed, and nobody who may has said yes to it yet. Put it to them in plain words, what will be different and not the lines of a file, and ask what they say to it:", ""]
-    for action in dict.fromkeys(c.action for c in found):
-        mine = [c for c in found if c.action == action]
-        out += [f"  {line}" for c in mine for line in (*c.said, *(f"  {more}" for more in c.more))]
-        out += [f"    whose word: {whom_for(action)}", ""]
-        for c in mine:
-            if c.only_ways:
-                had = (_people_lock().get(c.person) or {}).get("reach", {})
-                out.insert(len(out) - 1, f"    or {next((p.name for p in people.every() if p.id == c.person), '') or c.person}'s own word, for how they are reached, by a way they had: {', '.join(had) or 'none'} (`uv run kit people show {c.person}` says where that was)")
-    out += [f"When they have said yes to this, in words about this: {HOW} --by WHO --way WAY --words \"...\"",
-            "It covers what is above and nothing else. If they say no, put the files back as they were (`git diff` shows them)."]
-    records.write_json(SHOWN, {"mark": _mark_of(found)})
+    many = len(found) > 1
+    out = [f"{'This change does' if not many else f'These {len(found)} changes do'} not count yet. Until the yes is written down, everything goes on as it was agreed to last."
+           + (" Each can be taken or refused by itself." if many else ""), ""]
+    for number, change in enumerate(found, 1):
+        head = plain_name(change)
+        out.append(f"{number}. {head[:1].upper()}{head[1:]}")
+        means = _means(change)
+        out += [f"   - {line}" for line in (means if change.key.partition(' ')[0] != "person" else means[1:])]
+        kind, _, name = change.key.partition(" ")
+        if kind == "flow" and change.now:
+            if not change.was or _steps_differ(change):
+                out.append("   More than who is asked is different, so they have to have seen it before their yes counts: churchkit map " + name + (" --was agreed" if change.was else ""))
+            out += [f"   {line}" for line in _places_gone(change)]
+        out.append(f"   whose yes: {whom_for(change.action)}")
+        if change.only_ways:
+            had = (_people_lock().get(change.person) or {}).get("reach", {})
+            out.append(f"   or {next((p.name for p in people.every() if p.id == change.person), '') or change.person}'s own, by a way they had: {', '.join(had) or 'none'} (`churchkit people show {change.person}`)")
+        out.append("")
+    it = owner()
+    who = f"--by {it.id} --way {CHAT}" if it and all(may(it, c.action) for c in found) else "--by WHO --way WAY"
+    asked = it.name if it else "one who may"
+    out += [f"Did {asked} ask you for this, in words of their own? Then those words are the yes, and it is only not written down yet. Do not ask \"is this what you want?\". Run this now, with what they wrote:", "",
+            f"yes{' to all' if many else ''}:  {HOW} {who} --words \"...\"", "",
+            "Is there something in it that they did not ask for, or did nobody ask? Then tell them in a sentence for each what will be different, and not the lines of a file, and wait for their answer."
+            + (f" If you are talking with {it.name}, ask here: what they say in your chat counts (--way chat)." if it else "") + " Only what they really wrote goes in --words.", ""]
+    out += [f"yes to some: {HOW} --only 1,3 {who} --words \"...\""] if many else []
+    out += [f"no:   {HOW} --refuse 1 {who} --words \"...\"   (that file is put back as it was)"]
+    records.write_json(SHOWN, {"shown": [[c.key, _digest(c)] for c in found]})
     return out
 
 
-def agree(by: str, way: str, words: str) -> list[str]:
-    """Take somebody's word for what changed, as far as it is theirs to give. The caller holds the books."""
-    found = changes()
+def _steps_differ(change: Change) -> bool:
+    """Whether more of a flow is different than who is asked: what somebody has to have seen before their yes."""
+    asked = ("who", "yes", "in_turn", "no_answer")
+
+    def rest(raw):
+        return {k: ({s: {a: b for a, b in step.items() if a not in asked} if isinstance(step, dict) else step for s, step in v.items()} if k == "steps" and isinstance(v, dict) else v)
+                for k, v in (raw or {}).items() if k != "missing"}
+
+    return rest(change.was) != rest(change.now)
+
+
+def _places_gone(change: Change) -> list[str]:
+    from . import places
+
+    return places.left_behind(change.key.removeprefix("flow "), change.was, change.now) if isinstance(change.was, dict) and isinstance(change.now, dict) else []
+
+
+def take_at_once(keys: list[str], by: str, way: str, words: str) -> list[str]:
+    """Take somebody's word for what they asked for themselves, in the same go as it is done: for these changes, and nothing
+    else that waits. The caller holds the books."""
+    from . import asking
+
+    found = [c for c in changes() if c.key in keys]
+    if not found:
+        return []
+    asking.no_address(words)
+    person = people.find(by)
+    if lacks := [c for c in found if not may(person, c.action)]:
+        return [f"{person.name or person.id} may not say yes to that, so it waits: {plain_name(c)}. To ask: {whom_for(c.action)}. {HOW}" for c in lacks]
+    check_way(person, way)
+    _take(found, person, way, words)
+    return [f"agreed to by {person.name or person.id}, by {way}: {line}. It counts from now on" for c in found for line in (c.said or [plain_name(c)])]
+
+
+def _picked(found: list[Change], numbers: str) -> list[Change]:
+    """The changes that are meant: by the numbers they were shown with, or all that were shown. Stops where one is not as it was shown."""
+    seen = [tuple(e) for e in _json(SHOWN).get("shown", [])]
+    if numbers:
+        try:
+            wanted = [seen[int(n) - 1] for n in re.split(r"[,\s]+", numbers.strip()) if int(n) > 0]
+        except (ValueError, IndexError):
+            raise SystemExit(f"{numbers!r}: say which by the numbers that `{HOW}` shows, such as 1,3.") from None
+    else:
+        wanted = [(c.key, _digest(c)) for c in found]
+    now = {(c.key, _digest(c)): c for c in found}
+    if any(w not in seen or w not in now for w in wanted):
+        raise SystemExit("\n".join([*show(), "", "Nothing was recorded: this is what there is to agree to now, and it had not been shown. If this is what they said yes to, run the same command again."]))
+    return [now[w] for w in wanted]
+
+
+def agree(by: str, way: str, words: str, only: str = "", refuse: str = "") -> list[str]:
+    """Take somebody's word for what changed, as far as it is theirs to give: a yes, or with `refuse` a no. The caller holds the books."""
+    found = [c for c in changes() if c.said or not c.key.startswith("person ")]
     if not found:
         return ["Everything is as it was agreed to: there is nothing to say yes to."]
     if not words.strip():
         raise SystemExit("Give what they said, in their own words: --words \"...\"")
-    if _json(SHOWN).get("mark") != _mark_of(found):
-        raise SystemExit("\n".join([*show(), "", "Nothing was recorded: this is what there is to agree to now, and it had not been shown. If this is what they said yes to, run the same command again."]))
+    if only and refuse:
+        raise SystemExit("--only takes a yes to some, and --refuse a no. Give one at a time.")
+    meant = _picked(found, refuse or only)
+    hidden = [c for c in changes() if not c.said and c.key.startswith("person ")] if any(c.said and "people with no title are new" in c.said[0] for c in meant) else []
     person, rules = people.find(by), table()
     had = (_people_lock().get(person.id) or {}).get("reach", {})
-    theirs = [c for c in found if may(person, c.action, rules) and way in person.ways or c.only_ways and c.person == person.id and way in had]
+    theirs = [c for c in (*meant, *hidden) if may(person, c.action, rules) and way in heard_by(person) or c.only_ways and c.person == person.id and way in had]
     if not theirs:
-        if not any(may(person, c.action, rules) for c in found):
-            raise SystemExit(f"{person.name or person.id} may agree to none of this. " + " ".join(dict.fromkeys(f"To {who_may.ACTIONS[c.action]}: {whom_for(c.action)}." for c in found)))
+        if not any(may(person, c.action, rules) for c in meant):
+            raise SystemExit(f"{person.name or person.id} may agree to none of this. " + " ".join(dict.fromkeys(f"To {who_may.ACTIONS[c.action]}: {whom_for(c.action)}." for c in meant)))
         check_way(person, way)
-    _take(theirs, person, way, words)
-    left = [c for c in found if c not in theirs]
-    out = [f"agreed to by {person.name or person.id}, by {way}: {line}" for c in theirs for line in c.said]
-    for change in left:
-        out += [f"not theirs to agree to, so it still waits: {line}. To ask: {whom_for(change.action)}" for line in change.said]
-    return out
+    who = person.name or person.id
+    if refuse:
+        out = []
+        for change in theirs:
+            out += [f"refused by {who}, by {way}: {plain_name(change)}. {_put_back(change)}"]
+        _word({"by": who if contracts.kept(KIND) == "repository" else "somebody who may", "way": way, "words": words.strip(), "refused": [c.key if c.action != "change_people" else "people" for c in theirs]})
+        _forget()
+        _read_again()
+    else:
+        _take(theirs, person, way, words)
+        out = [f"agreed to by {who}, by {way}: {line}. It counts from now on" for c in theirs for line in (c.said or [plain_name(c)])]
+    out += [f"not theirs to say, so it still waits: {plain_name(c)}. To ask: {whom_for(c.action)}" for c in meant if c not in theirs]
+    left = [c for c in changes() if c.said or not c.key.startswith("person ")]
+    return [*out, *([f"still waiting for a yes: {'; '.join(plain_name(c) for c in left)}"] if left else [])]
+
+
+# Putting back what was refused ------------------------------------------------------------------
+
+
+def _saved_as(path: Path, fits) -> bytes | None:
+    """The file as it was saved last with what was agreed to in it: with its comments, and in the church's own order."""
+    place = path.relative_to(ROOT).as_posix()
+    log = subprocess.run(["git", "log", "-n", "60", "--format=%H", "--", place], cwd=ROOT, capture_output=True, text=True)
+    for commit in log.stdout.split() if log.returncode == 0 else ():
+        got = subprocess.run(["git", "show", f"{commit}:./{place}"], cwd=ROOT, capture_output=True)
+        try:
+            if got.returncode == 0 and fits(got.stdout.decode("utf-8")):
+                return got.stdout
+        except (UnicodeDecodeError, ValueError, KeyError, TypeError):
+            continue
+    return None
+
+
+def _value(value) -> str:
+    """A value as TOML writes it, on one line."""
+    value = value.value if isinstance(value, _Inline) else value
+    if isinstance(value, dict):
+        return "{ " + ", ".join(f"{_key(k)} = {_value(v)}" for k, v in value.items()) + " }"
+    if isinstance(value, list):
+        return "[" + ", ".join(map(_value, value)) + "]"
+    return ("true" if value else "false") if isinstance(value, bool) else json.dumps(value, ensure_ascii=False) if isinstance(value, str) else str(value)
+
+
+def _key(key: str) -> str:
+    return key if re.fullmatch(r"[A-Za-z0-9_-]+", key) else json.dumps(key, ensure_ascii=False)
+
+
+def _toml_text(raw: dict) -> str:
+    """A whole file, where no saved one is to be had: its values, without the comments it had."""
+    lines = [f"{_key(k)} = {_value(v)}" for k, v in raw.items() if not isinstance(v, dict)]
+    for name, held in ((k, v) for k, v in raw.items() if isinstance(v, dict)):
+        if held and all(isinstance(v, dict) for v in held.values()):
+            for each, body in held.items():
+                lines += ["", f"[{_key(name)}.{_key(each)}]", *(f"{_key(k)} = {_value(v)}" for k, v in body.items())]
+        else:
+            lines += ["", f"[{_key(name)}]", *(f"{_key(k)} = {_value(v)}" for k, v in held.items())]
+    return "\n".join(lines).strip() + "\n"
+
+
+def _put_back(change: Change) -> str:
+    """Make a file say again what was agreed to. What it said is kept in work/, on this machine."""
+    kind, _, name = change.key.partition(" ")
+    if kind == "person":
+        path = records.path_for(f"{KIND}/{change.person}")
+        fits = lambda text: _person_now(json.loads(text)) == change.was
+        text = lambda: None
+    else:
+        path = {"flow": FLOWS / f"{name}.toml", "setting": ROOT / name, "table": CONFIG / who_may.FILE, "requests": CONFIG / "requests.toml"}[kind]
+        clean = lambda raw: _plain({k: v for k, v in raw.items() if kind != "setting" or k != "setup"})
+        fits = (lambda text: {"prompt": text.strip()} == change.was) if name.endswith(".prompt.md") else (lambda text: _same(clean(tomllib.loads(text)), change.was))
+        text = lambda: change.was["prompt"] + "\n" if name.endswith(".prompt.md") else _toml_text({**change.was, **({"setup": s} if kind == "setting" and (s := _toml(path).get("setup") if path.exists() else None) else {})})
+    kept = WORK / "_kit" / "refused" / path.name
+    if path.exists():
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_bytes(path.read_bytes())
+    spot = path.relative_to(ROOT).as_posix()
+    if kind == "table":  # one line of the table, and the others stay as they are
+        raw = _plain(who_may.written())
+        raw.pop(name, None)
+        if change.was is not None:
+            raw[name] = change.was
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(_toml_text(_flat_table(raw)), encoding="utf-8", newline="\n")
+        return f"{spot} says of this what it said before"
+    if change.was is None:
+        path.unlink(missing_ok=True)
+        people.forget()
+        return f"{spot} is taken out, and is kept in {kept.relative_to(ROOT).as_posix()} on this machine"
+    before = _saved_as(path, fits)
+    if before is None and (made := text()) is not None:
+        before = made.encode("utf-8")
+    if before is None:
+        return f"{spot} could not be put back by itself: change it back by hand to what {HOW} names. What was agreed to counts all the same"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(before)
+    people.forget()
+    return f"{spot} is as it was agreed to again"
+
+
+def _flat_table(raw: dict) -> dict:
+    """The table with each line written on one line, and [counts_as] last."""
+    lines = {k: v for k, v in raw.items() if k != "counts_as"}
+
+    return {**{k: _Inline(v) for k, v in lines.items()}, **({"counts_as": raw["counts_as"]} if raw.get("counts_as") else {})}
+
+
+class _Inline:
+    """A table that is written on one line."""
+
+    def __init__(self, value):
+        self.value = value
 
 
 def _somebody_left(held: dict, folk: dict) -> bool:
@@ -552,7 +872,7 @@ def _take(taken: list[Change], person: Person | None, way: str, words: str, why:
     held, folk = copy.deepcopy(lock()), dict(_people_lock())
     for change in taken:
         kind, _, name = change.key.partition(" ")
-        into = {"flow": held["flows"], "setting": held["settings"], "person": folk}.get(kind)
+        into = {"flow": held["flows"], "setting": held["settings"], "person": folk, "table": held["table"]}.get(kind)
         if into is None:
             held[kind] = change.now
         elif change.gone:
@@ -584,13 +904,19 @@ def _write(held: dict, folk: dict, word: dict) -> None:
                 _of(kind, name).unlink(missing_ok=True)
             elif name not in before[kind] or not _same(before[kind][name], held[kind][name]):
                 records.write_json(_of(kind, name), {"of": name, "value": held[kind][name]})
+    _word(word)
+    on = {"people_on": platform.node()} if contracts.kept(KIND) == "machine" and platform.node() else {}
+    records.write_json(TABLE, {"table": held["table"], "requests": held["requests"], **on})  # last: with it, it has begun
+    _forget()
+    _read_again()
+
+
+def _word(word: dict) -> None:
+    """Keep one word: whose, by which way, and to what."""
     at = history.now()
     # The second, and then the time as fine as the machine has it: two words of one second are read in the order they were given.
     stamp = f"{at[:19].replace(':', '-')}.{time.time_ns()}-{hashlib.sha256(json.dumps([at, word], sort_keys=True).encode()).hexdigest()[:6]}"
     records.write_json(FOLDER / "words" / f"{stamp}.json", {"at": at, **word})
-    on = {"people_on": platform.node()} if contracts.kept(KIND) == "machine" and platform.node() else {}
-    records.write_json(TABLE, {"table": held["table"], "requests": held["requests"], **on})  # last: with it, it has begun
-    _forget()
 
 
 def begin(record: dict) -> None:
@@ -599,7 +925,7 @@ def begin(record: dict) -> None:
     held = {"table": _plain(who_may.written()), "requests": _requests(), "flows": _flows(), "settings": _settings()}
     if record["id"] not in folk or not _somebody_left(held, folk):
         raise SystemExit("The first person to count has to be one who may change who may do what, with a way to reach them: "
-                         "uv run kit people add \"NAME\" --title admin --reach chat")
+                         "churchkit people add \"NAME\" --title admin --reach chat")
     _write(held, folk, {"why": "the church's first admin was written down, and everything was taken as it stood"})
 
 
@@ -614,7 +940,7 @@ def instead(record: dict, why: str) -> None:
 
 @contextmanager
 def carried(why: str):
-    """While the kit itself rewrites the church's files (`kit migrate`): what was agreed to before is agreed to after."""
+    """While the kit itself rewrites the church's files (`churchkit migrate`): what was agreed to before is agreed to after."""
     waited = {c.key for c in changes()}
     yield
     _forget()

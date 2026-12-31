@@ -6,7 +6,7 @@ sermon's `speaker`, and `serving` in an order of service.
 
 They are kept in the church's repository once that has been seen to be private, and never go
 anywhere else: not on the website, not in what is made or sent, not in a log. Where a command
-has to give an address to the agent, it prints it (`uv run kit ask --at`, `uv run kit people show`),
+has to give an address to the agent, it prints it (`churchkit ask --at`, `churchkit people show`),
 and writes it nowhere.
 
 A church that has written down nobody has nothing different in any other part of the kit. What
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import csv
 import itertools
+import re
 import tomllib
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -41,6 +42,7 @@ class Person:
     titles: tuple[str, ...] = ()
     reach: tuple[tuple[str, str], ...] = ()  # (the provider, what they are called there), the first to try first
     also: tuple[str, ...] = ()
+    owner: bool = False  # it was agreed that this is whoever writes in the agent's own chat
     record: dict = field(default_factory=dict, compare=False, hash=False)
 
     @property
@@ -112,12 +114,12 @@ def find(text: str, among: list[Person] | None = None) -> Person:
     if exact := [p for p in everybody if text == p.id]:
         return exact[0]
     # The name as it stands in the record too: somebody whose new name is still to be agreed to is found by it.
-    close = called(text, everybody) or [p for p in everybody if fold(p.record.get("name", "")) == fold(text)] or [p for p in everybody if slugify(text) in p.id]
+    close = called(text, everybody) or [p for p in everybody if slugify(p.name) == slugify(text)] or [p for p in everybody if fold(p.record.get("name", "")) == fold(text)] or [p for p in everybody if slugify(text) in p.id]
     if len(close) == 1:
         return close[0]
     if close:
         raise SystemExit(f"{len(close)} people match {text!r}: {', '.join(p.id for p in close)}. Say which, by the name in that list.")
-    raise SystemExit(f"Nobody is written down as {text!r}. `uv run kit people` lists them; to add them: uv run kit people add {_quoted(text)}")
+    raise SystemExit(f"Nobody is written down as {text!r}. `churchkit people` lists them; to add them: churchkit people add {_quoted(text)}")
 
 
 def called(name: str, among: list[Person] | None = None) -> list[Person]:
@@ -154,19 +156,25 @@ def _looked() -> tuple[bool | None, str]:
     code = providers.module(provider) if provider else None
     if way is None or code is None or not hasattr(code, "is_private"):
         return None, ""
-    settings = providers.settings_for(provider)
+    settings, name = providers.settings_for(provider), ""
     try:
         name = code.repository(settings)
         return code.is_private(settings, way.name), name
     except (Exception, SystemExit):
-        return None, ""
+        pass
+    try:  # there is no key on this machine, say: what anybody would see can still be looked at. Saving looks by its own way, all the same
+        return (code.is_private(settings, "git-push") if name and provider.name == "github" else None), name
+    except (Exception, SystemExit):
+        return None, name
 
 
 ELSE = ("Or keep them on this machine alone, where no other machine and no other agent has them: write `person = \"machine\"` under [kept] in config/data.toml.")
 
 
-def make_sure_private() -> None:
-    """Stop before anybody is written down in a repository that others can read, or that nobody can speak for; or
+def make_sure_private(seen: bool = False) -> None:
+    """`seen`: somebody looked at the repository as anyone would, signed in to nothing, and could not see it.
+
+    Stop before anybody is written down in a repository that others can read, or that nobody can speak for; or
     beside people who are kept on another machine, or are gone from this one."""
     from . import agreed
 
@@ -180,10 +188,12 @@ def make_sure_private() -> None:
     if private is False:
         raise SystemExit(f"Nobody was written down: anyone can read {name}, and how somebody is reached is not to be read there. "
                          f"Make the repository private first: docs/saving.md says how.\n{ELSE}")
-    if kept_on_purpose():
+    if kept_on_purpose() or seen or any_here():  # who is here already went through this; and `churchkit save` looks again before anything is sent
         return
-    raise SystemExit("Nobody was written down: the kit could not see that the church's repository is private. If GitHub just did not answer, run this again.\n"
-                     "Where the church saves another way and knows that nobody else can read it, write `person = \"repository\"` under [kept] in config/data.toml.\n" + ELSE)
+    where = f"https://github.com/{name}" if name else "the church's repository at GitHub"
+    raise SystemExit("Nobody was written down yet: the kit could not see whether the church's repository is private, and people's addresses go in it.\n"
+                     f"Do this one thing: open {where} in a browser window where nobody is signed in. If it says \"404\" or \"not found\", it is private: run the same command again with --private.\n"
+                     "If the page opens, anyone can read it. Then make it private first (docs/saving.md).")
 
 
 def why_not_saved(private: bool | None) -> str:
@@ -192,7 +202,7 @@ def why_not_saved(private: bool | None) -> str:
         return ""
     if private is False:
         return ("data/people/ says how people are reached, and nobody else is to read that. Make the repository private, and save again: docs/saving.md. "
-                "`--still-public` does not let this through.\n" + ELSE + " Then: uv run kit migrate")
+                "`--still-public` does not let this through.\n" + ELSE + " Then: churchkit migrate")
     if private is None and not kept_on_purpose():
         return ("data/people/ says how people are reached, and just now nobody could say whether the repository is private. Try again; or, where the church saves "
                 "another way and knows that it is, write `person = \"repository\"` under [kept] in config/data.toml.")
@@ -228,19 +238,19 @@ def wrong_with(reach: list[dict], titles: list[str] = ()) -> list[str]:
     return out
 
 
-def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None, at_once: bool = False) -> dict:
+def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None, at_once: bool = False, seen_private: bool = False) -> dict:
     """Write somebody down. The caller holds the books. `here` is everybody there is already, for a list
     that is taken in one after the other; they are added to it."""
     name = " ".join(name.split())
     if not name:
-        raise SystemExit("Say who: uv run kit people add \"John Carter\"")
+        raise SystemExit("Say who: churchkit people add \"John Carter\"")
     if problems := wrong_with(list(reach), list(titles)):
         raise SystemExit("\n".join(problems))
     here = all_records() if here is None else here
     if same := next((r for r in here if fold(r["name"]) == fold(name)), None):
-        raise SystemExit(f"{same['name']} is written down already ({same['id']}). To change them: uv run kit people change {same['id']} ... "
+        raise SystemExit(f"{same['name']} is written down already ({same['id']}). To change them: churchkit people change {same['id']} ... "
                          "Where it is somebody else of the same name, write the two so that they can be told apart.")
-    make_sure_private()
+    make_sure_private(seen_private)
     from . import agreed
 
     used = {r["id"] for r in here} | agreed.ids()  # nor one that somebody had: what they said yes to is theirs
@@ -252,6 +262,7 @@ def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None,
     record = records.new(KIND, person_id, **{k: v for k, v in given.items() if v})
     if problems := [line for k, v in given.items() if v for line in contracts.validate(k, v)]:
         raise SystemExit("\n".join(problems))
+    history.add(record, "made", by="person")
     records.save(record)
     here.append(record)
     return record
@@ -272,14 +283,52 @@ def change(record: dict, piece: str, value) -> bool:
     if piece == "reach":  # each way by itself, so that somebody can still be asked by the one they had
         old = {e["by"]: e.get("at", "") for e in was or []}
         new = {e["by"]: e.get("at", "") for e in value or []}
-        moved = [by for by in old if new.get(by) != old[by]]
+        moved = [by for by in {**old, **new} if new.get(by) != old.get(by)]
         for by in moved:
-            history.changed(record, f"reach.{by}", old[by] or None, by="person", at=at)
+            history.changed(record, f"reach.{by}", old.get(by) or None, by="person", at=at)
         if not moved:
             history.changed(record, "reach", by="person", at=at)
     else:
         history.changed(record, piece, ", ".join(was) if isinstance(was, list) else was, by="person", at=at)
     return True
+
+
+SINCE = (0, 12)  # the version from which it is kept whether a way was tried
+
+
+def untried(record: dict) -> list[str]:
+    """The ways that count and by which nobody has seen an answer from them yet. Of one that was written down before the kit
+    kept this, nothing is said."""
+    from . import version
+
+    person, out = by_id(record.get("id", "")), []
+    for way in person.ways if person else ():
+        state = ""
+        for line in record.get("history") or []:
+            new = line.get("what") == "made" or line.get("what") == "changed" and f"reach.{way}" in line.get("parts", ())
+            if new and version._order(line.get("kit") or "0") >= SINCE:
+                state = "new"
+            elif line.get("way") == way:
+                state = "tried"
+        out += [way] if state == "new" else []
+    return out
+
+
+def heard(person: Person, way: str) -> bool:
+    """They answered by this way, so it works: kept once. The caller holds the books."""
+    if way not in untried(person.record):
+        return False
+    history.add(person.record, "noted", note=f"an answer came by {way}", way=way)
+    records.save(person.record)
+    return True
+
+
+SHARED = ("office", "info", "church", "contact", "hello", "admin", "mail", "team", "staff", "secretary")
+
+
+def shared(record: dict) -> bool:
+    """Whether they are reached at an inbox that several people may read, by the look of its name."""
+    return any(e.get("by") == "email" and re.split(r"[.+_-]", str(e.get("at", "")).partition("@")[0].casefold())[0] in SHARED for e in record.get("reach") or ())
 
 
 def before(record: dict, way: str) -> str:
@@ -332,11 +381,11 @@ def read_list(path: Path) -> list[dict]:
 
 
 def settings() -> dict:
+    from . import agreed
+
     path = CONFIG / SETTINGS
-    if not path.exists():
-        return {}
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        return agreed.in_force(path, tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None)
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as err:
         raise ConfigError(f"not valid TOML: {err}", f"config/{SETTINGS}") from None
 
@@ -361,7 +410,7 @@ def elsewhere() -> list[dict]:
     if provider := providers.every().get(source):
         way = providers.chosen(provider, "people")
         if way is None or way.kind != "program" or not provider.offers("people", "list"):
-            raise SystemExit(f"{source} has no program that lists people (`people.list`), so its list is not read by a command. `uv run kit provider {source}` says how it is reached.")
+            raise SystemExit(f"{source} has no program that lists people (`people.list`), so its list is not read by a command. `churchkit provider {source}` says how it is reached.")
         return from_rows(list(providers.call(provider, way, "people", "list")))[0]
     path = Path(source)
     return from_rows(read_list(path if path.is_absolute() else ROOT / path))[0]

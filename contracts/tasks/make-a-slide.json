@@ -16,5 +16,7 @@
   ],
   "may_give": [],
   "changes": [],
-  "shows": ["title", "passage", "speaker", "date"]
+  "shows": ["title", "passage", "speaker", "date"],
+  "says": ["The card is made", "the picture for the sermon"],
+  "asks": "Is the card okay?"
 }

@@ -13,5 +13,6 @@
     "speaker",
     "passage"
   ],
-  "changes": []
+  "changes": [],
+  "says": ["The sermon is started", "before it is preached"]
 }

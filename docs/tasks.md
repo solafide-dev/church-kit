@@ -1,4 +1,4 @@
-<!-- Written by `uv run kit reference` from contracts/. Do not edit this page: change the contracts and run that again. -->
+<!-- Written by `churchkit reference` from contracts/. Do not edit this page: change the contracts and run that again. -->
 
 # Pieces and tasks
 
@@ -10,7 +10,7 @@ Three rules hold for every task:
 - **What it hands back is checked** against the piece's shape before it is saved. An answer that does not fit is refused, with the reason.
 - **A person's word stands.** A piece a person gave is not replaced by a tool's, unless changing that piece is the task's whole purpose (a levelled recording).
 
-This page is written from the files in `contracts/`. `uv run kit pieces` and `uv run kit tasks` print the same lists, with any pieces and tasks the church has made for itself: [make your own](custom.md).
+This page is written from the files in `contracts/`. `churchkit pieces` and `churchkit tasks` print the same lists, with any pieces and tasks the church has made for itself: [make your own](custom.md).
 
 ## The pieces
 
@@ -48,6 +48,7 @@ A sermon and an order of service are two [types of data](data-types.md). Each ha
 | <a id="notes"></a>Notes | `notes` | a clip and a saved order and an order of service and a song | Notes on the service for those who prepare it. Never printed or shown. | In the sermon's record. |
 | <a id="openlp"></a>File for OpenLP | `openlp` | a song | The song as a file in OpenLyrics, which OpenLP takes in. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
 | <a id="other_titles"></a>Other titles | `other_titles` | a song | Other names the song goes by. | In the sermon's record. |
+| <a id="owner"></a>The owner | `owner` | a person | Whether this is the person the agent works for: whoever writes in the agent's own chat. One person has it, or, where the church has one admin alone, it is that admin without saying so. | In the sermon's record. |
 | <a id="parts"></a>Parts | `parts` | a song | The words of the song, in parts, each written once. An arrangement says which are sung and in what order. | In the sermon's record. |
 | <a id="passage"></a>Passage | `passage` | a sermon | The Scripture passage the sermon is preached from. | In the sermon's record. |
 | <a id="passage_words"></a>Words of the passages | `passage_words` | an order of service | The words of the service's Scripture passages, by the passage as its line has it. They stand beside the lines, which stay as the church wrote them. | In the sermon's record. |
@@ -426,6 +427,13 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Needs:** [date](#date).
 - **Gives:** [recording](#recording).
 - **Tools that do it:** [hand-over](tools.md#hand-over).
+
+### Remind somebody
+
+`remind-somebody`. Remind a person, or whoever has a role at the next service, of something.
+
+- **Works on:** the church as a whole, on no record.
+- **Tools that do it:** [remind](tools.md#remind).
 
 ### Retire a posting
 

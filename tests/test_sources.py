@@ -89,7 +89,7 @@ def test_youtube_not_set_up_stops_the_fetch_and_says_why(church, capsys, downloa
     real = importlib.util.find_spec
     monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name == "yt_dlp" else real(name, *a))
     code, said, record = fetch(church, capsys, {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}})
-    assert downloads == [] and "yt-dlp" in said and "uv sync --extra youtube" in said
+    assert downloads == [] and "yt-dlp" in said and "churchkit fetch youtube" in said
     assert "recording" not in record
 
 

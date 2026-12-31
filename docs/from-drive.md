@@ -47,7 +47,7 @@ recording twice: a recording already taken in is left out by its name.
 
 ## Choosing the way in to Drive
 
-`uv run kit provider drive` describes each. In short:
+`churchkit provider drive` describes each. In short:
 
 | Way | How it works | Choose it when |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ Your agent can do all of this in a browser, signed in as the church. You only ha
    "ChurchKit Drive address", for example, and not shared), read it with its own Drive
    connection, and write it into `.env`. Do the same for any other computer that does this
    work.
-7. Run `uv run kit provider drive --check`. It shows which folders the script uses
+7. Run `churchkit provider drive --check`. It shows which folders the script uses
    and how many recordings are waiting, and doesn't change anything. Then confirm it:
 
    ```toml
@@ -135,8 +135,8 @@ step until you do. If you don't want that, choose `apps-script`.
 
 ```sh
 cp flows/examples/from-drive.toml flows/weekly.toml
-uv sync --extra transcribe --extra services      # add --extra gpu on a machine with an NVIDIA card
-uv run kit flows write
+churchkit fetch transcribe services
+churchkit flows write
 ```
 
 Change the posting steps to fit your church, as
@@ -145,19 +145,19 @@ Change the posting steps to fit your church, as
 **The date** comes from the file name, if there is one (`2026-03-08 Sunday.mp3`). If not, ChurchKit uses `date_when_missing`, which the example sets to the most recent Sunday, and tells you
 it's guessing. If any sermon is already waiting for its recording, it asks which one this is.
 
-**The speaker:** if you have one regular preacher, put the name in `speaker` in `config/take-from-storage.toml`. You can still change it for one sermon with `uv run kit set`.
+**The speaker:** if you have one regular preacher, put the name in `speaker` in `config/take-from-storage.toml`. You can still change it for one sermon with `churchkit set`.
 
 **File names can repeat.** Next week's file can also be called
 "Sunday service.mp3", because ChurchKit looks at what's in the recording. It never starts the same
 file twice. If several are waiting, it takes the newest
 first. If they were uploaded together, it goes by the date in the name, and then by name.
 
-Then run `uv run kit check`. Each week:
+Then run `churchkit check`. Each week:
 
 ```sh
-uv run kit start weekly      # takes in the newest recording waiting in the folder
-uv run kit go                # every step code can do
-uv run kit next              # what is waiting, and for whom
+churchkit start weekly      # takes in the newest recording waiting in the folder
+churchkit go                # every step code can do
+churchkit next              # what is waiting, and for whom
 ```
 
 If there's nothing new in the folder, `start` tells you. You can run
@@ -169,7 +169,7 @@ it on a schedule every Sunday afternoon ([Running it on a schedule](on-a-schedul
   new address, or it needs approval again. Open it in the script editor and run it once.
   ChurchKit gives your agent a job to fix it, or to use a backup if you've set one up ([Providers and ways in](providers-and-ways-in.md#when-a-way-in-fails)).
 - **"It may have been filed already."** The recording isn't in the first folder.
-  Look in the second one. If it's there, tell ChurchKit when it was moved: `uv run kit set SERMON filed '{"at": "2026-03-08T14:05:00-06:00"}'`.
+  Look in the second one. If it's there, tell ChurchKit when it was moved: `churchkit set SERMON filed '{"at": "2026-03-08T14:05:00-06:00"}'`.
 - **Someone uploaded the same service twice with different files.** ChurchKit sees two recordings. Delete
   one from the folder before `start`, or hide the second sermon afterward
   ([Fixing things](fixing-things.md)).

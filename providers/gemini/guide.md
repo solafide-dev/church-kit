@@ -28,7 +28,7 @@ For the agent:
    store puts the key on each request itself, keep it there and write its
    name as `credential` in `config/gemini.toml`.
 3. Write in `agent/setup.md` how you made it. Never write the key.
-4. Run `uv run kit provider gemini --check`, then set `answered_by = "gemini"` in the
+4. Run `churchkit provider gemini --check`, then set `answered_by = "gemini"` in the
    settings of each tool the church agreed should use it, such as
    `config/read-transcript.toml`.
 

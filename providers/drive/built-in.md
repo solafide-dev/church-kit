@@ -6,7 +6,7 @@ are shared with, and not for a person's own Drive.
 Know what your connection does before you rely on it. Some cannot download a file as
 large as a full recording, and some ask a person to approve every move. If yours asks
 for approval each time, tell the church: the way "apps-script" moves a file with no
-approval (`uv run kit provider drive`).
+approval (`churchkit provider drive`).
 
 Never write a file's id, a folder's address or a sharing link in the church's
 repository, in a log or in your answer. Name them in words.

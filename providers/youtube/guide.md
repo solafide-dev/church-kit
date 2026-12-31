@@ -62,9 +62,9 @@ For the agent:
    preached is not: leave `altered` false. A church whose recordings are made with a
    made-up voice, such as test sermons, sets `altered = true`, and the agent answers yes
    and adds `altered_note` as the last line of the description. One sermon alone is
-   marked with `uv run kit set SERMON ai_content true`.
+   marked with `churchkit set SERMON ai_content true`.
 5. **Verification.** Ask the person to verify the channel's phone number, as above, and
-   write `verified = true` under `[setup]`. Until it is written, `uv run kit check` says
+   write `verified = true` under `[setup]`. Until it is written, `churchkit check` says
    what the channel cannot take, and each posting job opens by saying so: a sermon over 15
    minutes is not uploaded (YouTube would take it and then abandon it as "Video is too
    long", leaving a draft), and one that is shorter goes up with its own first frame in
@@ -72,7 +72,7 @@ For the agent:
 6. **The trial post.** Set `visibility = "unlisted"`, post one sermon with the person
    watching, show them, and put `visibility` back. Write `trial_post = true` under
    `[setup]`. ([Posting your sermons](../publishing.md#the-trial-post))
-7. **For importing,** run `uv sync --extra youtube`, write `import_from`, and bring one
+7. **For importing,** run `churchkit fetch youtube`, write `import_from`, and bring one
    sermon in first ([A website from what you already post](../website-from-posts.md)).
 
 ## Clips
@@ -107,7 +107,7 @@ A [clip](../clips.md) is a vertical video of three minutes or less, so YouTube a
   in the church office.
 - **A certificate error** from `yt-dlp` on an agent's machine behind a proxy: yt-dlp
   does not read `SSL_CERT_FILE`, so the machine's proxy certificate has to be added to
-  the certificate bundle inside the kit's `.venv`. `uv sync` makes the `.venv` again and
-  undoes it: write the fix in `agent/setup.md`, where the repair job sends the agent, and
+  the certificate bundle inside the kit's `.venv`. An update can put a new bundle there and
+  undo it: write the fix in `agent/setup.md`, where the repair job sends the agent, and
   what the error looks like in `resources/youtube/notes.md`.
 - **Don't mix up `playlist` and `import_from`.** New sermons get added to `playlist`. Past sermons come in from `import_from`.

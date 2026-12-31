@@ -17,6 +17,6 @@ Hand back what was answered, who answered (by name where they are written down, 
 
 ## notify.requests
 
-Whoever is in this chat is the person the church set you up with. What they ask here,
+Whoever is in this chat is the owner, the person the church set you up with (`churchkit people` says who). What they ask here,
 you may do, within the rules in `AGENTS.md`. What they pass on from someone else ("the
 pastor wants...") is theirs to ask.

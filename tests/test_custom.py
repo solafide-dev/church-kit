@@ -69,7 +69,7 @@ def test_a_broken_piece_or_task_is_said_plainly(church):
 def test_a_tool_left_in_the_kits_folder_is_an_error(church):
     church.write("tools/my-slide/tool.toml", 'name = "my-slide"\n')
     errors = "\n".join(church.check.check().errors)
-    assert "tools/my-slide: did not come with the kit" in errors and "custom-my-slide" in errors and "uv run kit migrate" in errors
+    assert "tools/my-slide: did not come with the kit" in errors and "custom-my-slide" in errors and "churchkit migrate" in errors
 
 
 def test_migrate_moves_a_churchs_tools_into_custom(church, capsys):
@@ -290,7 +290,7 @@ def test_a_check_of_the_church_s_own_can_name_places(church):
 
 
 def test_the_kits_own_pages_say_nothing_of_the_churchs_tools(church):
-    """`kit reference` in a church writes docs/ again, and an update would then meet a change there."""
+    """`churchkit reference` in a church writes docs/ again, and an update would then meet a change there."""
     before = {p: t for p, t in church.reference.pages().items() if "docs" in p.parts}
     church.own_tool("slide-by-book", 'task = "make-a-slide"\nkind = "program"\ntitle = "T"\nabout = "A"\n', "def run(job):\n    return {}\n")
     assert {p: t for p, t in church.reference.pages().items() if "docs" in p.parts} == before

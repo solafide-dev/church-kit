@@ -26,7 +26,7 @@ A folder that already exists, and that the computer doing the work can open.
 
 > Put our bulletin in the folder the office prints from every week.
 
-For the agent: write `path` as above, run `uv run kit provider folder --check`, and add a step
+For the agent: write `path` as above, run `churchkit provider folder --check`, and add a step
 to the flow after the pause that approves the bulletin:
 
 ```toml
@@ -47,7 +47,7 @@ Pick the folder, and share it if it's on another computer.
 
 ## Reference
 
-This part is written from `providers/folder/provider.toml` by `uv run kit reference`. `uv run kit provider folder` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/folder/provider.toml` by `churchkit reference`. `churchkit provider folder` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `folder`. A folder on your computer, on your church's network, or one that syncs with a shared drive.
 

@@ -1,10 +1,12 @@
-<!-- Written by `uv run kit flows write` from podcast-to-video.toml. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from podcast-to-video.toml. Do not edit this page: change the .toml and run that again. -->
 
 # A podcast that posts video too
 
+To show or explain this flow to somebody, send them the picture that `churchkit map examples/podcast-to-video` makes. Never draw or describe it yourself.
+
 The church already has an audio podcast. Each episode gets a card, becomes a video with subtitles, and is posted to YouTube as well. The podcast carries on as it is.
 
-**What starts it:** Whenever a new episode is out, run `uv run kit go --start`. It finds the episode and does every step that code can do. `uv run kit next` then says what is left, and for whom.
+**What starts it:** Whenever a new episode is out, run `churchkit go --start`. It finds the episode and does every step that code can do. `churchkit next` then says what is left, and for whom.
 
 ```mermaid
 flowchart TD
@@ -76,7 +78,7 @@ This brings in every episode in the feed. To make videos only for episodes poste
 
 ### 5. Make the sermon's card
 
-- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using.
+- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `churchkit design status` shows which way you're using.
 - **Who:** code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **Gives:** picture.

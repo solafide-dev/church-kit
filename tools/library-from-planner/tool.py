@@ -32,7 +32,7 @@ Write the songs to a file, `{(job.folder / "songs.json").as_posix()}`: a JSON li
 
 Then run
 
-    uv run kit start songs --file "{(job.folder / "songs.json").as_posix()}"
+    churchkit start songs --file "{(job.folder / "songs.json").as_posix()}"
 
 A long library can be handed over in several goes: a song that is not in the file is left as it is.
 """

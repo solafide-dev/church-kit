@@ -182,7 +182,7 @@ sys.exit(subprocess.run(["sh", "-c", args[-1]]).returncode)
     stand_in.write_text("#!/bin/sh\necho 'git@github.com: Permission denied (publickey).' >&2\nexit 255\n")
     code, said = church.kit("send", "website", "--way", "key", capsys=capsys)
     assert code != 0 and "did not take the key" in said and "kit setup website --new-key --yes" in said, said
-    assert "First `uv run kit pull` there, in a folder with nothing unsaved" in said  # the command sends the website too
+    assert "First `churchkit pull` there, in a folder with nothing unsaved" in said  # the command sends the website too
     stand_in.write_text(works)
     # GitHub does not say which keys are its own: the church's key is shown to nobody.
     log.unlink()
@@ -685,7 +685,7 @@ def test_a_website_at_githubs_own_address_keeps_it(at_githubs_address, capsys, t
     assert church.read("config/github.toml") == '# Ours.\nway = "token"\nrepository = "grace-chapel/church-kit"\n'
     assert 'repository = "grace-chapel/sermons"' in church.read("config/github-pages.toml") and "github.io/sermons" in church.read("config/make-website.toml")
     assert "git remote set-url --push origin" in said and "git remote set-url origin https://github.com/grace-chapel/church-kit.git" in said and "agent/setup.md" in said
-    assert "Save after that and not before" in said and "uv run kit save" not in said
+    assert "Save after that and not before" in said and "churchkit save" not in said
     there.did.clear()
     there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))
     assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0 and there.did == []  # and once is enough
@@ -705,7 +705,7 @@ def test_by_hand_nothing_is_saved_before_the_repository_is_private(at_githubs_ad
     church = at_githubs_address
     code, said = church.kit("setup", "website", "--by-hand", capsys=capsys)
     assert code == 0 and "$" not in said and "The address stays as it is" in said, said
-    assert said.index("Repository name") < said.index("A public repository") < said.index("Change to private") < said.index("uv run kit save")
+    assert said.index("Repository name") < said.index("A public repository") < said.index("Change to private") < said.index("churchkit save")
     assert "https://github.com/grace-chapel/church-kit/settings/secrets" in said
 
 

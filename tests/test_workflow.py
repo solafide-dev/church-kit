@@ -31,7 +31,7 @@ def test_the_site_is_built_and_published_in_separate_jobs():
 def test_the_data_is_checked_before_anything_is_built():
     for name in ("build", "website"):
         build = jobs()[name]
-        assert build.index("uv run kit check") < build.index("uv run kit make website")
+        assert build.index("kit check") < build.index("kit make website")
 
 
 def test_it_runs_on_a_push_or_by_hand_and_on_no_clock():

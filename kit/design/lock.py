@@ -237,7 +237,7 @@ def weeks_for(item: str, at: Path | None = None, most: int = 3) -> dict[str, dic
     if at is None or Path(at).resolve() == ROOT.resolve():
         try:
             out |= engine.past(item, most)
-        except (SystemExit, Exception):  # a church with no data yet, or data that cannot be read: `kit check` says so
+        except (SystemExit, Exception):  # a church with no data yet, or data that cannot be read: `churchkit check` says so
             pass
     return out
 
@@ -431,7 +431,7 @@ class Made:
         if self.which != "instead":
             return ""
         return (f"this is the kit's plain version of {NAMES[item]}, and not the church's own design, because {'; '.join(line.rstrip('. ') for line in self.why)}. "
-                f"To use the church's own: put the design right, show the church (uv run kit design show {item}) and record its yes (uv run kit design approve {item} --by WHO)")
+                f"To use the church's own: put the design right, show the church (churchkit design show {item}) and record its yes (churchkit design approve {item} --by WHO)")
 
 
 def make(item: str, week: dict, at: Path | None = None, template: Path | None = None, quick: bool = False, settings: dict | None = None, times: list[float] | None = None) -> Made:

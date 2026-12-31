@@ -1,72 +1,83 @@
 """The kit's commands. Run them from the top of the church's folder:
 
-    uv run kit check                  check the settings, the data, the tools and the flows
-    uv run kit make website           make the website, in dist/; a bulletin or a video is made the same way
-    uv run kit send website           send what was made to where it is needed
-    uv run kit setup website          give the website a public repository of its own; it asks first
-    uv run kit flows                  list the church's flows and whether each is ready
-    uv run kit flows write            write each flow's page, and flows/README.md
-    uv run kit start FLOW ...         begin sermons on a flow (take in a recording, plan one, or import)
-    uv run kit run FLOW               begin a run of a flow that works for the church as a whole
-    uv run kit next [SERMON]          what is next, and who does it
-    uv run kit map SERMON | FLOW      a picture of where a sermon is in its flow, or of the flow alone
-    uv run kit go [SERMON]            do every next step that code can do
-    uv run kit do SERMON STEP         do one step; for an agent's step, get the job or hand in the answer
-    uv run kit pass SERMON STEP       record that a pause has happened
-    uv run kit set SERMON PIECE VALUE a person's word for one piece of a sermon
-    uv run kit unset SERMON PIECE     take a piece off a sermon, so that it can be filled again
-    uv run kit show SERMON            what a sermon has, and what has happened to it
-    uv run kit note SERMON "..."      add a note to a sermon's history
-    uv run kit find --part ... --before ...   the sermons whose part was made by an older version of the kit
-    uv run kit join FLOW SERMON...    put sermons that already exist on a flow
-    uv run kit leave FLOW SERMON      take a sermon off a flow it has not finished
-    uv run kit use TOOL SERMON        run one tool on one sermon, outside any flow
-    uv run kit transcripts [--fix]    find transcripts missing what was said, or with lines Whisper made up; --fix puts them right; --hint tries a hint
-    uv run kit tools                  every tool, and whether it is set up
-    uv run kit tool NAME              one tool: what it does, its settings in force, its set-up
-    uv run kit providers              every outside system the work reaches, the way in chosen, and who does what
-    uv run kit provider NAME          one provider: its ways in and set-up; --check tries them
-    uv run kit save "..."             save the church's work to its repository now, outside any flow
-    uv run kit tell "..." | ask "..."   tell or ask the church, in the way it chose
-    uv run kit ask --missing SERMON   ask for what a sermon still needs a person to give
-    uv run kit requests               who may ask the agent for what
-    uv run kit people                 the church's people: their titles, and how they are reached
-    uv run kit ask --at SERMON STEP   whom to ask at a pause, where they are reached, and how
-    uv run kit asked | answer ...     write down whom you asked, and what they said in their own words
-    uv run kit agree                  what was changed that takes the word of somebody who may, and that word
-    uv run kit may "..." --by WHO     whether somebody may do a thing
-    uv run kit report ...             tell the people who make ChurchKit what is wrong, and share what you built
-    uv run kit tasks | pieces         the contracts
-    uv run kit plan ...               draft a flow from what the church wants
-    uv run kit migrate                bring a church from the earlier layout to this one
-    uv run kit version                the kit's version, what changed since the church last took one in, and what to do
-    uv run kit pull                   bring in what was saved to the church's repository by someone else
-    uv run kit update [--to VERSION]  bring in the kit's newest version, or that one; `kit save` then sends it
+    churchkit check                  check the settings, the data, the tools and the flows
+    churchkit make website           make the website, in dist/; a bulletin or a video is made the same way
+    churchkit send website           send what was made to where it is needed
+    churchkit setup website          give the website a public repository of its own; it asks first
+    churchkit flows                  list the church's flows and whether each is ready
+    churchkit flows write            write each flow's page, and flows/README.md
+    churchkit flows away NAME        put a flow away that is not needed now; back takes it back, keep says that it stays
+    churchkit flows tidy NAME        let go what is noted of steps the flow no longer has; its history keeps it
+    churchkit start FLOW ...         begin sermons on a flow (take in a recording, plan one, or import)
+    churchkit run FLOW               begin a run of a flow that works for the church as a whole
+    churchkit next [SERMON]          what is next, and who does it
+    churchkit map [FLOW | SERMON]    a picture of all the flows, of one, or of where a sermon is in it
+    churchkit map people             two pictures: who is who, and who gets asked what
+    churchkit skills link            link the kit's skills where your agent looks for skills; safe at any time
+    churchkit who [WHAT]             who has to say yes before a sermon, a clip or a bulletin goes out
+    churchkit place NAME             everything that names a place the church posts to
+    churchkit remind --role R --every "DAY HH:MM"   a reminder that comes around; kit serving DAY ROLE NAME says who is on
+    churchkit map FLOW --to DRAFT    what a change to a flow would change, before and after
+    churchkit go [SERMON]            do every next step that code can do
+    churchkit do SERMON STEP         do one step; for an agent's step, get the job or hand in the answer
+    churchkit pass SERMON STEP       record that a pause has happened
+    churchkit set SERMON PIECE VALUE a person's word for one piece of a sermon
+    churchkit unset SERMON PIECE     take a piece off a sermon, so that it can be filled again
+    churchkit show SERMON            what a sermon has, and what has happened to it
+    churchkit note SERMON "..."      add a note to a sermon's history
+    churchkit find --part ... --before ...   the sermons whose part was made by an older version of the kit
+    churchkit join FLOW SERMON...    put sermons that already exist on a flow
+    churchkit leave FLOW SERMON      take a sermon off a flow it has not finished
+    churchkit use TOOL SERMON        run one tool on one sermon, outside any flow
+    churchkit transcripts [--fix]    find transcripts missing what was said, or with lines Whisper made up; --fix puts them right; --hint tries a hint
+    churchkit tools                  every tool, and whether it is set up
+    churchkit tool NAME              one tool: what it does, its settings in force, its set-up
+    churchkit providers              every outside system the work reaches, the way in chosen, and who does what
+    churchkit provider NAME          one provider: its ways in and set-up; --check tries them
+    churchkit save "..."             save the church's work to its repository now, outside any flow
+    churchkit tell "..." | ask "..."   tell or ask the church, in the way it chose
+    churchkit ask --missing SERMON   ask for what a sermon still needs a person to give
+    churchkit requests               who may ask the agent for what
+    churchkit people                 the church's people: their titles, and how they are reached
+    churchkit ask --at SERMON STEP   whom to ask at a pause, where they are reached, and how
+    churchkit asked | answer ...     write down whom you asked, and what they said in their own words
+    churchkit agree                  what was changed that takes the word of somebody who may, and that word
+    churchkit may "..." --by WHO     whether somebody may do a thing
+    churchkit report ...             tell the people who make ChurchKit what is wrong, and share what you built
+    churchkit tasks | pieces         the contracts
+    churchkit plan ...               draft a flow from what the church wants
+    churchkit migrate                bring a church from the earlier layout to this one
+    churchkit version                the kit's version, what changed since the church last took one in, and what to do
+    churchkit pull                   bring in what was saved to the church's repository by someone else
+    churchkit update [--to VERSION]  bring in the kit's newest version, or that one; `churchkit save` then sends it
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import DATA, FLOWS, ROOT
+from . import DATA, FLOWS, KIT, ROOT
 from . import asking, contracts, copies, days, flows, history, locks, progress, question, records, runner, tools
+from . import start as starting
 
 
 def _sermon(text: str) -> dict:
     """A sermon by its id, by the only id that contains the text, or "latest"."""
-    text = text.removeprefix(f"{records.RUN}/") if text.startswith(f"{records.RUN}/{records.RUN_ID}") else text  # as `kit next` writes a run
+    text = text.removeprefix(f"{records.RUN}/") if text.startswith(f"{records.RUN}/{records.RUN_ID}") else text  # as `churchkit next` writes a run
     if text.startswith(records.RUN_ID):
         text = text[len(records.RUN_ID):]
     if text in flows.every() and flows.every()[text].on == "church":
         run = records.run_of(text)
         if run is None:
-            raise SystemExit(f"The flow {text!r} has no run yet. Begin one with `uv run kit run {text}`.")
+            raise SystemExit(f"The flow {text!r} has no run yet. Begin one with `churchkit run {text}`.")
         return run
     kind, _, name = text.rpartition("/")
     if kind:
@@ -102,7 +113,7 @@ def _flow_of(record: dict) -> flows.Flow:
     """The flow it is on, or the last it finished. The first, when it is on several."""
     names = flows.names_on(record)
     if not names:
-        raise SystemExit(f"{records.ref(record)} is not on a flow. Put it on one with `uv run kit join FLOW {records.ref(record)}`.")
+        raise SystemExit(f"{records.ref(record)} is not on a flow. Put it on one with `churchkit join FLOW {records.ref(record)}`.")
     return flows.get(names[0])
 
 
@@ -188,7 +199,7 @@ def cmd_version(args) -> int:
     print(f"This church has taken in: {was or 'nothing is recorded'}")
     if (kit := update.recorded()) and kit.get("version") == now:
         print(f"The kit's own commit here: {kit['commit'][:10]} (agent/kit.json)")
-    if line := newer.newer():  # as last read by `kit next`; nothing is asked now
+    if line := newer.newer():  # as last read by `churchkit next`; nothing is asked now
         print(line)
     from . import reports
 
@@ -202,7 +213,7 @@ def cmd_version(args) -> int:
     else:
         decided = ""
     if was == now and not args.since:
-        print("Nothing has changed since." + (decided + "\n\nOnce you have read them:\n    uv run kit version --read" if decided else ""))
+        print("Nothing has changed since." + (decided + "\n\nOnce you have read them:\n    churchkit version --read" if decided else ""))
         return 0
     new = version.unread(args.since)
     if new:
@@ -219,14 +230,14 @@ def cmd_version(args) -> int:
             + "\n".join(f"    {heading}" for heading in version.earlier())
             + "\nWork out the last version the church's work was looked over against (agent/decisions.md, the git\n"
             "log), and print everything after it:\n"
-            "    uv run kit version --since VERSION"
+            "    churchkit version --since VERSION"
         )
     print(
-        "\nWhat to do now (AGENTS.md, \"Know which version you are on\"): do what each entry asks of the church's\n"
-        "agent; read the guides it names; look at `uv run kit tools` and `uv run kit checks` for what is new;\n"
+        "\nWhat to do now (docs/for-the-agent.md, \"Know which version you are on\"): do what each entry asks of the church's\n"
+        "agent; read the guides it names; look at `churchkit tools` and `churchkit checks` for what is new;\n"
         "go through the church's flows and settings for anything that could now be done better, and offer\n"
         "that to the church. Then record it, and every kit command stops saying so:\n"
-        "    uv run kit version --read"
+        "    churchkit version --read"
     )
     return 0
 
@@ -243,28 +254,28 @@ def cmd_make(args) -> int:
     if not args.what:
         for what, tool in making.makers().items():
             print(f"{what:20} {tool.title}")
-        print("`uv run kit make website` puts it in dist/. What is made for one sermon, or one order of service, takes its name: "
-              "uv run kit make video SERMON")
+        print("`churchkit make website` puts it in dist/. What is made for one sermon, or one order of service, takes its name: "
+              "churchkit make video SERMON")
         return 0
     if args.example:
         making.example(args.what, args.example)
         return 0
     if making.one_at_a_time(args.what):
         if not args.sermon:
-            raise SystemExit(f"Say for which: uv run kit make {args.what} SERMON (or service/..., for an order of service).")
+            raise SystemExit(f"Say for which: churchkit make {args.what} SERMON (or service/..., for an order of service).")
         args.tool, args.rest = making._maker(args.what).name, []
         return cmd_use(args)
     if args.sermon:
-        raise SystemExit(f"{args.what} is made from everything the church has, and not from one sermon: uv run kit make {args.what}")
+        raise SystemExit(f"{args.what} is made from everything the church has, and not from one sermon: churchkit make {args.what}")
     making.make(args.what, {k: v for k, v in (("base", args.base), ("quick", args.quick)) if v})
     return 0
 
 
 def cmd_build(args) -> int:
-    """What `kit make website` was called before 0.8, for a script that still says so."""
+    """What `churchkit make website` was called before 0.8, for a script that still says so."""
     from . import making
 
-    print("note: `uv run kit build` is `uv run kit make website` since version 0.8.", file=sys.stderr)
+    print("note: `churchkit build` is `churchkit make website` since version 0.8.", file=sys.stderr)
     making.make("website", {k: v for k, v in (("base", args.base), ("quick", args.quick)) if v})
     return 0
 
@@ -283,10 +294,10 @@ def cmd_send(args) -> int:
 
 
 def _not_sent(errors: list[str]) -> str:
-    return ("Nothing was sent: `uv run kit check` finds " + (f"{len(errors)} errors" if len(errors) > 1 else "an error")
+    return ("Nothing was sent: `churchkit check` finds " + (f"{len(errors)} errors" if len(errors) > 1 else "an error")
             + ", and the website would not be published with "
             + ("them" if len(errors) > 1 else "it") + ":\n  " + "\n  ".join(errors)
-            + "\nPut " + ("them" if len(errors) > 1 else "it") + " right, run `uv run kit check` until it reports 0 errors, and save again.")
+            + "\nPut " + ("them" if len(errors) > 1 else "it") + " right, run `churchkit check` until it reports 0 errors, and save again.")
 
 
 def cmd_save(args) -> int:
@@ -332,7 +343,7 @@ def cmd_pull(args) -> int:
     if args.new:
         return _copy(provider, args)
     if args.repository or args.credential or args.history:
-        raise SystemExit("--repository, --credential and --history are for a fresh copy: uv run kit pull --new FOLDER")
+        raise SystemExit("--repository, --credential and --history are for a fresh copy: churchkit pull --new FOLDER")
     if lacking := providers.lacking(provider, service="repository"):
         raise SystemExit("\n".join(lacking))
     if not provider.offers("repository", "fetch"):
@@ -358,7 +369,7 @@ def _copy(provider, args) -> int:
     print(f"{folder} is a copy of the church's repository, at {commit[:7]}.\n"
           "  Recordings and keys are never in the repository. Put `.env` and `work/` there from the old folder, if there is one;\n"
           "  agent/setup.md says how each key was made.\n"
-          "  Then, in that folder: uv sync (with the extras the church uses), and uv run kit check")
+          "  Then, in that folder: ./churchkit check")
     return 0
 
 
@@ -370,7 +381,7 @@ def cmd_update(args) -> int:
     if not result["merged"]:
         return 0
     # What was brought in and how to compare it comes first, and no list of commands: an agent that is handed orders by a
-    # tool, together with many new files, is right to stop at them. What there is to do is in the guide and in `kit version`.
+    # tool, together with many new files, is right to stop at them. What there is to do is in the guide and in `churchkit version`.
     kind, _, name = result["ref"].removeprefix("refs/").partition("/")
     print(f"""
 What was brought in
@@ -383,9 +394,15 @@ How to compare it with the release
   source, and whether the kit's files here are that commit's. Neither needs anything that was brought in to be run.
 
 Where the rest is to be read
-  CHANGELOG.md has what changed and what it asks of a church; `uv run kit version` prints the part of it that is new here.
-  docs/updating.md, "Take in a newer version", has the way from here to the save, with `uv run kit migrate` in it for
+  CHANGELOG.md has what changed and what it asks of a church; `churchkit version` prints the part of it that is new here.
+  docs/updating.md, "Take in a newer version", has the way from here to the save, with `churchkit migrate` in it for
   what a version keeps elsewhere now.""")
+    from . import skills
+
+    if skills.here() is not None:  # by the kit that has just come, and not by the one that is running
+        done = subprocess.run([sys.executable, "-m", "kit", "skills", "link"], cwd=ROOT, capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(KIT)})
+        if done.stdout.strip():
+            print(f"\nThe kit's skills, where your agent looks for skills\n  " + done.stdout.strip().replace("\n", "\n  "))
     return 0
 
 
@@ -397,7 +414,7 @@ def cmd_tell(args) -> int:
         if getattr(args, "at", None) or getattr(args, "missing", None):
             raise SystemExit("--to is for a question that waits for no yes. With --at or --missing the kit says whom to ask; --of names one of them.")
         if not message:
-            raise SystemExit(f"Say what to {args.command} them: uv run kit {args.command} --to WHO \"...\"")
+            raise SystemExit(f"Say what to {args.command} them: churchkit {args.command} --to WHO \"...\"")
         print((asking.ask_openly if args.command == "ask" else asking.tell)(message, args.to, args.way))
         return 0
     if getattr(args, "at", None):
@@ -414,8 +431,125 @@ def cmd_tell(args) -> int:
             print(f"{records.ref(record)}: nobody has to be asked for anything. What the steps still to do need is there, or a step gives it.")
             return 0
     if not message:
-        raise SystemExit(f"Say what to {args.command}: uv run kit {args.command} \"...\"")
+        raise SystemExit(f"Say what to {args.command}: churchkit {args.command} \"...\"")
     print(notify.job("ask" if args.command == "ask" else "tell", message, urgent=getattr(args, "urgent", False)))
+    return 0
+
+
+def cmd_fetch(args) -> int:
+    if not starting.fetch(args.what):
+        raise SystemExit("That could not be fetched. Is there a way to the internet from this machine? pypi.org and files.pythonhosted.org are where it comes from.")
+    print("Here, and kept through every update.")
+    return 0
+
+
+def cmd_skills(args) -> int:
+    from . import skills
+
+    if args.action == "aside":
+        if not args.name:
+            raise SystemExit("Say which: churchkit skills aside NAME")
+        print("\n".join(skills.aside(args.name)))
+        return 0
+    if args.action == "link" and args.none:
+        lines, whole = skills.none(), True
+    else:
+        lines, whole = skills.link(args.agent, args.folder, args.page) if args.action == "link" else skills.listed()
+    print("\n".join(lines))
+    return 0 if whole else 1
+
+
+def cmd_who(args) -> int:
+    from . import people_picture
+
+    print(people_picture.before_it_goes_out(" ".join(args.what)))
+    return 0
+
+
+def cmd_place(args) -> int:
+    from . import places
+
+    print("\n".join(places.whole(args.name.casefold())))
+    return 0
+
+
+def cmd_serving(args) -> int:
+    """Who does what at a service: written down in the order of service of that day, which is begun with it where there is none."""
+    from . import people
+
+    def said(record):
+        who = "; ".join(f"{s['role']}: {', '.join(s['names'])}" for s in record.get("serving") or ()) or "nobody is written down yet"
+        return f"{record['date']}, {record.get('name', '')}: {who}"
+
+    if not args.day:
+        coming = sorted((r for r in records.every(on="service", include_hidden=False) if (r.get("date") or "") >= days.now().date().isoformat()), key=lambda r: r["date"])
+        print("\n".join(said(r) for r in coming) or "No service that is to come is written down. Who does what at one: churchkit serving YYYY-MM-DD \"slides\" \"NAME\"")
+        return 0
+    try:
+        day = datetime.fromisoformat(args.day).date()
+    except ValueError:
+        raise SystemExit(f"{args.day!r} is no day. Write it like 2027-01-03.") from None
+    if not args.role or not args.names:
+        raise SystemExit("Say what they do, and who: churchkit serving 2027-01-03 \"slides\" \"Mia Lund\"")
+    with records.BOOKS:
+        there = records.on_date("service", day.isoformat())
+        if args.at:
+            there = [r for r in there if args.at.casefold() in r.get("name", "").casefold()]
+        if len(there) > 1:
+            raise SystemExit(f"{day} has {len(there)} services: {', '.join(r['name'] for r in there)}. Say which: --at \"NAME\"")
+        record = there[0] if there else records.new("service", records.new_id(day.isoformat(), args.at or f"{day:%A} service", {r["id"] for r in records.every(on="service")}), date=day.isoformat(), name=args.at or f"{day:%A} service")
+        others = [s for s in record.get("serving") or [] if s["role"].casefold() != args.role.casefold()]
+        records.put(record, "serving", [*others, {"role": args.role, "names": args.names}], by="person")
+        records.save(record)
+    print(said(record))
+    for name in args.names:
+        if people.any_here() and not people.called(name):
+            print(f"{name} is not written down by that name, so nobody can write to them: churchkit people add \"{name}\" --email ADDRESS")
+    return 0
+
+
+def cmd_remind(args) -> int:
+    """Write the flow for a reminder that comes around."""
+    from . import agreed, overview, people, people_commands
+    from .agreed import _value
+    from .text import slugify
+
+    given = [(k, v) for k, v in (("role", args.role), ("title", args.title), ("person", args.person)) if v]
+    if len(given) != 1:
+        raise SystemExit("Say who is reminded, one of these: --role slides (whoever does that at the next service), --title deacon, --person \"Mia Lund\"")
+    kind, whom = given[0]
+    people_commands.check_word(args.by, args.way, args.words, "change_flows")
+    if days.comes_around(args.every) is None:
+        raise SystemExit("Say when: --every \"Saturday 09:00\". A day or several (\"Monday, Thursday 18:30\"), or \"day 07:00\".")
+    if kind != "role" and not args.say:
+        raise SystemExit("Say what the reminder says: --say \"Hi {name}, ...\"")
+    who = f"whoever is on {whom}" if kind == "role" else f"every {whom}" if kind == "title" else whom
+    name = args.name or slugify(f"remind {whom}")
+    path = FLOWS / f"{name}.toml"
+    if path.exists() or flows.put_away(name).exists():
+        raise SystemExit(f"There is a flow {name!r} already. Change that one, or give this another name: --name")
+    if not flows.NAME.fullmatch(name):
+        raise SystemExit(f"{name!r} is no name for a flow: lower case words joined by hyphens.")
+    asks = {kind: whom, **({"message": args.say} if args.say else {})}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"title = {_value(f'Remind {who}')}\non = \"church\"\nevery = {_value(args.every)}\n\n[steps.remind]\ntool = \"remind\"\nwith = {_value(asks)}\n", encoding="utf-8", newline="\n")
+    flow = flows.load(path)
+    if wrong := flows.problems(flow):
+        path.unlink()
+        raise SystemExit("\n".join(wrong))
+    print(f"flows/{name}.toml is written: {flow.title}, every {args.every}.")
+    if agreed.begun() and any(c.key == f"flow {name}" for c in agreed.changes()):
+        with records.BOOKS:
+            print("\n".join(agreed.take_at_once([f"flow {name}"], args.by, args.way, args.words)) if args.by and args.words else f"It is new, so it starts once somebody who may has said yes to it: {agreed.HOW}")
+    flows.write_pages()
+    print(f"\nThe kit starts nothing by itself. Set this on your own schedule now, and say so if you cannot:\n  {overview.schedule(flow)}\nWhere it did not run, `churchkit next` says so.")
+    if kind == "role":
+        run = records.Record({"id": records.RUN_ID + name, "type": records.RUN}, {})
+        if not asking.on_the_day(whom, run):
+            print(f"\nNobody is written down for {whom} at the next service yet, so the kit does not know who that is. Ask the church where that stands, or who it is each week, and write it down:\n"
+                  f"  churchkit serving YYYY-MM-DD \"{whom}\" \"NAME\"")
+    elif kind == "person" and not people.called(whom):
+        print(f"\n{whom} is not written down, so nobody can write to them: churchkit people add \"{whom}\" --email ADDRESS")
     return 0
 
 
@@ -456,16 +590,18 @@ def cmd_providers(args) -> int:
             for provider, why in rows:
                 print(f"  {service:12} {provider:20} {why}")
     print(f"\nThe church is told routine things through `{notify.chosen('routine')}`, urgent things through "
-          f"`{notify.chosen('urgent')}`, and asked through `{notify.chosen('ask')}` (config/notify.toml; the chat when it is not there).")
+          f"`{notify.chosen('urgent')}`, and asked " + (f"by the ways its admin is reached (churchkit people)" if asking.admin() else f"through `{notify.chosen('ask')}`") + " (config/notify.toml; the chat when it is not there).")
     print("\"not in use\" means no step of the church's flows goes through it, so there is nothing to set up.")
-    print("`uv run kit provider NAME` says everything about one: its ways in, and how each is set up.")
+    print("`churchkit provider NAME` says everything about one: its ways in, and how each is set up.")
     return 0
 
 
 def cmd_provider(args) -> int:
-    from . import providers
+    from . import agreed, providers
 
     provider = providers.get(args.name)
+    if agreed.waits(f"config/{provider.name}.toml"):
+        print(f"config/{provider.name}.toml was changed, and that waits for a yes ({agreed.HOW}). What is said below is what counts until then.\n")
     # A way may serve only some of the provider's services: the one each service uses.
     chosen = {w: s for s, w in reversed([(s, providers.chosen(provider, s)) for s in provider.services]) if w is not None}
     split = len(set(providers.chosen(provider, s) for s in provider.services)) > 1
@@ -534,7 +670,7 @@ def cmd_provider(args) -> int:
     notes = providers.notes_path(provider)
     print(f"\nThe agent's own notes on {provider.title}: resources/{provider.name}/notes.md"
           + ("" if notes.exists() else " (none written yet)"))
-    print(f"`uv run kit provider {provider.name} --check` tries the way chosen, and each fallback. It changes nothing.")
+    print(f"`churchkit provider {provider.name} --check` tries the way chosen, and each fallback. It changes nothing.")
     return 0
 
 
@@ -575,7 +711,7 @@ def cmd_tasks(args) -> int:
     known = contracts.tasks()
     if args.name:
         if args.name not in known:
-            raise SystemExit(f"There is no task named {args.name!r}. `uv run kit tasks` lists them.")
+            raise SystemExit(f"There is no task named {args.name!r}. `churchkit tasks` lists them.")
         task = known[args.name]
         if args.schema:
             print(json.dumps({"input": contracts.task_schema(task, "input"), "output": contracts.task_schema(task, "output")},
@@ -601,7 +737,11 @@ def cmd_tools(args) -> int:
 
 
 def cmd_tool(args) -> int:
+    from . import agreed
+
     tool = tools.get(args.name)
+    if not args.prompt and (file := next((f for f in (f"config/{tool.name}.toml", f"config/{tool.name}.prompt.md") if agreed.waits(f)), "")):
+        print(f"{file} was changed, and that waits for a yes ({agreed.HOW}). What is said below is what counts until then.\n")
     task = tool.contract
     if args.prompt:
         if tool.kind not in ("agent", "provider"):
@@ -649,11 +789,11 @@ def cmd_tool(args) -> int:
             way = providers.chosen(provider, service)
             print(f"  With these settings: {provider.name}, by the way {way.name!r} ({'a program' if way.kind == 'program' else 'instructions for the agent'})."
                   if way else f"  With these settings: {provider.name}, with no way in chosen yet.")
-            print(f"  `uv run kit provider {provider.name}` says everything about it.")
+            print(f"  `churchkit provider {provider.name}` says everything about it.")
     if tool.kind in ("agent", "provider"):
         path = tools.prompt_path(tool)
         own = path.parent.name == "config"
-        print("\nWhat the agent is asked (`uv run kit tool " + tool.name + " --prompt` prints it):")
+        print("\nWhat the agent is asked (`churchkit tool " + tool.name + " --prompt` prints it):")
         print(f"  The prompt: {'the church\'s own, config/' + path.name + ', in place of the tool\'s' if own else 'the tool\'s, ' + tool.where + '/prompt.md'}")
         print(f"  Settings written into it: {', '.join(tools.blanks(tool)) or 'none'}")
         print(f"  Added after it (the setting `instructions`): {'yes' if str(values.get('instructions') or '').strip() else 'nothing'}")
@@ -667,22 +807,110 @@ def cmd_flows(args) -> int:
             print(f"wrote {flows.name_of(path)}")
         print(f"{len(written)} pages written." if written else "Every page already matches its flow.")
         return 0
+    if args.action != "list":
+        return _look_after(args)
+    from . import overview
+
     found = flows.every()
     if not found:
         print("This church has no flows yet. Examples are in flows/examples/. See docs/flows.md.")
+    else:
+        print("To show or explain the flows to somebody:\n"
+              "  churchkit map            all of them in one picture, and in words to send as they are\n"
+              "  churchkit map FLOW       one of them, step by step (or a sermon: where it stands)\n"
+              "  churchkit map people     who is who, and who gets asked what\n"
+              f"{SEND}\n")
     for flow in found.values():
         bad, waiting = flows.problems(flow), flows.unready(flow)
         state = "has problems" if bad else "needs set-up" if waiting else "ready"
-        print(f"{flow.name:20} {state:13} {flow.title}  ({len(runner.on_flow(flow))} {_many(flow)} on it)")
+        print(f"{flow.name:20} {state:13} {flow.title}  ({_many(flow, len(runner.on_flow(flow)))} on it)")
         for line in bad + ([] if bad else waiting):
             print(f"    {line}")
         for line in [] if bad else flows.cautions(flow):
             print(f"    look at this: {line}")
+    if away := sorted(flows.put_away("x").parent.glob("*.toml")):
+        print(f"put away: {', '.join(p.stem for p in away)}  (churchkit flows back NAME)")
+    for flow in found.values():
+        if flow.every and not flow.problems:
+            print(f"{flow.name} comes around by itself only if your own schedule starts it. {overview.schedule(flow)}")
+    if left := overview.left_over_lines():
+        print("\n" + "\n".join(left))
+    _changes_wait()
     return 0
 
 
-def _many(flow: flows.Flow) -> str:
-    return "sermons" if flow.on in ("church", contracts.SERMON) else f"of type {flow.on}"
+def _look_after(args) -> int:
+    """Keep a flow that looks left over, put one away, take it back, or let go what is noted of steps it no longer has."""
+    from . import agreed, overview
+
+    name, by = args.flow, " ".join(args.by.split())
+    if not name:
+        raise SystemExit(f"Say which flow: churchkit flows {args.action} NAME")
+    if not flows.NAME.fullmatch(name):
+        raise SystemExit(f"{name!r} is no flow's name.")
+    here, there = FLOWS / f"{name}.toml", flows.put_away(name)
+    if args.action == "tidy":
+        flow = flows.get(name)
+        if problems := flow.problems or ([why] if (why := agreed.stops(flow, None)) else []):
+            raise SystemExit(f"Nothing was tidied: {problems[0]}")
+        count = 0
+        with records.BOOKS:
+            for record in [run] if flow.on == "church" and (run := records.run_of(name)) else [] if flow.on == "church" else records.every(on=flow.on):
+                if name in progress.flows(record) and (gone := flows.tidy(flow, record)):
+                    records.save(record)
+                    count += 1
+                    print(f"{records.ref(record)}: {', '.join(gone)} is no longer noted as a step. What was done and said there is in its history (`churchkit show {records.ref(record)}`).")
+        print("" if count else f"Nothing is noted of a step that {name} does not have.", end="" if count else "\n")
+        return 0
+    if not by:
+        raise SystemExit(f"This is the church's to say. Ask them, and then: churchkit flows {args.action} {name} --by WHO")
+    if args.action == "keep":
+        flow = flows.get(name)
+        overview.note(name, "keep", by, next((s.why for s in overview.seen() if s.flow.name == name), []))
+        print(f"{flow.name} is kept, by the word of {by}. You will not be told again that it looks left over.")
+        return 0
+    if args.action == "back":
+        if not there.exists():
+            raise SystemExit(f"{name} is not among the flows that were put away.")
+        if here.exists():
+            raise SystemExit(f"flows/{name}.toml is there already. Give one of the two another name first.")
+        was = overview.answers().get(name, {}).get("file")
+        same = "as it was" if was == overview.digest(there) else "and its file was changed while it was put away: look at it before anything runs on it" if was else "as its file stands now"
+        there.rename(here)
+        overview.note(name, "keep", by, [])
+        print(f"{name} is back in flows/, {same}. That was the word of {by}. What was taken off it before is not on it: `churchkit join {name} SERMON` puts one on it.")
+    else:
+        if not here.exists():
+            raise SystemExit(f"{name} is put away already." if there.exists() else f"There is no flow named {name!r} in flows/.")
+        if left := overview.unfinished(flows.every()[name]):
+            refs = [records.ref(r) for r, _ in left]
+            print(f"Nothing was put away yet. {len(left)} {'is' if len(left) == 1 else 'are'} not finished on {name}:")
+            print("\n".join(f"  {records.called(r) or records.ref(r)} ({records.ref(r)}), {what}" for r, what in left[:30]) + (f"\n  and {len(left) - 30} more" if len(left) > 30 else ""))
+            if records.is_run(left[0][0]):
+                print(f"Finish it first: churchkit next {name}")
+            else:
+                print(f"Tell the church what they are. Finish each, or take it off the flow (what was done, and any yes, stays in its history):\n  churchkit leave {name} {' '.join(refs)}")
+            return 1
+        if there.exists():
+            raise SystemExit(f"flows/put-away/{name}.toml is there already, from before. Take that file out, or give one of the two another name.")
+        why = next((s.why for s in overview.seen() if s.flow.name == name), [])
+        there.parent.mkdir(exist_ok=True)
+        here.rename(there)
+        here.with_suffix(".md").unlink(missing_ok=True)  # the kit wrote it, and writes it again
+        overview.note(name, "away", by, why, file=overview.digest(there))
+        print(f"{name} is put away, by the word of {by}. It is in flows/put-away/, nothing starts it, and what was done on it stays known. To take it back: churchkit flows back {name}\n"
+              f"If something starts it by the clock (your own schedule), take that out too.")
+    flows.write_pages()
+    if any(c.key == f"flow {name}" for c in agreed.changes()):
+        print("This changed a flow, so it counts once somebody who may has said yes to it. Until then everything goes on as it was: churchkit agree")
+    return 0
+
+
+def _many(flow: flows.Flow, count: int) -> str:
+    """How many of them, in words: "1 sermon", "2 clips"."""
+    from .overview import _many as counted
+
+    return counted(count, flow.on)
 
 
 def cmd_run(args) -> int:
@@ -692,24 +920,24 @@ def cmd_run(args) -> int:
     flow = next((f for f in flows.every().values() if f.action and f.action.casefold() == said), None)
     if flow is None and (line := next((a for a in agreed.table().then if a.casefold() == said), "")):
         raise SystemExit(f"\"{line}\" is a line in config/{who_may.FILE} without `yes`, so it says who may ask for that, and there is nothing to put to anybody. To have people say yes to it together, "
-                         "write how many beside whom, in the same braces: yes = 1 means that one is enough, and \"all\" is everybody. Then: uv run kit agree")
+                         "write how many beside whom, in the same braces: yes = 1 means that one is enough, and \"all\" is everybody. Then: churchkit agree")
     flow = flow or flows.get(args.flow)
     about = " ".join(args.about.split())
     if flow.on != "church":
-        raise SystemExit(f"The flow {flow.name!r} works on sermons. Begin sermons on it with `uv run kit start {flow.name}`.")
+        raise SystemExit(f"The flow {flow.name!r} works on sermons. Begin sermons on it with `churchkit start {flow.name}`.")
     if problems := flows.problems(flow):
         raise SystemExit(f"{'config/who-may.toml' if flow.action else f'flows/{flow.name}.toml'} has problems:\n  " + "\n  ".join(problems))
     if flow.action and not about:
-        raise SystemExit(f"Say what it is, whole, since a yes is to that: uv run kit run \"{flow.action}\" --about \"...\"")
+        raise SystemExit(f"Say what it is, whole, since a yes is to that: churchkit run \"{flow.action}\" --about \"...\"")
     if flow.action and (asks := re.search(r"([^.?!]*\?)(?=[\s)]|$)", re.sub(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d", "", about))):
         raise SystemExit(f"Nothing was put to anybody: that asks something (\"{asks[1].strip()}\"), and here people are asked for a yes or a no.\n"
-                         "If you want to know what somebody thinks or saw, ask them: uv run kit ask --to WHO \"...\"\n"
+                         "If you want to know what somebody thinks or saw, ask them: churchkit ask --to WHO \"...\"\n"
                          f"If it takes their yes, say what is to be done, whole and with no question in it, and run this again. A question that is part of the text itself goes in quotes.")
     before = records.run_of(flow.name)
     if before and about and flows.about(before) == about and not flows.closed(flow, before) and any(e.get("answers") for e in progress.steps(before, flow.name).values()):
-        raise SystemExit(f"That is what was put to them already, and what they said to it stands: uv run kit next {flow.name}")
+        raise SystemExit(f"That is what was put to them already, and what they said to it stands: churchkit next {flow.name}")
     if before and not flows.closed(flow, before) and progress.steps(before, flow.name) and not args.again:
-        raise SystemExit(f"The last run of {flow.name!r} is not finished (`uv run kit next {flow.name}` says what is left). "
+        raise SystemExit(f"The last run of {flow.name!r} is not finished (`churchkit next {flow.name}` says what is left). "
                          "To leave it and begin afresh, add --again.")
     with records.BOOKS:
         record = records.begin_run(flow.name, flow.title, about)
@@ -717,21 +945,21 @@ def cmd_run(args) -> int:
             flows.said_before(flow, record)
             records.save(record)
             flows.note_waiting(flow, record)
-    print(f"Began a run of {flow.name}. " + (f"`uv run kit next {flow.name}` says whom to ask." if flow.action else f"`uv run kit go {flow.name}` does what code can; `uv run kit next {flow.name}` says what is left."))
+    print(f"Began a run of {flow.name}. " + (f"`churchkit next {flow.name}` says whom to ask." if flow.action else f"`churchkit go {flow.name}` does what code can; `churchkit next {flow.name}` says what is left."))
     return 0
 
 
 def cmd_start(args) -> int:
     flow = flows.get(args.flow)
     if flow.on == "church":
-        raise SystemExit(f"The flow {flow.name!r} runs for the church as a whole, on no sermon. Begin a run with `uv run kit run {flow.name}`.")
+        raise SystemExit(f"The flow {flow.name!r} runs for the church as a whole, on no sermon. Begin a run with `churchkit run {flow.name}`.")
     if problems := flows.problems(flow):
         raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
     step = runner.start_step(flow)
     if step is None and flow.on != contracts.SERMON:
         return _begin(flow, _pairs(args.rest))
     if step is None:
-        raise SystemExit(f"The flow {flow.name!r} has no step that begins sermons. Put existing sermons on it with `uv run kit join`. "
+        raise SystemExit(f"The flow {flow.name!r} has no step that begins sermons. Put existing sermons on it with `churchkit join`. "
                          "For one that begins a sermon at its date, with no recording yet, make the tool `plan` its first step: flows/examples/sunday.toml is one.")
     try:
         result = runner.start(flow, step, _pairs(args.rest))
@@ -782,8 +1010,8 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         for wanted in flows.to_ask(flow, record):
             waits = f"{', '.join(wanted['waits'])} {'waits' if len(wanted['waits']) == 1 else 'wait'} for it. " if wanted["waits"] else ""
             later = f"If nobody gives it, {wanted['later']} can. " if wanted["later"] else ""
-            how = (f"uv run kit do {records.ref(record)} {wanted['by']} --file PATH" if wanted["by"]
-                   else f"uv run kit set {records.ref(record)} {wanted['piece']} {'PATH' if contracts.pieces()[wanted['piece']].kept in ('file', 'work') else '\"...\"'}")
+            how = (f"churchkit do {records.ref(record)} {wanted['by']} --file PATH" if wanted["by"]
+                   else f"churchkit set {records.ref(record)} {wanted['piece']} {'PATH' if contracts.pieces()[wanted['piece']].kept in ('file', 'work') else '\"...\"'}")
             lines.append(f"            {wanted['piece']}: {waits}{later}{how}")
         lines += [f"            {line}" for line in asking.lines(flow, None, record, "")]
     try:
@@ -808,17 +1036,17 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
                          + (f"            what is put to them: {put}\n" if (put := flows.about(record)) else "")
                          + "".join(f"            {line}\n" for line in flows.put_question(flow, step, record))
                          + ("\n".join(f"            {line}" for line in whom) if (whom := asking.lines(flow, step, record, _typed(flow, step_id, record)))
-                            else f"            when it has happened: uv run kit pass {records.ref(record)} {_typed(flow, step_id, record)} --by WHO")
+                            else f"            when it has happened: churchkit pass {records.ref(record)} {_typed(flow, step_id, record)} --by WHO")
                          + "".join(f"\n            and with what they say, {line}" for line in flows.at_approval(flow, step_id)))
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
-                         f"            uv run kit do {records.ref(record)} {_typed(flow, step_id, record)}")
+                         f"            churchkit do {records.ref(record)} {_typed(flow, step_id, record)}")
         elif where.get("left"):
             lines.append(f"  later   {step_id}: {label} ({who}), {flows.LEFT}")
         elif where.get("not_yet"):
             lines.append(f"  later   {step_id}: {label} ({who}), not yet: {where['not_yet']}")
         elif where["state"] == "ready":
-            lines.append(f"  ready   {step_id}: {label} ({who}){f', again: {where['why']}' if where['why'] else ''}\n            uv run kit do {records.ref(record)} {_typed(flow, step_id, record)}")
+            lines.append(f"  ready   {step_id}: {label} ({who}){f', again: {where['why']}' if where['why'] else ''}\n            churchkit do {records.ref(record)} {_typed(flow, step_id, record)}")
         elif where.get("new"):
             lines.append(f"  note    {step_id}: {where['why']}")
         elif where["state"] == "blocked":
@@ -850,7 +1078,7 @@ def _sermons_to_begin() -> list[str]:
         begun.add(service["date"])
         by_date = [f for f in flows.every().values() if f.on == contracts.SERMON and (step := runner.start_step(f))
                    and [name for name, spec in flows.tool_of(step).takes.items() if spec.get("required")] == ["date"]]
-        how = (f"uv run kit start {by_date[0].name} --date {service['date']}" if by_date
+        how = (f"churchkit start {by_date[0].name} --date {service['date']}" if by_date
                else "the church has no flow that begins a sermon at its date. flows/examples/sunday.toml is one")
         out.append(f"{records.ref(service)}  has a sermon in it, and no sermon is begun for {service['date']}\n            {how}")
     return out
@@ -888,7 +1116,7 @@ def _next(args) -> int:
             done = not lines
             if n == len(mine) - 1 and runner.missing_from_feed(record):
                 lines.append("  later   podcast: posted to Spotify, and not yet found in the show's feed, so its page has no sound "
-                             "to play. `uv run kit go` adds the feed's entry once the feed shows the episode.")
+                             "to play. `churchkit go` adds the feed's entry once the feed shows the episode.")
             if args.sermon or lines:
                 lines += _old_lines(flow, record)
                 print(f"{records.ref(record)}  (flow: {flow.name})")
@@ -900,9 +1128,9 @@ def _next(args) -> int:
         for line in (*_sermons_to_begin(), *library.to_ask()):
             print(line)
             shown += 1
-    from . import agreed
+    from . import agreed, faults, overview, skills
 
-    for line in agreed.in_short():
+    for line in [*faults.for_next(), *(skills.not_shared() if not args.sermon and not args.flow else []), *(overview.due() if not args.sermon and not args.flow else []), *agreed.in_short()]:
         print(line)
         shown += 1
     if not shown:
@@ -910,10 +1138,42 @@ def _next(args) -> int:
     return 0
 
 
-def cmd_map(args) -> int:
+SEND = "Send the picture as it is. Never draw or describe a flow from your own head: what you leave out, nobody can say yes to."
+
+
+def _picture(name: str, image) -> Path:
     from . import draw
 
-    if args.what in flows.every():
+    path = records.WORK / "_kit" / name if isinstance(name, str) else name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    draw.fewer(image).save(path, "PNG", optimize=True)
+    return path
+
+
+def cmd_map(args) -> int:
+    from . import draw, overview, plainly
+
+    if args.to or args.was:
+        return _map_change(args)
+    if args.means:
+        raise SystemExit("--means goes with --to or --was: it says what a change means for people.")
+    if not args.what:
+        if not flows.every():
+            raise SystemExit("This church has no flows yet. Examples are in flows/examples/, and `churchkit map examples/weekly` makes a picture of one.")
+        print(f"{_picture('map-all.png', overview.draw())}\na picture of all the church's flows, made to be read on a phone. {SEND}\nThe same in words, to send as they are:\n\n{overview.words()}")
+        if left := overview.left_over_lines():
+            print("\n(for you, and not to send)\n" + "\n".join(left))
+        return 0
+    if args.what == "people":
+        return _map_people()
+    record, example = None, args.what.removeprefix("flows/").removesuffix(".toml")
+    if args.what.startswith("flows/"):  # a flow by its file, also one that is called "people"
+        args.what = example
+    if example.startswith("examples/"):
+        flow = flows.every(FLOWS / "examples").get(example.removeprefix("examples/"))
+        if flow is None:
+            raise SystemExit(f"There is no example named {example.removeprefix('examples/')!r}: {', '.join(flows.every(FLOWS / 'examples'))}.")
+    elif args.what in flows.every() or flows.put_away(args.what).exists():
         flow = flows.get(args.what)
         record = records.run_of(flow.name) if flow.on == "church" else None
     else:
@@ -921,10 +1181,74 @@ def cmd_map(args) -> int:
         flow = _flow_of(record)
     if problems := flows.problems(flow):
         raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
-    if record:
-        flows.note_waiting(flow, record)
-    path = draw.save(flow, record)
-    print(f"{path}\na picture of {f'where {records.ref(record)} is in its flow' if record else f'the flow {flow.name}'}, made to be read on a phone")
+    whose = "People" if plainly.named(flow) else "You"
+    if record is None:
+        path = _picture(f"map-{flow.name}.png", draw.of_flow(flow.title, overview.with_next(flow, plainly.boxes(flow)), whose))
+        print(f"{path}\na picture of the flow {flow.name}, made to be read on a phone. {SEND}")
+        return 0
+    flows.note_waiting(flow, record)
+    boxes, looks = plainly.boxes_of(flow, record)
+    under = [f"{day:%A}, {day:%B} {day.day}, {day.year}"] if record.get("date") and (day := datetime.fromisoformat(record["date"])) else []
+    under += [flow.title, *filter(None, [flows.ask_line(flow, record)])] if not records.is_run(record) else [flows.about(record)] if flows.about(record) else []
+    path = _picture(records.work_folder(record) / "map.png", draw.of_flow(str(records.called(record)), boxes, whose, looks, under))
+    print(f"{path}\na picture of where {records.ref(record)} is in its flow, made to be read on a phone. {SEND}")
+    return 0
+
+
+def _map_people() -> int:
+    """Who is who, and who gets asked what."""
+    from . import agreed, people, people_picture as them
+
+    if where := agreed.elsewhere() or agreed.misplaced():
+        raise SystemExit(where[0].upper() + where[1:])
+    if people.any_here():
+        print(f"{_picture('who-is-who.png', them.who_is_who())}\nwho is who, how each is reached, and what they may do")
+    print(f"{_picture('who-gets-asked.png', them.who_is_asked())}\nwho gets asked what, and what happens when nobody answers\n"
+          "Both are made to be read on a phone. Send them as they are, and never draw or describe this from your own head.\n"
+          "People's names are on them: send them only to those in the church who may see that, and put them in no post, no report, no page and nothing that is saved.\n"
+          "The same in words, to send as they are:\n")
+    print("\n\n".join([*([them.words_who()] if people.any_here() else []), them.words_asked()]))
+    if mend := them.to_mend():
+        print("\n(for you, and not to send)\nBring this up with the church once, and ask what they want (docs/people.md):\n" + "\n".join(f"  {line}" for line in mend))
+    return 0
+
+
+def _map_change(args) -> int:
+    """A change to a flow, before and after."""
+    from . import difference, draw, plainly
+
+    if args.to and args.was:
+        raise SystemExit("--to shows a draft beside the flow as it is, and --was the flow as it is beside what it was. Give one of them.")
+    name = args.what
+    if not flows.NAME.fullmatch(name):
+        raise SystemExit("Say which flow: churchkit map FLOW --to DRAFT.toml")
+    here = flows.every().get(name)
+    if args.to:
+        draft = Path(args.to) if Path(args.to).is_file() else ROOT / args.to
+        if not draft.is_file():
+            raise SystemExit(f"{args.to} is not there. Copy flows/{name}.toml to work/{name}.toml, change the copy, and name it here.")
+        old, new = here, flows.load(draft, name=name)
+    else:
+        old, new = difference.as_agreed(name) if args.was == "agreed" else difference.as_saved(name, args.was), here
+        if new is None:
+            raise SystemExit(f"There is no flow named {name!r} now.")
+        if old is None:
+            raise SystemExit(f"Nobody has agreed to the flow {name!r} before, so there is nothing to compare. `churchkit map {name}` shows it whole." if args.was == "agreed" else f"flows/{name}.toml is not in {args.was!r}.")
+    for flow, of in ((old, "as it was" if args.was else "as it is"), (new, "as it would be" if args.to else "as it is")):
+        if flow and (problems := flows.problems(flow)):
+            raise SystemExit(f"The flow {name!r}, {of}, has problems:\n  " + "\n  ".join(problems))
+    after = [f"When they have said yes: copy {args.to} over flows/{name}.toml, then `churchkit flows write`. If they say no, nothing has changed."] if args.to else []
+    if old is None:
+        path = _picture(f"map-{name}-change.png", draw.of_flow(new.title, plainly.boxes(new), "People" if plainly.named(new) else "You", under=["A new flow. Nothing starts until you say yes."]))
+        print("\n".join([f"{path}\nthe flow {name} would be new, so this is all of it. {SEND}", *after]))
+        return 0
+    change = difference.between(old, new)
+    if not change:
+        print(f"Nothing in how {name} works is different.")
+        return 0
+    means = difference.meanings(args.means, change)
+    path = _picture(f"map-{name}-change.png", difference.draw(old, new, means, asks=args.was in ("", "agreed")))
+    print("\n".join([f"{path}\nwhat would change in {name}, before and after. {SEND}" if args.to else f"{path}\nwhat changed in {name}, before and after. {SEND}", "", "Everything that is different:", *difference.in_words(change, means), "", *after]).rstrip())
     return 0
 
 
@@ -1016,7 +1340,7 @@ def _go(args, asked: list[str]) -> int:
     # A sermon on Spotify with no entry from the show's feed, finished or not (K21).
     looked = [_sermon(s) for s in args.sermons] if args.sermons else records.every(include_hidden=False)
     if runner.fill_from_feed(looked):
-        print("  the sermons' records changed: `uv run kit save \"Feed entries\"` sends them, and the website then plays their sound")
+        print("  the sermons' records changed: `churchkit save \"Feed entries\"` sends them, and the website then plays their sound")
     print(f"\nran {ran} steps" + (f", {failed} did not finish" if failed else ""))
     if waiting:
         print("waiting:")
@@ -1098,14 +1422,14 @@ def _say_what_follows(record: dict, before: dict) -> None:
     from . import edges
 
     for line in edges.said_of_another(record):
-        print(f"  {line}: uv run kit set {records.ref(record)} sermon_bounds '{{\"start\": START, \"end\": END}}'")
+        print(f"  {line}: churchkit set {records.ref(record)} sermon_bounds '{{\"start\": START, \"end\": END}}'")
     old: list[str] = []
     for flow in _flows_of(record):
         now, was = flows.state(flow, record), before.get(flow.name, {})
         opened = [s for s, w in now.items() if was.get(s, {}).get("state") == "done" and w["state"] != "done"]
         again = [s for s in opened if not flow.steps[s].is_pause]
         if again:
-            print(f"  to be done again: {', '.join(again)}. `uv run kit go` does what code can; `uv run kit next` says the rest.")
+            print(f"  to be done again: {', '.join(again)}. `churchkit go` does what code can; `churchkit next` says the rest.")
         if asked := [s for s in opened if flow.steps[s].is_pause]:
             print(f"  to be asked again, since what was approved has changed: {', '.join(asked)}. The yes that was given does not count for it.")
         for step_id in flows.asked(flow, record):
@@ -1217,12 +1541,12 @@ def _set(record: dict, args) -> int:
             args.piece = now
         elif args.piece == "duration":
             raise SystemExit("How long a sermon is, is no piece of its own: it is worked out from where the sermon starts and ends. "
-                             f"To say that: uv run kit set {records.ref(record)} sermon_bounds '{{\"start\": 0, \"end\": 1800}}'")
+                             f"To say that: churchkit set {records.ref(record)} sermon_bounds '{{\"start\": 0, \"end\": 1800}}'")
         else:
             raise SystemExit(f"{args.piece!r} is no piece since 0.8. Where the recording exists is `media`, and what was put out is `posts`: "
-                             f"uv run kit set {records.ref(record)} media '[{{\"at\": \"youtube\", \"url\": \"https://...\"}}]'. `uv run kit pieces` lists them.")
+                             f"churchkit set {records.ref(record)} media '[{{\"at\": \"youtube\", \"url\": \"https://...\"}}]'. `churchkit pieces` lists them.")
     if args.piece not in contracts.pieces():
-        raise SystemExit(f"{args.piece!r} is not a piece that can be set. `uv run kit pieces` lists them.")
+        raise SystemExit(f"{args.piece!r} is not a piece that can be set. `churchkit pieces` lists them.")
     try:
         value = json.loads(args.value)
     except json.JSONDecodeError:
@@ -1250,8 +1574,8 @@ def _set(record: dict, args) -> int:
     if args.piece in ("video", "subtitles") and flows.moving(flow, record):
         ref = records.ref(record)
         print(f"{ref}: its start or stop is being moved, and what is given now would keep the ends it has. Nothing was set.\n"
-              f"  Give it once the new cut is made (`uv run kit next {ref}` says what that waits for), made for the sermon as it is then.\n"
-              f"  If the sermon is to stay as it is cut now: uv run kit unset {ref} sermon_bounds. Then give it.")
+              f"  Give it once the new cut is made (`churchkit next {ref}` says what that waits for), made for the sermon as it is then.\n"
+              f"  If the sermon is to stay as it is cut now: churchkit unset {ref} sermon_bounds. Then give it.")
         return 1
     undated = [each for f in mine or [None] for each in flows.undated(f, record)]
     there = {m["id"] for m in copies.media(record)}
@@ -1265,7 +1589,7 @@ def _set(record: dict, args) -> int:
     for m in copies.media(record) if args.piece == "media" else ():
         if m["id"] not in there and (others := [o["id"] for o in copies.media(record, m["at"]) if o["id"] != m["id"]]):
             print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: "
-                  f"uv run kit unset {records.ref(record)} media.{others[0]}")
+                  f"churchkit unset {records.ref(record)} media.{others[0]}")
     if renamed:
         print(f"  {renamed}")
     if args.piece == "sermon_bounds":
@@ -1313,9 +1637,9 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     if given and (further or not posted):
         return "\n  ".join([f"{ref}: a person gave its {' and its '.join(given)}, which would stay as cut now. Nothing was set.",
                              "Ask the person. To have the kit make it again from the new cut, take it off, then set the start and stop again:",
-                             *(f"uv run kit unset {ref} {p}" for p in given),
+                             *(f"churchkit unset {ref} {p}" for p in given),
                              "If they will give another, cut as they want it, take this one off all the same, and hand that in after the cut "
-                             f"(`uv run kit set {ref} {given[0]} PATH`)."])
+                             f"(`churchkit set {ref} {given[0]} PATH`)."])
     if held and (further or not posted):
         before, after = edges.lead(flow)
         was = (round(held["start"] + before, 2), round(held["end"] - after, 2))
@@ -1331,20 +1655,20 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
         print(f"  {why}\n  The new start and stop are counted on the cut recording.")
         opened = flows.cut_again(flow, record, cut, "a new start and stop were set since")
     if opened is not None:
-        print(f"  Ask first. Run `uv run kit next {ref}`: it puts the question, and says all there is to tell them. When they have said yes, "
-              + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in opened) + ". Then `uv run kit go` cuts it."
-              if opened else "  `uv run kit go` cuts it.")
+        print(f"  Ask first. Run `churchkit next {ref}`: it puts the question, and says all there is to tell them. When they have said yes, "
+              + "; ".join(f"churchkit pass {ref} {p} --by WHO" for p in opened) + ". Then `churchkit go` cuts it."
+              if opened else "  `churchkit go` cuts it.")
         return ""
     said = f"{ref}: its recording is already cut (step '{cut.id}'), so a new start and stop would change nothing. Nothing was set."
     if posted:
         return f"{said}\n  It has been posted as it is ({', '.join(posted)}). Tell the person, and ask what they want done."
     fetched = any(flows.doer(flow.steps[a]) == "code" and "recording" in flows.gives(flow.steps[a]) and not flows._begins(flow.steps[a])
                   for a in flows.ancestors(flow, cut.id))
-    lines = [f"uv run kit unset {ref} {p}" for p in ("recording", "transcript", "sections") if records.has(record, p)]
-    lines += [] if fetched else [f"uv run kit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
-    lines += ["uv run kit go", f"uv run kit next {ref}     (do the steps that are yours, and `kit go` again, until it asks about the cut)",
-              f"uv run kit set {ref} sermon_bounds '{bounds}'"]
-    return "\n  ".join([said, why, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} sermon_bounds '{bounds}' --further",
+    lines = [f"churchkit unset {ref} {p}" for p in ("recording", "transcript", "sections") if records.has(record, p)]
+    lines += [] if fetched else [f"churchkit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
+    lines += ["churchkit go", f"churchkit next {ref}     (do the steps that are yours, and `churchkit go` again, until it asks about the cut)",
+              f"churchkit set {ref} sermon_bounds '{bounds}'"]
+    return "\n  ".join([said, why, f"If this only trims it further, counted on the recording as it is now: churchkit set {ref} sermon_bounds '{bounds}' --further",
                           "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
 
 
@@ -1352,7 +1676,7 @@ def _say_when_and_where(record: dict) -> None:
     over = [(s, place) for f in _flows_of(record) if flows.closed(f, record) for s in f.steps.values()
             if flows.is_posting(s) and (place := days.place_of(s)) in (record.get(days.WHERE) or ()) and not copies.posted(record, place)]
     for step, place in over:
-        print(f"  it has finished its flow, so {place} is not posted to by itself. To do it now: uv run kit do {records.ref(record)} {step.id} --again")
+        print(f"  it has finished its flow, so {place} is not posted to by itself. To do it now: churchkit do {records.ref(record)} {step.id} --again")
     if not over:
         print(f"  {days.line(record) or 'it is out already in every place it goes to'}")
 
@@ -1365,7 +1689,7 @@ def _day_or_places(record: dict, piece: str, text) -> str | list:
 
 
 def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
-    """`kit set` for a record of a type that is not a sermon."""
+    """`churchkit set` for a record of a type that is not a sermon."""
     before = _states(record)
     kind = contracts.types()[record["type"]]
     if piece not in kind.pieces:
@@ -1448,7 +1772,7 @@ def _unset(record: dict, args) -> int:
         wanted = [f"posts.{which}", f"media.{which}"] if piece == "places" else [args.piece]
         piece = "posts" if piece == "places" else piece
     elif piece not in contracts.pieces() or which:
-        raise SystemExit(f"{args.piece!r} is not a piece that can be taken off. `uv run kit pieces` lists them.")
+        raise SystemExit(f"{args.piece!r} is not a piece that can be taken off. `churchkit pieces` lists them.")
     else:
         wanted = [piece]
     if piece in records.work_files():  # of one that has finished, its files are taken up again
@@ -1467,7 +1791,7 @@ def _unset(record: dict, args) -> int:
     records.save(record)
     print(f"{ref}: {args.piece} taken off")
     if opened:
-        print(f"  opened again, to be done afresh: {', '.join(opened)}. `uv run kit next` says what comes next.")
+        print(f"  opened again, to be done afresh: {', '.join(opened)}. `churchkit next` says what comes next.")
     return 0
 
 
@@ -1475,7 +1799,7 @@ def cmd_note(args) -> int:
     """Add a note to a record's history."""
     text = " ".join(args.text).strip()
     if not text:
-        raise SystemExit(f'Say what to note: uv run kit note {args.sermon} "..."')
+        raise SystemExit(f'Say what to note: churchkit note {args.sermon} "..."')
     with records.BOOKS:
         record = _sermon(args.sermon)
         if records.is_run(record):
@@ -1597,9 +1921,9 @@ def cmd_show(args) -> int:
             shown = ("no, a person has said that it is not to be shown" if records.hidden(record)
                      else f"not yet: {flows.left_unanswered(record)}. A yes puts it there, or {flows.to_settle(record)}"
                      if not record.get("public") and flows.left_unanswered(record) and not pause
-                     else f"not yet. It was taken off a flow before anyone said yes to it. To put it there: uv run kit set {records.ref(record)} public true"
+                     else f"not yet. It was taken off a flow before anyone said yes to it. To put it there: churchkit set {records.ref(record)} public true"
                      if records.left_waiting(record) and not pause
-                     else f"not yet. flows/{unread[0]}.toml is not there or cannot be read, so nobody knows whether it waits for a yes (`uv run kit flows`)" if unread
+                     else f"not yet. flows/{unread[0]}.toml is not there or cannot be read, so nobody knows whether it waits for a yes (`churchkit flows`)" if unread
                      else "not yet" + (f", not before someone says yes at '{pause}'" if pause else ""))
         print(f"  on the website: {shown}")
         from . import live
@@ -1660,10 +1984,12 @@ def _show_history(record: dict) -> None:
     print("  history:")
     for line in held:
         who = ", ".join(filter(None, [line.get("by", ""), line.get("tool", "")]))
-        what = line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
+        what = "still on the flow " + line["flow"] if line.get("still_on") else line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
         was = "; ".join(f"it was {json.dumps(v, ensure_ascii=False)}" for v in (line.get("was") or {}).values())
         yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {_day(a['at'])}" + "".join(f" ({asking._called(x)}, {x['said']}, by {x['way']}: \"{x['words']}\")" for x in a.get("answers", ())) for a in line.get("approved") or [])
-        more = ". ".join(filter(None, [was, yes, line.get("note", "").rstrip(".")]))
+        steps = f"done there: {', '.join(line['steps'])}" if line["what"] == "left" and line.get("steps") else ""
+        asked = "; ".join(f"asked at {a['step']}, and not settled" + "".join(f" ({asking._called(x)}, {x['said']}, by {x['way']}: \"{x['words']}\")" for x in a.get("answers", ())) for a in line.get("asked") or [])
+        more = ". ".join(filter(None, [was, steps, yes, asked, line.get("note", "").rstrip(".")]))
         print(f"    {_day(line['at'])}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
 
 
@@ -1686,15 +2012,18 @@ def _join(args) -> int:
         page = _page(record)
         others = [n for n in progress.flows(record) if n != flow.name]
         flows.join(flow, record)
+        if twice := flows.twice(flow, record):
+            print(f"{records.ref(record)}: {', '.join(twice)} was done on this flow before, and is done again now, since nothing kept of it says that it is done. "
+                  "If that sends something to somebody, look first whether they have it, and ask the church.")
         for name in others if args.instead else ():
             flows.leave(name, record)
         records.save(record)
         if others and args.sermons:
             print(f"{records.ref(record)}: " + (f"taken off {' and '.join(others)}" if args.instead
-                                                 else f"still on {' and '.join(others)} as well. To take it off: uv run kit leave {others[0]} {records.ref(record)}"))
+                                                 else f"still on {' and '.join(others)} as well. To take it off: churchkit leave {others[0]} {records.ref(record)}"))
         _say_of_the_page(page, record, f"{records.ref(record)}: ")
         _say_left_waiting(record)
-    print(f"{len(chosen)} {'sermons' if flow.on == contracts.SERMON else 'records'} are now on the flow {flow.name!r}.")
+    print(f"{_many(flow, len(chosen))} {'is' if len(chosen) == 1 else 'are'} now on the flow {flow.name!r}.")
     return 0
 
 
@@ -1719,7 +2048,7 @@ def _say_left_waiting(record: dict) -> None:
         print(f"  {why[0].upper()}{why[1:]}, so nothing new of it goes out until there is a yes. Put it on a flow that asks for it, "
               f"or have it settled by {flows.to_settle(record)}")
     elif records.left_waiting(record):
-        print(f"  Nobody has said yes to it, so it stays off the website. To put it there: uv run kit set {records.ref(record)} public true")
+        print(f"  Nobody has said yes to it, so it stays off the website. To put it there: churchkit set {records.ref(record)} public true")
 
 
 def cmd_save_order(args) -> int:
@@ -1736,7 +2065,7 @@ def cmd_save_order(args) -> int:
             records.put(order, piece, value, by="person")
         records.save(order)
     print(f"{records.ref(order)}: {len(order['lines'])} lines, from {records.ref(service)}. A service begins from it in a flow whose first step is the tool "
-          f"`service-from-saved-order`. To change a line: uv run kit set {records.ref(order)} lines '[...]'")
+          f"`service-from-saved-order`. To change a line: churchkit set {records.ref(order)} lines '[...]'")
     return 0
 
 
@@ -1752,7 +2081,7 @@ def cmd_clips(args) -> int:
 
     sermon = _sermon(args.sermon) if args.sermon else None
     if sermon is not None and not records.is_sermon(sermon):
-        raise SystemExit(f"{records.ref(sermon)} is not a sermon. `uv run kit show {records.ref(sermon)}` has what it holds.")
+        raise SystemExit(f"{records.ref(sermon)} is not a sermon. `churchkit show {records.ref(sermon)}` has what it holds.")
     found = clips.of_sermon(sermon["id"]) if sermon else sorted(records.every(on=clips.KIND), key=lambda c: (c.get("sermon", ""), (c.get("stretch") or {}).get("start", 0)))
     of = None
     for clip in found:
@@ -1762,7 +2091,15 @@ def cmd_clips(args) -> int:
         print("\n".join(f"  {line}" for line in clips.line(clip)))
     if not found:
         print(f"No clips of {sermon['id']} yet." if sermon else "No clips yet.")
+    _changes_wait()
     return 0
+
+
+def _changes_wait() -> None:
+    from . import agreed
+
+    if waits := agreed.in_short():
+        print("\n" + "\n".join(waits))
 
 
 def cmd_use(args) -> int:
@@ -1813,7 +2150,7 @@ def cmd_reference(args) -> int:
 
 def commands() -> argparse.ArgumentParser:
     """Every command and what it takes."""
-    parser = argparse.ArgumentParser(prog="kit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog="churchkit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     sub.add_parser("check", help="check the settings, data, tools and flows").set_defaults(run=cmd_check)
@@ -1898,8 +2235,10 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--check", action="store_true", help="try the way chosen and each fallback; changes nothing")
     p.set_defaults(run=cmd_provider)
     sub.add_parser("checks", help="the church's own checks").set_defaults(run=cmd_checks)
-    p = sub.add_parser("flows", help="list the flows, or write their pages")
-    p.add_argument("action", nargs="?", choices=["list", "write"], default="list")
+    p = sub.add_parser("flows", help="list the flows, write their pages, keep one, put one away or take it back")
+    p.add_argument("action", nargs="?", choices=["list", "write", "keep", "away", "back", "tidy"], default="list")
+    p.add_argument("flow", nargs="?", default="")
+    p.add_argument("--by", default="", help="who said so, for keep, away and back")
     p.set_defaults(run=cmd_flows)
     p = sub.add_parser("start", help="begin sermons on a flow")
     p.add_argument("flow")
@@ -1910,9 +2249,46 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--about", default="", help="what is put to people in this run, whole and in words: a yes is to that. To ask what somebody thinks: kit ask --to")
     p.add_argument("--again", action="store_true", help="begin afresh though the last run is not finished")
     p.set_defaults(run=cmd_run)
-    p = sub.add_parser("map", help="a picture of where a sermon is in its flow, or of a flow alone")
-    p.add_argument("what", metavar="SERMON or FLOW")
+    p = sub.add_parser("map", help="a picture: of all the flows, of one, of where a sermon is in it, or of a change to it")
+    p.add_argument("what", metavar="SERMON or FLOW", nargs="?", default="", help="left out: all the church's flows in one look. people: who is who, and who gets asked what. examples/NAME: one of the kit's examples")
+    p.add_argument("--to", default="", metavar="DRAFT", help="a draft of the flow, a .toml file: what would change, before and after")
+    p.add_argument("--was", default="", metavar="COMMIT", help="what changed since a commit (HEAD: since the last save), or since it was `agreed` to")
+    p.add_argument("--means", action="append", default=[], metavar="\"STEP: before | after\"", help="with --to or --was: what a step's new words mean for people")
     p.set_defaults(run=cmd_map)
+    p = sub.add_parser("fetch", help="get what some jobs need besides, before the first of them: services (drawing and printing), transcribe, youtube. The kit gets each by itself when it is needed")
+    p.add_argument("what", nargs="+", choices=["services", "transcribe", "youtube", "gpu"])
+    p.set_defaults(run=cmd_fetch)
+    p = sub.add_parser("skills", help="the kit's skills, and whether they are linked where your agent looks for skills; `link` sees to it, at any time")
+    p.add_argument("action", nargs="?", choices=["list", "link", "aside"], default="list")
+    p.add_argument("name", nargs="?", default="", help="with aside: a skill of your own that the kit's takes the place of")
+    p.add_argument("--agent", default="", choices=["", "muse", "claude", "codex", "grok"], help="which agent you are")
+    p.add_argument("--folder", default="", help="where you look for skills of your own, for an agent that is not named here")
+    p.add_argument("--page", default="", help="the file with your own standing instructions, such as ~/AGENTS.md")
+    p.add_argument("--none", action="store_true", help="you are opened in the church's folder and find the skills there")
+    p.set_defaults(run=cmd_skills)
+    p = sub.add_parser("who", help="who has to say yes before something goes out, in a sentence to send")
+    p.add_argument("what", nargs="*", help="a sermon, a clip, a bulletin, or a flow's name; left out: all of it")
+    p.set_defaults(run=cmd_who)
+    p = sub.add_parser("place", help="everything that names a place the church posts to, and what goes with it when it is taken out")
+    p.add_argument("name", help="youtube, spotify, facebook, ...")
+    p.set_defaults(run=cmd_place)
+    p = sub.add_parser("serving", help="who does what at a service: write it down, or see it")
+    p.add_argument("day", nargs="?", default="", metavar="YYYY-MM-DD")
+    p.add_argument("role", nargs="?", default="", help="what they do, such as \"slides\"")
+    p.add_argument("names", nargs="*", metavar="NAME")
+    p.add_argument("--at", default="", metavar="SERVICE", help="which service, where that day has several")
+    p.set_defaults(run=cmd_serving)
+    p = sub.add_parser("remind", help="a reminder that comes around: writes the flow, and says what to set on your schedule")
+    p.add_argument("--role", default="", help="whoever does this at the next service: slides, media")
+    p.add_argument("--title", default="", help="everybody with this title")
+    p.add_argument("--person", default="", metavar="NAME")
+    p.add_argument("--every", default="", help="\"Saturday 09:00\"")
+    p.add_argument("--say", default="", help="what it says, with {name}, {role}, {service}, {day}, {time}; left out: a short one about the role")
+    p.add_argument("--name", default="", help="the flow's name")
+    p.add_argument("--by", default="", metavar="WHO", help="who asked you for this, where they may: it is their yes too")
+    p.add_argument("--way", default="")
+    p.add_argument("--words", default="", help="what they wrote, word for word")
+    p.set_defaults(run=cmd_remind)
     p = sub.add_parser("next", help="what is next, and who does it")
     p.add_argument("sermon", nargs="?")
     p.add_argument("--flow")
@@ -2072,7 +2448,7 @@ def _what_to_take_in() -> bool:
 # and telling a person. Every other command is refused until then, a new one too: a sermon
 # would not be known again, and would be brought in or posted a second time, or a website
 # would be made with none in it.
-BEFORE_THE_MOVE = ("version", "migrate", "check", "pull", "update", "providers", "provider", "tell", "ask", "requests", "reference", "report")
+BEFORE_THE_MOVE = ("version", "migrate", "check", "pull", "update", "providers", "provider", "tell", "ask", "requests", "reference", "report", "skills", "fetch")
 
 
 def _not_moved() -> str:
@@ -2084,13 +2460,13 @@ def _not_moved() -> str:
     now = records.data_format()
     if now == FORMAT and (left := moving.here_only()):
         return (f"This machine still has {left} from before the data was moved. Nothing was done.\n"
-                "  uv run kit migrate --dry-run   says what would be done with it\n  uv run kit migrate             does it, and posts and asks nothing")
+                "  churchkit migrate --dry-run   says what would be done with it\n  churchkit migrate             does it, and posts and asks nothing")
     if now == FORMAT or now is None and not any(SERMON_DIR.glob("*.json")):
         return ""
     if now is not None and now > FORMAT:
-        return f"The data is in format {now}, and this version of the kit reads format {FORMAT}. Take in the newest version: uv run kit update"
+        return f"The data is in format {now}, and this version of the kit reads format {FORMAT}. Take in the newest version: churchkit update"
     return (f"The data is in format {now or 1}, and this version of the kit reads format {FORMAT}. Nothing was done.\n"
-            "  uv run kit migrate --dry-run   says what would be moved\n  uv run kit migrate             moves it, and posts and asks nothing")
+            "  churchkit migrate --dry-run   says what would be moved\n  churchkit migrate             moves it, and posts and asks nothing")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -2101,7 +2477,7 @@ def main(argv: list[str] | None = None) -> None:
     if given[:1] == ["design"] and not {"-h", "--help"} & set(given) and (stop := _not_moved()):
         raise SystemExit(stop)  # before its parts are read: none of them works on data that is not moved
     args = commands().parse_args(argv)
-    noticed = args.command not in ("version", "update") and _what_to_take_in()  # `kit version` says it all itself
+    noticed = args.command not in ("version", "update") and _what_to_take_in()  # `churchkit version` says it all itself
     from . import unsaved
 
     if args.command != "pull" and unsaved.NOTE.exists() and (line := unsaved.said()):

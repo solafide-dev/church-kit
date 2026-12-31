@@ -2,7 +2,7 @@
 # (design/design.toml, and docs/design-language.md).
 # Keys marked "required" must be set. Any other key can be left out to use its default.
 #
-# Each tool has its own settings in config/<tool>.toml. `uv run kit tools` lists the
+# Each tool has its own settings in config/<tool>.toml. `churchkit tools` lists the
 # tools, and docs/settings.md explains both files.
 
 # Version of this file's layout. Do not change it by hand.
@@ -19,7 +19,7 @@ url = "https://example.org"
 timezone = "America/Chicago"
 
 [work]
-# How many steps `uv run kit go` does at the same time, where they are programs that work
+# How many steps `churchkit go` does at the same time, where they are programs that work
 # on this machine only (levelling, transcribing, making the video). Left out, it is 2 on a
 # machine with four processors or more, and otherwise 1.
 # at_once = 1

@@ -1,17 +1,18 @@
 """Write the reference guides that are read straight off the kit: `docs/tasks.md` (the
 pieces of sermon data and the task contracts), `docs/tools.md` (every tool),
 `docs/providers.md` (the providers, by what they give) with a page for each provider in
-`docs/providers/`, and `docs/settings.md` beside the website's tool (every setting it takes).
+`docs/providers/`, `docs/settings.md` beside the website's tool (every setting it takes), and
+a `skill.yaml` beside each skill's `SKILL.md`, for the agents that read that.
 
-    uv run kit reference            write the pages
-    uv run kit reference --check    say whether they are up to date, and change nothing
+    churchkit reference            write the pages
+    churchkit reference --check    say whether they are up to date, and change nothing
 
 They are written from `contracts/`, each tool's `tool.toml`, each provider's
 `provider.toml` and `guide.md`, so they cannot drift
 from what the kit does. A test fails when they are stale. Of what a church made for
 itself in `custom/`, only a provider with a `guide.md` gets a page, written as `README.md`
-in its folder; the rest is shown by `uv run kit tools`, `uv run kit tasks` and
-`uv run kit pieces`.
+in its folder; the rest is shown by `churchkit tools`, `churchkit tasks` and
+`churchkit pieces`.
 """
 
 from __future__ import annotations
@@ -26,13 +27,13 @@ KEPT = {
     "work": "On the working machine only, in `work/<sermon>/`. Never in the repository.",
     "progress": "In the work's file, `data/progress/`, while the work goes on.",
 }
-SCOPE = {
+SCOPE = {"church": "the church as a whole, on no record", 
     "sermon": "one sermon at a time",
     "start": "it begins sermons: each thing it finds gets a record",
     "collection": "every sermon it is run for, at once",
 }
 KIND = {
-    "program": ("Tools that are code", "They run with no agent and no person: `uv run kit go` runs them."),
+    "program": ("Tools that are code", "They run with no agent and no person: `churchkit go` runs them."),
     "agent": ("Tools the agent does", "The kit writes the job (what to do, with what, and what to hand back), the agent does it and "
                                       "writes its answer, and the kit checks the answer against the task's contract before anything is saved."),
     "person": ("Tools a person does", "Something only a person can hand over."),
@@ -73,7 +74,7 @@ def tasks_page() -> str:
     pieces = {n: p for n, p in contracts.pieces().items() if not contracts.is_custom(n)}
     tasks = {n: t for n, t in contracts.tasks().items() if not contracts.is_custom(n)}
     out = [
-        "<!-- Written by `uv run kit reference` from contracts/. Do not edit this page: change the contracts and run that again. -->",
+        "<!-- Written by `churchkit reference` from contracts/. Do not edit this page: change the contracts and run that again. -->",
         "",
         "# Pieces and tasks",
         "",
@@ -88,7 +89,7 @@ def tasks_page() -> str:
         "- **What it hands back is checked** against the piece's shape before it is saved. An answer that does not fit is refused, with the reason.",
         "- **A person's word stands.** A piece a person gave is not replaced by a tool's, unless changing that piece is the task's whole purpose (a levelled recording).",
         "",
-        "This page is written from the files in `contracts/`. `uv run kit pieces` and `uv run kit tasks` print the same lists, "
+        "This page is written from the files in `contracts/`. `churchkit pieces` and `churchkit tasks` print the same lists, "
         "with any pieces and tasks the church has made for itself: [make your own](custom.md).",
         "",
         "## The pieces",
@@ -137,7 +138,7 @@ def _tool_section(tool: tools.Tool) -> list[str]:
             out.append(f"- **{label}:** {value}")
     if tool.takes:
         begins = tool.contract is not None and tool.contract.scope == "start"
-        how = ("Given when a sermon is begun (`uv run kit start FLOW --name value`):" if begins
+        how = ("Given when a sermon is begun (`churchkit start FLOW --name value`):" if begins
                else "Given when it is run:")
         out += ["", how, ""]
         for key, spec in tool.takes.items():
@@ -148,7 +149,7 @@ def _tool_section(tool: tools.Tool) -> list[str]:
             default = spec.get("default")
             shown = "none: the church gives it" if spec.get("required") and default in (None, "", [], {}) else f"`{json.dumps(default, ensure_ascii=False)}`"
             if len(shown) > 80:
-                shown = "see `uv run kit tool " + tool.name + "`"
+                shown = "see `churchkit tool " + tool.name + "`"
             out.append(f"| `{key}` | {_cell(spec['about'])} | {_cell(shown)} |")
     if tool.setup:
         out += ["", "Set-up:", ""]
@@ -160,21 +161,21 @@ def _tool_section(tool: tools.Tool) -> list[str]:
 def tools_page() -> str:
     every = [t for t in tools.every().values() if not t.problems and not t.custom]
     out = [
-        "<!-- Written by `uv run kit reference` from each tool's tool.toml. Do not edit this page: change the tool and run that again. -->",
+        "<!-- Written by `churchkit reference` from each tool's tool.toml. Do not edit this page: change the tool and run that again. -->",
         "",
         "# The tools",
         "",
         "A tool does one [task](tasks.md). Every tool has a name of its own, and a flow's step names the exact tool that does it. "
         "Each tool says what it does, where it works best, what it costs, the settings it has, "
-        "and the set-up it needs before it can run. `uv run kit tools` lists them with whether each is set up here, and "
-        "`uv run kit tool NAME` shows one with the settings in force.",
+        "and the set-up it needs before it can run. `churchkit tools` lists them with whether each is set up here, and "
+        "`churchkit tool NAME` shows one with the settings in force.",
         "",
         "A tool's settings have defaults. A church changes one by writing it in `config/<tool>.toml`, and a flow's step can change "
         "it again for that step alone with `with = { ... }`. Files a tool needs from the church (a logo, a font, a design) go in "
         "`resources/<tool>/`. [Settings](settings.md) explains all three.",
         "",
         "Most tools change a sermon's data. One called `make-...` reads it and makes something, such as the website, and `send` takes "
-        "what was made to where it is needed: `uv run kit make website` and `uv run kit send website` do the same by hand.",
+        "what was made to where it is needed: `churchkit make website` and `churchkit send website` do the same by hand.",
         "",
         "A church can make tools of its own in `custom/tools/`, called with `custom-` in front of their names: "
         "[make your own](custom.md).",
@@ -202,19 +203,19 @@ def _default(spec: dict, name: str) -> str:
     if spec.get("required") and default in (None, "", [], {}):
         return "none: the church gives it"
     shown = f"`{json.dumps(default, ensure_ascii=False)}`"
-    return shown if len(shown) <= 80 else f"see `uv run kit tool {name}`"
+    return shown if len(shown) <= 80 else f"see `churchkit tool {name}`"
 
 
 def website_page(product: tools.Tool) -> str:
     pieces = contracts.pieces()
     out = [
-        "<!-- Written by `uv run kit reference` from this tool's tool.toml. Do not edit this page: change tool.toml and run that again. -->",
+        "<!-- Written by `churchkit reference` from this tool's tool.toml. Do not edit this page: change tool.toml and run that again. -->",
         "",
         "# Every setting",
         "",
         f"The settings of `{product.name}`. Each has a default. A church changes one by writing it in "
-        f"`config/{product.name}.toml` at the top of its copy of ChurchKit. `uv run kit tool {product.name}` shows the settings "
-        "in force, and `uv run kit check` refuses a setting that is misspelt or has the wrong kind of value.",
+        f"`config/{product.name}.toml` at the top of its copy of ChurchKit. `churchkit tool {product.name}` shows the settings "
+        "in force, and `churchkit check` refuses a setting that is misspelt or has the wrong kind of value.",
         "",
         "| Setting | What it is | Default |",
         "| --- | --- | --- |",
@@ -281,8 +282,8 @@ def provider_page(provider) -> str:
     else:
         out += [f"{provider.about}", ""]
     out += ["## Reference", "",
-            f"This part is written from `{provider.where}/provider.toml` by `uv run kit reference`. "
-            f"`uv run kit provider {provider.name}` prints the same, with the way in this church chose and what is still to set up.",
+            f"This part is written from `{provider.where}/provider.toml` by `churchkit reference`. "
+            f"`churchkit provider {provider.name}` prints the same, with the way in this church chose and what is still to set up.",
             "", f"The provider is `{provider.name}`. {provider.about}", "", "### What it gives", ""]
     for service, spec in provider.services.items():
         default = (f" **The kit uses {_lower(provider.title)} for this unless the church chooses another provider; "
@@ -322,8 +323,8 @@ def providers_page() -> str:
         "[Providers and ways in](providers-and-ways-in.md) explains how they work and how a church chooses a way in.",
         "",
         "Each provider has a page of its own: what it is for, which way in to choose, what to have ready, what to ask the "
-        "agent to do and what only a person can do, and then its ways in and settings. `uv run kit providers` prints the "
-        "list with the way in this church chose, and `uv run kit provider NAME` everything about one.",
+        "agent to do and what only a person can do, and then its ways in and settings. `churchkit providers` prints the "
+        "list with the way in this church chose, and `churchkit provider NAME` everything about one.",
         "",
         "## By what they give",
         "",
@@ -346,13 +347,31 @@ def providers_page() -> str:
     out += ["", "## A provider of the church's own", "",
             "A church can make providers of its own in `custom/providers/`, called with `custom-` in front of their names "
             "([Make your own](custom.md#a-provider)). One with a `guide.md` beside its `provider.toml` gets a page the same way, "
-            "written by `uv run kit reference` as `README.md` in its own folder, where GitHub shows it."]
+            "written by `churchkit reference` as `README.md` in its own folder, where GitHub shows it."]
     return "\n".join(out) + "\n"
+
+
+def skill_about(page) -> dict[str, str]:
+    """The name and the description at the top of a SKILL.md. Each stands on a line of its own; a
+    description may be in double quotes."""
+    top = page.read_text(encoding="utf-8").split("---\n")[1]
+    said = dict(line.split(": ", 1) for line in top.splitlines() if ": " in line)
+    return {key: json.loads(value) if value.startswith('"') else value.strip() for key, value in said.items()}
+
+
+def skill_yaml(page) -> str:
+    """The same for Muse, which shows a skill's description only where a skill.yaml has it. Its
+    names have an underscore where a folder's has a hyphen."""
+    about = skill_about(page)
+    name = about["name"]
+    lines = {"name": name.replace("-", "_"), "title": name.replace("-", " ").title(), "description": about["description"], "category": "Communication"}
+    return ("# Written by `churchkit reference` from SKILL.md. Change that, and run it again.\n"
+            + "".join(f"{key}: {json.dumps(value, ensure_ascii=False)}\n" for key, value in lines.items()) + "include_in_prompt: true\n")
 
 
 def pages(kit: bool = True) -> dict:
     """Every page the kit writes. With `kit` false, only the pages of the church's own
-    providers, which `uv run kit check` looks at."""
+    providers, which `churchkit check` looks at."""
     from . import providers
 
     found = {}
@@ -367,6 +386,8 @@ def pages(kit: bool = True) -> dict:
     if kit:  # the website has guides of its own, and its settings are in them
         website = tools.get("make-website")
         found[website.folder / "docs" / "settings.md"] = website_page(website)
+        for page in sorted((KIT / ".agents" / "skills").glob("*/SKILL.md")):
+            found[page.parent / "skill.yaml"] = skill_yaml(page)
     return found
 
 
@@ -388,7 +409,7 @@ def main(check: bool = False) -> int:
     old = stale()
     if check:
         for path in old:
-            print(f"{_shown(path)} is out of date. Run `uv run kit reference`.")
+            print(f"{_shown(path)} is out of date. Run `churchkit reference`.")
         return 1 if old else 0
     for path in old:
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -24,5 +24,7 @@
   "stretch",
   "timed_words",
   "sound"
- ]
+ ],
+  "says": ["The clip is made", "with words that move as they're said"],
+  "asks": "Is the clip okay?"
 }

@@ -47,7 +47,7 @@ For the agent:
 ## Traps
 
 - **Anyone can send an email, and a sender's address can be faked.** Your agent reads email, but it only acts on a request if
-  your church's rules allow it (`uv run kit requests`).
+  your church's rules allow it (`churchkit requests`).
 - **No answer doesn't count as a yes.** Nothing gets posted. The agent sends one reminder, after the amount of time you agreed on.
 - **Email addresses don't belong in settings or notes.** ChurchKit refuses to save one in `config/` or `agent/`. Keep them in the agent's own settings, or
   with the person in `data/people/`.
@@ -56,7 +56,7 @@ For the agent:
 
 ## Reference
 
-This part is written from `providers/email/provider.toml` by `uv run kit reference`. `uv run kit provider email` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/email/provider.toml` by `churchkit reference`. `churchkit provider email` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `email`. Email between your agent and your church's people. It reaches people wherever they are, and you have a record of what was asked and answered. Because a sender's address can be faked, your church's rules decide who can ask for what.
 

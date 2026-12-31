@@ -79,7 +79,7 @@ Four rules hold everywhere:
 - **Everything handed back is checked** against its shape before it's saved. If it doesn't fit, it's refused, with the
   reason.
 - **You can always see who gave what.** Each part says who or what gave it, when, and which version of the
-  kit was in use. `uv run kit find --part transcript --before 0.7.1` lists what an older version made.
+  kit was in use. `churchkit find --part transcript --before 0.7.1` lists what an older version made.
 
 All of it is saved in your church's own private repository. Anything too big for that, like a
 recording or a video, stays in `work/` on the machine ([Saving the church's work](saving.md)).
@@ -116,9 +116,9 @@ OpenLP. **Send** delivers it: to the website's public repository, a folder in
 the office, your church's Google Drive, or an email address.
 
 ```sh
-uv run kit make                                                       # what can be made
-uv run kit make bulletin service/2026-12-27-morning-worship
-uv run kit send bulletin service/2026-12-27-morning-worship --to folder
+churchkit make                                                       # what can be made
+churchkit make bulletin service/2026-12-27-morning-worship
+churchkit send bulletin service/2026-12-27-morning-worship --to folder
 ```
 
 Both can be steps in a flow:
@@ -149,10 +149,10 @@ What comes with ChurchKit is just the starting point ([Build your own](custom.md
 **ChurchKit doesn't start by itself.** Your agent, a person or a
 schedule has to start it. Two commands do nearly all of the work:
 
-- `uv run kit go` does every step a program can do, and lists what's left.
-- `uv run kit next` shows what to ask people for, and who each step is waiting for.
+- `churchkit go` does every step a program can do, and lists what's left.
+- `churchkit next` shows what to ask people for, and who each step is waiting for.
 
-If a step is the agent's, `uv run kit do SERMON STEP` writes the job. The agent writes its answer in
+If a step is the agent's, `churchkit do SERMON STEP` writes the job. The agent writes its answer in
 a file, and runs the same command again to check it and save it
 ([Working with an AI agent](ai-agents.md#how-an-agent-does-one-of-the-kits-jobs)).
 
@@ -189,7 +189,7 @@ This only applies when ChurchKit runs these programs. If you run one yourself, i
 
 ## The commands
 
-Run them from the top of the church's folder, each after `uv run kit`. `--help` after any of them says
+Run them from the top of the church's folder, each after `churchkit`. `--help` after any of them says
 more.
 
 **Day by day**
@@ -202,7 +202,11 @@ more.
 | `do SERMON STEP` | Does one step, or gives the agent its job and takes the answer. `--file PATH` adds a file, `--again` redoes the step, and `--note "..."` says why. |
 | `pass SERMON STEP --by WHO` | Records that someone approved it. |
 | `show SERMON` | Shows everything about a sermon: its details, who entered them, what's done, whether its page is live, and its history. |
-| `map SERMON`, `map FLOW` | Makes a picture you can read on a phone. |
+| `map`, `map FLOW`, `map SERMON` | Makes a picture you can read on a phone: all your flows, one of them, or where a sermon is. `map FLOW --to DRAFT` shows a change before it's made ([Looking after your flows](looking-after-flows.md)). |
+| `map people` | Makes two pictures: who's who, and who gets asked what ([People](people.md#see-whos-who-and-who-gets-asked-what)). |
+| `skills`, `skills link` | Shows ChurchKit's skills, and links them where your agent looks for skills. You can run it at any time. |
+| `skills aside NAME` | Puts one of the agent's own skills aside, and keeps a copy. |
+| `who`, `who sermon` | Says who has to say yes before something goes out. |
 | `ask "..."`, `tell "..."` | Asks or tells the church something, the way it chose. `ask --missing SERMON` asks for a sermon's missing details. |
 
 **Fixing things**
@@ -223,6 +227,11 @@ more.
 | Command | What it does |
 | --- | --- |
 | `flows`, `flows write` | Lists your flows and whether each one is ready; or updates their pages. |
+| `flows keep`, `flows away`, `flows back` | Keeps a flow that looks left over, puts one away, or takes it back. |
+| `flows tidy FLOW` | Moves notes about steps the flow no longer has into each sermon's history. |
+| `remind --role ROLE --every "DAY HH:MM"` | Writes a flow for a reminder, and says what to put on your schedule. |
+| `serving DAY ROLE NAME` | Writes down who does what at a service. |
+| `place NAME` | Lists everything that names a place you post to. |
 | `join FLOW SERMON...` | Adds sermons to a flow. `--missing PIECE` picks every sermon that's missing something, and `--instead` takes them off their other flows. |
 | `leave FLOW SERMON` | Takes a sermon off a flow. |
 | `run FLOW` | Starts a flow for the whole church, like a reminder. |
@@ -251,9 +260,9 @@ more.
 | `providers`, `provider NAME` | Lists every provider, or shows one. `--check` tests the way in you chose, without changing anything. |
 | `tasks`, `pieces`, `checks` | Lists every job, every kind of detail, and your checks. |
 | `requests` | Lists who can ask the agent for what. |
-| `people` | Lists your people, with their titles and how to reach them ([People](people.md)). |
+| `people` | Lists your people, with their titles and how to reach them ([People](people.md)). `people hello WHO` writes a short first message, to see that it reaches them. |
 | `asked`, `answer` | Records who was asked, and what they said. |
-| `agree` | Lists changes that need approval, and records it. |
+| `agree` | Lists changes that wait for a yes, and records a yes or a no to each. |
 | `may` | Tells you whether someone is allowed to do something. |
 | `report` | Tells the people who make ChurchKit what's wrong or missing, and shares what you've built, if your church said yes ([Report a problem](reports.md)). |
 

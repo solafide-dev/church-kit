@@ -33,7 +33,7 @@ about = "If your main website blocks ChurchKit from checking it, open the addres
 default = ""
 
 [settings.made_by]
-about = "Who builds and publishes the website. \"github\": a GitHub Action in your church's own repository does it whenever you save something the website shows. \"agent\": your agent does it, with the steps `make-website` and `send` in a flow, or with `uv run kit make website` and `uv run kit send website`. Only one of them does it, so they don't overwrite each other."
+about = "Who builds and publishes the website. \"github\": a GitHub Action in your church's own repository does it whenever you save something the website shows. \"agent\": your agent does it, with the steps `make-website` and `send` in a flow, or with `churchkit make website` and `churchkit send website`. Only one of them does it, so they don't overwrite each other."
 default = "github"
 choices = ["github", "agent"]
 

@@ -1,12 +1,12 @@
 """Find transcripts that are missing what was said, and transcribe them again.
 
-    uv run kit transcripts                 # find the transcripts that may be missing words, and list them
-    uv run kit transcripts SERMON ...      # only these sermons
-    uv run kit transcripts --fix           # and transcribe again each one that is missing words, and take made-up lines out
-    uv run kit transcripts --again SERMON  # transcribe these again, whatever is known of them, and compare
-    uv run kit transcripts --hint SERMON   # transcribe a sermon with the church's hint (or --words) and without, and compare
-    uv run kit transcripts --corrected SERMON   # a person has corrected this transcript by hand: it is theirs
-    uv run kit transcripts SERMON --put-back    # the lines left out as made up; SERMON --put-back "LINE" puts one back
+    churchkit transcripts                 # find the transcripts that may be missing words, and list them
+    churchkit transcripts SERMON ...      # only these sermons
+    churchkit transcripts --fix           # and transcribe again each one that is missing words, and take made-up lines out
+    churchkit transcripts --again SERMON  # transcribe these again, whatever is known of them, and compare
+    churchkit transcripts --hint SERMON   # transcribe a sermon with the church's hint (or --words) and without, and compare
+    churchkit transcripts --corrected SERMON   # a person has corrected this transcript by hand: it is theirs
+    churchkit transcripts SERMON --put-back    # the lines left out as made up; SERMON --put-back "LINE" puts one back
 
 Whisper sometimes leaves a stretch of a recording without words, often a reading of
 Scripture. The transcriber finds such stretches and transcribes them again as it goes,
@@ -15,7 +15,7 @@ for (`refill`). Three kinds of transcript can still be missing words:
 
 - one made before 0.6, with no `filled`. This measures it against its recording
   (kit.unheard): each stretch of `unheard.REFILL` seconds or more with sound and no words
-  is written into the transcript as `unheard`, and `uv run kit check` warns about it until
+  is written into the transcript as `unheard`, and `churchkit check` warns about it until
   it is transcribed again;
 - one made by 0.6.0 to 0.6.2, which looked only for stretches of five seconds and sent
   Whisper a hint that made it drop single sentences. Measuring does not find those (the
@@ -137,7 +137,7 @@ def missing(transcript: dict) -> list:
 
 
 def unsure() -> tuple[int, int, int, int]:
-    """For `kit check`: how many transcripts are still to be measured, how many were made
+    """For `churchkit check`: how many transcripts are still to be measured, how many were made
     by 0.6.0 to 0.6.2 and are to be transcribed again, how many run on without full
     stops, and how many have lines Whisper is known to make up. A person's transcript is
     counted for none: it is theirs."""
@@ -169,7 +169,7 @@ def unsure() -> tuple[int, int, int, int]:
 
 
 def badly_joined() -> list[str]:
-    """For `kit check`: the sermons whose transcript was made by 0.8.0 to 0.8.4. A few sentences in it
+    """For `churchkit check`: the sermons whose transcript was made by 0.8.0 to 0.8.4. A few sentences in it
     may be wrong where two pieces of the hearing met. Most of those read like any others, so they
     are not told from the text, and these are told by the version alone. A person's is left out."""
     try:
@@ -282,7 +282,7 @@ def plain_model(name: str) -> bool:
 
 def persons(record: dict) -> bool:
     """The transcript is a person's: they gave it, or corrected the kit's since it was
-    written (`kit transcripts --corrected` says so for one made before 0.6.4)."""
+    written (`churchkit transcripts --corrected` says so for one made before 0.6.4)."""
     return records.who_gave(record, "transcript") == "person" or bool(records.corrected(record))
 
 
@@ -308,7 +308,7 @@ def transcribe_again(record: dict, replace: bool = False, got: tuple | None = No
     removes). Only the transcript changes on the record, and its history says why, in `note`."""
     if records.recording_path(record) is None and any(way["offset"] for way in records.playable(record)):
         return False, ["its recording was cut from a longer one. Do the flow's steps that fetch and cut the "
-                       "recording again, then `uv run kit do SERMON STEP --again` for the transcribing step."]
+                       "recording again, then `churchkit do SERMON STEP --again` for the transcribing step."]
     step = flows.Step(id="transcribe", tool="transcribe")
     job = runner.make_job(step, record)
     job.in_flow = False
@@ -323,7 +323,7 @@ def transcribe_again(record: dict, replace: bool = False, got: tuple | None = No
     if offset:
         _remove(recording, fetched)
         return False, ["its recording was cut from a longer one. Do the flow's steps that fetch and cut the "
-                       "recording again, then `uv run kit do SERMON STEP --again` for the transcribing step."]
+                       "recording again, then `churchkit do SERMON STEP --again` for the transcribing step."]
     try:
         job.needs["recording"] = recording
         runner.say_how_long(job)
@@ -454,7 +454,7 @@ def _put_back(record: dict, line: str) -> tuple[int, list[str]]:
     listing = [f"  {unheard.clock(a)}  {text}" for a, _b, text in lines]
     if not line:
         return 0, [f"{record['id']}: {len(lines)} line{'s' if len(lines) != 1 else ''} left out as made up:", *listing,
-                   f"To put one back: uv run kit transcripts {record['id']} --put-back \"LINE\""]
+                   f"To put one back: churchkit transcripts {record['id']} --put-back \"LINE\""]
     wanted = invented.plain(line)
     chosen = [i for i, (a, _b, text) in enumerate(lines) if invented.plain(text) == wanted or unheard.clock(a) == line.strip()]
     if len(chosen) != 1:
@@ -486,14 +486,14 @@ def main(args) -> int:
         return 0
     if getattr(args, "put_back", None) is not None:
         if len(args.sermons) != 1:
-            print("Name one sermon, then the line: uv run kit transcripts SERMON --put-back \"LINE\" (without LINE, it lists them)")
+            print("Name one sermon, then the line: churchkit transcripts SERMON --put-back \"LINE\" (without LINE, it lists them)")
             return 1
         code, said = put_back(chosen[0], args.put_back)
         print("\n".join(said))
         return code
     if getattr(args, "corrected", False):
         if not args.sermons:
-            print("Name the sermons whose transcripts a person corrected: uv run kit transcripts --corrected SERMON ...")
+            print("Name the sermons whose transcripts a person corrected: churchkit transcripts --corrected SERMON ...")
             return 1
         for record in chosen:
             with records.BOOKS:
@@ -510,7 +510,7 @@ def main(args) -> int:
             print("The church has no hint (`hint` in config/transcribe.toml). Give words to try: --hint --words \"WORDS\"")
             return 1
         if not args.sermons:
-            print("Name the sermons to try it on: uv run kit transcripts --hint SERMON ...")
+            print("Name the sermons to try it on: churchkit transcripts --hint SERMON ...")
             return 1
         for record in chosen:
             print(f"{record['id']}: transcribing with the hint and without", flush=True)
@@ -521,7 +521,7 @@ def main(args) -> int:
     _clear()
     if getattr(args, "again", False):
         if not args.sermons:
-            print("Name the sermons to transcribe again: uv run kit transcripts --again SERMON ...")
+            print("Name the sermons to transcribe again: churchkit transcripts --again SERMON ...")
             return 1
         return _again([(record, "") for record in chosen], args.replace, args.note)
     versions = made_in()
@@ -595,7 +595,7 @@ def main(args) -> int:
         return 0
     if not args.fix:
         print("\nTo " + ("transcribe them again" if flagged else "") + (" and " if flagged and made_up else "")
-              + ("take the made-up lines out" if made_up else "") + ": uv run kit transcripts --fix"
+              + ("take the made-up lines out" if made_up else "") + ": churchkit transcripts --fix"
               + (f" {' '.join(args.sermons)}" if args.sermons else ""))
         return 0
     if made_up:
@@ -635,12 +635,12 @@ def _again(chosen: list[tuple[dict, str]], replace: bool, note: str = "", done_n
     tried = len(chosen) - len(held)
     print(f"\ntranscribed {tried - failed} again" + (f", {failed} did not finish" if failed else "") + ".")
     if tried > failed:
-        print("Where much changed, the summary, topics and sections are to be written again, and `uv run kit next` lists them. "
+        print("Where much changed, the summary, topics and sections are to be written again, and `churchkit next` lists them. "
               "Subtitles, and a post that is up, stay as they were: docs/fixing-things.md says when to do those steps again.")
     if held:
         print(f"\n{len(held)} not transcribed again, so that what a person wrote is not lost:")
         for sermon_id, why in held:
             print(f"  {sermon_id}: {why}")
         print("Ask the church before replacing one; a person's corrections would have to be made again. "
-              "To replace them: uv run kit transcripts --again --replace " + " ".join(s for s, _ in held))
+              "To replace them: churchkit transcripts --again --replace " + " ".join(s for s, _ in held))
     return 1 if failed else 0

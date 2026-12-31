@@ -8,7 +8,7 @@ from kit import records, services
 def start(job) -> list[dict]:
     saved = records.every(on="saved-order")
     if not saved:
-        raise SystemExit("The church has no saved order yet. Save one from a service: uv run kit save-order SERVICE \"Sunday morning\".")
+        raise SystemExit("The church has no saved order yet. Save one from a service: churchkit save-order SERVICE \"Sunday morning\".")
     wanted = str(job.args.get("order") or "").strip().casefold()
     found = [s for s in saved if not wanted or wanted in (s["name"].casefold(), s["id"])]
     if len(found) != 1:

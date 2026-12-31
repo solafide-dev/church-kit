@@ -1,4 +1,4 @@
-"""Checks: rules `uv run kit check` holds every sermon to, beside what the kit always
+"""Checks: rules `churchkit check` holds every sermon to, beside what the kit always
 checks.
 
 A check of the church's own is a file in custom/checks/, <name>.toml, and is called
@@ -77,11 +77,13 @@ def _church(check: Check, raw: dict) -> dict:
     laid over what it came with."""
     path = CONFIG / f"{check.name}.toml"
     check.on = False
-    if not path.exists():
+    from . import agreed
+
+    if not path.exists() and not agreed.waits(f"config/{path.name}"):
         return raw
     where = f"config/{path.name}"
     try:
-        said = tomllib.loads(path.read_text(encoding="utf-8"))
+        said = agreed.in_force(path, tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None)
     except (OSError, tomllib.TOMLDecodeError) as err:
         check.problems.append(f"{where} cannot be read ({err}).")
         return raw
@@ -129,7 +131,7 @@ def _read(path: Path, kit: bool = False) -> Check:
     check.shape = dict(raw.get("shape", {}))
     for piece in (*check.needs, *check.shape):
         if piece not in contracts.pieces() and piece not in contracts.WAS_CALLED:
-            check.problems.append(f"names {piece!r}, which is not a piece of sermon data. `uv run kit pieces` lists them.")
+            check.problems.append(f"names {piece!r}, which is not a piece of sermon data. `churchkit pieces` lists them.")
     for piece, schema in check.shape.items():
         try:
             Draft202012Validator.check_schema(schema)

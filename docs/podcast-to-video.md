@@ -47,7 +47,7 @@ This is the example flow `podcast-to-video`. Its page, with a picture, is
 
 ```sh
 cp flows/examples/podcast-to-video.toml flows/podcast-to-video.toml
-uv sync --extra transcribe --extra services      # add --extra gpu on a machine with an NVIDIA card
+churchkit fetch transcribe services
 ```
 
 ```toml
@@ -76,14 +76,14 @@ way = "website"            # or "built-in", where the agent's own connection can
 `design/design.toml`. To use your own, with a background picture, your fonts and your logo, design it once and approve it ([Your church's look](design-language.md)):
 
 ```sh
-uv run kit design start card      # put the card's template in design/templates/ to change
-uv run kit design show card       # draw it over awkward weeks and the church's own, and say what is wrong
+churchkit design start card      # put the card's template in design/templates/ to change
+churchkit design show card       # draw it over awkward weeks and the church's own, and say what is wrong
 ```
 
 Try it on one sermon and look at the result in `data/pictures/`:
 
 ```sh
-uv run kit use make-card latest --way template
+churchkit use make-card latest --way template
 ```
 
 **Choose what the website shows first,** in `config/make-website.toml`: `player = "audio"`
@@ -91,16 +91,16 @@ or `"video"`, and `switch = true` to offer a button for the other
 ([Listening and watching](../tools/make-website/docs/players.md)).
 
 ```sh
-uv run kit flows
-uv run kit flows write
-uv run kit check
+churchkit flows
+churchkit flows write
+churchkit check
 ```
 
 ## Each time an episode is out
 
 ```sh
-uv run kit go --start
-uv run kit next
+churchkit go --start
+churchkit next
 ```
 
 `go --start` finds the new episode, downloads it and transcribes it. The agent does the
@@ -114,8 +114,8 @@ Without `since`, the first import starts a sermon for every episode.
 Work through them a few at a time:
 
 ```sh
-uv run kit start podcast-to-video      # every episode gets a record
-uv run kit go --limit 5                # the five newest that are not finished
+churchkit start podcast-to-video      # every episode gets a record
+churchkit go --limit 5                # the five newest that are not finished
 ```
 
 Decide how far back to go before you start. YouTube may limit how many
@@ -131,7 +131,7 @@ Do the first one together with someone from the church, and with `visibility = "
 - **To approve each video first,** add a pause before `post`, like the weekly example does.
 - **To post to Facebook too,** add `"facebook"` to the places on the `posts` step, and a
   second `post` step with `place = "facebook"` beside the first.
-- **For new artwork each week,** take `with = { way = "template" }` off the `slide` step, and choose `uv run kit design way card weekly`.
+- **For new artwork each week,** take `with = { way = "template" }` off the `slide` step, and choose `churchkit design way card weekly`.
 - **If the volume changes from week to week,** add a `level-audio` step after `fetch`, and make
   `video` come after it.
 - **For anything else,** see [Your own flow](your-own-flow.md).

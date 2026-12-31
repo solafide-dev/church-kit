@@ -12,38 +12,40 @@ from test_people import FLOW, ID, PREACHER, agree, begin, folk, said_by  # noqa:
 # What was agreed to -------------------------------------------------------------------------------
 
 
-def test_a_flow_that_is_changed_without_a_word_stops_until_there_is_one(folk):
+def test_a_flow_that_is_changed_without_a_word_goes_on_as_it_was_until_there_is_one(folk):
     begin(folk)
     path = folk.home / "flows/sunday.toml"
     path.write_text("# a comment\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
     assert folk.agreed.changes() == []  # nobody is asked about a comment
     path.write_text(path.read_text(encoding="utf-8").replace("The card is right.", "Whatever."), encoding="utf-8")
     said = folk.do("next", ID)[1]
-    assert "blocked approve" in said and '"The card is right." is now "Whatever."' in said, said
-    assert said_by(folk, "john-carter")[0] == 1
+    assert "ready   approve: a pause for a person. The card is right." in said and "a change waits for a yes: the flow “Sunday”" in said, said
     code, said = folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Yes")
     assert code == 1 and "had not been shown" in said  # a word is about something they were shown
     code, said = folk.do("agree", "--by", "john-carter", "--way", "email", "--words", "Yes")
     assert code == 1 and "may agree to none of this" in said and "Ada Vale (chat)" in said
     assert "agreed to by Ada Vale" in folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Yes, change the question")[1]
+    assert folk.flows.get("sunday").steps["approve"].pause == "Whatever."  # from the yes on
     assert "passed" in said_by(folk, "john-carter")[1]
     assert folk.agreed.words()[-1]["words"] == "Yes, change the question"
 
 
-def test_a_setting_stops_the_steps_that_hang_on_it_and_no_other(folk):
+def test_a_setting_that_was_changed_counts_from_the_yes_on_and_stops_nothing(folk):
     begin(folk)
     folk.write("config/custom-look.toml", "")
     folk.write("config/email.toml", 'way = "built-in"\nsubject = "Church"\n[setup]\nround_trip = true\n')
     said = folk.do("next", ID)[1]
-    assert "blocked" not in said and "config/email.toml is new" in said
+    assert "blocked" not in said and "new settings for “Email” (email)" in said and folk.providers.config("email") == {"setup": {"round_trip": True}}
     agree(folk)
     folk.write("config/email.toml", 'way = "built-in"\nsubject = "Church"\n[setup]\nround_trip = false\n')
     assert folk.agreed.changes() == []  # what somebody has seen to work is no setting
-    step = folk.flows.Step(id="p", tool="post", settings={"place": "youtube"})
-    folk.write("config/youtube.toml", 'way = "website"\n')
-    folk.providers.config.cache_clear()
-    assert "config/youtube.toml was changed" in folk.agreed.stops(None, step)
-    assert folk.agreed.stops(None, folk.flows.Step(id="q", tool="make-card")) == ""
+    folk.write("config/email.toml", 'way = "built-in"\nsubject = "Another"\n')
+    folk.agreed._read_again()
+    assert folk.providers.config("email")["subject"] == "Church"
+    with folk.agreed.as_written():
+        assert folk.providers.config("email")["subject"] == "Another"
+    agree(folk)
+    assert folk.providers.config("email")["subject"] == "Another"
     assert folk.check.check().errors == []  # saving is never stopped by it
 
 
@@ -174,6 +176,7 @@ def test_a_list_is_taken_in_and_one_that_is_read_when_needed_is_kept_nowhere(fol
     assert code == 1 and "1 written down, 1 there already" in said and "number 3" in said and "not read, since nothing uses it: Giving" in said, said
     assert "example.org" not in said and "no address" not in said.replace("is no address", "")
     folk.write("config/people.toml", f'from = "{path.as_posix()}"\n')
+    agree(folk)
     assert "3 people are on the church's list" in folk.do("people", "everyone")[1]
     before = {p for p in folk.home.rglob("*") if p.is_file()}
     assert "Ruth Lee, email: ruth@example.org" in folk.do("people", "everyone", "ruth")[1]
@@ -296,7 +299,7 @@ def test_a_congregation_is_read_quickly(folk, tmp_path):
     assert time.monotonic() - began < 3
 
 
-@pytest.mark.parametrize("answer, says", [(True, "written down"), (False, "anyone can read grace/church"), (None, "could not see that")])
+@pytest.mark.parametrize("answer, says", [(True, "written down"), (False, "anyone can read grace/church"), (None, "Do this one thing: open https://github.com/grace/church")])
 def test_github_is_asked_whether_the_repository_is_private(church, capsys, monkeypatch, answer, says):
     church.write("config/github.toml", 'way = "git-push"\n')
     github = church.providers.module(church.providers.get("github"))

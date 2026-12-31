@@ -30,7 +30,7 @@ way = "hook"
 ## What to have ready
 
 - **For `key`:** the small workflow in the website's repository
-  ([copy it here](../../tools/make-website/docs/inside.md#having-the-website-built-again)). Then run `uv run kit setup website` where an owner of the organization is signed in to
+  ([copy it here](../../tools/make-website/docs/inside.md#having-the-website-built-again)). Then run `churchkit setup website` where an owner of the organization is signed in to
   GitHub. It makes the key and saves it as the secret `CHURCH_WEBSITE_KEY` in your church's own repository.
 - **For `hook`:** the hook's address, which you make at the web host. At Cloudflare Pages, it's in the project's **Settings**, **Builds**, **Deploy hooks**. Save it as the secret
   `CHURCH_WEBSITE_HOOK` in your church's own repository (**Settings**, **Secrets and variables**, **Actions**, **New repository secret**).
@@ -48,7 +48,7 @@ Sign in to GitHub as an owner, or to the web host, to make the key or the hook.
 ## Traps
 
 - **"Nothing there listens".** The website's repository has no workflow with the tag `sermon-pages` under `on`, `push`, `tags`. The tag wouldn't start anything, so ChurchKit stops and tells you.
-- **The rebuild started, but it failed.** ChurchKit can't see that. `uv run kit show latest` checks the website to see whether the sermon is live, and the website's own list of builds
+- **The rebuild started, but it failed.** ChurchKit can't see that. `churchkit show latest` checks the website to see whether the sermon is live, and the website's own list of builds
   shows what went wrong.
 - **What the hook holds "is not one web address", or the host answered "with a redirect".** Someone copied an extra space or line along with the address, or the address is old. Copy it from the web host again. ChurchKit never prints it.
 - **"STILL UP".** You took a sermon down, but the main website still has it. Rebuild the website by hand, then fix whatever stopped ChurchKit from doing it. If the page is still there after a rebuild, your build only adds pages. It has to empty the folder of sermon pages first.

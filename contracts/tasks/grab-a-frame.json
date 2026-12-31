@@ -12,5 +12,6 @@
   ],
   "may_give": [],
   "changes": [],
-  "shows": ["recording.fingerprint"]
+  "shows": ["recording.fingerprint"],
+  "says": ["A picture is taken", "from the video"]
 }

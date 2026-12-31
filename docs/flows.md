@@ -23,7 +23,7 @@ This page is the reference. It's for your agent, or for you at a command line.
 ```toml
 title = "Sunday"
 about = "A sermon begins at its date. Each job is done as soon as what it needs is there."
-starts = "As soon as a Sunday is known, run `uv run kit start sunday --date 2027-01-03`."
+starts = "As soon as a Sunday is known, run `churchkit start sunday --date 2027-01-03`."
 ask = ["title", "passage", "speaker"]
 
 [steps.plan]
@@ -63,22 +63,24 @@ The file's name is the flow's name: lower-case words joined by hyphens, such as
 | `title` | Required. The flow's name. |
 | `about` | What the flow is for, in a sentence or two. |
 | `starts` | What starts it, and the command to run. This is only a note for people and agents. |
-| `ask` | What to ask a person for: `["title", "speaker"]`. `uv run kit next` starts with whatever's missing. |
+| `ask` | What to ask a person for: `["title", "speaker"]`. `churchkit next` starts with whatever's missing. |
 | `[missing]` | Who to ask for missing details, if you've added people ([People](people.md#what-is-missing)). It's a table, so put it below the other keys and above the first step. |
 | `on` | What the flow works on. `"sermon"` when left out. Another [type of data](data-types.md), such as `"service"`. Or `"church"`, for a job that's for the whole church ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
 | `ahead` | For a flow of clips: `true` lets them go out before their sermon is approved ([Not before its sermon](clips.md#not-before-its-sermon)). |
+| `every` | For a flow with `on = "church"`: when it comes around, such as `"Saturday 09:00"` ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
 | `expects` | For a flow that works on sermons you already have: what each one needs before it joins, such as `["title", "date", "media"]`. |
 
 ### Each step
 
 A step is a table named `[steps.<id>]`. Choose any id you like, in lower-case words joined
-by hyphens. You type it in `uv run kit do SERMON <id>`.
+by hyphens. You type it in `churchkit do SERMON <id>`.
 
 | Key | What it is |
 | --- | --- |
-| `tool` | The tool that does the step, by name. `uv run kit tools` lists them. |
-| `pause` | Use this instead of a tool to stop for a person. Write it as a question to them. Everything after it waits until someone runs `uv run kit pass`. |
+| `tool` | The tool that does the step, by name. `churchkit tools` lists them. |
+| `pause` | Use this instead of a tool to stop for a person. Write it as a question to them. Everything after it waits until someone runs `churchkit pass`. |
 | `who`, `yes`, `in_turn`, `no_answer` | For a pause: who to ask, how many have to say yes, and what to do if nobody answers ([People](people.md#whom-a-step-asks)). `who = "agent"`: [the agent checks it itself](people.md#what-the-agent-checks-itself), after someone has said yes. |
+| `says` | A few words for this step in the picture, and a second few for the line below: `says = ["You get one email", "the summary, and every post"]` ([Use your church's own words](looking-after-flows.md#use-your-churchs-own-words)). |
 | `needs` | Anything extra you require before this step: `needs = ["passage"]`. The step waits until it's there. |
 | `after` | The steps this one waits for, by id. You can often leave it out ([below](#what-a-step-waits-for)). |
 | `with` | Tool settings for this step only: `with = { places = ["youtube"] }`. See [Settings](settings.md). |
@@ -106,7 +108,7 @@ Write `after` when ChurchKit can't work it out:
 - **For a pause, and every step that waits for approval.** You decide what someone approves, and what goes out after
   they say yes. A pause always needs `after`.
 - **For a step that saves or publishes.** It doesn't need anything from the
-  other steps, so without `after` it would run first. `uv run kit flows` tells you
+  other steps, so without `after` it would run first. `churchkit flows` tells you
   if a step posts something without waiting for your pause.
 - **For a step that changes something another step uses.** Leveling changes the
   recording, and the video is made from the recording. It could go either way, so ChurchKit
@@ -120,30 +122,33 @@ Steps that don't wait for each other can run at the same time
 ## The flow's page, and its picture
 
 ```sh
-uv run kit flows write
+churchkit flows write
 ```
 
 writes `flows/<name>.md` for each flow: a drawing of it, and each step in words, with
 what the step needs, what it gives and how it is set. It also writes `flows/README.md`,
-the list of the church's flows. GitHub draws it when you open the page there. Run it
-after any change to a flow, and never edit the pages by hand. `uv run kit check` warns
+the list of the church's flows. GitHub draws the page's own drawing when you open the page there. Run it
+after any change to a flow, and never edit the pages by hand. `churchkit check` warns
 when a page no longer matches its flow. On the page, blue steps are done by code, yellow
 steps by the agent, and green steps wait for a person.
 
+To show a flow to somebody, use the picture and not the page:
+
 ```sh
-uv run kit map sunday      # the flow
-uv run kit map latest      # where one sermon stands in it
+churchkit map             # all the flows, in one look
+churchkit map sunday      # one flow
+churchkit map latest      # where one sermon stands in it
 ```
 
-makes a picture to look at on a phone or send to someone. A sermon's picture says in each
-box whether the step is done, can be done now, comes later, or is waiting for a person,
-and for what.
+It's made to be read on a phone, in words that people at church know. What a person does is green. In a sermon's picture, what's done has a check mark,
+and what's waiting for a person stands out, with what it's waiting for. [Looking after your flows](looking-after-flows.md) has the rest: how to use your
+own words, show a change before it's made, and put a flow away.
 
-![The same flow for one sermon. Plan is done. The card is waiting for a person to give the passage, and the recording step for the recording. The rest come later](pictures/sermon.png)
+![The same flow for one sermon. The title was given. The card is waiting for a person to give the passage, and the recording step for the recording. The rest come later](pictures/sermon.png)
 
 ## What the kit checks
 
-`uv run kit flows` lists each flow with one of three words.
+`churchkit flows` lists each flow with one of three words.
 
 - **has problems:** the flow can't work the way it's written. The line under it says why. For example, a step's tool needs a piece that no step gives:
 
@@ -166,7 +171,7 @@ A line that begins "look at this" is about a flow that is sound and may still no
 you mean: two steps whose order matters and is not written, or something sent out before
 the pause.
 
-`uv run kit check` runs the same checks with everything else.
+`churchkit check` runs the same checks with everything else.
 
 ## How a sermon moves through a flow
 
@@ -187,15 +192,15 @@ a title is ready as soon as there is one.
 
 ### What to ask for
 
-`uv run kit next` begins, for each sermon, with what a person still has to give:
+`churchkit next` begins, for each sermon, with what a person still has to give:
 
 ```
 2027-01-03-saved-by-grace  (flow: sunday)
   ask     For the sermon "Saved by Grace" on Sunday 3 January, please send the passage and the recording.
-            passage: slide waits for it. uv run kit set 2027-01-03-saved-by-grace passage "..."
-            recording: level, video wait for it. uv run kit do 2027-01-03-saved-by-grace recording --file PATH
+            passage: slide waits for it. churchkit set 2027-01-03-saved-by-grace passage "..."
+            recording: level, video wait for it. churchkit do 2027-01-03-saved-by-grace recording --file PATH
   ready   recording: Hand over the recording (a person)
-            uv run kit do 2027-01-03-saved-by-grace recording
+            churchkit do 2027-01-03-saved-by-grace recording
   blocked slide: Make the sermon's card: needs the passage, which the sermon does not have
 ```
 
@@ -205,7 +210,7 @@ missing, and any piece a step needs that no step still to do can give. Where a l
 could fill a piece in, the line says so.
 
 ```sh
-uv run kit ask --missing latest
+churchkit ask --missing latest
 ```
 
 asks for the same things in the way the church chose to be asked.
@@ -232,14 +237,14 @@ A flow whose first step is a tool that begins sermons is started with that tool'
 arguments:
 
 ```sh
-uv run kit start sunday --date 2027-01-03 --title "Saved by Grace"
-uv run kit start weekly --file "C:\Recordings\2026-03-08.wav" --speaker "John Smith"
-uv run kit start website --limit 5
-uv run kit start archive --folder "D:\Sermons" --limit 10
+churchkit start sunday --date 2027-01-03 --title "Saved by Grace"
+churchkit start weekly --file "C:\Recordings\2026-03-08.wav" --speaker "John Smith"
+churchkit start website --limit 5
+churchkit start archive --folder "D:\Sermons" --limit 10
 ```
 
-`uv run kit tool NAME` shows what a starting tool takes. An import can be run again at
-any time: it adds what is new and leaves the rest alone. `uv run kit go --start` runs
+`churchkit tool NAME` shows what a starting tool takes. An import can be run again at
+any time: it adds what is new and leaves the rest alone. `churchkit go --start` runs
 each flow's import and then every step a program can do.
 
 **A sermon begins at its date.** `plan` needs only the day; the rest can come later.
@@ -255,7 +260,7 @@ each flow's import and then every step a program can do.
 old id still finds it until it is public.
 
 **A church with more than one flow that begins sermons** should name the flow:
-`uv run kit go --start --flow weekly`. Without `--flow`, every flow's starting step is
+`churchkit go --start --flow weekly`. Without `--flow`, every flow's starting step is
 run. If one flow takes in Sunday's recording and posts it, and another imports from the
 podcast that recording was posted to, the import can begin a second record for the same
 sermon before the first has been posted. Keep the importing flow for the back catalog
@@ -265,9 +270,9 @@ A flow with no starting step works on sermons that are already in the data. Put 
 it with `join`:
 
 ```sh
-uv run kit join fill-gaps --missing transcript summary    # every sermon lacking either
-uv run kit join fill-gaps 2019-04-21-he-is-risen          # one sermon
-uv run kit join fill-gaps --all
+churchkit join fill-gaps --missing transcript summary    # every sermon lacking either
+churchkit join fill-gaps 2019-04-21-he-is-risen          # one sermon
+churchkit join fill-gaps --all
 ```
 
 <a id="more-than-one-flow"></a>
@@ -276,13 +281,13 @@ uv run kit join fill-gaps --all
 A sermon that joins a flow stays on those it is on already. Last Sunday's sermon can be waiting for a yes in
 `weekly` while `fill-gaps` gives it a picture.
 
-- `uv run kit next SERMON` lists each flow by itself. A step that two of them have is typed with its flow:
-  `uv run kit do SERMON weekly.read`.
+- `churchkit next SERMON` lists each flow by itself. A step that two of them have is typed with its flow:
+  `churchkit do SERMON weekly.read`.
 - If one flow has already made something, the other one doesn't make it again. If one has posted the sermon somewhere, the other one doesn't post it there.
 - Every flow's yes is asked for. The sermon is on the website once each pause that holds it back has been
   passed.
-- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What's done stays done. If your church has an admin and the sermon was waiting for approval, nothing new goes out until someone approves it ([People](people.md#asking-and-what-came-back)).
-  `uv run kit join FLOW SERMON --instead` puts it on one and takes it off the others.
+- `churchkit leave FLOW SERMON` takes it off one it has not finished. What's done stays done, and its history says what that was and who said yes. If your church has an admin and the sermon was waiting for approval, nothing new goes out until someone approves it ([People](people.md#asking-and-what-came-back)).
+  `churchkit join FLOW SERMON --instead` puts it on one and takes it off the others.
 
 A sermon that is taken off a flow before anyone said yes to it there stays off the website, and the kit says how
 to put it on.
@@ -290,10 +295,10 @@ to put it on.
 ### Doing the steps
 
 ```sh
-uv run kit go                      # every sermon, every step a program can do
-uv run kit go latest               # one sermon
-uv run kit go --flow weekly --limit 3
-uv run kit do latest read          # one step
+churchkit go                      # every sermon, every step a program can do
+churchkit go latest               # one sermon
+churchkit go --flow weekly --limit 3
+churchkit do latest read          # one step
 ```
 
 `go` keeps going until nothing more can run without an agent or a person, then lists what
@@ -314,7 +319,7 @@ four processors or more, and otherwise one; `at_once` in
 Everything after a pause waits for it. When someone has approved it:
 
 ```sh
-uv run kit pass latest approve --by "the pastor" --note "by email"
+churchkit pass latest approve --by "the pastor" --note "by email"
 ```
 
 `--by` is who said yes, by title. If you've added people, the flow can say who to ask
@@ -322,13 +327,13 @@ and how many have to say yes. Then you record each person's answer instead: [Peo
 
 **An approval only covers what the person saw.** If the title, the card or anything else they were looking at
 changes before they answer, ChurchKit tells you to ask again.
-`uv run kit pass` won't accept the old answer, and it tells you what changed. Run `uv run kit next` (or `show`, or `do` for
-the pause) to ask again, and show the person the new version. `uv run kit go` also tells you what changed, but it doesn't
+`churchkit pass` won't accept the old answer, and it tells you what changed. Run `churchkit next` (or `show`, or `do` for
+the pause) to ask again, and show the person the new version. `churchkit go` also tells you what changed, but it doesn't
 ask again, because nobody may be reading it on a schedule. If the person has already seen
 the new version, add `--seen`:
 
 ```sh
-uv run kit pass latest approve --by "the pastor" --seen
+churchkit pass latest approve --by "the pastor" --seen
 ```
 
 **A sermon doesn't go on the website until it's approved.** This applies to every pause that comes before the step that
@@ -342,10 +347,10 @@ flow. That way, links keep working. The one exception is a sermon that people ca
 until someone approves it again. ChurchKit tells you whenever it takes a page down or holds one back.
 
 If ChurchKit can't read a flow's file, it can't tell whether the flow needs approval, so nothing new goes on the
-website until you fix it. `uv run kit flows` tells you what's wrong.
+website until you fix it. `churchkit flows` tells you what's wrong.
 
-A step before the pause may ask the agent to save what the person says. When the card is new each week, `make-card` saves their comments in `design/language.md`, so the next card is closer to what they like. `uv run kit next` shows that with the pause, and
-`uv run kit pass` says it again once the pause is passed.
+A step before the pause may ask the agent to save what the person says. When the card is new each week, `make-card` saves their comments in `design/language.md`, so the next card is closer to what they like. `churchkit next` shows that with the pause, and
+`churchkit pass` says it again once the pause is passed.
 
 ### When something changes
 
@@ -372,7 +377,7 @@ where the sermon starts and stops, and not about the title, the passage, the spe
 So a new name and the yes to the cut can come in one message. The other pause is asked again
 about the name, whether it comes after the cut or stands beside it.
 
-`uv run kit set` tells you right away what has to be redone.
+`churchkit set` tells you right away what has to be redone.
 
 ChurchKit never redoes some things by itself:
 
@@ -380,11 +385,11 @@ ChurchKit never redoes some things by itself:
 | --- | --- |
 | A post | ChurchKit never posts twice. It tells you which site has the old text, so you can fix it there. |
 | Anything a person made | It stays. If a person made the card or wrote a post, ChurchKit warns you that it may show the old title. |
-| A finished sermon | It stays finished. `uv run kit show` lists what still has the old text, and the command to redo each one. |
+| A finished sermon | It stays finished. `churchkit show` lists what still has the old text, and the command to redo each one. |
 | An order of service whose day is over | What was made from it and approved stays, and the kit says so. Until then it is made again and asked about again, also when the service has finished its flow. |
 | A summary, when the transcript is corrected | It stays. Do the step again if the correction matters to it. (When the transcript is made again and much of it changed, what the agent wrote from it is asked for again.) |
 | Anything made before the kit kept these notes (0.7.0) | It stays. When a detail it may show changes, the kit says so, with the command that makes it again. |
-| Two steps that each change what the other works from | They are done three times, and then left until something else changes. `uv run kit check` warns of them. |
+| Two steps that each change what the other works from | They are done three times, and then left until something else changes. `churchkit check` warns of them. |
 
 What a person wrote, or was made before 0.7.0, is named with the next approval, each with
 its command. Tell the person as you ask. It is theirs to decide, and stops nothing.
@@ -392,7 +397,7 @@ its command. Tell the person as you ask. It is theirs to decide, and stops nothi
 ### Doing a step again
 
 ```sh
-uv run kit do latest read --again
+churchkit do latest read --again
 ```
 
 does a finished step over. For an agent's step it writes the job afresh and waits for a
@@ -401,13 +406,13 @@ new answer. A piece a person gave is still not replaced.
 ### Finished stays finished
 
 A sermon is finished when every step is done or skipped. Its history then shows
-what was done and who approved it (`uv run kit show SERMON`).
+what was done and who approved it (`churchkit show SERMON`).
 
 If you add a step later, it only applies to new sermons, so nothing old gets posted by surprise.
 To run an older sermon through the new step, add it to the flow again:
 
 ```sh
-uv run kit join weekly 2026-03-08-the-good-shepherd
+churchkit join weekly 2026-03-08-the-good-shepherd
 ```
 
 ChurchKit starts the flow from the beginning and skips anything the sermon already has. Someone has to approve any pause
@@ -417,7 +422,7 @@ If a sermon is still in progress when you change the flow, it uses the new versi
 
 ### Hidden sermons
 
-`uv run kit set SERMON public false` takes a sermon off the website, and `go` and `next` skip it.
+`churchkit set SERMON public false` takes a sermon off the website, and `go` and `next` skip it.
 `public true` puts it back.
 
 ## A flow for something other than a sermon
@@ -430,14 +435,36 @@ cannot come first in it, since it needs something to come `after`.
 ## A flow that runs for the church as a whole
 
 Some jobs aren't about one sermon or service, like reminding volunteers or sending out a
-schedule. For those, write
-`on = "church"`. This flow reminds the volunteers whose names are in the order of service:
+schedule. **For a reminder, one command writes the flow:**
+
+```sh
+churchkit remind --role slides --every "Saturday 09:00"
+```
+
+It writes this, and that's all there is to it:
+
+```toml
+title = "Remind whoever is on slides"
+on = "church"
+every = "Saturday 09:00"
+
+[steps.remind]
+tool = "remind"
+with = { role = "slides" }
+```
+
+- **Who:** `--role` is whoever does that at the next service. `--title deacon` is everyone with the title, and `--person "Mia Lund"` is one person. With those two, say what the reminder says: `--say "Hi {name}, ..."`.
+- **Who's on slides this week** comes from the order of service. If you don't keep one, write it down by itself: `churchkit serving 2027-01-03 slides "Mia Lund"`.
+- **When:** `every` is a day or several, and a time: `"Monday, Thursday 18:30"`, or `"day 07:00"`. **ChurchKit doesn't start anything by itself.** The command prints what your agent has to put on its own schedule. If it was due and didn't run, `churchkit next` says so.
+
+For anything else, write a flow with
+`on = "church"` yourself, and a tool for it. This one tells every volunteer at once, in a tool of the church's own:
 
 ```toml
 # flows/friday.toml
 title = "Friday: remind the volunteers"
 on = "church"
-starts = "Every Friday morning, run `uv run kit run friday` and then `uv run kit go friday`."
+starts = "Every Friday morning, run `churchkit run friday` and then `churchkit go friday`."
 
 [steps.remind]
 tool = "custom-remind"
@@ -466,7 +493,7 @@ What the agent is asked, `custom/tools/remind/prompt.md`:
 
 ```markdown
 Remind each person below what they are doing at this service. For each one, run
-`uv run kit tell --to NAME "..."`, which says where they are reached and how, and send it.
+`churchkit tell --to NAME "..."`, which says where they are reached and how, and send it.
 Someone the kit doesn't know, or can't reach: tell the church, and don't guess.
 If you reminded someone about this service already, don't do it again. Write in `agent/log/` who was
 reminded, by name only, and who was not.
@@ -493,13 +520,13 @@ def prepare(job) -> dict:
     return {"instructions": tools.prompt(job.tool), "material": "\n".join([when, *who])}
 ```
 
-Without `tool.py` the job holds the prompt alone: such a task works on no record, so nothing is handed to it. `uv run kit tell --to` needs the people
+Without `tool.py` the job holds the prompt alone: such a task works on no record, so nothing is handed to it. `churchkit tell --to` needs the people
 [written down](people.md), with how each is reached. The kit sends nothing itself and does not see whether something was sent, so the prompt has the agent write down
 who was reminded. A church that wants to read the messages first has the agent show them in the chat.
 
 A flow like this can wait for an answer, too: the agent asks the preacher in one step, and a pause after it asks "What are the title and the passage?"
 
-It may begin with a pause. `uv run kit run FLOW --about "..."` says what is put to people in that run, whole.
+It may begin with a pause. `churchkit run FLOW --about "..."` says what is put to people in that run, whole.
 
 Its steps are pauses, and tools whose task has the scope `"church"`: such a task works
 on no sermon and names no pieces. This work differs from church to church, so a church makes them
@@ -508,17 +535,17 @@ itself, often as a job for the agent that reaches a provider ([Build your own](c
 Each time this job comes around, start a new run:
 
 ```sh
-uv run kit run friday            # begin a run
-uv run kit go friday             # do what code can
-uv run kit next friday           # what is left, and for whom
-uv run kit do friday remind      # one step: the agent's job, and again when it is done
+churchkit run friday            # begin a run
+churchkit go friday             # do what code can
+churchkit next friday           # what is left, and for whom
+churchkit do friday remind      # one step: the agent's job, and again when it is done
 ```
 
 ChurchKit saves each run in `data/progress/church/<flow>.json`, along with the one before it. It won't start a new run until the last
 one is finished, unless you add `--again`.
 
 If the job leads to a sermon, start a sermon for that date instead, and use
-`uv run kit ask --missing` to ask for the rest.
+`churchkit ask --missing` to ask for the rest.
 
 ## The examples
 
@@ -539,5 +566,5 @@ These come with the kit, in `flows/examples/`. Each has a page with its drawing.
 | `songs` | [Songs](songs.md) |
 
 To use one, copy its `.toml` into `flows/`, change it to fit your church, and run
-`uv run kit flows write`. Updates replace the examples, but they never change your
+`churchkit flows write`. Updates replace the examples, but they never change your
 copy in `flows/`.

@@ -296,8 +296,8 @@ If your agent builds something new for you, it can share it with other churches,
 - **Say which ones come with ChurchKit** and which you'd build. Tell them what you'd need for setup, and what they'd do each week.
 - **If they say no, drop it.** Write down what you offered and what they said in `agent/decisions.md`, so nobody offers it again.
 - **Build what's missing in the kit's own formats.** [Build your own](custom.md), [Keeping track of anything else](data-types.md) and
-  [Flows](flows.md) show how. Check what's already there first (`uv run kit tools`, `uv run kit providers`), and put a pause before anything
+  [Flows](flows.md) show how. Check what's already there first (`churchkit tools`, `churchkit providers`), and put a pause before anything
   other people will see.
-- **Know these limits.** A flow for your own type of record has to start with a tool, not a pause. `uv run kit send` only sends files the kit
+- **Know these limits.** A flow for your own type of record has to start with a tool, not a pause. `churchkit send` only sends files the kit
   made, so if your own tool makes a file, add a step to deliver it. A job that happens on a certain day needs a
   [schedule](on-a-schedule.md) to start it.

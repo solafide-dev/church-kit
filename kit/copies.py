@@ -52,7 +52,7 @@ def handed_back(place: str, given: dict | None, log=print) -> dict:
     out = {"at": place, "when": given.get("when") or time(given.get("at")), "url": given.get("url"), "id_there": given.get("id_there") or given.get("id")}
     out = {k: str(v) if k == "id_there" else v for k, v in out.items() if v}
     if lacks := [name for key, name in (("id_there", "the post's id (`id_there`)"), ("url", "its address (`url`)"), ("when", "when it went up (`when`)")) if key not in out]:
-        log(f"{place} did not say {' or '.join(lacks)}, so the record does not have it" + ("" if "id_there" in out or "url" in out else ". Look at the place, and note it with `uv run kit set`: the post is up, and is not to be put up again"))
+        log(f"{place} did not say {' or '.join(lacks)}, so the record does not have it" + ("" if "id_there" in out or "url" in out else ". Look at the place, and note it with `churchkit set`: the post is up, and is not to be put up again"))
     return out
 
 

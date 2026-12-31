@@ -35,5 +35,6 @@
     "parts",
     "arrangements",
     "notes"
-  ]
+  ],
+  "says": ["A song file is made", "for OpenLP"]
 }

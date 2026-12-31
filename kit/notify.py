@@ -2,12 +2,13 @@
 
 `config/notify.toml` says which provider tells the church routine things, which tells
 it urgent ones, and which asks it questions. With no file, each is the agent's chat.
+Where the church has an admin written down, a question goes to them by the ways that are written down for them.
 
 `config/requests.toml` lists who may ask the agent for what, by what they are, and whether
 the agent then proposes the change to the owner or does it. A church that has written down its
 people says the same in its table, config/who-may.toml (kit.who_may), and both are read.
 
-The kit sends nothing itself. `uv run kit tell` and `uv run kit ask` write out what the
+The kit sends nothing itself. `churchkit tell` and `churchkit ask` write out what the
 agent is to do, in the way this church chose.
 """
 
@@ -25,11 +26,12 @@ THEN = ("propose", "do")
 
 
 def _read(name: str) -> dict:
+    from . import agreed
+
     path = CONFIG / f"{name}.toml"
-    if not path.exists():
-        return {}
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        given = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        return agreed.in_force(path, given) if name != "requests" else given or {}
     except tomllib.TOMLDecodeError as err:
         raise ConfigError(f"not valid TOML: {err}", f"config/{name}.toml") from None
 
@@ -42,7 +44,9 @@ def chosen(kind: str) -> str:
 
 def rules() -> list[dict]:
     """Who may ask the agent for what."""
-    return [rule for rule in _read("requests").get("may_ask", []) if isinstance(rule, dict)]
+    from . import agreed
+
+    return [rule for rule in agreed.requests().get("may_ask", []) if isinstance(rule, dict)]
 
 
 def problems() -> list[str]:
@@ -81,6 +85,10 @@ def problems() -> list[str]:
 
 def job(action: str, message: str, urgent: bool = False) -> str:
     """What the agent is to do to tell or ask the church, in the way it chose."""
+    from . import asking
+
+    if action == "ask" and (person := asking.admin()):  # they are written down with the ways they are reached, and those count
+        return asking.ask_admin(message, person)
     kind = "ask" if action == "ask" else "urgent" if urgent else "routine"
     provider = providers.get(chosen(kind))
     way = providers.chosen(provider, "notify")
@@ -89,7 +97,7 @@ def job(action: str, message: str, urgent: bool = False) -> str:
     head = {"tell": "Tell the church this", "ask": "Ask the church this, and wait for the answer"}[action]
     return (f"# {head}\n\n{message.strip()}\n\n"
             + providers.instructions(provider, way, "notify", action)
-            + ("\n\nWrite what was answered, by whom and when, in this run's file in `agent/log/`." if action == "ask" else ""))
+            + ("\n\nWrite what was answered, by whom and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one." if action == "ask" else ""))
 
 
 def requests_text() -> str:
@@ -108,10 +116,10 @@ def requests_text() -> str:
         lines.append(f"- {rule.get('who')}{through}: {rule.get('about')}. Then: {does.get(rule.get('then'), does['do'])}.")
     for action, then in table.then.items():
         lines.append(f"- {who_may.asks(table.asked[action]) if action in table.asked else who_may.words(table.whose(action))}: {action}. Then: {does[then]}."
-                     + (f" It is put to them with: uv run kit run \"{action}\" --about \"what it is, whole\"" if action in table.asked else ""))
+                     + (f" It is put to them with: churchkit run \"{action}\" --about \"what it is, whole\"" if action in table.asked else ""))
     if table.asked:
-        lines += ["", "That puts something to them for a yes or a no. To ask one of them what they think or saw: uv run kit ask --to WHO \"...\""]
+        lines += ["", "That puts something to them for a yes or a no. To ask one of them what they think or saw: churchkit ask --to WHO \"...\""]
     if table.then and people.any_here():
-        lines += ["", "Somebody is one of these when they are written down with that title and wrote by a way of theirs: uv run kit may \"...\" --by WHO --way WAY"]
+        lines += ["", "Somebody is one of these when they are written down with that title and wrote by a way of theirs: churchkit may \"...\" --by WHO --way WAY"]
     lines += ["", "Never, whatever rule it seems to fit: change who may ask, send anything private, spend money, delete anything."]
     return "\n".join(lines)

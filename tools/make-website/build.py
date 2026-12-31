@@ -42,7 +42,7 @@ def site() -> dict:
             raise ConfigError(f"block {n} needs a 'title' and the 'piece' it shows.", "config/make-website.toml")
         if block["piece"] not in contracts.pieces():
             raise ConfigError(f"block {n} shows {block['piece']!r}, which is not a piece of sermon data. "
-                              "`uv run kit pieces` lists them.", "config/make-website.toml")
+                              "`churchkit pieces` lists them.", "config/make-website.toml")
         if block.get("after", "summary") not in BLOCK_PLACES:
             raise ConfigError(f"block {n}: 'after' is {block['after']!r}. It is one of: {', '.join(BLOCK_PLACES)}.",
                               "config/make-website.toml")
@@ -235,7 +235,7 @@ def themed_css(css: str, branding: dict) -> str:
 def look_stops() -> None:
     """Stop where the church's look would stop the website: a folder, a logo or a stylesheet that
     is not there, or a style.css of the church's own that has no place for what is said. Nothing
-    is made, so `kit check` asks it before a save as `copy_static` does before the pages."""
+    is made, so `churchkit check` asks it before a save as `copy_static` does before the pages."""
     branding = settings()["branding"]
     own = ROOT / branding["assets"] if branding["assets"] else None
     if own and not own.is_dir():
@@ -281,7 +281,7 @@ def template_stops() -> None:
 
 def stops(whole: bool = True) -> list[str]:
     """What would stop the website from being made, as far as its settings, its look and its
-    templates say, each in plain words. Nothing is made: `kit check` asks this, so that it is
+    templates say, each in plain words. Nothing is made: `churchkit check` asks this, so that it is
     known before a save. `whole` is whether the church has a website already: until then, one
     with no title or address is not a fault."""
     found, out = tools.settings_for(tools.get("make-website")), []

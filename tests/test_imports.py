@@ -117,7 +117,7 @@ def test_a_since_that_is_not_a_day_is_refused(church, capsys, monkeypatch):
 # --- YouTube ---------------------------------------------------------------------------
 
 
-def info(video_id="PyBpWQ2Qz8I", **extra):
+def info(video_id="aBcDeFg1h2I", **extra):
     return {
         "id": video_id,
         "title": "How to Defend Yourself Against Spiritual Attacks (Ephesians 6) ",
@@ -136,14 +136,14 @@ def info(video_id="PyBpWQ2Qz8I", **extra):
 def test_a_video_becomes_pieces():
     found = tool("import-youtube").found(provider("youtube").video(info()), TZ)
     pieces = found["pieces"]
-    assert found["match"] == {"place": "youtube", "id": "PyBpWQ2Qz8I"}
+    assert found["match"] == {"place": "youtube", "id": "aBcDeFg1h2I"}
     assert pieces["title"] == "How to Defend Yourself Against Spiritual Attacks (Ephesians 6)"
     assert pieces["date"] == "2026-11-15" and pieces["posts"][0]["when"] == "2026-11-16T03:00:00+00:00"
     assert pieces["passage"] == "Ephesians 6" and pieces["speaker"] == "" and pieces["media"][0]["duration"] == 1709
     assert "description" not in pieces  # a video's description is not the church's words about the sermon
-    assert pieces["picture"] == {"url": "https://i.ytimg.com/vi/PyBpWQ2Qz8I/hqdefault.jpg"}
-    assert pieces["media"] == [{"id": "youtube", "at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=PyBpWQ2Qz8I",
-                                "id_there": "PyBpWQ2Qz8I", "duration": 1709}]
+    assert pieces["picture"] == {"url": "https://i.ytimg.com/vi/aBcDeFg1h2I/hqdefault.jpg"}
+    assert pieces["media"] == [{"id": "youtube", "at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=aBcDeFg1h2I",
+                                "id_there": "aBcDeFg1h2I", "duration": 1709}]
 
 
 def test_a_videos_date_and_details():
@@ -346,7 +346,7 @@ def test_a_failed_read_becomes_the_agents_repair_job(church, capsys, monkeypatch
     code, said = church.kit("start", "website", capsys=capsys)
     assert code != 0 and "the way \"feed\", failed: HTTP Error 404" in said
     job = (church.home / "work" / "_kit" / "import" / "job.md").read_text(encoding="utf-8")
-    assert "Repair it." in job and "uv run kit start website" in job and "HTTP Error 404" in job
+    assert "Repair it." in job and "churchkit start website" in job and "HTTP Error 404" in job
     assert "Bring in the sermons Grace Chapel has posted to its podcast" in job  # the tool's own part
     assert church.records.every() == []
     # `go --start` says the same and goes on.
@@ -407,7 +407,7 @@ def test_a_date_in_a_handed_over_files_name(name, day):
 
 def test_a_sermon_on_spotify_before_the_feed_was_read_gets_its_feed_entry_on_the_next_run(church, capsys, monkeypatch):
     """K21: posted to Spotify before the church turned the feed on, so its record has no
-    `podcast` entry and its page no sound. `kit next` says so; `kit go` adds it."""
+    `podcast` entry and its page no sound. `churchkit next` says so; `churchkit go` adds it."""
     church.write("config/spotify.toml", 'way = "website"\nshow = "Grace Chapel"\n')
     church.flow("done", 'title = "Done"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\n')
     record = church.sermon("2026-11-15-the-good-shepherd", flow="done", title="The Good Shepherd", date="2026-11-15",

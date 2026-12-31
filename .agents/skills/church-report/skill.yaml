@@ -1,0 +1,6 @@
+# Written by `churchkit reference` from SKILL.md. Change that, and run it again.
+name: "church_report"
+title: "Church Report"
+description: "Use when the kit itself is at fault or lacks something: a command crashes, a guide is wrong, something a church needs is missing; when somebody wants to complain to or thank its makers; or when something you built would help other churches."
+category: "Communication"
+include_in_prompt: true

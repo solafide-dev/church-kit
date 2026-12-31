@@ -96,9 +96,9 @@ tool = "clip-from-video"
 Then:
 
 ```sh
-uv sync --extra transcribe --extra services     # with any other extra this machine uses; from YouTube's video, --extra youtube too
-uv run kit flows                                # what is still to be set up
-uv run kit flows write
+churchkit fetch transcribe services     # and youtube, if the video is there
+churchkit flows                                # what is still to be set up
+churchkit flows write
 ```
 
 Write down what you're looking for, and where your clips go:
@@ -122,27 +122,27 @@ Links under YouTube Shorts and on Instagram don't work, so tell people in words 
 The sermon needs its transcript. Then:
 
 ```sh
-uv run kit start clips --sermon latest     # the agent's job: choose the pieces
-uv run kit go
-uv run kit next                            # what is the agent's, and the question for the person
-uv run kit clips                           # every clip: its sermon, its day, and where it was posted
+churchkit start clips --sermon latest     # the agent's job: choose the pieces
+churchkit go
+churchkit next                            # what is the agent's, and the question for the person
+churchkit clips                           # every clip: its sermon, its day, and where it was posted
 ```
 
 If you already know which part you want, give its start and end times. The agent doesn't have to read anything:
 
 ```sh
-uv run kit start clips --sermon latest --start 7:27 --end 8:02 --title "Empty hands"
+churchkit start clips --sermon latest --start 7:27 --end 8:02 --title "Empty hands"
 ```
 
-To drop a clip you don't want, use `uv run kit leave clips clip/...`. To change where it starts or ends, use
-`uv run kit set clip/... stretch 7:25-8:02`. To work on just one clip, use `uv run kit go clip/...`. [Clips in detail](clips-in-detail.md) covers fixing a wrong word, what happens if the sermon
+To drop a clip you don't want, use `churchkit leave clips clip/...`. To change where it starts or ends, use
+`churchkit set clip/... stretch 7:25-8:02`. To work on just one clip, use `churchkit go clip/...`. [Clips in detail](clips-in-detail.md) covers fixing a wrong word, what happens if the sermon
 changes, and everything else.
 
 ## Posting
 
 `post-clip` posts a clip in one place. **Look at a test clip first,** even if you've already tested a whole sermon.
 When you're happy with it, write `trial_clip = true` under `[setup]` in that place's
-settings. Until then, `uv run kit go` won't post any clips by itself. ChurchKit never posts the same clip twice, or another clip of the
+settings. Until then, `churchkit go` won't post any clips by itself. ChurchKit never posts the same clip twice, or another clip of the
 same part of a sermon.
 
 - **Facebook:** a Reel, 3 to 90 seconds long if you use the way `token` ([Facebook](providers/facebook.md#clips)).
@@ -155,47 +155,47 @@ same part of a sermon.
 You can approve three clips on Sunday and still post them on different days. Give each one a day:
 
 ```sh
-uv run kit set clip/... goes_out monday                 # the next Monday after today
-uv run kit set clip/... goes_out "2026-12-30 18:00"     # a date, and the earliest time
-uv run kit unset clip/... goes_out                      # no day: it goes out as soon as it can
+churchkit set clip/... goes_out monday                 # the next Monday after today
+churchkit set clip/... goes_out "2026-12-30 18:00"     # a date, and the earliest time
+churchkit unset clip/... goes_out                      # no day: it goes out as soon as it can
 ```
 
-ChurchKit uses your church's time zone (`timezone` in `church.toml`), no matter what the computer's clock says. The day applies to every place the clip goes. `uv run kit clips` and `uv run kit next` show the
+ChurchKit uses your church's time zone (`timezone` in `church.toml`), no matter what the computer's clock says. The day applies to every place the clip goes. `churchkit clips` and `churchkit next` show the
 schedule, and the person who approves the clip sees it too. You can move the day without asking for approval again.
 
-Something has to run `uv run kit go` on that day to post it. See [Something that goes out on a day](on-a-schedule.md#something-that-goes-out-on-a-day).
+Something has to run `churchkit go` on that day to post it. See [Something that goes out on a day](on-a-schedule.md#something-that-goes-out-on-a-day).
 
-**ChurchKit doesn't post late.** If the computer was off from Sunday to Friday, Friday's clip goes out, and `kit go` tells you that the other two didn't. Give them a new day, which can be `today`.
+**ChurchKit doesn't post late.** If the computer was off from Sunday to Friday, Friday's clip goes out, and `churchkit go` tells you that the other two didn't. Give them a new day, which can be `today`.
 If a post gets interrupted at the last step, ChurchKit checks Facebook for it later and saves the link if it's there. It doesn't post it on a different day.
 If a clip went out in one place but not another, it waits for a new day for the other place.
 
-This works for any step that uses one of ChurchKit's own posting tasks, even with a tool you built. It doesn't apply to a task you made up yourself, or to a tool someone runs by hand (`uv run kit use`).
+This works for any step that uses one of ChurchKit's own posting tasks, even with a tool you built. It doesn't apply to a task you made up yourself, or to a tool someone runs by hand (`churchkit use`).
 
-You can schedule a sermon too: `uv run kit set SERMON goes_out ...`. Its posts wait for that day, but its web page doesn't.
+You can schedule a sermon too: `churchkit set SERMON goes_out ...`. Its posts wait for that day, but its web page doesn't.
 
 ### Where it goes
 
 A clip goes to every place in its flow. To send one somewhere else, set it on the clip:
 
 ```sh
-uv run kit set clip/... goes_to "not facebook-story"    # everywhere but there
-uv run kit set clip/... goes_to "also facebook-story"   # there as well
-uv run kit set clip/... goes_to "facebook, youtube"     # only these
+churchkit set clip/... goes_to "not facebook-story"    # everywhere but there
+churchkit set clip/... goes_to "also facebook-story"   # there as well
+churchkit set clip/... goes_to "facebook, youtube"     # only these
 ```
 
 - **To use a step only for certain clips,** write `only_when_named = true` on it. ChurchKit then only does that step for clips whose `goes_to` names the place. The person who approves the clip sees where it's going.
-- **New places don't apply to old clips.** If you add a posting step to your flow, clips that were already approved or posted don't go there. The same is true if you take `only_when_named` off a step. While a clip is still on its flow, `uv run kit next` shows you
+- **New places don't apply to old clips.** If you add a posting step to your flow, clips that were already approved or posted don't go there. The same is true if you take `only_when_named` off a step. While a clip is still on its flow, `churchkit next` shows you
   how to send it there anyway.
-- If the clip is already finished, use `uv run kit do clip/... STEP --again`.
+- If the clip is already finished, use `churchkit do clip/... STEP --again`.
 - Only add a place if the church says so. You can remove a place or change the day without asking again.
 
 You can use `goes_to` on a sermon in the same way.
 
 ### Not before its sermon
 
-A clip points people to the full sermon, so it doesn't go out until the sermon is approved. That's true even if the clip has its own approval and its day has come. `uv run kit next` and `uv run kit clips` show which sermon a clip is waiting for. If its day passes while it waits, give it a new one.
+A clip points people to the full sermon, so it doesn't go out until the sermon is approved. That's true even if the clip has its own approval and its day has come. `churchkit next` and `churchkit clips` show which sermon a clip is waiting for. If its day passes while it waits, give it a new one.
 
-If the sermon was taken off its flow before it was approved, the clip still waits until someone lets the sermon out. Running the posting tool by itself (`uv run kit use post-clip`) doesn't get around this.
+If the sermon was taken off its flow before it was approved, the clip still waits until someone lets the sermon out. Running the posting tool by itself (`churchkit use post-clip`) doesn't get around this.
 
 If the sermon was never on a flow, its flow has no pause, or it's already on the website, the clip doesn't have to wait. If you want clips to go out first, maybe to invite people to church on Sunday, write this at the top of the clips flow:
 
@@ -209,7 +209,7 @@ ahead = true
 ChurchKit doesn't post to Instagram. It sends the finished clip somewhere you can get it on your phone, and you post it:
 
 ```sh
-uv run kit send video clip/... --to drive
+churchkit send video clip/... --to drive
 ```
 
 You get three files with the clip's name: the video, its cover, and a text file with the title and caption for each place it hasn't been posted yet. You can send them to a `folder`,
@@ -222,10 +222,10 @@ to `drive` or by `email`. On your phone:
 Then tell ChurchKit, so nobody posts it again:
 
 ```sh
-uv run kit set clip/... posts '[{"at": "instagram", "url": "https://www.instagram.com/reel/..."}]'
+churchkit set clip/... posts '[{"at": "instagram", "url": "https://www.instagram.com/reel/..."}]'
 ```
 
 ## AI voices
 
-If the sermon was read by an AI voice, mark it with `uv run kit set SERMON ai_content true`. ChurchKit then says so wherever the site asks, for its clips too. If a recording says near its beginning or end that it was made with AI, and you haven't marked it,
+If the sermon was read by an AI voice, mark it with `churchkit set SERMON ai_content true`. ChurchKit then says so wherever the site asks, for its clips too. If a recording says near its beginning or end that it was made with AI, and you haven't marked it,
 ChurchKit tells you when you're asked to approve it. If your flow has no pause, it only prints a note and then posts, so mark the sermon first. Trimming a real sermon and adding captions doesn't count as AI content.
