@@ -799,6 +799,10 @@ Only for `ingest-recording` with this provider:
 
 **How it's checked:** code looks. Nothing has to be checked. The chat is there whenever the agent is.
 
+**What else to know:**
+
+- Some agents can't tell the owner that something new is in the chat. `reach-owner` in `config/agent.yaml` says what came out at setup. Without it, a question goes the next way that the owner can be reached, unless they're writing with the agent right now.
+
 ## muse-network
 
 **Muse Network.** Messages from the church's Muse to someone else's Muse. That person sees them in their own chat and answers there.

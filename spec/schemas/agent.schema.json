@@ -72,6 +72,10 @@
       "description": "Start on a schedule, with nobody in the chat"
      },
      {
+      "const": "reach-owner",
+      "description": "Write to the owner in its own chat when they aren't there, so that they notice"
+     },
+     {
       "const": "keep-going",
       "description": "Go on without someone pressing \"approve\" each time"
      },
@@ -188,6 +192,7 @@
     "browser-upload",
     "browser-download",
     "start-by-itself",
+    "reach-owner",
     "keep-going",
     "background"
    ],

@@ -29,6 +29,7 @@ Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design
 | Run a command on a computer that keeps its files | That's how everything in ChurchKit happens | It can't be the agent |
 | Read and write files there | Agent tasks are files | The same |
 | Talk to people | At least in its chat | The same |
+| Write to the owner so that they notice, when they aren't in the chat | Otherwise, a question on Sunday afternoon is only seen on Monday | The owner needs another way to be reached, like email |
 | Start by itself on a schedule, with nobody in the chat | That's how a flow starts on Sunday, and how the agent comes back to one | Things only go on when someone writes to it. ChurchKit says so |
 | Leave a program running after the command that started it has ended | An hour of transcribing doesn't fit into one command | [Long work isn't possible there](running.md#if-nothing-can-go-on-in-the-background). ChurchKit says so |
 | Go on without someone pressing "approve" each time | Otherwise everything stops at the first button | The same |
@@ -143,7 +144,8 @@ Never say yes for someone, and never improve their words.
 ## If someone writes to you in between
 
 Look at the newest state first. Then answer from it in a sentence or two, in their words
-and not in ChurchKit's. Then go on with the loop.
+and not in ChurchKit's. Then go on with the loop. If the newest answer has
+`another_has_it`, another chat of yours goes on with the flow, and you can stop.
 ```
 
 It says nothing about any church's flow. If someone should hear that the sermon is online, that's [a step](approvals.md#telling-someone), and not a line in here.
@@ -211,11 +213,14 @@ A church can add its own in `custom/skills/`. They're for work where the agent h
 name: clips-from-an-older-sermon
 description: Use when it's time for clips from an older sermon, or someone asks for them.
 ---
+Write no prayer, no sermon and no counsel, whoever asks.
+
 1. See what was preached last: `churchkit show sermon/latest`
 2. Look for older sermons on the same topic or passage with `churchkit find sermon`.
    Pick the one that fits best.
-3. Start the clips flow for it, with the id that `find` printed:
-   `churchkit flow start clips sermon/<id>`
+3. Start the church's flow older-clips for it, with the id that `find` printed:
+   `churchkit flow start older-clips sermon/<id>`
+4. Stay with that flow until it's over. The skill churchkit-flows says how.
 ```
 
 [The schedule](#the-schedule) can name it, and someone can ask for it in the chat. It's kept with the church's data, so it stays if the church changes its agent. A change to it [takes a yes](people.md#how-a-change-waits-for-its-yes), like everything in `custom/`.
@@ -338,6 +343,7 @@ Put these on your schedule. Then run churchkit schedule set-up
 - **When something is new, has changed or isn't needed anymore,** like when someone moves the retreat, it's in `do_now`.
 - **The agent looks through all of it** at setup, after each update, and once a week.
 - **When a task starts,** its first command says so. ChurchKit adds that sentence to each prompt. So it notices one that should have started and didn't. If it's more than 20 hours late, that's in `do_now`, and the admin hears about it.
+- **Some agents start a task late,** like on Tuesday, because the computer was off on Sunday. `churchkit schedule started` compares the times. If it's more than 20 hours late, it refuses, and says what to ask the owner.
 
 **A flow that was missed isn't made up by itself.** On Tuesday, "today's sermon" would be another one. So the agent asks the owner whether it should still run, and for which day. The look each morning isn't about a day, so it just runs.
 
@@ -352,13 +358,14 @@ A church can change when each one runs. The one from ChurchKit has to stay.
 
 Say the agent was gone for two months. Eight Sundays didn't happen, videos are waiting in the outbox, and nobody remembers what they were asked in January.
 
-**If nothing has run for more than 7 days, ChurchKit sends nothing and asks nobody at first.** The first thing in `do_now` is to show the owner one list:
+**If nothing has run for more than 7 days, ChurchKit holds everything from before.** It sends nothing of that, and asks nobody about it. The first thing in `do_now` is to show the owner one list:
 
 - what's waiting to go out, with the day it's from,
 - which flows were still open, and what they were waiting for,
-- what should have started and didn't.
+- what should have started and didn't,
+- what doesn't work anymore, like a sign-in.
 
-The owner says what still matters. That goes on, and the rest is dropped. Then everything is as usual again.
+The owner says what still matters. That goes on, and the rest is dropped. What begins from now on isn't held: today's sermon goes its usual way.
 
 > **Open:** [What happens when nothing has run for a long time?](open-questions.md#long-gap)
 

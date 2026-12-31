@@ -29,7 +29,7 @@ A church makes its repository from ChurchKit's template on GitHub. It isn't a fo
 
 ### What it needs
 
-- **A computer that keeps its files,** with Linux, Windows or macOS. It has to be on when something should happen.
+- **A computer that keeps its files,** with Linux, Windows or macOS. It has to be on when something should happen, and the agent's app has to be running.
 - **`uv`**, which gets the right version of Python and everything else that ChurchKit needs. ChurchKit gets `uv` by itself if it isn't there.
 - **ffmpeg and git.** ChurchKit doesn't get those by itself, and says how to. If the work is saved with the provider `github`, it needs GitHub's program `gh` too.
 - **Room on the disk:** a recording is up to a few gigabytes. Whisper's model is 1.6 GB, and Cohere's is 2.35 GB.
@@ -73,7 +73,7 @@ flowchart TD
 ```
 
 1. **The repository.** It's made from the template, and ChurchKit comes with it. Nothing about a person is saved before ChurchKit has seen that it's private.
-2. **What the agent can do.** ChurchKit gives it small things to try: save a file and find it again, use a browser that stays signed in, choose a file on a website, start by itself.
+2. **What the agent can do.** ChurchKit gives it small things to try: save a file and find it again, use a browser that stays signed in, choose a file on a website, leave a program running, start by itself, and write to the owner so that they notice when they aren't in the chat.
 3. **[The line, the skills and the command](agent.md#how-it-finds-all-of-that),** so that every new chat finds ChurchKit.
 4. **The church:** its name, where it is, its website, its time zone, which Bible it reads from, and its own statement of faith. What's on its website is looked up and only confirmed. If the Bible is one that ChurchKit has, readings and the website use it. Otherwise, they use the Berean Standard Bible. The list of topics begins with ChurchKit's own, and the church can change it at any time.
 5. **The owner.** "What name should I use for you, and how do you like to be reached?" From here on, a change in how ChurchKit works takes an admin's yes. The owner gives it after seeing what would be different.

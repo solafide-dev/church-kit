@@ -268,7 +268,7 @@ People mean one of three things, and each one is other work:
 | "It's Shepherd, not Shephard" | The exact words | Puts those words in, and changes nothing else |
 | "The passage is wrong, it's John 10:1-21" | What it was made from is wrong | Corrects the passage. The picture is made again because of that |
 
-If someone who can approve it gives the exact words, that's their yes. They've seen the rest, and said what should be there instead.
+**If someone who can approve it gives the exact words, that's their yes.** They've seen the rest, and said what should be there instead. The agent hands in the yes together with the corrected text. ChurchKit checks that every word that's new in it is one that this person wrote. If not, it counts as a change, and they see the new version first. The text stays the tool's work, so if the title changes later, it's still written again.
 
 > **Open:** [Is it a yes if someone gives the exact words?](open-questions.md#exact-words)
 
@@ -299,7 +299,7 @@ If someone who can approve it gives the exact words, that's their yes. They've s
 - **Only what was turned down is done over.** If the words for Facebook are too long and those for YouTube are good, YouTube's keep their yes.
 - **When a version has its yes,** the list is empty again. The log keeps all of it.
 
-If someone picks "2 - No, try again" and says nothing else, those are their words. Then the new one is clearly different. If that happens twice, the agent asks what they'd like.
+**If someone only picks "2 - No, try again",** those are their words. Then the next one is clearly different, and still does everything that was wanted before. If that happens twice, the agent asks what they'd like.
 
 ### After a no
 
@@ -314,15 +314,15 @@ If someone picks "2 - No, try again" and says nothing else, those are their word
 
 Then [the post is dropped](outbox.md#the-life-of-an-entry), or [the flow is stopped](flows.md#taking-a-sermon-off-a-flow). If it's going up at that moment, it can't be stopped halfway. It's taken down or hidden once it's there, after someone has said so.
 
-**The new version needs that person's yes.** John turned down the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. Nobody can go over John's head by accident.
+**The new version needs that person's yes.** John turned down the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. If Ruth turns down the second one, the third one takes a yes from both. It's always everyone who wanted something since the last yes. Nobody can go over their heads by accident.
 
 **An admin can override.** They have to say it on purpose, and the log says that they did. "Looks good" isn't enough for that. A church can give that to [someone else](people.md#who-may-do-what).
 
 **Until it's settled, nothing goes out,** even if there were enough yeses before. That also holds what was made from that version, like the video with that picture in it. ChurchKit reads every reply until then. If someone changes their mind after it's posted, ChurchKit says where it is and asks what to do. It doesn't take anything down by itself.
 
-**If they say yes one way and no another,** and both came in between two checks, the no holds until the agent has asked which one they meant. Otherwise, the later one counts.
+**If they say yes one way and no another,** and nobody can tell which one came later, the no holds until the agent has asked which one they meant. Otherwise, the later one counts.
 
-**If someone answers who wasn't asked,** it's kept, and it doesn't count. [An admin hears about it](lists.md#answered-unasked).
+**If someone answers who wasn't asked,** it's kept, and it only counts if it's an admin. Otherwise, [an admin hears about it](lists.md#answered-unasked).
 
 ## How an answer finds its question
 
@@ -384,7 +384,7 @@ The clock runs as long as the yeses that are needed aren't there. If two are nee
 
 **If nobody can be asked at all,** ChurchKit doesn't wait for the time to run out. A guest preacher who isn't in the records can't be asked, so the next one is asked right away.
 
-**ChurchKit writes to nobody at night:** from 8 in the evening to 8 in the morning by the church's clock, unless the church chose [other quiet hours](church-files.md#the-churchs-settings). A picture that's finished at 3 a.m. is shown at 8.
+**ChurchKit writes to nobody at night:** from 8 in the evening to 8 in the morning by the church's clock, unless the church chose [other quiet hours](church-files.md#the-churchs-settings). A picture that's finished at 3 a.m. is shown at 8. Only someone who has written to the agent within the last hour isn't kept waiting. If the owner says "Let's do it now" at nine in the evening, they see the picture as soon as it's there.
 
 When something is due, like a reminder, it's in [`do_now`](running.md#what-can-be-in-do_now), with the message. `come_back` tells the agent when that is. If nobody has the flow anymore, [the look each morning](agent.md#the-look-each-morning) finds it.
 
@@ -447,7 +447,12 @@ Sometimes everything has its yes, and something still doesn't look right. **Chur
 | The new website has fewer than half as many sermons as the one that's up | "It would go from 370 sermons to 150. Is that right?" |
 | It breaks [a rule that the church wrote](flows.md#a-churchs-own-rules) | "This sermon has no passage, and your rule says that every sermon has one. Send it anyway?" |
 
-Whoever caused it is asked, like the person who hid the sermon, and otherwise an admin. The answers have numbers, like in every question. Everything else goes on in the meantime. None of this ever keeps something from being taken down.
+Whoever caused it is asked, like the person who hid the sermon, and otherwise an admin. The answers have numbers, like in every question. Everything else goes on in the meantime.
+
+- **One reason makes one question.** If three clips wait for the same sermon, nobody is asked three times. The answer counts for all of them.
+- **If the reason goes away first,** because the sermon gets its yes, the question is closed. The clip goes out if it's still its day.
+
+None of this ever keeps something from being taken down.
 
 ## When a flow forgets to ask
 

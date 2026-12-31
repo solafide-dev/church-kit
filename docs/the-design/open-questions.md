@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 77 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 78 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**16 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 61, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 39 are new, and say so.
+**16 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 62, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 40 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -597,6 +597,16 @@ Too many messages, and nobody reads them. Too few, and a sermon is missing for a
 **Proposed:** The table on the page: whoever `problems` names in the church's settings, one message for each problem and not for each sermon.
 
 *A yes is enough.* On [When something breaks](trouble.md).
+
+<a id="still-broken"></a>
+
+### Does the admin hear again about something that stays broken?
+
+YouTube has been signed out for a month. The admin was told on the first day, and has forgotten about it. Every Sunday, one more video waits.
+
+**Proposed:** Once a week, with the list of what's waiting by now, and never more often. Right now, the pages say that they hear about it once.
+
+*A yes is enough. It isn't how it works today.* *The proposal isn't on the pages yet.* On [When something breaks](trouble.md).
 
 <a id="one-computer"></a>
 

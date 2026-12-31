@@ -36,7 +36,7 @@ If nothing brings it, a person is asked: [with a step that does that](approvals.
 
 ### Which sermon it goes to
 
-**In a flow, the step is looking for one certain sermon's recording.** By itself, or in a flow for the church as a whole, the tool takes everything that's new. Either way, it's the same for each recording:
+**In a flow, the step takes only the recording of the sermon that the flow is about.** If it sees one that belongs to another sermon, and that one has none yet, it says so, and the agent asks whether to go on with that sermon. By itself, or in a flow for the church as a whole, the tool takes everything that's new. How ChurchKit decides is always the same:
 
 1. **It's here already:** it's skipped.
 2. **It belongs to one sermon that has no recording yet:** it goes there.

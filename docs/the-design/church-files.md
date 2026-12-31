@@ -20,7 +20,7 @@ about: From the recording to YouTube, Facebook and the website
 works_on: sermon
 max_copies: 1
 when_full: replace
-give_up_after: P2D
+give_up_after: P6D
 steps:
   - name: recording
     tool: folder.ingest-recording
@@ -348,6 +348,7 @@ can:
   - browser-upload
   - browser-download
   - start-by-itself
+  - reach-owner
   - keep-going
   - background
 connected_to:
@@ -365,7 +366,7 @@ helpers:
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `kind` * | Which agent it is. | `muse`: Muse, by Meta<br>`grokbot`: GrokBot, by xAI<br>`claude`: Claude Code<br>`codex`: Codex<br>`other`: Any other agent |  |
-| `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer<br>`browser-copy`: Copy text out of a website, which it takes to make a key<br>`start-by-itself`: Start on a schedule, with nobody in the chat<br>`keep-going`: Go on without someone pressing "approve" each time<br>`background`: Leave a program running after the command that started it has ended<br>`safe-storage`: Keep a key in storage of its own, and use it without showing it |  |
+| `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer<br>`browser-copy`: Copy text out of a website, which it takes to make a key<br>`start-by-itself`: Start on a schedule, with nobody in the chat<br>`reach-owner`: Write to the owner in its own chat when they aren't there, so that they notice<br>`keep-going`: Go on without someone pressing "approve" each time<br>`background`: Leave a program running after the command that started it has ended<br>`safe-storage`: Keep a key in storage of its own, and use it without showing it |  |
 | `connected_to` | Services it has a connection of its own to. | A table: one of `mail` (its own mailbox), `gmail`, `drive`, `github`, `youtube`, `facebook` and `muse-network`, with [fields of its own](#the-agent-connected-to) |  |
 | `keys_from` | If it has safe storage of its own: the command that puts a key on a request. [Open](open-questions.md#keys) | Text, up to 300 characters |  |
 | `waits` | How long it can wait for one command. `churchkit flow wait` never takes longer than that. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |

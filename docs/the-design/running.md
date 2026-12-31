@@ -129,7 +129,7 @@ Three more are only there after a command that has something to hand over:
 
 **With `--plain`,** a command says the same thing in plain text. That's for a person who's driving.
 
-**Whatever is still to do is there the next time, too.** If the agent stops after `flow do`, the step is in `do_now` again, with `begun`, and its command gives the same task. A task that sends something is different, because another chat of the same agent could post it twice. It comes back when [its time is up](agent-tasks.md#where-a-task-can-be), and then the first thing to do is to look whether it's there.
+**Whatever is still to do is there the next time, too.** If the agent stops after `flow do`, the step is in `do_now` again, with `begun`, and its command gives the same task. The instructions say since when: whoever began it goes on with it, and any other chat of the agent leaves it until its time is up. A task that sends something isn't even there until then, because another chat could post it twice. When [its time is up](agent-tasks.md#where-a-task-can-be), the first thing to do is to look whether it's there.
 
 **Everything that the agent should read is in the ordinary output,** also why something was refused. Some agents never see what a program prints as an error. A command ends with the number 0 if it did what it was asked, with 1 if something failed or was refused, and with 2 if it was typed wrong.
 
@@ -147,11 +147,11 @@ Without a name, `churchkit flow status` has all of this for everything that's op
 
 ### Waiting
 
-`churchkit flow wait` answers when there's something in `do_now`, or when the flow is over. If neither happens, it answers when its time is up, and says so with `nothing_new`. [`waits`](church-files.md#the-agent) says how long that is for this agent. ChurchKit looks at its own files for that, so there's nothing to install, and it's the same on every computer.
+`churchkit flow wait` answers when there's something in `do_now` that nobody has begun, or when the flow is over. If neither happens, it answers when its time is up, and says so with `nothing_new`. [`waits`](church-files.md#the-agent) says how long that is for this agent. ChurchKit looks at its own files for that, so there's nothing to install, and it's the same on every computer.
 
 **One thing it can't notice:** an answer that lands in the agent's own mailbox. If `asked` says `answer_comes_to: you`, only the agent can see the reply. So it looks there each time `wait` comes back.
 
-**When to look again.** If the agent has waited twice and there's nothing new, it sets a reminder on its own schedule and stops. `come_back` has the time and the words. It's the next moment that something is due: a step that looks again, a reminder to someone, the end of the night, or the end of the flow. If only the agent can see an answer, it's sooner: 15 minutes after the question, then 30 minutes later, then an hour, and so on, up to once a day.
+**When to look again.** If the agent has waited twice and there's nothing new, it sets a reminder on its own schedule and stops. `come_back` has the time and the words. It's the next moment that something is due: a step that looks again, a reminder to someone, the end of the night, or the end of the flow. If only the agent can see an answer, it's sooner: 15 minutes after the question, then 30 minutes after that, then an hour, and so on, each time twice as long, up to once a day. What would be at night is at the end of the night. So a question that nobody answers for a week wakes the agent about ten times.
 
 If a reminder gets lost, [the look each morning](agent.md#the-schedule) finds what's open.
 
@@ -162,7 +162,7 @@ If a reminder gets lost, [the look each morning](agent.md#the-schedule) finds wh
 A step with `retry_every` looks for something that may not be there yet, like the recording. Its worker stays: it looks, waits, and looks again, until it finds something or the flow ends. Its status is `waiting`, and says when it looks the next time. That never counts as stuck. While it's only waiting, it doesn't count as one of the steps that [run at the same time](#how-many-at-once).
 
 - **When it finds something,** it saves it and starts what can run now, like the transcript. Nobody has to be there for that.
-- **If someone says that it's there now,** `churchkit flow wait` for that sermon makes it look right away.
+- **If someone says that it's there now,** nobody waits for the next look. Any command about that flow makes it look right away.
 - **If the agent does the looking,** or the step has no `retry_every`, there's no worker. The step is in `do_now` when it's time to look, and `come_back` says when that is. An agent that has just answered "nothing there yet" doesn't get the same task again at once.
 
 ### If nothing can go on in the background
@@ -221,7 +221,7 @@ A worker that's shut down suddenly can't write that down. So each worker holds a
 
 If the status says `working` and nobody holds the lock, the worker is gone. The next command writes `stopped`. It doesn't have to guess from the time or look through the computer's list of programs.
 
-A worker can also be running and stuck. Each tool says how long it can go without any progress, in `quiet_for`. Looking again whether a website is done with a video counts as progress. After that time, the next command ends the worker and counts it as `stopped`.
+A worker can also be running and stuck. Each tool says how long it can go without any progress, in `quiet_for`. Looking again whether a website is done with a video counts as progress. The time that the computer was asleep doesn't count, so a laptop that was closed overnight loses nothing. After that time, the next command ends the worker and counts it as `stopped`.
 
 A lock only shows something on the computer that it's on. So the run says which computer has a step. Another one leaves it alone. If another computer takes over the sending, because the old one is gone, everything that the old one had counts as `stopped`.
 
@@ -258,6 +258,7 @@ The agent can type a command in a chat while another chat of it is driving a flo
 - **One lock for the church.** Whoever reads, decides and saves holds it, a command or a worker. That takes seconds. A second one waits for its turn, and after ten seconds it says why.
 - **A step that has a worker, a task or an entry in the outbox never gets a second one.** That's written down before anything begins.
 - **Whoever comes second gets what's left.** What another chat has begun says so, with `begun`.
+- **One chat of the agent goes on, and not two.** Say John answers in a chat that has nothing to do with the flow. That chat hands the answer in. If another one is in `churchkit flow wait` for this flow at that moment, the answer says `another_has_it`. Then the first chat can stop. If nobody is waiting, it goes on with the flow itself.
 
 A lock only works on one computer. [Only one computer sends](outbox.md#only-one-computer-sends) says what happens with two.
 

@@ -156,7 +156,7 @@
    "works_on": "sermon",
    "max_copies": 1,
    "when_full": "replace",
-   "give_up_after": "P2D",
+   "give_up_after": "P6D",
    "steps": [
     {
      "name": "recording",

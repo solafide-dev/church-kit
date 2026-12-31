@@ -113,6 +113,7 @@ Every command about a flow answers with this, so the agent always has the newest
 | `asked` | Everyone whose answer is still needed. | A list. [Each line has fields of its own](#what-a-flow-command-answers-asked) |  |
 | `steps` | Every step of the flow, in the order of the list. | A list. [Each line has fields of its own](#what-a-flow-command-answers-steps) |  |
 | `open` | If the command named no flow: everything that isn't over. | A list. [Each line has fields of its own](#what-a-flow-command-answers-open) |  |
+| `another_has_it` | Whether another chat of the agent is waiting for this flow at this moment. That one goes on with it, and this one can stop. | `true` or `false` | `false` |
 | `nothing_new` | After `flow wait`: its time was up, and there's still nothing for the agent. | `true` or `false` | `false` |
 | `wait` | What to run when there's nothing to do now. Left out when it's over. | A list of words, like `["churchkit", "flow", "status"]` |  |
 | `come_back` | When to look again if the agent stops waiting. It's what goes into a reminder on the agent's own schedule. | [Fields of its own](#what-a-flow-command-answers-come-back) |  |
@@ -128,7 +129,7 @@ One thing to do.
 | --- | --- | --- |
 | `step` | Which step it's for. Left out if it's for none, like checking a provider. | Small letters, digits and hyphens, like `main-channel` |
 | `instructions` * | What it is, in a sentence or two that make sense by themselves. | Text, up to 1,000 characters |
-| `begun` | If it was begun before and never handed in: when. The command gives the same task again. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `begun` | If it was begun and isn't handed in yet: when. The command gives the same task again. Whoever began it goes on with it. Any other chat of the agent leaves it until its time is up. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
 | `command` * | What to run for it. | A list of words, like `["churchkit", "flow", "status"]` |
 
 <a id="what-a-flow-command-answers-task"></a>
@@ -396,7 +397,7 @@ Something that ChurchKit asked people. The file stays until everything it's abou
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `question` * | The question's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, or stop the flow<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off, like a clip of a sermon that was hidden. The answer sends it, puts it right or drops it<br>`confirm`: Whether ChurchKit understood what someone asked for. Nothing is changed before the yes<br>`test`: Whether the first post of a provider looks right<br>`change`: Someone's yes to a changed flow, setting or person<br>`decision`: Something people decide together, in the church's own words<br>`do`: Something that a person does, like posting a clip by hand. The answer says that it's done<br>`plain`: What someone thinks. The answer is never a yes to anything |
+| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, or stop the flow<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off, like a clip of a sermon that was hidden, or nothing has run for a long time. The answer sends it, puts it right or drops it<br>`confirm`: Whether ChurchKit understood what someone asked for. Nothing is changed before the yes<br>`test`: Whether the first post of a provider looks right<br>`change`: Someone's yes to a changed flow, setting or person<br>`decision`: Something people decide together, in the church's own words<br>`do`: Something that a person does, like posting a clip by hand. The answer says that it's done<br>`plain`: What someone thinks. The answer is never a yes to anything |
 | `run` | Which run is waiting for it. | The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day |
 | `step` | Which step is waiting for it. | Small letters, digits and hyphens, like `main-channel` |
 | `about` | What it's about, one line for each thing. An answer can be different for each line. | A list. [Each line has fields of its own](#question-about) |
@@ -409,7 +410,7 @@ Something that ChurchKit asked people. The file stays until everything it's abou
 | `asked_by` | For `confirm`: the request it came from. | [Fields of its own](#question-asked-by) |
 | `asking` * | Who is asked, and what happens if they don't answer. | [Fields of its own](church-files.md#who-is-asked) |
 | `people` | Everyone who the rule named when the question was asked. With the rule `all`, these are all of them. | A list. Each one: `person.` and their id, like `person.john-carter` |
-| `has_to_say_yes` | People who said no to an earlier version, or wanted it different. Theirs is needed for this one too. | A list. Each one: `person.` and their id, like `person.john-carter` |
+| `has_to_say_yes` | Everyone who turned down a version since the last yes. Theirs is needed for this one too. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `asked` * | Everyone who has been asked so far. | A list. [Each line has fields of its own](#question-asked) |
 | `answers` * | What came back. | A list. [Each line has fields of its own](#question-answers) |
 | `state` * | Where it stands. | `open`: Not enough answers yet<br>`answered`: It's settled<br>`withdrawn`: What it was about changed, and everyone who was asked was told<br>`closed`: Nobody has to answer anymore, because it was given or decided somewhere else |

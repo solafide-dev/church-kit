@@ -350,6 +350,13 @@ questions:
     title: Who hears what when something breaks?
     why: "Too many messages, and nobody reads them. Too few, and a sermon is missing for a week."
     proposed: "The table on the page: whoever `problems` names in the church's settings, one message for each problem and not for each sermon."
+  still-broken:
+    group: running
+    new: true
+    not_yet: true
+    title: Does the admin hear again about something that stays broken?
+    why: "YouTube has been signed out for a month. The admin was told on the first day, and has forgotten about it. Every Sunday, one more video waits."
+    proposed: "Once a week, with the list of what's waiting by now, and never more often. Right now, the pages say that they hear about it once."
   one-computer:
     group: running
     new: true

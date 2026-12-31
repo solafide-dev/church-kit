@@ -7,4 +7,6 @@ tools:
 several: false
 check: {done_by: code, asks: "Nothing has to be checked. The chat is there whenever the agent is."}
 costs: {money: free}
+notes:
+  - "Some agents can't tell the owner that something new is in the chat. `reach-owner` in `config/agent.yaml` says what came out at setup. Without it, a question goes the next way that the owner can be reached, unless they're writing with the agent right now."
 was: [chat/chat]

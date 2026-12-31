@@ -51,7 +51,7 @@
     },
     {
      "const": "held",
-     "description": "Something looked off, like a clip of a sermon that was hidden. The answer sends it, puts it right or drops it"
+     "description": "Something looked off, like a clip of a sermon that was hidden, or nothing has run for a long time. The answer sends it, puts it right or drops it"
     },
     {
      "const": "confirm",
@@ -319,7 +319,7 @@
   },
   "has_to_say_yes": {
    "type": "array",
-   "description": "People who said no to an earlier version, or wanted it different. Theirs is needed for this one too.",
+   "description": "Everyone who turned down a version since the last yes. Theirs is needed for this one too.",
    "items": {
     "$ref": "common.schema.json#/$defs/person"
    },

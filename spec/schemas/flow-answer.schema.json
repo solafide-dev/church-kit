@@ -94,7 +94,7 @@
      },
      "begun": {
       "$ref": "common.schema.json#/$defs/moment",
-      "description": "If it was begun before and never handed in: when. The command gives the same task again."
+      "description": "If it was begun and isn't handed in yet: when. The command gives the same task again. Whoever began it goes on with it. Any other chat of the agent leaves it until its time is up."
      },
      "command": {
       "$ref": "common.schema.json#/$defs/command",
@@ -473,6 +473,11 @@
      }
     }
    }
+  },
+  "another_has_it": {
+   "type": "boolean",
+   "description": "Whether another chat of the agent is waiting for this flow at this moment. That one goes on with it, and this one can stop.",
+   "default": false
   },
   "nothing_new": {
    "type": "boolean",

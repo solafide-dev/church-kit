@@ -20,7 +20,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `flow status [FLOW RECORD or CODE]` | Says where a flow stands, and what can be done now. Without a name, it's everything that's open. With the code of a worker or an agent task, it's that one, and with `--log` what the worker printed. | `next`, `go`, `map` |
 | `flow do FLOW RECORD STEP` | Opens what the agent has to do for a step, and hands it over: an agent task, or messages to send | `do` |
 | `flow answer CODE` | Hands in an agent task. If something doesn't fit, it says what, and the task stays open. | `do` |
-| `flow wait [FLOW RECORD or CODE]` | Answers as soon as there's something for the agent, or when it's over. It never takes longer than `waits` in `config/agent.yaml`. If a step looks for something again and again, it looks right away. | New |
+| `flow wait [FLOW RECORD or CODE]` | Answers as soon as there's something for the agent, or when it's over. It never takes longer than `waits` in `config/agent.yaml`. | New |
 | `flow show FLOW [RECORD] [--changed]` | Shows a flow as a table and a picture. With a record, it draws where that one stands. With `--changed`, it shows what a change would do. | `map`, `flows` |
 | `flow list` | Lists the church's flows: when each one starts, when it last ran, and what's on it | `flows` |
 | `flow again FLOW RECORD STEP [--by PERSON] [--note WORDS]` | Does a step over. The note says what should be different, in that person's own words. Without `--by`, it's the owner. | `do` |
@@ -87,7 +87,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | --- | --- | --- |
 | `schedule show` | Lists everything that should be on the agent's schedule: when, and with which words. It says first what's new or has changed, and what didn't start. | New |
 | `schedule set-up [NAME]` | Says that the agent has it on its schedule now, one task or all of them | New |
-| `schedule started NAME` | Says that a task on the schedule has started. That's how ChurchKit notices one that didn't. | New |
+| `schedule started NAME` | Says that a task on the schedule has started. That's how ChurchKit notices one that didn't. If it's more than 20 hours late, it refuses, and says what to ask the owner. | New |
 | `check` | Reads everything, says what's wrong, and changes nothing | `check`, `checks` |
 | `save [WORDS]` | Saves to the church's repository now | `save` |
 | `get` | Brings in what was saved from another computer, and says what's new since this agent last worked here | `pull` |
