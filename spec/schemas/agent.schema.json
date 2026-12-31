@@ -124,28 +124,7 @@
   "waits": {
    "$ref": "common.schema.json#/$defs/duration",
    "description": "How long it can wait for one command. After that, the command ends and says when to come back.",
-   "default": "10 minutes"
-  },
-  "schedule": {
-   "type": "object",
-   "description": "If this church wants something on the required schedule at other times: how often.",
-   "propertyNames": {
-    "enum": [
-     "outbox",
-     "work",
-     "questions",
-     "providers"
-    ]
-   },
-   "additionalProperties": {
-    "type": "string",
-    "pattern": "^[1-9][0-9]* (hour|day|week)s?$",
-    "x-write": "a number and `hours`, `days` or `weeks`, like `6 hours`"
-   },
-   "x-key": "Its name: `outbox`, `work`, `questions` or `providers`",
-   "x-open": [
-    "schedule-list"
-   ]
+   "default": "PT10M"
   },
   "helpers": {
    "type": "array",
@@ -207,7 +186,7 @@
      "asks_each_time": true
     }
    },
-   "waits": "10 minutes",
+   "waits": "PT10M",
    "helpers": [
     {
      "use": "gemini",

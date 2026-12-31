@@ -6,14 +6,14 @@ tools:
     done_by: code
     link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)"
     limits: {subtitles: {kinds: [srt]}}
-    shows_within: 1 hour
-    quiet_for: 10 minutes
+    shows_within: PT1H
+    quiet_for: PT10M
     try_again: [no-connection, busy]
   post-short:
     done_by: code
     link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)"
     limits: {video: {kinds: [mp4], note: "From 3 to 90 seconds long, upright, 9 by 16, and at least 540 by 960 pixels."}}
-    shows_within: 1 hour
+    shows_within: PT1H
     try_again: [no-connection, busy]
   post-story:
     done_by: code

@@ -54,7 +54,7 @@ It asks if that sermon has a recording already, if there are two on that day, or
 
 If two sermons are on one day, neither has a recording, and there's one "Sunday Service.mp3", nothing says whose it is. So it asks.
 
-A church that has two different sermons every Sunday can keep them apart: each has a folder, set up as a provider of its own, and [a flow that starts for what comes from there](flows.md#new-ones-that-nobody-planned).
+A church that has two different sermons every Sunday can keep them apart: each has a folder, set up as a provider of its own, and [a flow whose first step looks in that folder](flows.md#a-podcast-end-to-end).
 
 ### Where the file is
 

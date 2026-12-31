@@ -114,7 +114,7 @@ One sermon that a church preached, or is going to preach.
 | `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
 | `note` | A note to show under the transcript, like "The recording ends early." | Text, up to 500 characters |  |
 | `public` | Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: whatever is still on its way is held, and that person is asked. [Open](open-questions.md#when-shown) | `true` or `false` |  |
-| `goes_out` | The day its posts go out, and from what time on. The website doesn't wait for it. | A date, or a date and a time, like `2026-03-08 18:00` |  |
+| `goes_out` | When its posts go out: from this moment on, on that day. The website doesn't wait for it. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |  |
 | `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |  |
 | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder. | A list. [Each line has fields of its own](#sermon-media) |  |
 | `transcript` | What was said, with times. The sentences are in [a file of their own](#transcript). *It's in a file of its own.* | [Fields of its own](#sermon-transcript) |  |
@@ -414,7 +414,7 @@ One short part of a sermon, made to go out by itself.
     "said": "The shepherd calls his own sheep by name."
   },
   "why": "It stands on its own, and it says what the whole sermon says.",
-  "goes_out": "2026-03-11 12:00"
+  "goes_out": "2026-03-11T12:00:00-05:00"
 }
 ```
 
@@ -430,7 +430,7 @@ One short part of a sermon, made to go out by itself.
 | `timed_words` | The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text. | A list of phrases. A phrase is a list of lines, and a line is a list of words. Each word is `[start, end, "word"]`, in seconds from the start of the clip |
 | `preacher` | For a clip from video: where the preacher is in each shot, so that the frame can follow. | A list. [Each line has fields of its own](#clip-preacher) |
 | `notes` | Notes about it. They're never shown. | Text, up to 5,000 characters |
-| `goes_out` | The day its posts go out, and from what time on. The website doesn't wait for it. | A date, or a date and a time, like `2026-03-08 18:00` |
+| `goes_out` | When its posts go out: from this moment on, on that day. The website doesn't wait for it. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
 | `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |
 | `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |
 | `sound` | Its sound: that part of the recording, at a set volume. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-sound) |

@@ -442,7 +442,7 @@ messages:
   - name: didnt-run
     subject: "Something on my schedule didn't run"
     to: Whoever `problems` names
-    when: Something on the schedule, or a flow with `starts`, is more than 20 hours late
+    when: A task in `config/schedule.yaml` is more than 20 hours late
     words: |
       {what} should have started {when}, and it didn't. I've started it now. If this happens again, my schedule has to be looked at.
   - name: key-got-out

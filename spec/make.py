@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import yaml
@@ -87,9 +88,34 @@ def _scripture(value) -> bool:
     return not isinstance(value, str) or any(w in BOOKS for w in re.sub(r"[^a-z ]", " ", value.lower()).split()[:3])
 
 
-@FORMATS.checks("day-and-hour")
-def _day(value) -> bool:
-    return not isinstance(value, str) or bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}( ([01]\d|2[0-3]):[0-5]\d)?", value))
+@FORMATS.checks("duration")
+def _duration(value) -> bool:
+    return not isinstance(value, str) or bool(re.fullmatch(r"P(\d+W|\d+D|(\d+D)?T(?=\d)(\d+H)?(\d+M)?(\d+S)?)", value))
+
+
+@FORMATS.checks("cron")
+def _cron(value) -> bool:
+    """Five fields, each a list of numbers, ranges and steps that are allowed there."""
+    if not isinstance(value, str):
+        return True
+    parts, most = value.split(" "), ((0, 59), (0, 23), (1, 31), (1, 12), (0, 7))
+    def fits(part, low, high):
+        for one in part.split(","):
+            k = re.fullmatch(r"(\*|(\d+)(-(\d+))?)(/([1-9]\d*))?", one)
+            if not k or any(n is not None and not low <= int(n) <= high for n in (k[2], k[4])):
+                return False
+        return True
+    return len(parts) == 5 and all(fits(p, *b) for p, b in zip(parts, most))
+
+
+@FORMATS.checks("date-time")
+def _moment(value) -> bool:
+    if not isinstance(value, str):
+        return True
+    try:
+        return "T" in value and datetime.fromisoformat(value).tzinfo is not None
+    except ValueError:
+        return False
 
 
 class World:
@@ -253,8 +279,6 @@ def writes(s: dict, below: str = "") -> str:
     if kind == "boolean":
         return "`true` or `false`"
     if kind == "string":
-        if s.get("format") == "day-and-hour":
-            return "A date, or a date and a time"
         return f"Text, up to {s['maxLength']:,} characters" if "maxLength" in s else "Text"
     if kind in ("number", "integer"):
         word = "A whole number" if kind == "integer" else "A number"
@@ -603,7 +627,7 @@ def lists_page() -> str:
     for g in FILES["groups"]:
         out += ["", f"### {g['title']}"] + table(["File", "What it is", "Its fields"], ((f"`{f['path']}`", f["what"], f"[{SCHEMAS[f['schema']]['title']}]({where(f['schema'])})" if f.get("schema") else "") for f in g["files"]))
     out += ["", "## The schedule", "", "> **Open:** " + asks(["schedule-list"]), "", "What has to run regularly. Each line starts the agent with a skill, and the skill says which command to run, with `--scheduled` after it. [The agent](agent.md#the-schedule) explains it."]
-    out += table(["Name", "How often", "The skill", "What it runs", "What it does"], ((f"`{r['name']}`", "Every " + re.sub(r"^1 ", "", r["every"]), f"`{r['skill']}`", f"`{r['runs']}`", r["does"]) for r in SCHEDULE["required"]))
+    out += table(["Name", "Cron", "The skill", "What it runs", "What it does"], ((f"`{r['name']}`", f"`{r['cron']}`", f"`{r['skill']}`", f"`{r['runs']}`", r["does"]) for r in SCHEDULE["required"]))
     out += ["", "## Skills", "", "> **Open:** " + asks(["skills"]), "", "The names have `churchkit-` in front of them where the agent sees them, so that they don't get mixed up with skills of its own."]
     out += table(["Skill", "When the agent uses it", "Its commands"], ((f"`{k['name']}`", k["when"] + (". " + k["also"] if k.get("also") else ""), code(k["commands"]) or "None") for k in K["skills"]))
     out += ["", "### Where the old skills went"] + table(["Before 0.12", "What it said is now in"], ((f"`{n}`", w) for n, w in K["gone"].items()))

@@ -18,15 +18,14 @@ What a church wants done with one kind of record, as a list of steps.
 title: Sunday's sermon
 about: From the recording to YouTube, Facebook and the website
 works_on: sermon
-starts: Sunday 15:00
 max_copies: 1
 when_full: replace
-give_up_after: 2 days
+give_up_after: P2D
 steps:
   - name: recording
     tool: folder.ingest-recording
-    retry_every: 5 minutes
-    ask_after: 2 hours
+    retry_every: PT5M
+    ask_after: PT2H
   - name: transcript
     tool: whisper.transcribe
   - name: picture
@@ -41,10 +40,9 @@ steps:
 | `title` * | What people call it. | Text, up to 120 characters |  |
 | `about` | What it's for, in a sentence. | Text, up to 300 characters |  |
 | `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |  |
-| `starts` | What the agent has on its schedule for this flow, and for which record it runs. Without it, someone has to ask for the flow. [Open](open-questions.md#new-ones) | Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday. With `for: last Sunday`, it's the one that has just been.<br>`{ before: 4 weeks, of: retreat.date, at: '09:00' }`: one time for each record, that long before its day.<br>`{ new: clip }`: it starts for each new record of that kind. `{ new: sermon, from: podcast }`: only for the ones that this provider brought in |  |
 | `max_copies` * | How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count. | A whole number, 1 or more |  |
-| `when_full` * | What happens when it starts and that many are running already. | `replace`: If a routine starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
-| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
+| `when_full` * | What happens when it starts and that many are running already. | `replace`: If a scheduled task starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
+| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
 | `ahead` | For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday. | `true` or `false` | `false` |
 | `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
 
@@ -60,8 +58,8 @@ One step.
 | `tool` * | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
-| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. Without it, it looks again at each regular check. If the agent does the looking, it's never more often than that. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
-| `ask_after` | If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
+| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. Without it, it looks again at each regular check. If the agent does the looking, it's never more often than that. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
+| `ask_after` | If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
 | `ask` | Who is asked for help. Without it, it's whoever `missing` in the church's settings names. | One name like `title.elder`, or [who is asked](#who-is-asked) in full |
 | `approval` | Who has to say yes to what the step made before it's done. Without it, nobody is asked. | One name like `title.elder`, or [who is asked](#who-is-asked) in full |
 
@@ -85,7 +83,7 @@ Who is asked for a yes or an answer, and what happens if none comes.
 {
   "who": "title.elder",
   "how_many": 2,
-  "if_nobody_answers": [{"after": "1 day", "ask": "title.admin"}]
+  "if_nobody_answers": [{"after": "P1D", "ask": "title.admin"}]
 }
 ```
 
@@ -93,7 +91,7 @@ Who is asked for a yes or an answer, and what happens if none comes.
 | --- | --- | --- | --- |
 | `who` * | Who is asked. If it's a title that several people have, all of them are asked at once. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
 | `how_many` | How many have to say yes. | A whole number, `all`, or `one-of-each` | `1` |
-| `in_turn` | Ask one person at a time, and wait this long before asking the next. Without it, everyone is asked at once. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
+| `in_turn` | Ask one person at a time, and wait this long before asking the next. Without it, everyone is asked at once. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
 | `if_nobody_answers` | What happens as long as the yeses that are needed aren't there. Each line starts counting when the one before it was asked. After the last one, whoever it asked has a day, and then an admin hears about it. | A list. [Each line has fields of its own](#who-is-asked-if-nobody-answers) |  |
 | `only` | Whether nobody else can say yes, not even an admin. [Open](open-questions.md#admin-yes) | `true` or `false` | `false` |
 
@@ -105,7 +103,7 @@ One line.
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `after` * | How long to wait. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
+| `after` * | How long to wait. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
 | `ask` | Who is asked next. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
 | `another_way` | Ask the same people again, by the next way they can be reached, instead of asking someone else. | `true` or `false` | `false` |
 | `can_approve` | Whether their yes counts. If not, they're asked to go and find out, and what they bring back is shown to those who can approve. | `true` or `false` | `true` |
@@ -115,6 +113,65 @@ One line.
 - Everyone who's named can be reached by a provider that also brings replies back.
 - A line in `if_nobody_answers` has `ask` or `another_way`, and not both.
 - There are at least as many people as yeses that are needed. If not, ChurchKit says so when the flow is checked.
+
+## The schedule
+
+Every task that the agent should have on its own schedule. It's a reference: the agent does the scheduling, and compares what it has with this.
+
+> **Partly decided.** [This page](agent.md) says which parts are. Open: [What has to be on the schedule, and what can a church change?](open-questions.md#schedule-list)
+
+**Where it is:** `config/schedule.yaml`. **Who writes it:** The church, with its agent. **Its schema:** `spec/schemas/schedule.schema.json`
+
+```yaml
+tasks:
+  - name: sunday
+    cron: 0 15 * * 0
+    command:
+      - flow
+      - start
+      - sunday
+      - sermon/today
+    skill: flows
+  - name: outbox
+    cron: 0 */3 * * *
+    command:
+      - outbox
+      - send
+    skill: outbox
+  - name: retreat-reminder
+    at: '2026-05-01T09:00:00-05:00'
+    command:
+      - flow
+      - start
+      - retreat-reminder
+      - retreat/2026-05-29
+    skill: flows
+```
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `tasks` * | Every task. | A list. [Each line has fields of its own](#the-schedule-tasks) |
+
+<a id="the-schedule-tasks"></a>
+
+### The schedule: `tasks`
+
+One task.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
+| `cron` | When it runs, if it runs again and again. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
+| `at` | When it runs, if it runs once. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `command` * | What it runs: the words after `churchkit`, one by one. | A list. Each one: text, up to 200 characters |
+| `skill` * | The skill that the agent opens for it. | Small letters, digits and hyphens, like `main-channel` |
+
+**What else is checked:**
+
+- Each task has `cron` or `at`, and not both.
+- Each name is there once.
+- The four tasks that every church needs are there: `outbox`, `work`, `questions` and `providers`.
+- The command is one that ChurchKit has, and what it names exists.
 
 ## The church's settings
 
@@ -135,7 +192,7 @@ contact:
 missing:
   who: role.preacher
   if_nobody_answers:
-    - after: 3 hours
+    - after: PT3H
       ask: title.admin
 reports: "yes"
 ```
@@ -150,7 +207,7 @@ reports: "yes"
 | `quiet_hours` | When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over. [Open](open-questions.md#numbers) | [Fields of its own](#the-churchs-settings-quiet-hours) |  |
 | `bible` | The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own. | Text, up to 40 characters |  |
 | `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
-| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `7 days` |
+| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `P7D` |
 | `missing` | Who is asked for something that's missing, like a title. Without it, an admin is. [Open](open-questions.md#ask-when) | [Fields of its own](church-files.md#who-is-asked) |  |
 | `problems` | Who hears when something breaks. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
 | `trusted` | Configured providers whose data counts as approved, like the church's planning program. | A list. Each one: the id of a configured provider, like `main-channel` |  |
@@ -302,7 +359,7 @@ connected_to:
   muse-network: {}
   github:
     asks_each_time: true
-waits: 10 minutes
+waits: PT10M
 helpers:
   - use: gemini
     for:
@@ -315,8 +372,7 @@ helpers:
 | `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer<br>`browser-copy`: Copy text out of a website, which it takes to make a key<br>`start-by-itself`: Start on a schedule, with nobody in the chat<br>`keep-going`: Go on without someone pressing "approve" each time<br>`safe-storage`: Keep a key in storage of its own, and use it without showing it |  |
 | `connected_to` | Services it has a connection of its own to. | A table: one of `mail` (its own mailbox), `gmail`, `drive`, `github`, `youtube`, `facebook` and `muse-network`, with [fields of its own](#the-agent-connected-to) |  |
 | `keys_from` | If it has safe storage of its own: the command that puts a key on a request. [Open](open-questions.md#keys) | Text, up to 300 characters |  |
-| `waits` | How long it can wait for one command. After that, the command ends and says when to come back. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `10 minutes` |
-| `schedule` | If this church wants something on the required schedule at other times: how often. [Open](open-questions.md#schedule-list) | A table: its name: `outbox`, `work`, `questions` or `providers`, and then a number and `hours`, `days` or `weeks`, like `6 hours` |  |
+| `waits` | How long it can wait for one command. After that, the command ends and says when to come back. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
 | `helpers` | Who does agent tasks instead of the agent. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it. | A list. [Each line has fields of its own](#the-agent-helpers) |  |
 
 <a id="the-agent-connected-to"></a>
@@ -475,7 +531,7 @@ breaks: held
 | `needs` | Fields that have to be there. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
 | `shapes` | Fields that have to fit a shape of the church's own. | A table: the field, like `sermon.title`, and then a JSON Schema with a `description` |  |
 | `since` | Leave out records from before this day, so that old ones aren't held to a new rule. | A date, like `2026-03-08` |  |
-| `within` | How long after the record's day it has to be true, for something that should have happened by then, like a post on every website. After that, the admin hears about it. Without it, the rule is looked at before something goes out. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
+| `within` | How long after the record's day it has to be true, for something that should have happened by then, like a post on every website. After that, the admin hears about it. Without it, the rule is looked at before something goes out. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
 | `breaks` | What happens to a record that breaks it. | `held`: It's held, and an admin is asked whether it should go out anyway<br>`told`: It goes out, and the admin hears about it | `held` |
 
 **What else is checked:**

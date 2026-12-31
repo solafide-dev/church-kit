@@ -52,98 +52,6 @@
    ],
    "x-write": "`sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own"
   },
-  "starts": {
-   "description": "What the agent has on its schedule for this flow, and for which record it runs. Without it, someone has to ask for the flow.",
-   "oneOf": [
-    {
-     "$ref": "flow.schema.json#/$defs/days"
-    },
-    {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "at",
-      "for"
-     ],
-     "properties": {
-      "at": {
-       "$ref": "flow.schema.json#/$defs/days"
-      },
-      "for": {
-       "enum": [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-        "last Monday",
-        "last Tuesday",
-        "last Wednesday",
-        "last Thursday",
-        "last Friday",
-        "last Saturday",
-        "last Sunday"
-       ],
-       "description": "The day that the record is for: the next one, or with `last` the one that has just been."
-      }
-     }
-    },
-    {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "before",
-      "of",
-      "at"
-     ],
-     "properties": {
-      "at": {
-       "type": "string",
-       "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-       "description": "At what time.",
-       "x-write": "A time, like `09:00`"
-      },
-      "before": {
-       "$ref": "common.schema.json#/$defs/duration",
-       "description": "How long before that day."
-      },
-      "of": {
-       "$ref": "common.schema.json#/$defs/field",
-       "description": "The field with the day, like `retreat.date`."
-      }
-     }
-    },
-    {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "new"
-     ],
-     "properties": {
-      "new": {
-       "type": "string",
-       "description": "A kind of record.",
-       "x-refers-to": [
-        "kind"
-       ]
-      },
-      "from": {
-       "$ref": "common.schema.json#/$defs/id",
-       "description": "Only the ones that this configured provider brought in.",
-       "x-refers-to": [
-        "provider"
-       ]
-      }
-     }
-    }
-   ],
-   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday. With `for: last Sunday`, it's the one that has just been.<br>`{ before: 4 weeks, of: retreat.date, at: '09:00' }`: one time for each record, that long before its day.<br>`{ new: clip }`: it starts for each new record of that kind. `{ new: sermon, from: podcast }`: only for the ones that this provider brought in",
-   "x-open": [
-    "new-ones"
-   ]
-  },
   "max_copies": {
    "type": "integer",
    "description": "How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count.",
@@ -154,7 +62,7 @@
    "oneOf": [
     {
      "const": "replace",
-     "description": "If a routine starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way"
+     "description": "If a scheduled task starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way"
     },
     {
      "const": "wait",
@@ -251,28 +159,20 @@
    "minItems": 1
   }
  },
- "$defs": {
-  "days": {
-   "type": "string",
-   "pattern": "^((Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day(, (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)*|every day) ([01][0-9]|2[0-3]):[0-5][0-9]$",
-   "description": "Days and a time, by the church's clock."
-  }
- },
  "examples": [
   {
    "title": "Sunday's sermon",
    "about": "From the recording to YouTube, Facebook and the website",
    "works_on": "sermon",
-   "starts": "Sunday 15:00",
    "max_copies": 1,
    "when_full": "replace",
-   "give_up_after": "2 days",
+   "give_up_after": "P2D",
    "steps": [
     {
      "name": "recording",
      "tool": "folder.ingest-recording",
-     "retry_every": "5 minutes",
-     "ask_after": "2 hours"
+     "retry_every": "PT5M",
+     "ask_after": "PT2H"
     },
     {
      "name": "transcript",

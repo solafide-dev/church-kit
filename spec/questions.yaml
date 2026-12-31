@@ -37,11 +37,12 @@ questions:
     proposed: "Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays."
   new-ones:
     group: flows
-    new: true
-    title: How does a flow begin for sermons that nobody planned?
-    why: "A church posts a podcast, and wants a page for every new episode. A routine starts a flow for the sermon of that day. But here, nobody knows ahead of time which sermons there will be, or how many."
-    decided: "A tool can't start a flow, and a flow is a short run (78)."
-    proposed: "Two short flows. The first one works on the church as a whole. It starts every morning, brings in what's new with `podcast.ingest-recording`, and ends. The second one works on one sermon, and says `starts: { new: sermon, from: podcast }`. So the command that brought them in starts it for each sermon that came from there. Clips work the same way already."
+    talk: true
+    not_yet: true
+    title: How does a clip get onto its flow?
+    why: "Three clips are chosen from Sunday's sermon, and each one goes through a flow of its own. ChurchKit never starts a flow by itself. So something has to tell the agent which flow each clip goes through."
+    decided: "\"ChurchKit doesn't 'start flows' autonomously\" (87), and a flow doesn't say when it runs (105)."
+    proposed: "`find-clips` has a setting that names the flow. When the clips have their yes, the command prints one `flow start` for each, and the agent runs them."
   goes-out:
     group: flows
     new: true

@@ -112,7 +112,7 @@ tools:
   post-video:
     done_by: agent
     takes: use-a-browser
-    time_limit: 1 hour
+    time_limit: PT1H
     limits:
       title:
         characters: 100
@@ -197,11 +197,11 @@ How this provider does one tool.
 | `computer` | What the computer has to have for this tool. | A list. Each one: `home-internet`: A home or office connection. The website turns data centers away |  |
 | `check` | If this tool needs a check of its own for the settings it's used with, like whether the playlist is there. It's done when such a setting is new or has changed, and once a week. | [Fields of its own](#provider-tools-check) |  |
 | `uses_tools` | Other tools that it uses, by their names. When a flow is checked, their settings are checked too. | A list. Each one: small letters, digits and hyphens, like `main-channel` |  |
-| `time_limit` | For an agent task: how long the agent has before the task is withdrawn. [Open](open-questions.md#task-time) | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `1 hour` |
+| `time_limit` | For an agent task: how long the agent has before the task is withdrawn. [Open](open-questions.md#task-time) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT1H` |
 | `installed` | Programs it can't run without. | A list. [Each line has fields of its own](#provider-tools-installed) |  |
 | `link_form` | For a tool that posts: what a link of its posts looks like, so that a link to another website is noticed. | A pattern, with the id of the post in a group called `id` |  |
-| `shows_within` | For a tool that sends: how long it can take until something that was sent shows up there. Until then, "it isn't there" isn't believed. [Open](open-questions.md#shows-late) | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `10 minutes` |
-| `quiet_for` | For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `10 minutes` |
+| `shows_within` | For a tool that sends: how long it can take until something that was sent shows up there. Until then, "it isn't there" isn't believed. [Open](open-questions.md#shows-late) | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
+| `quiet_for` | For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
 | `heavy` | Whether it needs most of the computer. Only one heavy step runs at a time. | `true` or `false` | `false` |
 | `try_again` | Which problems are worth another try. For a tool that sends, that's only until the last request. After that, it isn't clear whether it went out. | A list of these:<br>`no-connection`: The internet or the website wasn't there<br>`busy`: The website said to wait<br>`stopped`: The worker was shut down |  |
 | `contract` | For a tool of the provider's own: its contract. For a name on ChurchKit's list, there's none here. | [Fields of its own](tool-files.md#contract) |  |
@@ -230,8 +230,8 @@ What it can't take.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `characters` | The most characters. | A whole number, 1 or more |
-| `long` | The longest it can be. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
-| `big` | The biggest it can be. | A number and `KB`, `MB` or `GB`, like `256 GB` |
+| `long` | The longest it can be. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
+| `bytes` | The biggest it can be, in bytes. | A whole number, 1 or more |
 | `kinds` | The kinds of file it takes. | A list. Each one: an ending without the dot, like `mp4` |
 | `note` | Anything else, in a sentence. | Text, up to 300 characters |
 

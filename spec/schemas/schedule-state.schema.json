@@ -1,8 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "schedule-state.schema.json",
- "title": "What should be on the agent's schedule",
- "description": "ChurchKit's own list of every task that the agent should have on its schedule. The agent compares it with what's really there. ChurchKit can't look into an agent's schedule.",
+ "title": "What's known about the schedule",
+ "description": "What ChurchKit knows about each task in `config/schedule.yaml`. It can't look into an agent's schedule.",
  "x-status": "proposed",
  "x-kept": "data/schedule.json",
  "x-format": "json",
@@ -18,7 +18,7 @@
  "properties": {
   "tasks": {
    "type": "object",
-   "description": "Every task.",
+   "description": "Each task.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/id",
     "description": "Its name."
@@ -27,52 +27,10 @@
     "type": "object",
     "description": "One task.",
     "additionalProperties": false,
-    "required": [
-     "kind",
-     "when",
-     "runs",
-     "skill"
-    ],
     "properties": {
-     "kind": {
-      "description": "How often it runs.",
-      "oneOf": [
-       {
-        "const": "repeats",
-        "description": "Again and again"
-       },
-       {
-        "const": "once",
-        "description": "One time"
-       }
-      ]
-     },
-     "when": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 80,
-      "description": "When it runs, by the church's clock.",
-      "x-write": "For one that repeats, like `every 3 hours` or `Sunday 15:00`. For one time, a day and a time, like `2026-05-01 09:00`"
-     },
-     "runs": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 300,
-      "description": "The command."
-     },
-     "skill": {
-      "$ref": "common.schema.json#/$defs/id",
-      "description": "The skill that it starts the agent with."
-     },
-     "because": {
-      "$ref": "common.schema.json#/$defs/thing",
-      "description": "What it's there for, if it isn't one that every church has: a flow, a record or an outbox entry."
-     },
      "set_up": {
       "$ref": "common.schema.json#/$defs/when",
-      "description": "When the agent last said that it's on its schedule like this. Left out if it's new, or has changed since."
+      "description": "When the agent last said that it's on its schedule as it's written. It's taken off when the task changes."
      },
      "last": {
       "$ref": "common.schema.json#/$defs/when",
@@ -86,30 +44,11 @@
  "examples": [
   {
    "tasks": {
-    "outbox": {
-     "kind": "repeats",
-     "when": "every 3 hours",
-     "runs": "churchkit outbox send --scheduled",
-     "skill": "outbox",
-     "set_up": "2026-01-14T15:30:00Z",
-     "last": "2026-03-15T13:00:12Z"
-    },
     "sunday": {
-     "kind": "repeats",
-     "when": "Sunday 15:00",
-     "runs": "churchkit flow start sunday --scheduled",
-     "skill": "flows",
-     "because": "flow/sunday",
      "set_up": "2026-01-14T15:30:00Z",
      "last": "2026-03-08T21:00:04Z"
     },
-    "clip-goes-out": {
-     "kind": "once",
-     "when": "2026-03-11 12:05",
-     "runs": "churchkit outbox send --scheduled",
-     "skill": "outbox",
-     "because": "clip/b3d90f52-7a1e-4e68-8c04-5d2f6a9b1e77"
-    }
+    "retreat-reminder": {}
    }
   }
  ]

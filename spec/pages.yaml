@@ -11,7 +11,7 @@ made:
     title: What a church writes
     about: |
       The files that a church has decided something in: its flows, its settings, and what it built itself. The agent writes them, and [a change counts after a yes](people.md#how-a-change-waits-for-its-yes).
-    schemas: [flow, asking, church-settings, people-settings, who-may, agent, configured-provider, own-kind, own-field, rule]
+    schemas: [flow, asking, schedule, church-settings, people-settings, who-may, agent, configured-provider, own-kind, own-field, rule]
   - page: work-files
     title: What ChurchKit writes while it works
     about: |

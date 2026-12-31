@@ -4,24 +4,25 @@
 
 What isn't decided yet: 75 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 63, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 39 are new, and say so.
+**13 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 62, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 38 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
 1. [If several steps may find the same thing, which one counts?](#who-fills-it)
-2. [Which tools are there, and what are they called?](#tool-names)
-3. [Which providers should ChurchKit come with?](#helper-tools)
-4. [How does an agent set up a provider, and show that it works?](#test-post)
-5. [What exactly does each message say?](#messages)
-6. [What are the commands called?](#commands)
-7. [Which skills are there exactly, and what does each one say?](#skills)
-8. [What's still missing about recordings and clips?](#recordings)
-9. [What's still missing about services, songs, bulletins and slides?](#services)
-10. [What's still missing about the look?](#look)
-11. [What's still missing about the website?](#website)
-12. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+2. [How does a clip get onto its flow?](#new-ones)
+3. [Which tools are there, and what are they called?](#tool-names)
+4. [Which providers should ChurchKit come with?](#helper-tools)
+5. [How does an agent set up a provider, and show that it works?](#test-post)
+6. [What exactly does each message say?](#messages)
+7. [What are the commands called?](#commands)
+8. [Which skills are there exactly, and what does each one say?](#skills)
+9. [What's still missing about recordings and clips?](#recordings)
+10. [What's still missing about services, songs, bulletins and slides?](#services)
+11. [What's still missing about the look?](#look)
+12. [What's still missing about the website?](#website)
+13. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -53,15 +54,15 @@ The passage can come from the order of service, from the name of the file, or fr
 
 <a id="new-ones"></a>
 
-### How does a flow begin for sermons that nobody planned?
+### How does a clip get onto its flow?
 
-A church posts a podcast, and wants a page for every new episode. A routine starts a flow for the sermon of that day. But here, nobody knows ahead of time which sermons there will be, or how many.
+Three clips are chosen from Sunday's sermon, and each one goes through a flow of its own. ChurchKit never starts a flow by itself. So something has to tell the agent which flow each clip goes through.
 
-**Decided before:** A tool can't start a flow, and a flow is a short run (78).
+**Decided before:** "ChurchKit doesn't 'start flows' autonomously" (87), and a flow doesn't say when it runs (105).
 
-**Proposed:** Two short flows. The first one works on the church as a whole. It starts every morning, brings in what's new with `podcast.ingest-recording`, and ends. The second one works on one sermon, and says `starts: { new: sermon, from: podcast }`. So the command that brought them in starts it for each sermon that came from there. Clips work the same way already.
+**Proposed:** `find-clips` has a setting that names the flow. When the clips have their yes, the command prints one `flow start` for each, and the agent runs them.
 
-*A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [Flows](flows.md).
+*This one has to be talked over.* *The proposal isn't on the pages yet.* On [Flows](flows.md).
 
 <a id="goes-out"></a>
 

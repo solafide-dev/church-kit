@@ -890,9 +890,9 @@ A flow, a setting, a person or something in `custom/` as it was when someone who
 
 - If this folder is gone, nothing runs until it's back. Otherwise, anyone could make themselves an admin.
 
-## What should be on the agent's schedule
+## What's known about the schedule
 
-ChurchKit's own list of every task that the agent should have on its schedule. The agent compares it with what's really there. ChurchKit can't look into an agent's schedule.
+What ChurchKit knows about each task in `config/schedule.yaml`. It can't look into an agent's schedule.
 
 > **Proposed.** This is a first draft that nobody has agreed to yet. Open: [What has to be on the schedule, and what can a church change?](open-questions.md#schedule-list)
 
@@ -901,52 +901,25 @@ ChurchKit's own list of every task that the agent should have on its schedule. T
 ```json
 {
   "tasks": {
-    "outbox": {
-      "kind": "repeats",
-      "when": "every 3 hours",
-      "runs": "churchkit outbox send --scheduled",
-      "skill": "outbox",
-      "set_up": "2026-01-14T15:30:00Z",
-      "last": "2026-03-15T13:00:12Z"
-    },
-    "sunday": {
-      "kind": "repeats",
-      "when": "Sunday 15:00",
-      "runs": "churchkit flow start sunday --scheduled",
-      "skill": "flows",
-      "because": "flow/sunday",
-      "set_up": "2026-01-14T15:30:00Z",
-      "last": "2026-03-08T21:00:04Z"
-    },
-    "clip-goes-out": {
-      "kind": "once",
-      "when": "2026-03-11 12:05",
-      "runs": "churchkit outbox send --scheduled",
-      "skill": "outbox",
-      "because": "clip/b3d90f52-7a1e-4e68-8c04-5d2f6a9b1e77"
-    }
+    "sunday": {"set_up": "2026-01-14T15:30:00Z", "last": "2026-03-08T21:00:04Z"},
+    "retreat-reminder": {}
   }
 }
 ```
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `tasks` * | Every task. | A table: its name, with [fields of its own](#what-should-be-on-the-agents-schedule-tasks) |
+| `tasks` * | Each task. | A table: its name, with [fields of its own](#whats-known-about-the-schedule-tasks) |
 
-<a id="what-should-be-on-the-agents-schedule-tasks"></a>
+<a id="whats-known-about-the-schedule-tasks"></a>
 
-### What should be on the agent's schedule: `tasks`
+### What's known about the schedule: `tasks`
 
 One task.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `kind` * | How often it runs. | `repeats`: Again and again<br>`once`: One time |
-| `when` * | When it runs, by the church's clock. | For one that repeats, like `every 3 hours` or `Sunday 15:00`. For one time, a day and a time, like `2026-05-01 09:00` |
-| `runs` * | The command. | Text, up to 300 characters |
-| `skill` * | The skill that it starts the agent with. | Small letters, digits and hyphens, like `main-channel` |
-| `because` | What it's there for, if it isn't one that every church has: a flow, a record or an outbox entry. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |
-| `set_up` | When the agent last said that it's on its schedule like this. Left out if it's new, or has changed since. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `set_up` | When the agent last said that it's on its schedule as it's written. It's taken off when the task changes. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `last` | When it last ran. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
 ## Computers

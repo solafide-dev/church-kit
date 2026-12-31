@@ -93,7 +93,7 @@
    "how_many": 2,
    "if_nobody_answers": [
     {
-     "after": "1 day",
+     "after": "P1D",
      "ask": "title.admin"
     }
    ]

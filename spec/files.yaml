@@ -4,6 +4,7 @@ groups:
     files:
       - {path: flows/<name>.yaml, what: A flow, schema: flow}
       - {path: flows/put-away/<name>.yaml, what: A flow that nobody needs anymore, schema: flow}
+      - {path: config/schedule.yaml, what: "What the agent should have on its own schedule", schema: schedule}
       - {path: config/church.yaml, what: The church's settings, schema: church-settings}
       - {path: config/people.yaml, what: "Its titles, and where its own list of people is", schema: people-settings}
       - {path: config/who-may.yaml, what: Who may do what, schema: who-may}

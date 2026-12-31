@@ -44,9 +44,23 @@
   },
   "duration": {
    "type": "string",
-   "pattern": "^[1-9][0-9]* (minute|hour|day|week)s?$",
+   "format": "duration",
+   "pattern": "^P([0-9]+W|[0-9]+D|([0-9]+D)?T([0-9]+H)?([0-9]+M)?([0-9]+S)?)$",
    "description": "A length of time.",
-   "x-write": "A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours`"
+   "x-write": "An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days"
+  },
+  "cron": {
+   "type": "string",
+   "format": "cron",
+   "pattern": "^(\\S+ ){4}\\S+$",
+   "description": "When something happens again and again, by the church's time zone.",
+   "x-write": "Cron with five fields, like `0 15 * * 0` for Sundays at three"
+  },
+  "moment": {
+   "type": "string",
+   "format": "date-time",
+   "description": "A day and a time.",
+   "x-write": "An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00`"
   },
   "seconds": {
    "type": "number",

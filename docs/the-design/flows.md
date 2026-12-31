@@ -8,7 +8,9 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - A step runs when the data that it needs is there, no matter who made it. There's no order to write down.
 - A flow works on one kind of record.
 - **A flow is a short run,** like "we run this on Sunday". Flows that go on for days aren't the norm. Several flows can work on the same sermon on different days.
-- **ChurchKit never starts a flow by itself.** A scheduled routine of the agent does, or a person who asks. A tool never does. Bringing in the recording is a step like any other.
+- **ChurchKit never starts a flow by itself.** The agent does, because of a task on its schedule or because a person asked. A tool never does.
+- A flow says only what the work is. When it runs is in `config/schedule.yaml`, which is a reference for the agent.
+- Lengths of time are written in ISO 8601, and repeated times in cron. Bringing in the recording is a step like any other.
 - A step can say how long to wait before it looks again, and after how long a person is asked for help.
 - A flow can say how long it goes on before it gives up. It says how many copies of it can run at once, and what happens when it starts and they're all running.
 - A step with an `approval` line isn't done until someone has said yes to what it made.
@@ -34,16 +36,15 @@ This one is in `flows/sunday.yaml`. The name of the file is the name of the flow
 title: Sunday's sermon
 about: From the recording to YouTube, Facebook and the website
 works_on: sermon
-starts: Sunday 15:00
 max_copies: 1
 when_full: replace
-give_up_after: 2 days
+give_up_after: P2D
 
 steps:
   - name: recording
     tool: folder.ingest-recording
-    retry_every: 5 minutes
-    ask_after: 2 hours
+    retry_every: PT5M
+    ask_after: PT2H
 
   - name: level
     tool: churchkit.level-audio
@@ -183,42 +184,41 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 
 **The agent starts a flow.** ChurchKit is a program that only does something when a command is run. So there are two ways:
 
-- **A routine on the agent's schedule.** "Every Sunday at three" is a routine that the agent has, like any other it was given. It wakes the agent with the skill `flows`, and the agent runs `churchkit flow start sunday --scheduled`.
-- **A person who asks for it.** The agent runs the same command, without `--scheduled`.
+- **A task on the agent's own schedule,** like "every Sunday at three". It wakes the agent, and the agent runs `churchkit flow start sunday sermon/today`.
+- **A person who asks for it.** The agent runs the same command.
 
-`starts` in the flow says what the agent should have on its schedule. It doesn't make it happen. ChurchKit has no scheduler of its own. It keeps [a list of what should be there](agent.md#what-should-be-on-it), and says when that changes.
+**A flow doesn't say when it runs.** That's in [`config/schedule.yaml`](church-files.md#the-schedule), next to everything else that the agent should have on its schedule:
 
-**Something that happens once is a task that runs once.** Say a flow reminds people four weeks before a retreat. When someone saves the retreat's date, ChurchKit tells the agent to schedule one task for that morning. If the date moves, it says that the task has to move, too. Nothing wakes up every day to look at a calendar.
-
-| Written like this | When the routine runs, and for which record |
-| --- | --- |
-| `starts: Sunday 15:00` | Every Sunday at three, for the sermon of that day |
-| `starts: { at: Thursday 09:00, for: Sunday }` | Every Thursday at nine, for next Sunday's service |
-| `starts: { at: Monday 09:00, for: last Sunday }` | Every Monday at nine, for the Sunday that has just been |
-| `starts: Monday, Thursday 18:30` | On both days |
-| `starts: { before: 4 weeks, of: retreat.date, at: "09:00" }` | One time for each retreat, at nine in the morning, four weeks before it |
-| `starts: { new: clip }` | No routine. A command that the agent runs, like the one that made the clips, starts it for each new clip. If someone has to approve the step that begins clips, it's after the yes. Clips that are there when the flow is turned on aren't new |
-| No `starts` | When someone asks |
-
-The time is by the church's clock. If a routine didn't run, the next command that the agent runs says so: "Sunday's flow should have started at three. Run `churchkit flow start sunday --scheduled`." The admin only hears about it if it's more than 20 hours late.
-
-**On a computer of the church's own,** a timer like cron can run the same command. It gets as far as code can go. What takes an AI then goes to [a helper](agent-tasks.md#who-does-it-the-agent-or-a-helper), or waits for the agent.
-
-Someone can also just ask for it: "Run Sunday's flow for March 8." Then the agent runs:
-
-```text
-churchkit flow start sunday --date 2026-03-08
+```yaml as=schedule
+tasks:
+  - name: sunday
+    cron: "0 15 * * 0"
+    command: [flow, start, sunday, sermon/today]
+    skill: flows
+  - name: ask-for-title
+    cron: "0 18 * * 6"
+    command: [flow, start, ask-for-title, sermon/next-sunday]
+    skill: flows
+  - name: retreat-reminder
+    at: 2026-05-01T09:00:00-05:00
+    command: [flow, start, retreat-reminder, retreat/2026-05-29]
+    skill: flows
 ```
 
-**If the sermon is on that flow already,** `flow start` does the same as `flow continue`. If the flow was finished, had ended, or the sermon was taken off it, it goes on from there. What's done stays done, and a message that was sent isn't sent again.
+That file is a reference, and nothing runs because of it. [The agent does the scheduling](agent.md#the-schedule), and compares what it has with this.
 
 ### Which record it works on
 
-**When a routine starts a flow for sermons, it works on the sermon of that day.** If someone gave its title on Tuesday, that sermon is there already. If not, one begins now, because a sermon needs only an id and a date. If there are two that day, ChurchKit asks which one it is. If it's both, the second one waits until there's room.
+**The record comes after the flow.** It's a date, a title, the first characters of an id, or [one of a few words](data.md#the-id-of-a-record) like `today` or `next-sunday`. If two fit, ChurchKit asks. If it's both, the second one waits until there's room.
 
-It's the same for services. If the planning program has a second one that day, the flow runs for that one too, after the first. Of a church's own kind, a routine begins nothing.
+- **If there's none for that day,** one begins, because a sermon needs only an id and a date. If someone gave its title on Tuesday, it's there already. It's the same for services. Of a church's own kind, none begins that way.
+- **`sermon/new`** is for a flow whose first step brings the sermon in, like one that looks for new podcast episodes. Nothing begins until that step has found something. If there's nothing new, the run is finished.
 
-If a flow has ended and nothing was ever filled in on its sermon, that empty sermon is removed, unless another flow or an open question is about it. So a Sunday that was missed leaves nothing behind.
+**If the sermon is on that flow already,** `flow start` does the same as `flow continue`. If the flow was finished, had ended, or the sermon was taken off it, it goes on from there. What's done stays done, and a message that was sent isn't sent again.
+
+What a sermon already has isn't made again. If its summary is there but has no yes, and the flow asks for one, people are shown the summary that's there.
+
+If a flow has ended and nothing was ever filled in on its sermon, that empty sermon is removed, unless another flow or an open question is about it.
 
 ### Short flows that share a sermon
 
@@ -227,10 +227,9 @@ A flow doesn't have to begin early in the week to get the title in time. That's 
 ```yaml as=flow
 title: Do we have a title yet?
 works_on: sermon
-starts: { at: Saturday 18:00, for: Sunday }
 max_copies: 1
 when_full: replace
-give_up_after: 1 day
+give_up_after: P1D
 
 steps:
   - name: title
@@ -241,7 +240,39 @@ steps:
       words: "What's the title for tomorrow, and which passage is it?"
 ```
 
-If the title is there already, nobody is asked, and the flow is finished right away. If the question is still open when Sunday's flow needs the title, nobody is asked a second time: [one question is enough](approvals.md#asking-for-something-thats-missing) for both flows. On Sunday, the big flow finds what's on the sermon. **The flows never hand anything to each other.** The sermon is what they share.
+If the title is there already, nobody is asked, and the flow is finished right away. If the question is still open when Sunday's flow needs the title, nobody is asked a second time: [one question is enough](approvals.md#asking-for-something-thats-missing) for both flows. **The flows never hand anything to each other.** The sermon is what they share.
+
+### A podcast, end to end
+
+A church posts a podcast somewhere else, and wants a page for each episode. That's one flow, and a task that runs it every morning with `sermon/new`:
+
+```yaml as=flow
+title: New podcast episodes
+works_on: sermon
+max_copies: 1
+when_full: wait
+
+steps:
+  - name: episode
+    tool: podcast.ingest-recording
+    settings:
+      since: 2026-01-01
+  - name: transcript
+    tool: whisper.transcribe
+  - name: summary
+    tool: churchkit.write-summary
+  - name: website
+    tool: github-pages.publish-website
+    requires: [sermon.summary]
+```
+
+Each run takes one episode, the oldest new one first. If there's another one, the command says so at the end, and the agent runs it again.
+
+### Many at once
+
+**`flow start` is for one record.** Working through 200 old sermons is a job that comes up once, when a church moves in. The agent does it with what's there: it writes a small flow, lists the sermons with `churchkit find sermon --missing summary`, and starts the flow for each one with a short script. `max_copies` and `when_full: wait` make the rest of them wait in line.
+
+> **Open:** [How does a clip get onto its flow?](open-questions.md#new-ones)
 
 ### How many copies, and for how long
 
@@ -252,47 +283,9 @@ If the title is there already, nobody is asked, and the flow is finished right a
 
 Every flow has both lines, because neither answer is right for all of them. A run that's [finished](#when-a-flow-is-finished) doesn't count, even if something of it is still in the outbox.
 
-**Only a routine replaces a run without being asked.** If a person starts Sunday's flow for an older sermon while this Sunday's is running, it waits until there's room. With `--replace`, it takes the other one's place.
+**Only a scheduled task replaces a run without being asked.** If a person starts Sunday's flow for an older sermon while this Sunday's is running, it waits until there's room. With `--replace`, it takes the other one's place.
 
 **`give_up_after`** says how long one run can go on. Without it, a run ends when it's finished, stopped or replaced. If someone starts it again, the time starts again too.
-
-### New ones that nobody planned
-
-Some sermons aren't known ahead of time, like the episodes of a podcast. That takes two short flows. The first one looks what's new:
-
-```yaml as=flow
-title: Look for new episodes
-works_on: church
-starts: every day 07:00
-max_copies: 1
-when_full: replace
-
-steps:
-  - name: look
-    tool: podcast.ingest-recording
-    settings:
-      since: 2026-01-01
-```
-
-The second one has `works_on: sermon` and `starts: { new: sermon, from: podcast }`. The command that brought them in starts it for each sermon that came from there, also if that sermon was here already and only got its recording. On a morning with nothing new, the first flow is finished right away. It's how [clips](clips.md#from-the-sermon-to-the-clip) work, too.
-
-If there are 200 of them, each one goes through the flow by itself, as many at a time as `max_copies` says. ChurchKit starts only as many steps as [the computer can handle](running.md#how-many-at-once).
-
-> **Open:** [How does a flow begin for sermons that nobody planned?](open-questions.md#new-ones)
-
-### For one certain sermon
-
-The record comes after the flow:
-
-```text
-churchkit flow start sunday sermon/2026-03-08
-```
-
-[A date, a title or the first characters of the id](data.md#the-id-of-a-record) will do. If two fit, ChurchKit asks. Without a record, it's the one that [the routine](#which-record-it-works-on) would take.
-
-What a sermon already has isn't made again. If its summary is there but has no yes, and the flow asks for one, people are shown the summary that's there.
-
-**`flow start` is for one record.** Working through 200 old sermons is a job that comes up once, when a church moves in. The agent does it with what's there: it writes a small flow, lists the sermons with `churchkit find sermon --missing summary`, and starts the flow for each one with a short script. `max_copies` and `when_full: wait` make the rest of them wait in line.
 
 ## When something isn't there yet
 
@@ -301,8 +294,8 @@ Sunday's flow starts at three, and the recording isn't in the folder yet. That i
 ```yaml as=flow.steps
 - name: recording
   tool: folder.ingest-recording
-  retry_every: 5 minutes
-  ask_after: 2 hours
+  retry_every: PT5M
+  ask_after: PT2H
 ```
 
 - **`retry_every`** is how long it waits before it looks again. The looking is done [in the background](running.md#a-step-that-looks-again), like any other work.
@@ -494,10 +487,9 @@ Not every flow is about a sermon.
 ```yaml as=flow
 title: Sunday's bulletin
 works_on: service
-starts: { at: "Thursday, Saturday 18:00", for: Sunday }
 max_copies: 1
 when_full: replace
-give_up_after: 1 day
+give_up_after: P1D
 
 steps:
   - name: order
@@ -566,7 +558,7 @@ breaks: held
 
 ChurchKit checks them before anything is sent. If a sermon breaks one, that sermon is held, and [an admin is asked](approvals.md#when-something-looks-off): it can be put right, or sent anyway. Nothing else is held up. With `breaks: told`, it goes out, and the admin hears about it. A rule never keeps something from being taken down.
 
-A rule can also be about something that should have happened by then, like "a week later, it's on YouTube and in the podcast". That's `within: 7 days`. If none of that can say it, there can be a few lines of code next to the rule.
+A rule can also be about something that should have happened by then, like "a week later, it's on YouTube and in the podcast". That's `within: P7D`. If none of that can say it, there can be a few lines of code next to the rule.
 
 > **Open:** [What can a church's own rule say?](open-questions.md#own-rules)
 

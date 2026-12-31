@@ -87,6 +87,10 @@ Nobody has to type a UUID. In a command, any of these will do:
 | `sermon/6f1c` | The one whose id begins like that. It takes at least 4 characters |
 | `"sermon/The Good Shepherd"` | The one with that title |
 | `sermon/latest` | The newest sermon whose day isn't in the future |
+| `sermon/today` | The one whose `date` is today, by the church's time zone |
+| `sermon/next-sunday` | The one of the first Sunday after today. It works for every weekday |
+| `sermon/last-sunday` | The one of the last Sunday before today. It works for every weekday |
+| `sermon/new` | Only for `flow start`: the one that the flow's first step brings in |
 
 If several fit, ChurchKit lists them and does nothing. Wherever it prints an id, the date and the title are next to it. In a file, it's always the whole id.
 

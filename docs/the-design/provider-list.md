@@ -319,9 +319,9 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 12 hours long, 256 GB. A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own.<br>`subtitles`: `srt`, `vtt` |
+| [`post-video`](tool-list.md#post-video) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT12H long. A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own.<br>`subtitles`: `srt`, `vtt` |
 | ↳ its own check | The agent | If a playlist is set: is it there, under that name? |
-| [`post-short`](tool-list.md#post-short) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 3 minutes long. It has to be upright. That's what makes it a Short. |
+| [`post-short`](tool-list.md#post-short) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT3M long. It has to be upright. That's what makes it a Short. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
 | [`change-post`](tool-list.md#change-post) | The agent, with a browser |  |
@@ -370,8 +370,8 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 12 hours long, 256 GB. A channel whose phone number isn't verified takes 15 minutes at most. |
-| [`post-short`](tool-list.md#post-short) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 3 minutes long. It has to be upright. |
+| [`post-video`](tool-list.md#post-video) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT12H long. A channel whose phone number isn't verified takes 15 minutes at most. |
+| [`post-short`](tool-list.md#post-short) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT3M long. It has to be upright. |
 | [`find-post`](tool-list.md#find-post) | The agent, with its own connection |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with its own connection |  |
 
@@ -447,10 +447,10 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with a browser. Shows up within 1 hour | `subtitles`: `srt`. The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way. |
-| [`post-message`](tool-list.md#post-message) | The agent, with a browser. Shows up within 1 hour |  |
-| [`post-short`](tool-list.md#post-short) | The agent, with a browser. Shows up within 1 hour | `video`: It has to be upright. |
-| [`post-story`](tool-list.md#post-story) | The agent, with a browser | `video`: 1 minute long. Facebook cuts a longer one into pieces. |
+| [`post-video`](tool-list.md#post-video) | The agent, with a browser. Shows up within pt1h | `subtitles`: `srt`. The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way. |
+| [`post-message`](tool-list.md#post-message) | The agent, with a browser. Shows up within pt1h |  |
+| [`post-short`](tool-list.md#post-short) | The agent, with a browser. Shows up within pt1h | `video`: It has to be upright. |
+| [`post-story`](tool-list.md#post-story) | The agent, with a browser | `video`: PT1M long. Facebook cuts a longer one into pieces. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
 | [`change-post`](tool-list.md#change-post) | The agent, with a browser |  |
@@ -490,9 +490,9 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with its own connection. Shows up within 1 hour |  |
-| [`post-short`](tool-list.md#post-short) | The agent, with its own connection. Shows up within 1 hour | `video`: It has to be upright. |
-| [`post-story`](tool-list.md#post-story) | The agent, with its own connection | `video`: 1 minute long |
+| [`post-video`](tool-list.md#post-video) | The agent, with its own connection. Shows up within pt1h |  |
+| [`post-short`](tool-list.md#post-short) | The agent, with its own connection. Shows up within pt1h | `video`: It has to be upright. |
+| [`post-story`](tool-list.md#post-story) | The agent, with its own connection | `video`: PT1M long |
 | [`find-post`](tool-list.md#find-post) | The agent, with its own connection |  |
 
 | To set it up | What has to be true | How |
@@ -519,8 +519,8 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | Code. Shows up within 1 hour | `subtitles`: `srt` |
-| [`post-short`](tool-list.md#post-short) | Code. Shows up within 1 hour | `video`: `mp4`. From 3 to 90 seconds long, upright, 9 by 16, and at least 540 by 960 pixels. |
+| [`post-video`](tool-list.md#post-video) | Code. Shows up within pt1h | `subtitles`: `srt` |
+| [`post-short`](tool-list.md#post-short) | Code. Shows up within pt1h | `video`: `mp4`. From 3 to 90 seconds long, upright, 9 by 16, and at least 540 by 960 pixels. |
 | [`post-story`](tool-list.md#post-story) | Code | `video`: `mp4`. From 3 to 60 seconds long. If only the closing screen runs over, it's cut there. |
 | [`find-post`](tool-list.md#find-post) | Code |  |
 
@@ -565,7 +565,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within 1 hour | `recording`: `mp3`, `m4a`, `wav`<br>`picture`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
+| [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within pt1h | `recording`: `mp3`, `m4a`, `wav`<br>`picture`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
 | ↳ `prepare` | Code | Makes a square copy of the picture, 1400 by 1400. |
 | ↳ `post` | The agent, with a browser | Posts the episode. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
@@ -1083,7 +1083,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within 10 minutes |  |
+| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within pt10m |  |
 
 **Programs:** `git`: Install it from git-scm.com.
 
@@ -1119,7 +1119,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within 10 minutes |  |
+| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within pt10m |  |
 
 **Programs:** `git`: Install it from git-scm.com.
 
@@ -1150,7 +1150,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`publish-website`](tool-list.md#publish-website) | Code. Shows up within 30 minutes |  |
+| [`publish-website`](tool-list.md#publish-website) | Code. Shows up within pt30m |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |

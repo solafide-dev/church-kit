@@ -8,7 +8,7 @@ tools:
       - {name: prepare, done_by: code, about: "Makes a square copy of the picture, 1400 by 1400."}
       - {name: post, done_by: agent, takes: use-a-browser, about: Posts the episode.}
     link_form: "^https://open\\.spotify\\.com/episode/(?P<id>[A-Za-z0-9]+)"
-    shows_within: 1 hour
+    shows_within: PT1H
     limits:
       recording: {kinds: [mp3, m4a, wav]}
       picture: {note: "Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400."}

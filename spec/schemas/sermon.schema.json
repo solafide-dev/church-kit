@@ -216,10 +216,8 @@
    ]
   },
   "goes_out": {
-   "type": "string",
-   "format": "day-and-hour",
-   "description": "The day its posts go out, and from what time on. The website doesn't wait for it.",
-   "x-write": "A date, or a date and a time, like `2026-03-08 18:00`"
+   "$ref": "common.schema.json#/$defs/moment",
+   "description": "When its posts go out: from this moment on, on that day. The website doesn't wait for it."
   },
   "goes_to": {
    "type": "array",

@@ -2,7 +2,7 @@ name: drive-script
 title: Google Drive with a script
 about: A small script in the church's own Google account hands recordings to ChurchKit, and puts them away. It knows two folders and nothing else. It works with nobody watching.
 tools:
-  ingest-recording: {done_by: code, quiet_for: 10 minutes, try_again: [no-connection, stopped]}
+  ingest-recording: {done_by: code, quiet_for: PT10M, try_again: [no-connection, stopped]}
   file-recording: {done_by: code, try_again: [no-connection]}
   list-files: {done_by: code, try_again: [no-connection]}
   get-file: {done_by: code, try_again: [no-connection, stopped]}

@@ -1,0 +1,120 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schedule.schema.json",
+ "title": "The schedule",
+ "description": "Every task that the agent should have on its own schedule. It's a reference: the agent does the scheduling, and compares what it has with this.",
+ "x-status": "partly",
+ "x-explained": "agent.md",
+ "x-kept": "config/schedule.yaml",
+ "x-format": "yaml",
+ "x-writer": "The church, with its agent",
+ "x-also": [
+  "Each task has `cron` or `at`, and not both.",
+  "Each name is there once.",
+  "The four tasks that every church needs are there: `outbox`, `work`, `questions` and `providers`.",
+  "The command is one that ChurchKit has, and what it names exists."
+ ],
+ "x-open": [
+  "schedule-list"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "tasks"
+ ],
+ "properties": {
+  "tasks": {
+   "type": "array",
+   "description": "Every task.",
+   "items": {
+    "type": "object",
+    "description": "One task.",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "command",
+     "skill"
+    ],
+    "properties": {
+     "name": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Its name."
+     },
+     "cron": {
+      "$ref": "common.schema.json#/$defs/cron",
+      "description": "When it runs, if it runs again and again."
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/moment",
+      "description": "When it runs, if it runs once."
+     },
+     "command": {
+      "type": "array",
+      "description": "What it runs: the words after `churchkit`, one by one.",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "maxLength": 200,
+       "description": "One word."
+      },
+      "minItems": 1
+     },
+     "skill": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The skill that the agent opens for it."
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "cron"
+      ]
+     },
+     {
+      "required": [
+       "at"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "examples": [
+  {
+   "tasks": [
+    {
+     "name": "sunday",
+     "cron": "0 15 * * 0",
+     "command": [
+      "flow",
+      "start",
+      "sunday",
+      "sermon/today"
+     ],
+     "skill": "flows"
+    },
+    {
+     "name": "outbox",
+     "cron": "0 */3 * * *",
+     "command": [
+      "outbox",
+      "send"
+     ],
+     "skill": "outbox"
+    },
+    {
+     "name": "retreat-reminder",
+     "at": "2026-05-01T09:00:00-05:00",
+     "command": [
+      "flow",
+      "start",
+      "retreat-reminder",
+      "retreat/2026-05-29"
+     ],
+     "skill": "flows"
+    }
+   ]
+  }
+ ]
+}

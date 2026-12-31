@@ -41,7 +41,7 @@ That's two flows. The sermon's own flow has a step that looks for clips:
   tool: churchkit.find-clips
   settings:
     how_many: 3
-    days: Monday, Wednesday, Friday 12:00
+    goes_out_on: "0 12 * * 1,3,5"
   approval: title.elder
 ```
 
@@ -50,10 +50,9 @@ Each clip then goes through a flow of its own:
 ```yaml as=flow
 title: Clips
 works_on: clip
-starts: { new: clip }
 max_copies: 5
 when_full: wait
-give_up_after: 1 week
+give_up_after: P1W
 
 steps:
   - name: times

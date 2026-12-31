@@ -206,11 +206,10 @@
          "$ref": "common.schema.json#/$defs/duration",
          "description": "The longest it can be."
         },
-        "big": {
-         "type": "string",
-         "pattern": "^[1-9][0-9]*(\\.[0-9]+)? (KB|MB|GB)$",
-         "description": "The biggest it can be.",
-         "x-write": "A number and `KB`, `MB` or `GB`, like `256 GB`"
+        "bytes": {
+         "type": "integer",
+         "description": "The biggest it can be, in bytes.",
+         "minimum": 1
         },
         "kinds": {
          "type": "array",
@@ -317,7 +316,7 @@
      "time_limit": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For an agent task: how long the agent has before the task is withdrawn.",
-      "default": "1 hour",
+      "default": "PT1H",
       "x-open": [
        "task-time"
       ]
@@ -366,7 +365,7 @@
      "shows_within": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For a tool that sends: how long it can take until something that was sent shows up there. Until then, \"it isn't there\" isn't believed.",
-      "default": "10 minutes",
+      "default": "PT10M",
       "x-open": [
        "shows-late"
       ]
@@ -374,7 +373,7 @@
      "quiet_for": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress.",
-      "default": "10 minutes"
+      "default": "PT10M"
      },
      "heavy": {
       "type": "boolean",
@@ -819,7 +818,7 @@
     "post-video": {
      "done_by": "agent",
      "takes": "use-a-browser",
-     "time_limit": "1 hour",
+     "time_limit": "PT1H",
      "limits": {
       "title": {
        "characters": 100

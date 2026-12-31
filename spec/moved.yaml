@@ -103,8 +103,8 @@ files:
   agent/flows.json: "Gone. A flow that nobody needs is in `flows/put-away/`"
 flow_keys:
   on: "`works_on`"
-  every: "`starts`"
-  starts: "`starts` was only a note for people. Now it's when the flow really starts"
+  every: "`cron` in `config/schedule.yaml`"
+  starts: "It was only a note for people. When a flow runs is in `config/schedule.yaml` now"
   ask: "Gone. What a step needs and no step makes is asked of a person by itself"
   missing: "`missing` in the church's settings"
   expects: "Gone. A sermon that lacks something waits for it, and the others go on"

@@ -112,6 +112,7 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | --- | --- | --- |
 | `flows/<name>.yaml` | A flow | [Flow](church-files.md#flow) |
 | `flows/put-away/<name>.yaml` | A flow that nobody needs anymore | [Flow](church-files.md#flow) |
+| `config/schedule.yaml` | What the agent should have on its own schedule | [The schedule](church-files.md#the-schedule) |
 | `config/church.yaml` | The church's settings | [The church's settings](church-files.md#the-churchs-settings) |
 | `config/people.yaml` | Its titles, and where its own list of people is | [Titles](church-files.md#titles) |
 | `config/who-may.yaml` | Who may do what | [Who may do what](church-files.md#who-may-do-what) |
@@ -160,7 +161,7 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `data/providers/<computer>/<id>.json` | How a provider is doing on one computer | [How a provider is doing](work-files.md#how-a-provider-is-doing) |
 | `data/agreed/<kind>/<id>.json` | A flow, a setting, a person, a design or something in `custom/`, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
 | `data/agreed/custom/` | The files in `custom/` as they were when someone said yes to them. These are the ones that run |  |
-| `data/schedule.json` | When everything on the schedule last ran | [What should be on the agent's schedule](work-files.md#what-should-be-on-the-agents-schedule) |
+| `data/schedule.json` | When everything on the schedule last ran | [What's known about the schedule](work-files.md#whats-known-about-the-schedule) |
 | `data/computers.json` | Which computers there are, and which one sends | [Computers](work-files.md#computers) |
 | `data/churchkit.json` | Which form the data is in, and what the agent has caught up with | [What this church has taken in](work-files.md#what-this-church-has-taken-in) |
 | `data/reports/<code>.json` | A report to the people who make ChurchKit | [Report](work-files.md#report) |
@@ -190,12 +191,12 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 
 What has to run regularly. Each line starts the agent with a skill, and the skill says which command to run, with `--scheduled` after it. [The agent](agent.md#the-schedule) explains it.
 
-| Name | How often | The skill | What it runs | What it does |
+| Name | Cron | The skill | What it runs | What it does |
 | --- | --- | --- | --- | --- |
-| `outbox` | Every 3 hours | `outbox` | `churchkit outbox send` | Checks providers that something waits for, and sends what can be sent |
-| `work` | Every 3 hours | `flows` | `churchkit flow continue` | Goes on with every flow that can go on, and hands over agent tasks that nobody finished. It also saves what couldn't be saved, looks once a day for a new version, and cleans up `work/` |
-| `questions` | Every hour | `questions` | `churchkit question check` | Reads replies, reminds people, and asks the next person. It writes to nobody during the church's quiet hours |
-| `providers` | Every week | `providers` | `churchkit provider check` | Checks the ones that haven't been used, so that a problem shows up before Sunday |
+| `outbox` | `0 */3 * * *` | `outbox` | `churchkit outbox send` | Checks providers that something waits for, and sends what can be sent |
+| `work` | `30 */3 * * *` | `flows` | `churchkit flow continue` | Goes on with every flow that can go on, and hands over agent tasks that nobody finished. It also saves what couldn't be saved, looks once a day for a new version, and cleans up `work/` |
+| `questions` | `15 * * * *` | `questions` | `churchkit question check` | Reads replies, reminds people, and asks the next person. It writes to nobody during the church's quiet hours |
+| `providers` | `0 9 * * 3` | `providers` | `churchkit provider check` | Checks the ones that haven't been used, so that a problem shows up before Sunday |
 
 ## Skills
 
@@ -814,7 +815,7 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 ### didnt-run
 
-**When:** Something on the schedule, or a flow with `starts`, is more than 20 hours late. **To:** whoever `problems` names.
+**When:** A task in `config/schedule.yaml` is more than 20 hours late. **To:** whoever `problems` names.
 
 > **Something on my schedule didn't run**
 >
@@ -976,8 +977,8 @@ Every setting that isn't here kept its name.
 | Before 0.12 | Now |
 | --- | --- |
 | `on` | `works_on` |
-| `every` | `starts` |
-| `starts` | `starts` was only a note for people. Now it's when the flow really starts |
+| `every` | `cron` in `config/schedule.yaml` |
+| `starts` | It was only a note for people. When a flow runs is in `config/schedule.yaml` now |
 | `ask` | Gone. What a step needs and no step makes is asked of a person by itself |
 | `missing` | `missing` in the church's settings |
 | `expects` | Gone. A sermon that lacks something waits for it, and the others go on |
@@ -1026,7 +1027,9 @@ These are used in many places. They're in `spec/schemas/common.schema.json`.
 | `date` | A day, by the church's clock. | A date, like `2026-03-08` |
 | `clock` | A time of day, by the church's clock. | A time on a 24-hour clock, like `10:30` |
 | `when` | An exact moment, in universal time. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `duration` | A length of time. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
+| `duration` | A length of time. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
+| `cron` | When something happens again and again, by the church's time zone. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
+| `moment` | A day and a time. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
 | `seconds` | A place in a recording, in seconds from its start. | A number of seconds, like `591.4` |
 | `passage` | A Bible passage. | A reference that starts with a book of the Bible, like `John 10:1-18`. Several are joined with `; ` |
 | `address` | A web address. | An address that starts with `https://` |

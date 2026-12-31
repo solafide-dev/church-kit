@@ -2,7 +2,7 @@ name: github-pages-action
 title: GitHub Pages, made by GitHub
 about: GitHub makes the website and puts it online whenever something it shows is saved. The key is at GitHub, so the church's computer needs none.
 tools:
-  publish-website: {done_by: code, uses_tools: [save-work], shows_within: 30 minutes, try_again: [no-connection]}
+  publish-website: {done_by: code, uses_tools: [save-work], shows_within: PT30M, try_again: [no-connection]}
 reaches: [github.com, api.github.com]
 account: The website's name.
 set_up:

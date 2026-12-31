@@ -160,16 +160,18 @@ An agent may not have ChurchKit's `AGENTS.md` in front of it when a chat begins.
 
 Nothing tells ChurchKit that a day has passed or that YouTube is back. Something has to look. ChurchKit comes with a list of what has to run regularly:
 
-| What | How often | The skill | What it runs | What it does |
+| Task | Cron | The skill | What it runs | What it does |
 | --- | --- | --- | --- | --- |
-| **Outbox** | Every 3 hours | `outbox` | `churchkit outbox send` | Checks what's broken, and sends what's waiting |
-| **Open work** | Every 3 hours | `flows` | `churchkit flow continue` | Goes on with flows that can go on, and hands over agent tasks that nobody finished. It also tries a save again that didn't work, looks once a day for a new version, and cleans up |
-| **Open questions** | Every hour | `questions` | `churchkit question check` | Reads replies, reminds people, and asks the next person. At night, it writes to nobody |
-| **Providers** | Once a week | `providers` | `churchkit provider check` | Checks the ones that haven't been used, so a problem shows up before Sunday |
+| `outbox` | `0 */3 * * *` | `outbox` | `churchkit outbox send` | Checks what's broken, and sends what's waiting |
+| `work` | `30 */3 * * *` | `flows` | `churchkit flow continue` | Goes on with flows that can go on, and hands over agent tasks that nobody finished. It also tries a save again that didn't work, looks once a day for a new version, and cleans up |
+| `questions` | `15 * * * *` | `questions` | `churchkit question check` | Reads replies, reminds people, and asks the next person. At night, it writes to nobody |
+| `providers` | `0 9 * * 3` | `providers` | `churchkit provider check` | Checks the ones that haven't been used, so a problem shows up before Sunday |
+
+They're in [`config/schedule.yaml`](church-files.md#the-schedule) from the start, next to the church's own flows. **That file is a reference.** The agent does the scheduling, with its own scheduled tasks: ones that repeat, and ones that run once.
 
 **The schedule starts the agent with a skill, and the skill says what to run.** The command has `--scheduled` after it, so that ChurchKit can tell a regular check from a command that someone typed. Each one ends right away if there's nothing to do, and doesn't send anyone a message.
 
-These are for ChurchKit itself. **The church's own flows are routines on the same schedule,** like every Sunday at three, with the skill `flows`. ChurchKit doesn't start them. It says [what each routine has to be](flows.md#what-starts-a-flow), and notices if one didn't run. The agent then stays with it: it runs `churchkit flow continue` for as long as the command says that there's something to wait for. If a clip has a time to go out, like Wednesday at noon, that's a task that runs once, a few minutes after noon.
+These are for ChurchKit itself. **The church's own flows are routines on the same schedule,** like every Sunday at three, with the skill `flows`. ChurchKit doesn't start them. It keeps [the list](flows.md#what-starts-a-flow), and notices if one didn't run. The agent then stays with it: it runs `churchkit flow continue` for as long as the command says that there's something to wait for. If a clip has a time to go out, like Wednesday at noon, that's a task that runs once, a few minutes after noon.
 
 ```mermaid
 flowchart TD
@@ -196,7 +198,7 @@ flowchart TD
 
 ### What should be on it
 
-ChurchKit keeps [its own list](work-files.md#what-should-be-on-the-agents-schedule) of every task that the agent should have: the four that every church has, the church's own flows, and whatever has to happen once. It can't look into the agent's schedule. So the two are compared by the agent:
+[`config/schedule.yaml`](church-files.md#the-schedule) has every task that the agent should have: the four that every church has, the church's own flows, and whatever has to happen once. ChurchKit can't look into the agent's schedule. So the two are compared by the agent:
 
 ```text
 $ churchkit schedule show
@@ -217,9 +219,9 @@ NOW  Put these on your schedule. Then run churchkit schedule set-up
 
 - **When ChurchKit is first set up,** the agent puts each one on its schedule. For its first time, each one is set to a few minutes from now. So before setup is finished, everyone has seen that it starts with nobody in the chat.
 - **When ChurchKit is updated,** it says if the list has changed, and the agent changes its schedule.
-- **If one stops running,** ChurchKit can tell, because [it writes down each run](work-files.md#what-should-be-on-the-agents-schedule). The next command that runs says what's overdue, and the agent runs it. If it's more than 20 hours late, the agent and the admin hear about it. The same goes for a flow that should have started and didn't.
+- **If one stops running,** ChurchKit can tell, because [it writes down each run](work-files.md#whats-known-about-the-schedule). The next command that runs says what's overdue, and the agent runs it. If it's more than 20 hours late, the agent and the admin hear about it. The same goes for a flow that should have started and didn't.
 
-A church can change how often each one runs, with `schedule` in [`config/agent.yaml`](church-files.md#the-agent). It can't leave one out.
+A church can change when each one runs, in `config/schedule.yaml`. The four from ChurchKit have to stay.
 
 ## When the agent forgets
 

@@ -74,18 +74,18 @@ Most of the time, it's one name: a [title, a role or a person](people.md). For e
 | Two elders | `approval: { who: title.elder, how_many: 2 }` |
 | Every elder | `approval: { who: title.elder, how_many: all }` |
 | An elder **and** an admin | `approval: { who: [title.elder, title.admin], how_many: one-of-each }` |
-| One after the other | `approval: { who: title.elder, in_turn: 1 day }` |
+| One after the other | `approval: { who: title.elder, in_turn: P1D }` |
 
 And what happens if the answers don't come:
 
 ```yaml as=asking
 who: role.preacher
 if_nobody_answers:
-  - after: 3 hours
+  - after: PT3H
     another_way: true
-  - after: 1 day
+  - after: P1D
     ask: title.elder
-  - after: 1 day
+  - after: P1D
     ask: role.media
     can_approve: false
 ```

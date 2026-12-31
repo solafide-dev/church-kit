@@ -187,10 +187,8 @@
    "description": "Notes about it. They're never shown."
   },
   "goes_out": {
-   "type": "string",
-   "format": "day-and-hour",
-   "description": "The day its posts go out, and from what time on. The website doesn't wait for it.",
-   "x-write": "A date, or a date and a time, like `2026-03-08 18:00`"
+   "$ref": "common.schema.json#/$defs/moment",
+   "description": "When its posts go out: from this moment on, on that day. The website doesn't wait for it."
   },
   "goes_to": {
    "type": "array",
@@ -329,7 +327,7 @@
     "said": "The shepherd calls his own sheep by name."
    },
    "why": "It stands on its own, and it says what the whole sermon says.",
-   "goes_out": "2026-03-11 12:00"
+   "goes_out": "2026-03-11T12:00:00-05:00"
   }
  ]
 }

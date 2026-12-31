@@ -103,7 +103,7 @@
   "clean_up_after": {
    "$ref": "common.schema.json#/$defs/duration",
    "description": "How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video.",
-   "default": "7 days"
+   "default": "P7D"
   },
   "missing": {
    "$ref": "asking.schema.json",
@@ -205,7 +205,7 @@
     "who": "role.preacher",
     "if_nobody_answers": [
      {
-      "after": "3 hours",
+      "after": "PT3H",
       "ask": "title.admin"
      }
     ]
