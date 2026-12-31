@@ -127,6 +127,10 @@
      "description": "A record was taken off a flow"
     },
     {
+     "const": "ended",
+     "description": "A flow ended unfinished"
+    },
+    {
      "const": "step-failed",
      "description": "A step can't be done"
     },
@@ -209,7 +213,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "The run it was part of, if there was one."
   },
   "churchkit": {
@@ -231,7 +235,7 @@
  "examples": [
   {
    "at": "2026-03-08T22:05:12Z",
-   "about": "sermon/2026-03-08-the-good-shepherd",
+   "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "field": "picture",
    "version": 2,
    "what": "approved",
@@ -240,7 +244,7 @@
    "words": "Much better, thanks",
    "handed_in_by": "agent task 5b07",
    "code": "a3e1",
-   "run": "sunday/2026-03-08-the-good-shepherd",
+   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "churchkit": "0.12.0",
    "before": "sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
   }

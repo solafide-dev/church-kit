@@ -11,6 +11,8 @@ Everything in ChurchKit happens to data. A flow works on a sermon, a tool reads 
 - Every kind of data has a JSON Schema, and everything that's written is checked against it.
 - The church's repository is private, and its people are kept there too.
 - A church can add kinds and fields of its own.
+- A sermon needs only an id and a date. It begins with whatever is known first.
+- The id of a sermon is a UUID. It isn't made from the date or the title, because both can change.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -20,7 +22,7 @@ A **record** is one sermon, one service, one song, one clip or one person. A **f
 
 ```mermaid
 flowchart TD
-  rec["<b>Record</b><br>sermon/2026-03-08-the-good-shepherd"]
+  rec["<b>Record</b><br>sermon/6f1c2a9e-…"]
   t["<b>Field</b><br>sermon.title"]
   p["<b>Field</b><br>sermon.picture"]
   s["<b>Field</b><br>sermon.summary"]
@@ -40,7 +42,7 @@ There are seven kinds of record:
 | `service` | One service, with its order | Its date and its name |
 | `saved-order` | An order of service that others are begun from | Its name |
 | `song` | One song in the church's library | Its title, and where it was read from |
-| `clip` | One short part of a sermon | Its sermon and a number |
+| `clip` | One short part of a sermon | Its sermon and its title |
 | `person` | Someone at the church | Their name |
 | `church` | The church as a whole. There's only one | |
 
@@ -53,7 +55,7 @@ Every name says what kind of thing it is, and then which one. So a name in a flo
 | Written like this | It means | Example |
 | --- | --- | --- |
 | kind`.`field | A field, on the record that's being worked on | `sermon.passage` |
-| kind`/`id | One certain record | `sermon/2026-03-08-the-good-shepherd` |
+| kind`/`id | One certain record | `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`, or [something shorter](#the-id-of-a-record) in a command |
 | `title.` | Everyone with that title | `title.elder` |
 | `role.` | Whoever does that on the day | `role.preacher` |
 | `person.` | One person | `person.john-carter` |
@@ -68,21 +70,24 @@ Every name says what kind of thing it is, and then which one. So a name in a flo
 
 ### The id of a record
 
-An id is made when a record begins: `2026-03-08-the-good-shepherd`. **It never changes after that,** even if the title does, because files, the log and links are named after it. If a sermon begins without a title, its id is `2026-03-08-sermon`.
+Every sermon, service, song and clip gets a **UUID** when it begins, like `6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. So does a record of a church's own kind. It never changes, and it says nothing about the record. A sermon can get another title or be moved to another day, and its files, the log and every link to it still fit.
 
-This is how a title becomes part of an id:
+**What a flow names has a readable id instead:** a person like `person.john-carter`, a provider like `main-channel`, and a saved order like `communion-sunday`.
 
-- Marks are taken off its letters: `señor` is `senor`.
-- Everything that isn't a letter from a to z or a digit becomes one hyphen.
-- It's cut at 60 characters, between two words.
-- If nothing is left, like of a title in Korean, the kind of record takes its place: `2026-03-08-sermon`.
-- If there's one with that id already, the next one ends in `-2`.
+Nobody has to type a UUID. In a command, any of these will do:
 
-An id from before 0.12 stays the way it is, however long.
+| Written like this | It means |
+| --- | --- |
+| `sermon/2026-03-08` | The sermon of that day |
+| `sermon/6f1c` | The one whose id begins like that. It takes at least 4 characters |
+| `"sermon/The Good Shepherd"` | The one with that title |
+| `sermon/latest` | The newest sermon whose day isn't in the future |
 
-> **Open:** [What is a sermon called before it has a title?](open-questions.md#ids)
+If several fit, ChurchKit lists them and does nothing. Wherever it prints an id, the date and the title are next to it. In a file, it's always the whole id.
 
-In a command, part of an id is enough if only one record has it. If several fit, ChurchKit lists them and does nothing. `sermon/latest` is the newest sermon whose day isn't in the future.
+**The address of a sermon's page is something else.** That's [`sermon.page`](records.md#sermon). It's made once, from the date and the title, so that people can read it.
+
+An id from before 0.12 stays the way it is. ChurchKit never reads anything out of an id, so the two kinds can be next to each other.
 
 > **Open:** [How does someone look through the records?](open-questions.md#search)
 
@@ -92,11 +97,11 @@ Every field has one place. [Records, field by field](records.md) says which one 
 
 | Place | What's there | Example |
 | --- | --- | --- |
-| In the record | Short things | `sermon.title`, in `data/sermons/2026-03-08-the-good-shepherd.json` |
+| In the record | Short things | `sermon.title`, in `data/sermons/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.json` |
 | In a file of its own | Long things and pictures, next to the record | `sermon.transcript`, in `data/transcripts/` |
-| Only on this computer | Big files, or things that can be made again | `sermon.video`, in `work/sermon/2026-03-08-the-good-shepherd/` |
+| Only on this computer | Big files, or things that can be made again | `sermon.video`, in `work/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/` |
 
-**What's only on this computer is made when something needs it.** A new computer doesn't download last year's recordings. If a step needs one that isn't there, the step that gets it runs again. If that step is in another flow, like for a clip from last year's sermon, ChurchKit gets the recording from wherever the sermon is posted, with any provider that can, and asks nobody.
+**What's only on this computer is made when something needs it.** A new computer doesn't download last year's recordings. If a step needs one that isn't there, ChurchKit gets it from where it came from, or from wherever the sermon is posted, with any provider that has `ingest-recording`. It asks nobody.
 
 ## What a field remembers
 
@@ -138,7 +143,7 @@ Steps wait until a field is there, so it has to be clear what that means. **A fi
 1. It's filled in, and it fits its schema.
 2. If its step has an `approval` line, it has every yes that it needs.
 3. It isn't out of date. While it's being made again, the steps that need it wait, and so does whatever has it in the outbox. Nothing goes out half old.
-4. If its file is only on this computer, the file is here.
+4. If its file is only on this computer, the file is here. For a recording, it's enough that ChurchKit knows where to get it. It's downloaded when a step needs the file.
 
 If a tool looked for something and it wasn't there, the field stays empty and remembers that. It isn't looked for again until what it would be made from changes.
 
@@ -212,7 +217,7 @@ told_apart_by: [date, title]
 
 After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, `churchkit new retreat` as a command. Approvals and the log work too. A tool that works on any kind of record, like `send-message` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `picture`, `goes_out` and `goes_to` from a sermon. The website doesn't show it.
 
-If the church says that such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy. The id of such a record is only a number, because the log names it.
+If the church says that such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy.
 
 A church can also add **one more field** to a kind that ChurchKit has:
 

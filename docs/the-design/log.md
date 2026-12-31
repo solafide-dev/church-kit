@@ -16,7 +16,7 @@ Everything that's asked, given, approved, changed and sent adds a line to the lo
 ```json as=log-line
 {
   "at": "2026-03-08T22:05:12Z",
-  "about": "sermon/2026-03-08-the-good-shepherd",
+  "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "field": "picture",
   "version": 2,
   "what": "approved",
@@ -25,7 +25,7 @@ Everything that's asked, given, approved, changed and sent adds a line to the lo
   "words": "Much better, thanks",
   "handed_in_by": "agent task 5b07",
   "code": "a3e1",
-  "run": "sunday/2026-03-08-the-good-shepherd",
+  "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "churchkit": "0.12.0",
   "before": "sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
 }
@@ -39,7 +39,7 @@ A line can be about anything that ChurchKit keeps: a sermon, a person, a flow, a
 | **Questions** | Asked, reminded, answered, withdrawn, closed |
 | **Sending** | Put in the outbox, sent, seen there, refused, dropped |
 | **Agent tasks** | Handed over, handed in, sent back |
-| **Flows** | Started, finished, a step that failed, a sermon that was taken off |
+| **Flows** | Started, finished, ended unfinished, a step that failed, a sermon that was taken off |
 | **Providers** | Set up, broke, works again |
 | **Changes** | A flow, a setting, a person or something in `custom/`, and who said yes. An update of ChurchKit |
 | **Requests** | What someone asked the agent for that takes a yes, or that it didn't do |
@@ -52,7 +52,7 @@ A line can be about anything that ChurchKit keeps: a sermon, a person, a flow, a
 > "How did the wrong picture get out?"
 
 ```text
-sermon/2026-03-08-the-good-shepherd, picture
+The Good Shepherd, March 8 (sermon/6f1c), picture
 
 Mar 8  4:06 PM  version 1  made by the agent (churchkit.make-picture)
 Mar 8  4:06 PM             John Carter asked, by gmail

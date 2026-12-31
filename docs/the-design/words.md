@@ -20,6 +20,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Fingerprint** | A mark that changes if anything in a file or a text changes | [What ChurchKit keeps](data.md#what-a-field-remembers) |
 | **Flow** | What a church wants done with one kind of record, as a list of steps | [Flows](flows.md) |
 | **Helper** | An AI that ChurchKit starts for one agent task | [When a tool needs an AI](agent-tasks.md#who-does-it-the-agent-or-a-helper) |
+| **Ingest** | Bringing in a recording from somewhere, and finding the sermon that it belongs to | [Recordings](recordings.md#how-a-recording-comes-in) |
 | **Kind** | What sort of record it is, like a sermon or a song | [What ChurchKit keeps](data.md#records-and-fields) |
 | **Log** | Everything that happened, in order. Nothing in it changes | [The log](log.md) |
 | **Makers** | The people who make ChurchKit. In the log, `makers` is a change that came from them | [When something breaks](trouble.md#when-churchkit-is-wrong) |
@@ -32,7 +33,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Regular check** | What the agent's schedule runs a few times a day, to look whether anything can go on | [The agent](agent.md#the-schedule) |
 | **Quiet hours** | When ChurchKit writes to nobody | [Approvals](approvals.md#when-nobody-answers) |
 | **Role** | What someone does on one day, like preaching | [People](people.md#roles) |
-| **Run** | One flow at work on one record | [Flows](flows.md#where-a-step-can-be) |
+| **Run** | One flow at work on one record. It's short: a day or two, and not weeks | [Flows](flows.md#where-a-step-can-be) |
 | **Runbook** | The exact steps for doing something on a website. It comes with the provider | [When a tool needs an AI](agent-tasks.md#runbooks-and-notes) |
 | **Schema** | What can be written in a file, field by field | [What ChurchKit keeps](data.md#the-schemas) |
 | **Skill** | A page that teaches the agent which command to use | [The agent](agent.md#skills) |

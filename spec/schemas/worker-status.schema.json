@@ -31,7 +31,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "Which run it's for."
   },
   "step": {
@@ -63,12 +63,16 @@
      "description": "It's running"
     },
     {
+     "const": "waiting",
+     "description": "It looks again and again for something that isn't there yet, because the step has `retry_every`"
+    },
+    {
      "const": "done",
      "description": "The result is complete"
     },
     {
      "const": "not-yet",
-     "description": "There's nothing there yet, like a recording that hasn't been uploaded. It's looked for again at the next regular check"
+     "description": "There's nothing there yet, like a recording that hasn't been uploaded. It ended, and it's looked for again at the next regular check. If the step has `retry_every`, it's `waiting` instead"
     },
     {
      "const": "asks",
@@ -129,6 +133,10 @@
    "pattern": "\\S",
    "maxLength": 200,
    "description": "What it's doing, in a few words."
+  },
+  "looks_again": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "If it's `waiting`: when it looks the next time."
   },
   "begun": {
    "type": "object",
@@ -197,10 +205,10 @@
  "examples": [
   {
    "worker": "7c31",
-   "run": "sunday/2026-03-08-the-good-shepherd",
+   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "step": "video",
    "tool": "churchkit.make-video",
-   "record": "sermon/2026-03-08-the-good-shepherd",
+   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "try": 1,
    "state": "working",
    "progress": 62,

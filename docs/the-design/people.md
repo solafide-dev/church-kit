@@ -142,7 +142,7 @@ requests:
 | `change_this` | This file | An admin |
 | `approve_look` | The church's look | An admin |
 | `settle` | Deciding when someone said no, or when nobody can answer | An admin |
-| `correct` | Correcting a sermon, a service or a song. What's published is corrected with it | The owner, and everyone who has a title |
+| `correct` | Giving or correcting something for a sermon, a service or a song, like a recording that someone emails. What's published is corrected with it | The owner, and everyone who has a title |
 | `requests` | Things that people can ask the agent for | Only the owner |
 
 A role can't be in this file, because nothing here is about one day.
@@ -171,7 +171,7 @@ flowchart TD
 
 - **What was agreed is kept** in `data/agreed/`, whole, for each flow, each settings file, each person and everything in `custom/`. That's what ChurchKit goes by. If someone corrects the church's own tool, the version from before runs until there's a yes. The agent can try the new one with `churchkit use`, as long as it doesn't send.
 - **The change is saved to the repository like everything else.** It just doesn't count yet, on any computer.
-- **If an admin asked for the change, that's the yes.** Nobody is asked twice. If the agent changed more than what they asked for, they hear what else, and that part takes a yes.
+- **If an admin asked for the change,** they see the difference once, and say whether it's right. That's the yes, and nobody else is asked.
 - **The yes is for what they were shown.** If the file is changed again before they answer, they're asked again.
 - **Of a person, everything counts that says who they are:** the name, other names, titles, `owner`, and every way to reach them. Whoever can change an elder's address could otherwise say yes as that elder. A person can also change their own address, by a way that already worked. Until the yes, the old address is used.
 - **Comments and the order of lines aren't changes.**
@@ -186,14 +186,15 @@ Anyone can write to the agent's mailbox. That doesn't mean that the agent does w
 
 - **The owner can ask for anything.**
 - **Someone else can ask for what the church allowed them,** under `requests`. With `then: propose`, the agent prepares it and asks the owner. With `then: do`, it does it and tells the owner.
-- **For everything else,** the agent does nothing, and tells the owner what was asked and by whom.
+- **For everything else,** the agent does nothing, and tells an admin what was asked and by whom.
+- **Whatever is allowed is still confirmed first.** [Nothing is done](approvals.md#what-comes-in-without-being-asked) before the person has seen what would change.
 - **What nobody can ask for by a message, whatever a rule says:** changing who may ask, sending something private, spending money, or deleting anything. That's for the owner, in the chat.
 
 A sender can be faked. So a request counts only if it comes from an address that's saved for that person. The agent asks ChurchKit with `churchkit may`, and what someone asked for gets a line in the log, whatever became of it.
 
 **Some agents have a list of their own.** Whoever is on Muse's list of verified senders can order anything that the owner can, whatever this file says. The church hears that at setup.
 
-ChurchKit doesn't go through the mailbox for requests. Its own check only reads replies to its own messages, and keeps nothing of the rest.
+ChurchKit's own check of the mailbox reads two things: replies to its own messages, and what comes from the address of someone it knows. If a stranger sends a recording, an admin hears that one came. Everything else is left where it is, and nothing of it is kept.
 
 > **Open:** [Who can ask the agent for what?](open-questions.md#requests)
 

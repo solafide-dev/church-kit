@@ -62,7 +62,7 @@ was:
 | `only_with` | Fields in `may_give` that it only looks for with a certain setting. | A table: the field, and then the setting and its value, like `{ title_when_missing: write }`, or `given` if any value will do |  |
 | `changes` | Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change. If the field isn't there yet, the tool makes it. What a tool changes itself never makes its own work out of date, and a yes that the field had stays. [Open](open-questions.md#changed-fields) | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `adds` | Lists that it adds a line to. Several tools can add to the same one. A line with the same id there, or the same address, is the same line. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
-| `begins` | The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. | A kind of record |  |
+| `begins` | The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole, and takes everything that's new. | A kind of record |  |
 | `remade_with` | If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never. `record.recording.fingerprint` changes with a new recording, and not when it's cut. [Open](open-questions.md#out-of-date) | A list. Each one: a field like in `needs`, a word like in `reads`, or `named` for whatever its settings name, like the fields in a block of the bulletin |  |
 | `settings` | Settings that every provider of this tool has. What's left out when it's used is the `default`, or nothing. | A table: its name, and then a JSON Schema with a `description` |  |
 | `must_set` | Settings that have to be given somewhere, because there's no default that could be right. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
@@ -74,7 +74,20 @@ was:
 | `people_see_it` | Whether people will see what it makes. The skill for flows asks about an approval for these. | `true` or `false` | `false` |
 | `question` | What people are asked if the step has an `approval` line. | Text, up to 200 characters |  |
 | `finds` | If it sends: the tool that looks whether it's there. | Small letters, digits and hyphens, like `main-channel` |  |
+| `provider_does` | If ChurchKit does part of this tool the same way for every provider: the parts that are left for the provider, in order. Everything else in the contract is ChurchKit's. | A table: the part, with [fields of its own](#contract-provider-does) |  |
 | `was` | What did this before 0.12. | A list. Each one: text, up to 60 characters |  |
+
+<a id="contract-provider-does"></a>
+
+### Contract: `provider_does`
+
+One part.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `about` * | What it does. | Text, up to 400 characters |
+| `gets` | What it's given. | A table: its name, and then a JSON Schema with a `description` |
+| `returns` * | What it hands back. | A table: its name, and then a JSON Schema with a `description` |
 
 **What else is checked:**
 
@@ -176,6 +189,7 @@ How this provider does one tool.
 | `done_by` * | Who does the work. | `code`: A program<br>`agent`: The agent, or a helper, with an agent task<br>`both`: Some parts are code, and some take an AI or a person |  |
 | `parts` | If it has several parts: each one, in order. | A list. [Each line has fields of its own](#provider-tools-parts) |  |
 | `settings` | Settings that only this provider has for this tool, in addition to the ones in the contract. | A table: its name, and then a JSON Schema with a `description` |  |
+| `brings` | Fields in the contract's `may_give` that this provider always has, like the title of a podcast episode. ChurchKit doesn't ask a person for those while the step is still to come. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `limits` | What this provider can't take. It's checked when the words are written, before anyone is asked to approve them. | A table: the field, with [fields of its own](#provider-tools-limits) |  |
 | `takes` | For an agent task: what it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No helper has that |  |
 | `agent_only` | Whether only the agent may do it and no helper, because it's about what a person said. | `true` or `false` | `false` |

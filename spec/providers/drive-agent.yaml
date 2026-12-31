@@ -2,7 +2,7 @@ name: drive-agent
 title: Google Drive through the agent's own connection
 about: The agent uses the connection to Google Drive that its own app has. Some can't load a file as big as a sermon, and some ask a person each time.
 tools:
-  take-in-recording: {done_by: agent, takes: use-a-connection}
+  ingest-recording: {done_by: agent, takes: use-a-connection}
   file-recording: {done_by: agent, takes: use-a-connection, check: {done_by: agent, asks: "Is the folder for finished recordings there?"}}
   put-file: {done_by: agent, takes: use-a-connection, check: {done_by: agent, asks: "Is the folder for what ChurchKit makes there?"}}
   list-files: {done_by: agent, takes: use-a-connection}
@@ -12,7 +12,7 @@ several: false
 account: The Google account's name, never its address.
 set_up:
   - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own Google account", how: "Connect it in the agent's app."}
-  - {name: moved, kind: test, what: "The church has seen a whole sermon arrive on this computer and then land in the folder for finished recordings", how: "Use both tools with a recording that's as long as a sermon.", for: [take-in-recording, file-recording]}
+  - {name: moved, kind: test, what: "The church has seen a whole sermon arrive on this computer and then land in the folder for finished recordings", how: "Use both tools with a recording that's as long as a sermon.", for: [ingest-recording, file-recording]}
 settings:
   inbox: {type: string, maxLength: 200, description: "The folder for new recordings, by its name. Never its address, because that's private."}
   done: {type: string, maxLength: 200, description: "The folder for finished recordings, by its name."}

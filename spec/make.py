@@ -101,7 +101,7 @@ class World:
     people = {"ada-vale", "john-carter", "ruth-hale"}
     set_up = {"churchkit": "churchkit", "whisper": "whisper", "youtube": "youtube-browser", "main-channel": "youtube-browser", "youth-channel": "youtube-browser", "youtube-public": "youtube-public",
               "facebook": "facebook-browser", "church-page": "facebook-browser", "drive": "drive-browser", "github-pages": "github-pages", "gmail": "gmail", "muse-network": "muse-network", "gemini": "gemini",
-              "spotify": "spotify-browser", "github": "github", "chat": "chat", "churchtrac": "churchtrac-browser", "folder": "folder", "office-folder": "folder", "muse-mail": "muse-mail"}
+              "podcast": "podcast-feed", "spotify": "spotify-browser", "github": "github", "chat": "chat", "churchtrac": "churchtrac-browser", "folder": "folder", "office-folder": "folder", "muse-mail": "muse-mail"}
 
 
 def field_there(kind: str, path: list[str]) -> str:
@@ -233,7 +233,7 @@ def writes(s: dict, below: str = "") -> str:
     if len(s.get("x-refers-to", [])) == 1 and s["x-refers-to"][0] in POINTS:
         return POINTS[s["x-refers-to"][0]]
     if s.get("x-refers-to") == ["record"] and s.get("$ref", "").endswith("/id"):
-        return "The id of a record, like `2026-03-08-the-good-shepherd`"
+        return "The id of a record"
     s = whole(s)
     if "x-write" in s:
         return s["x-write"]
@@ -437,6 +437,8 @@ def tool_page() -> str:
                     out.append(f"| **{title}** | {'Any kind of record that has these fields' if t[key] == 'any' else code([t[key]] if isinstance(t[key], str) else t[key])} |")
             if t.get("only_with"):
                 out.append("| **Only with a setting** | " + "; ".join(f"`{f}` with {', '.join(f'`{k}`' if v == 'given' else f'`{k}: {v}`' for k, v in held.items())}" for f, held in t["only_with"].items()) + " |")
+            if t.get("provider_does"):
+                out.append("| **What the provider does** | " + "<br>".join(f"`{n}`: {cell(v['about'])} It hands back {', '.join(f'`{r}`: {cell(as_said(h['description']))}' for r, h in v['returns'].items())}" for n, v in t["provider_does"].items()) + " |")
             if t.get("reads"):
                 out.append(f"| **Also reads** | {', '.join(as_said(READS[r]) for r in t['reads'])} |")
             if t.get("gives") or t.get("may_give"):
@@ -697,7 +699,8 @@ def flow_problems(flow: dict) -> list[str]:
         if not contract:
             out.append(f"{step['name']}: there's no tool '{step['tool']}'")
             continue
-        if contract.get("works_on") and contract["works_on"] != "any" and kind not in contract["works_on"]:
+        brings_new = kind == "church" and contract.get("begins") and not contract.get("needs")
+        if contract.get("works_on") and contract["works_on"] != "any" and kind not in contract["works_on"] and not brings_new:
             out.append(f"{step['name']}: {step['tool']} doesn't work on a {kind}")
         offered = PROVIDERS[World.set_up[step["tool"].split(".")[0]]]
         allowed = {**contract.get("settings", {}), **offered.get("settings", {}), **offered["tools"][contract["name"]].get("settings", {}), "instructions": {}, "late": {}}
@@ -709,7 +712,9 @@ def flow_problems(flow: dict) -> list[str]:
         for key in contract.get("must_set", []):
             if key not in step.get("settings", {}) and key not in World.given.get(step["tool"], ()):
                 out.append(f"{step['name']}: '{key}' has to be given")
-        for f in [f for g in ("gives",) for f in contract.get(g, [])]:
+        if "ask" in step and "ask_after" not in step:
+            out.append(f"{step['name']}: it says who is asked for help, and not after how long")
+        for f in [] if brings_new else contract.get("gives", []):
             for n in spread(f, step, kind):
                 if n in made:
                     out.append(f"{step['name']} and {made[n]} both make {n}")

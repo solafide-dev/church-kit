@@ -16,8 +16,8 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
-| `flow start FLOW [RECORD] [--FIELD VALUE]` | Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. | `start`, `run`, `join` |
-| `flow continue [FLOW or RECORD]` | Goes on with whatever can go on. With one record, it also looks again for what wasn't there yet, like its recording. | `next`, `go`, `do` |
+| `flow start FLOW [RECORD] [--FIELD VALUE]` | Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one. | `start`, `run`, `join` |
+| `flow continue [FLOW or RECORD]` | Goes on with whatever can go on. With one record, it also looks again right away for what wasn't there yet, like its recording. | `next`, `go`, `do` |
 | `flow answer CODE` | Hands in an agent task, and goes on | `do` |
 | `flow status [FLOW, RECORD or CODE]` | Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed. | `next`, `map` |
 | `flow show FLOW [--changed]` | Shows a flow as a table and a picture. With `--changed`, what a change would do. | `map`, `flows` |
@@ -31,25 +31,25 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
-| `new KIND --FIELD VALUE` | Begins a record, like next week's sermon | `start` |
-| `set RECORD FIELD VALUE [--by PERSON --message ID] [--note WORDS]` | Saves what a person said. Without `--by`, that's the owner. For anyone else, `--message` names the message it was in. If the words are the agent's, even if it only improved someone's, it's `--by agent`. A file is given as a path. Part of a field has its name after a dot, like `lines.4.title`. | `set` |
-| `unset RECORD FIELD` | Takes a field off, so that a step can make it | `unset` |
+| `new KIND --FIELD VALUE` | Begins a record, like next week's sermon. Like `set`, it shows it first. | `start` |
+| `set RECORD FIELD VALUE [--by PERSON --message ID] [--note WORDS]` | Saves what a person said. It first [shows what would change](approvals.md#what-comes-in-without-being-asked), and does it after the yes. Without `--by`, that's the owner. For anyone else, `--message` names the message it was in. If the words are the agent's, even if it only improved someone's, it's `--by agent`. A file is given as a path. Part of a field has its name after a dot, like `lines.4.title`. | `set` |
+| `unset RECORD FIELD` | Takes a field off, so that a step can make it. Like `set`, it shows it first. | `unset` |
 | `show RECORD [FIELD]` | Shows a record: every field, who gave it, who said yes, and where it was posted | `show` |
 | `find KIND [WORDS] [--FIELD VALUE]` | Looks for records. `--missing FIELD` finds those that lack one, and `--made-before VERSION` those that an older ChurchKit made. | `find`, `songs`, `clips` |
 | `log [RECORD, FIELD or PERSON] [--since DAY]` | Shows what happened | `show` |
 | `note RECORD WORDS` | Adds a note to the log | `note` |
 | `field list [KIND]` | Lists every field, with what can be written in it | `pieces` |
-| `transcript correct RECORD --from WORDS --to WORDS` | Corrects a word in a transcript, and in the clips from it. `transcript check` looks for gaps, `transcript put-back RECORD TIME` brings back a line that was left out, `transcript again` makes a new one, and `transcript try --hint WORD` shows whether a hint helps. | `transcripts` |
+| `transcript correct RECORD --from WORDS --to WORDS` | Corrects a word in a transcript, and in the clips from it. Like `set`, it shows it first. `transcript check` looks for gaps, `transcript put-back RECORD TIME` brings back a line that was left out, `transcript again` makes a new one, and `transcript try --hint WORD` shows whether a hint helps. | `transcripts` |
 | `service save-order RECORD NAME` | Keeps an order of service for others to begin from | `save-order` |
 | `service serving DAY ROLE NAME` | Writes down who does something on a day | `serving` |
 | `song same ID ID` | Says that two songs are the same, and puts them together. The first one stays, and gets what only the other one had. If their words differ, it asks whose count. `song different` says that they aren't the same. | `songs` |
-| `topic rename OLD NEW` | Gives a topic another name, on the list and in every sermon that has it | New |
+| `topic rename OLD NEW` | Gives a topic another name, on the list and in every sermon that has it. Like `set`, it shows it first. | New |
 
 ### Tools and providers
 
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
-| `use PROVIDER.TOOL [RECORD] [--SETTING VALUE]` | Uses one tool, outside a flow | `use`, `make`, `send` |
+| `use PROVIDER.TOOL [RECORD] [--SETTING VALUE] [--by PERSON --message ID]` | Uses one tool, outside a flow. If it changes something, it first shows what, and does it after the yes. `--by` and `--message` are the same as with `set`. | `use`, `make`, `send` |
 | `tool list` | Lists every tool | `tools`, `tasks` |
 | `tool show NAME [--task]` | Shows a tool: its contract, and every setting with where it comes from. With `--task`, what the agent is asked. | `tool`, `tasks` |
 | `provider list` | Lists every provider: those that are set up, and those that would work here | `providers` |
@@ -72,7 +72,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | `people find WORDS` | Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it | `people` |
 | `may ACTION --by PERSON [--from ADDRESS]` | Says whether someone may do or ask for something. For a request that came in a message, `--from` is the address it came from. | `may`, `requests` |
 | `question list [--for PERSON]` | Lists what's open, and who's asked | `asked` |
-| `question answer CODE --by PERSON --means yes --words WORDS` | Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found` and `unclear`. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--settle` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
+| `question answer CODE --by PERSON --means yes --words WORDS` | Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--settle` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
 | `question check` | Reads replies, reminds people, asks the next person, and goes on with whatever got its answer | New |
 | `ask WHO WORDS` | Asks someone what they think. It's never a yes to anything. | `ask` |
 | `tell WHO WORDS` | Sends someone a message, in the way they're reached | `tell` |
@@ -205,7 +205,8 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | --- | --- | --- |
 | `flows` | A flow has to start or go on, a command hands over an agent task, or someone asks how far something is | `flow start`, `flow continue`, `flow answer`, `flow status`, `flow again`, `flow stop` |
 | `writing-flows` | Someone wants something done every week, or done differently. It asks who should approve what people will see | `flow list`, `flow show`, `flow rename`, `flow put-away`, `tool list`, `tool show`, `change list` |
-| `correcting` | Someone gives something, or says that a title, a name or a post is wrong. If people will see it, it shows the new version before it's saved | `new`, `set`, `unset`, `transcript correct`, `topic rename`, `use` |
+| `correcting` | Someone gives something, or says that a title, a name or a post is wrong. It shows what it is now and what it would be, and waits for a yes | `new`, `set`, `unset`, `transcript correct`, `topic rename`, `use` |
+| `ingesting` | Someone hands over a recording, or old ones should be brought in. ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer | `use`, `tool show`, `provider list`, `question answer` |
 | `finding` | "When did we last preach on Romans?" "Who approved that?" | `find`, `show`, `log`, `note` |
 | `using-tools` | Someone wants one thing done, like one clip or this week's bulletin. What there is to know about each tool is in the tool itself | `use`, `tool list`, `tool show` |
 | `outbox` | Something hasn't gone out, or the schedule started it | `outbox show`, `outbox send`, `outbox drop` |
@@ -255,7 +256,9 @@ These come with ChurchKit's program. A church's own flow is begun from the close
 | `sunday` | `sermon` | This week's sermon: from the recording in a folder to the picture, the posts and the website | `weekly`, `sunday`, `from-drive` |
 | `from-a-file` | `sermon` | One recording that someone hands over, with nothing else known about it | `from-a-file` |
 | `live-stream` | `sermon` | The whole service was streamed. The sermon is found in it, cut out and posted by itself, and the stream is hidden | `live-stream` |
-| `podcast` | `sermon` | The sermon is on a podcast already. It gets a transcript, a summary and a page, and it can go to YouTube too | `website`, `podcast-to-video` |
+| `ask-for-title` | `sermon` | On Saturday evening, it asks for the title and the passage if they aren't there yet | New |
+| `new-episodes` | `church` | Every morning, it brings in what's new on the church's podcast | New |
+| `podcast` | `sermon` | For each sermon that came from the podcast: a transcript, a summary and a page, and it can go to YouTube too | `website`, `podcast-to-video` |
 | `archive` | `sermon` | A folder of old recordings, a few at a time | `archive` |
 | `fill-gaps` | `sermon` | Sermons that are here already, and lack a transcript, a summary or a picture | `fill-gaps` |
 | `clips` | `clip` | From a part of a sermon to a short video on three websites | New |
@@ -463,13 +466,57 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Hi {name}! This is the AI agent that helps {church}. For {record}, I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
 
-### no-recording
+### help
 
-**When:** It's the evening after the sermon's day, and there's still no recording. **To:** whoever `missing` names.
+**When:** A step has waited longer than its `ask_after`. **To:** whoever the step names under `ask`, or `missing`.
 
-> **No recording yet: {record}**
+> **I need a hand: {record}**
 >
-> Hi {name}! This is the AI agent that helps {church}. I haven't found a recording for {record}. I looked in {where}. Is there one, or wasn't it recorded?
+> Hi {name}! This is the AI agent that helps {church}. I'm still waiting for the {field} for {record}. I've looked in {where} since {when}, and it isn't there.
+>
+> You can send it to me or tell me which file it is. If you've just put it there, tell me and I'll look again. If there won't be one this time, tell me to cancel.
+
+### not-needed-there
+
+**When:** It turned up before they answered. **To:** whoever was asked for help.
+
+> **I've got it: {record}**
+>
+> The {field} for {record} is here now, so you don't have to do anything. Thanks!
+
+### stranger-sent-something
+
+**When:** A recording came from an address that isn't saved for anyone. **To:** an admin.
+
+> **Someone I don't know sent a recording**
+>
+> A recording came in from {address}, and I don't know who that is. I haven't opened it. If it's for the church, tell me who sent it and I'll go on from there.
+
+### is-this-the-one
+
+**When:** Someone sent a file or a detail without being asked. **To:** whoever sent it.
+
+> **Is this the right one? {record}**
+>
+> Thanks, {name}! I got {what came in}. I'd add it to this one:
+>
+> {the record, with everything that's on it: its title, its day, its passage, its speaker, and what's still missing}
+>
+> Is that the right one? I won't do anything with it until you say so.
+
+### is-this-the-change
+
+**When:** Someone asked for something to be changed or done. **To:** whoever asked for it.
+
+> **Is this what you mean? {record}**
+>
+> Here's what I'd change for {record}:
+>
+> {each field, as it is now and as it would be}
+>
+> This would be made again: {what}. This is posted already, and would be changed there too: {where}.
+>
+> Is that right? I won't change anything until you say so.
 
 ### which-one
 
@@ -598,6 +645,16 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > {why} on {computer}. This is waiting because of it: {what's waiting}. Everything else goes on.
 >
 > To fix it: {what to do}.
+
+### flow-ended
+
+**When:** A flow ended before it was finished, because its time was up or a newer one took its place. **To:** whoever `problems` names.
+
+> **Not finished: {record}**
+>
+> I stopped working on {record}, because {why}. This wasn't finished: {each step, and what it was waiting for}.
+>
+> What's done is saved, and what was already on its way still goes out. If you still want the rest, tell me and I'll go on with it.
 
 ### step-failed
 
@@ -754,22 +811,24 @@ Every setting that isn't here kept its name.
 | Before 0.12 | Now |
 | --- | --- |
 | `cut-recording.copy` | `quick`, because `copy` means something else in other tools |
-| `fetch-recording.place` | `copy`: which copy of the recording |
+| `fetch-recording.height` | The setting of the same name of `ingest-recording` at the provider `youtube-public` |
+| `fetch-recording.place` | The provider before the dot says where the recording comes from |
 | `fetch-recording.provider` | The provider comes before the dot |
 | `find-clips.sermon` | The record that the tool is used on |
 | `find-clips.why` | `churchkit set`, after the clip has begun |
 | `find-post.place` | `of`: the tool that would have posted it |
 | `find-post.provider` | The provider comes before the dot |
-| `hand-over.file` | `sermon.recording` |
+| `hand-over.file` | The setting `file` of `ingest-recording` at the provider `folder` |
 | `hide-stream.place` | `copy` |
 | `hide-stream.how` | Gone. The provider's own instructions say how, like those of `youtube-browser` |
+| `import-archive.folder` | The setting `folder` of `ingest-recording` at the provider `folder` |
 | `import-archive.endings` | `kinds` |
 | `import-podcast.provider` | The provider comes before the dot |
 | `import-podcast.place` | The id of the configured provider |
 | `import-podcast.feed_file` | The setting of the same name of the provider `podcast-feed` |
 | `import-youtube.provider` | The provider comes before the dot |
 | `import-youtube.place` | The id of the configured provider |
-| `import-youtube.video` | The setting `import_from` can be the address of one video |
+| `import-youtube.video` | The setting `video` of `ingest-recording` at the provider `youtube-public` |
 | `library-from-openlp.folder` | The setting `folder` of the provider `openlp` |
 | `library-from-planner.file` | It's in the agent task's answer |
 | `make-bulletin.ccli_licence` | `ccli_license` in the church's settings |
@@ -791,9 +850,9 @@ Every setting that isn't here kept its name.
 | `remind.message` | `words` |
 | `save.provider` | `saves_with` in the church's settings |
 | `save.message` | `note` |
-| `take-in.date_when_missing` | The setting of the same name on `take-in-recording`. A person who gives a recording gives its date too |
-| `take-in.speaker` | The setting of the same name on `take-in-recording` |
-| `take-in.file` | `sermon.recording` |
+| `take-in.date_when_missing` | The setting of the same name on `ingest-recording` |
+| `take-in.speaker` | The setting of the same name on `ingest-recording` |
+| `take-in.file` | The setting `file` of `ingest-recording` at the provider `folder` |
 | `take-in.date` | `sermon.date` |
 | `take-in.title` | `sermon.title` |
 | `take-in.passage` | `sermon.passage` |
@@ -803,7 +862,7 @@ Every setting that isn't here kept its name.
 | `write-clip-posts.per_place` | `per_post` |
 | `write-posts.places` | `for` |
 | `write-posts.per_place` | `per_post` |
-| `drive.kinds` | The setting `kinds` of `take-in-recording` |
+| `drive.kinds` | The setting `kinds` of `ingest-recording` |
 | `email.to` | `problems` and `missing` in the church's settings, and `approval` in a flow |
 | `email.answers_from` | The same. An answer counts if it comes from someone who was asked |
 | `email.made_to` | The setting `to` of `send-message` |
@@ -920,8 +979,8 @@ These are used in many places. They're in `spec/schemas/common.schema.json`.
 | `who` | Somebody, by what they are, by what they do that day, or by name. | `title.` with a title, `role.` with a role, or `person.` with a person's id, like `title.elder` |
 | `anyone` | One name, or several. Any of them will do. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |
 | `person` | One person. | `person.` and their id, like `person.john-carter` |
-| `record` | One certain record. | Its kind, a slash and its id, like `sermon/2026-03-08-the-good-shepherd` |
-| `thing` | One certain thing that ChurchKit keeps: a record, a flow, a provider, a setting. | Its kind, a slash and its id, like `sermon/2026-03-08-the-good-shepherd` or `provider/main-channel` |
+| `record` | One certain record. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
+| `thing` | One certain thing that ChurchKit keeps: a record, a flow, a provider, a setting. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |
 | `field` | A field, with the kind of record in front. | The kind of record, a dot and the field, like `sermon.passage` |
 | `step` | A step of the same flow. | `step.` and its name, like `step.level` |
 | `tool` | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |

@@ -2,20 +2,61 @@
 
 A recording is where most of a sermon comes from: the transcript, the summary, the video, the clips. This page says how one comes in, how ChurchKit knows it again, and what's done with it.
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: how a file is matched to a day, `find-sermon` as a tool of its own, and that corrected words come back after a new transcript.
+**Decided on this page:**
+
+- Bringing a recording in is called **ingest**. It works one way, wherever the recording comes from, and a skill teaches it.
+- `ingest-recording` is a tool like any other. Every provider that has recordings can offer it, and a church can add one.
+- If ChurchKit can't tell which sermon a recording belongs to, it asks.
+- A church with an unusual setup handles it with flows of its own. ChurchKit isn't built for every rare case.
+
+> **Carried over.** The rest is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: `find-sermon` as a tool of its own, and that corrected words come back after a new transcript.
 >
 > **Open:** [What's still missing about recordings and clips?](open-questions.md#recordings)
 
 ## How a recording comes in
 
-| From | How | Tool |
-| --- | --- | --- |
-| A folder where someone puts it each week | ChurchKit looks there | `take-in-recording` |
-| A person, in the chat | The agent gives it to the sermon | None. It's a field like any other |
-| Where the church has already posted it | ChurchKit finds the sermons there, and downloads one when it's needed | `import-sermons`, `get-recording` |
-| A hard drive with years of recordings | ChurchKit reads the names of the files | `import-recordings` |
+There's one tool for it, [`ingest-recording`](tool-list.md#ingest-recording), and each source is a provider that offers it:
 
-ChurchKit works on a copy in `work/`. The original isn't changed. `file-recording` moves the original from the folder for new recordings to the one for finished ones. It never copies or deletes it. A church that wants it to stay until the sermon is posted says so with `requires`. If a recording is needed again later, `take-in-recording` looks for it in the folder for finished ones.
+| From | Tool |
+| --- | --- |
+| A folder on this computer, also one that Dropbox keeps up to date | `folder.ingest-recording` |
+| A file that someone hands over, in the chat or by email | The same, with the setting `file` |
+| Years of old recordings on a hard drive | The same, with the setting `folder` |
+| Google Drive | `drive.ingest-recording` |
+| The church's YouTube channel | `youtube-public.ingest-recording` |
+| The church's podcast | `podcast.ingest-recording` |
+
+If nothing brings it, a person is asked: [with a step that does that](approvals.md#asking-for-something-thats-missing), or when [a step has waited too long](approvals.md#when-a-step-needs-help).
+
+**A provider only does two things:** it says what's there, and it gets one of them. ChurchKit does the rest, and it's the same for all of them. That's why a church can add a source without thinking about sermons, dates or files that came twice. [Here's one for Dropbox](tools.md#a-new-source-for-recordings).
+
+**It goes through a whole folder by itself.** The agent doesn't take one file after the other. It only gets the ones that need an answer.
+
+### Which sermon it goes to
+
+**In a flow, the step is looking for one certain sermon's recording.** By itself, or in a flow for the church as a whole, the tool takes everything that's new. Either way, it's the same for each recording:
+
+1. **It's here already:** it's skipped.
+2. **It belongs to one sermon that has no recording yet:** it goes there.
+3. **It belongs to none:** it begins a new sermon.
+4. **ChurchKit can't tell:** it asks, and lists the ones that it could be.
+
+What it goes by, in this order:
+
+- **What someone said** when they handed it over, after [they've confirmed it](approvals.md#what-comes-in-without-being-asked).
+- **A date in the name of the file,** or the day that the source gives. That has to be the sermon's day. If the source gives a title, that has to fit too.
+- **If there's no date, the day that it was put there.** It goes to the last sermon whose day had come by then. So a file that was put there on Wednesday belongs to last Sunday, even if ChurchKit only sees it a week later.
+- **For something that was posted, like an episode,** the source says when it was posted, and not when it was preached. The same title within a week is the same sermon.
+
+It asks if that sermon has a recording already, if there are two on that day, or if the title is a different one.
+
+If two sermons are on one day, neither has a recording, and there's one "Sunday Service.mp3", nothing says whose it is. So it asks.
+
+A church that has two different sermons every Sunday can keep them apart: each has a folder, set up as a provider of its own, and [a flow that starts for what comes from there](flows.md#new-ones-that-nobody-planned).
+
+### Where the file is
+
+A recording is only downloaded when a step needs the file. So ChurchKit can know 250 videos and get one at a time. It works on a copy in `work/`. The original isn't changed. `file-recording` moves the original from the folder for new recordings to the one for finished ones. It never copies or deletes it. A church that wants it to stay until the sermon is posted says so with `requires`. If a recording is needed again later, it's looked for in the folder for finished ones.
 
 ### Known by what's in it
 
@@ -23,7 +64,7 @@ The same file name can come every week: "Sunday service.mp3". So a recording is 
 
 ChurchKit can only make that mark after it has the file. So that it doesn't download the same one again at every check, it also remembers the name, the size and the time of each file that it took.
 
-A sermon that was posted is also known by the id that the website gave it. Before an import begins a new sermon, it looks for one with the same date and title.
+A sermon that was posted is also known by the id that the website gave it. Before a new sermon begins, ChurchKit looks for one with the same date and title.
 
 ### Where the details come from
 
@@ -96,7 +137,7 @@ These are [notes](tools.md#what-a-tool-noticed). They're shown to whoever is ask
 No program finds a name that was misheard. A person does: "The transcript says Colossus."
 
 ```text
-churchkit transcript correct sermon/2026-03-08-the-good-shepherd --from "Colossus" --to "Colossians"
+churchkit transcript correct sermon/2026-03-08 --from "Colossus" --to "Colossians"
 ```
 
 It changes that word wherever it stands, or only at a time that's given. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.

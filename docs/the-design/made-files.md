@@ -192,7 +192,7 @@ One card for the church's main website: the newest sermon that's on the sermon w
 
 ```json
 {
-  "id": "2026-03-08-the-good-shepherd",
+  "id": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "title": "The Good Shepherd",
   "speaker": "John Carter",
   "passage": "John 10:1-18",
@@ -236,7 +236,7 @@ How ChurchKit knows which version of each page is up. It's written last, so a we
   "at": "2026-03-08T22:41:00Z",
   "of": "https://sermons.example.org",
   "sermons": {
-    "2026-03-08-the-good-shepherd": {"as": "b7f0c2", "since": "2026-03-08T22:44:10Z"}
+    "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6": {"as": "b7f0c2", "since": "2026-03-08T22:44:10Z"}
   }
 }
 ```

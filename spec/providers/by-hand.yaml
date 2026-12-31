@@ -6,7 +6,7 @@ tools:
     done_by: both
     uses_tools: [send-message, read-replies]
     parts:
-      - {name: send, done_by: code, about: "Sends the video, the cover and the words to the person."}
+      - {name: send, done_by: code, about: "Makes a question of it, with the video, the cover and the words. ChurchKit sends it to the person."}
       - {name: post, done_by: person, about: "Posts it, and answers with the link or that it's up."}
       - {name: understand, done_by: agent, takes: think, agent_only: true, returns: {up: {type: boolean, description: Whether it's up.}}, about: "Reads the answer: is it up, and is there a link?"}
 account: What it's for, like "Instagram".

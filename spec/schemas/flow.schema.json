@@ -14,7 +14,8 @@
   "Every step in `requires` is in the same flow, and no two steps wait for each other.",
   "What a tool needs and no step makes is something that a person can give.",
   "No two steps always make the same field.",
-  "Everyone in `approval` exists: a title from the church's list, a role, or a person."
+  "A step with `ask` has `ask_after`, and `ask_after` isn't longer than `give_up_after`.",
+  "Everyone in `approval` and `ask` exists: a title from the church's list, a role, or a person."
  ],
  "x-open": [
   "file-format"
@@ -24,6 +25,8 @@
  "required": [
   "title",
   "works_on",
+  "max_copies",
+  "when_full",
   "steps"
  ],
  "properties": {
@@ -74,29 +77,16 @@
         "Thursday",
         "Friday",
         "Saturday",
-        "Sunday"
+        "Sunday",
+        "last Monday",
+        "last Tuesday",
+        "last Wednesday",
+        "last Thursday",
+        "last Friday",
+        "last Saturday",
+        "last Sunday"
        ],
-       "description": "The day that the record is for: the next one."
-      }
-     }
-    },
-    {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "at",
-      "finds"
-     ],
-     "properties": {
-      "at": {
-       "$ref": "flow.schema.json#/$defs/days"
-      },
-      "finds": {
-       "$ref": "common.schema.json#/$defs/tool"
-      },
-      "settings": {
-       "type": "object",
-       "description": "Settings for that tool."
+       "description": "The day that the record is for: the next one, or with `last` the one that has just been."
       }
      }
     },
@@ -113,14 +103,43 @@
        "x-refers-to": [
         "kind"
        ]
+      },
+      "from": {
+       "$ref": "common.schema.json#/$defs/id",
+       "description": "Only the ones that this configured provider brought in.",
+       "x-refers-to": [
+        "provider"
+       ]
       }
      }
     }
    ],
-   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each. `settings` are for that tool.<br>`{ new: clip }`: it starts for each new record of that kind",
+   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday. With `for: last Sunday`, it's the one that has just been.<br>`{ new: clip }`: it starts for each new record of that kind. `{ new: sermon, from: podcast }`: only for the ones that this provider brought in",
    "x-open": [
-    "which-record"
+    "new-ones"
    ]
+  },
+  "max_copies": {
+   "type": "integer",
+   "description": "How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count.",
+   "minimum": 1
+  },
+  "when_full": {
+   "description": "What happens when it starts and that many are running already.",
+   "oneOf": [
+    {
+     "const": "replace",
+     "description": "If the clock starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way"
+    },
+    {
+     "const": "wait",
+     "description": "The new one waits until there's room. That's for a flow that works through many, like an archive"
+    }
+   ]
+  },
+  "give_up_after": {
+   "$ref": "common.schema.json#/$defs/duration",
+   "description": "How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced."
   },
   "ahead": {
    "type": "boolean",
@@ -128,15 +147,6 @@
    "default": false,
    "x-open": [
     "clip-waits"
-   ]
-  },
-  "records_at_once": {
-   "type": "integer",
-   "description": "How many records go through it at the same time. The next one begins when one is finished. This Sunday's always goes first.",
-   "minimum": 1,
-   "default": 5,
-   "x-open": [
-    "many-at-once"
    ]
   },
   "steps": {
@@ -185,6 +195,26 @@
        "requires"
       ]
      },
+     "retry_every": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. Without it, it looks again at each regular check. If the agent does the looking, it's never more often than that."
+     },
+     "ask_after": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked."
+     },
+     "ask": {
+      "description": "Who is asked for help. Without it, it's whoever `missing` in the church's settings names.",
+      "oneOf": [
+       {
+        "$ref": "common.schema.json#/$defs/who"
+       },
+       {
+        "$ref": "asking.schema.json"
+       }
+      ],
+      "x-write": "One name like `title.elder`, or [who is asked](#who-is-asked) in full"
+     },
      "approval": {
       "description": "Who has to say yes to what the step made before it's done. Without it, nobody is asked.",
       "oneOf": [
@@ -215,7 +245,16 @@
    "about": "From the recording to YouTube, Facebook and the website",
    "works_on": "sermon",
    "starts": "Sunday 15:00",
+   "max_copies": 1,
+   "when_full": "replace",
+   "give_up_after": "2 days",
    "steps": [
+    {
+     "name": "recording",
+     "tool": "folder.ingest-recording",
+     "retry_every": "5 minutes",
+     "ask_after": "2 hours"
+    },
     {
      "name": "transcript",
      "tool": "whisper.transcribe"

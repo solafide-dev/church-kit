@@ -3,8 +3,10 @@ title: ChurchKit itself
 about: ChurchKit's own tools. It's always there, and there's nothing to set up.
 several: false
 tools:
-  import-recordings: {done_by: code, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
-  get-recording: {done_by: code, limits: {media: {note: "Only a copy with a `file_link`, the address of the file itself."}}}
+  ingest-recording:
+    done_by: code
+    settings:
+      link: {type: string, pattern: "^https://", description: "The address of the file itself, like of a recording on the church's own website."}
   cut-recording: {done_by: code, heavy: true, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
   level-audio: {done_by: code, heavy: true, installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
   make-subtitles: {done_by: code}
@@ -71,7 +73,7 @@ tools:
     done_by: both
     uses_tools: [send-message, read-replies]
     parts:
-      - {name: send, done_by: code, about: "Sends the question to each person, in the way that they're reached."}
+      - {name: send, done_by: code, about: "Makes a question of it. ChurchKit sends it to each person, in the way that they're reached."}
       - {name: answer, done_by: person, about: Answers it.}
       - {name: understand, done_by: agent, takes: think, agent_only: true, returns: {means: {enum: [answer, question, unclear], description: What it is.}}, about: "Says whether it's an answer, or a question back."}
 check: {done_by: code, asks: "Which of the programs that its tools need are there, and which version is each? If one is missing, only the tools that need it wait."}

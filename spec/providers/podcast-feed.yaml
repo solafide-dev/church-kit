@@ -2,12 +2,12 @@ name: podcast-feed
 title: A podcast's feed
 about: Reads the public list of a podcast's episodes, from any podcast company. It can only read.
 tools:
-  import-sermons:
+  ingest-recording:
     done_by: code
-    try_again: [no-connection]
+    brings: [record.title, record.date, record.description]
+    try_again: [no-connection, stopped]
     settings:
       feed_file: {type: string, description: "Read the feed from this file, and not from its address. It's for trying something out."}
-  get-recording: {done_by: code, try_again: [no-connection, stopped]}
   find-post: {done_by: code, try_again: [no-connection]}
   read-post: {done_by: code, try_again: [no-connection]}
 reaches: [setting.feed]

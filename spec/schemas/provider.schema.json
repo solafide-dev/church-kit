@@ -172,6 +172,20 @@
       "x-key": "its name",
       "x-is-schema": true
      },
+     "brings": {
+      "type": "array",
+      "description": "Fields in the contract's `may_give` that this provider always has, like the title of a podcast episode. ChurchKit doesn't ask a person for those while the step is still to come.",
+      "items": {
+       "type": "string",
+       "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+       "description": "A field of the record that the flow works on.",
+       "x-refers-to": [
+        "contract-field"
+       ],
+       "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+      },
+      "uniqueItems": true
+     },
      "limits": {
       "type": "object",
       "description": "What this provider can't take. It's checked when the words are written, before anyone is asked to approve them.",

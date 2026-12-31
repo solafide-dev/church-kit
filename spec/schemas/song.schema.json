@@ -22,7 +22,7 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The title, like `holy-holy-holy`. A second song with the same title ends in `-2`.",
+   "description": "A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has.",
    "x-given": "churchkit"
   },
   "type": {
@@ -454,7 +454,7 @@
  },
  "examples": [
   {
-   "id": "holy-holy-holy",
+   "id": "d85a13f7-96c2-4e0b-b7a4-21f3e6c09d58",
    "type": "song",
    "title": "Holy, Holy, Holy",
    "authors": [

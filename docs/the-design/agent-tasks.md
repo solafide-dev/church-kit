@@ -138,7 +138,7 @@ Use the words below exactly. Don't improve or shorten them.
     If you see another name, stop and go to "If you can't finish".
  2. Click "Create", then "Upload videos".
  3. Choose this file:
-    /home/agent/church/work/sermon/2026-03-08-the-good-shepherd/video.mp4
+    /home/agent/church/work/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/video.mp4
  4. In "Title", delete what's there and type:
     The Good Shepherd | John 10:1-18
  5. In "Description", paste everything in this file:
@@ -191,7 +191,7 @@ What every task has in common:
 - **Every path is written out in full,** and each step says what the agent should see.
 - **Short text is in the task. Long text has a file of its own,** so nothing gets retyped. For a long text that the agent writes, there's an empty file.
 - **There's one way to finish and one way to say it didn't work.** Both use the same command.
-- **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again later.
+- **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again at the next regular check.
 - **If a person has to choose,** like between two recordings that could both be right, `result` is `asks`, with the choices. ChurchKit asks, and the agent gets the task again with the answer.
 - **It says nothing about the rest of the flow.** The agent doesn't need to know, and it can't get ahead of itself.
 - **What isn't there isn't guessed.** If a task asks for the passage and nobody named one, the answer says so in `not_found`.

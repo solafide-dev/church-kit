@@ -19,7 +19,14 @@ title: Sunday's sermon
 about: From the recording to YouTube, Facebook and the website
 works_on: sermon
 starts: Sunday 15:00
+max_copies: 1
+when_full: replace
+give_up_after: 2 days
 steps:
+  - name: recording
+    tool: folder.ingest-recording
+    retry_every: 5 minutes
+    ask_after: 2 hours
   - name: transcript
     tool: whisper.transcribe
   - name: picture
@@ -34,9 +41,11 @@ steps:
 | `title` * | What people call it. | Text, up to 120 characters |  |
 | `about` | What it's for, in a sentence. | Text, up to 300 characters |  |
 | `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |  |
-| `starts` | When it starts by itself, and for which record. Without it, someone has to ask for it. [Open](open-questions.md#which-record) | Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each. `settings` are for that tool.<br>`{ new: clip }`: it starts for each new record of that kind |  |
+| `starts` | When it starts by itself, and for which record. Without it, someone has to ask for it. [Open](open-questions.md#new-ones) | Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday. With `for: last Sunday`, it's the one that has just been.<br>`{ new: clip }`: it starts for each new record of that kind. `{ new: sermon, from: podcast }`: only for the ones that this provider brought in |  |
+| `max_copies` * | How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count. | A whole number, 1 or more |  |
+| `when_full` * | What happens when it starts and that many are running already. | `replace`: If the clock starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
+| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
 | `ahead` | For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday. [Open](open-questions.md#clip-waits) | `true` or `false` | `false` |
-| `records_at_once` | How many records go through it at the same time. The next one begins when one is finished. This Sunday's always goes first. [Open](open-questions.md#many-at-once) | A whole number, 1 or more | `5` |
 | `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
 
 <a id="flow-steps"></a>
@@ -51,6 +60,9 @@ One step.
 | `tool` * | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. [Open](open-questions.md#requires) | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
+| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. Without it, it looks again at each regular check. If the agent does the looking, it's never more often than that. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
+| `ask_after` | If it's still waiting after this time: ask a person for help. It goes on looking. Without it, nobody is asked. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
+| `ask` | Who is asked for help. Without it, it's whoever `missing` in the church's settings names. | One name like `title.elder`, or [who is asked](#who-is-asked) in full |
 | `approval` | Who has to say yes to what the step made before it's done. Without it, nobody is asked. | One name like `title.elder`, or [who is asked](#who-is-asked) in full |
 
 **What else is checked:**
@@ -60,7 +72,8 @@ One step.
 - Every step in `requires` is in the same flow, and no two steps wait for each other.
 - What a tool needs and no step makes is something that a person can give.
 - No two steps always make the same field.
-- Everyone in `approval` exists: a title from the church's list, a role, or a person.
+- A step with `ask` has `ask_after`, and `ask_after` isn't longer than `give_up_after`.
+- Everyone in `approval` and `ask` exists: a title from the church's list, a role, or a person.
 
 ## Who is asked
 
@@ -248,7 +261,7 @@ requests:
 | `change_this` | Who can say yes to a change in this file. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
 | `approve_look` | Who can say yes to the church's look. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
 | `settle` | Who can settle it when someone said no, or when nobody can answer. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
-| `correct` | Who can correct a sermon, a service or a song. Without it, that's the owner, and everyone who has a title. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
+| `correct` | Who can give or correct something for a sermon, a service or a song. Without it, that's the owner, and everyone who has a title. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
 | `requests` | Things people can ask the agent for, in the church's own words. | A table: what they ask for, like "change the wording on the website", with [fields of its own](#who-may-do-what-requests) |  |
 
 <a id="who-may-do-what-requests"></a>
@@ -391,8 +404,8 @@ told_apart_by:
 | `about` * | What it is, in a sentence. | Text, up to 300 characters |  |
 | `fields` * | Its fields. A field can point to one that ChurchKit has, like a sermon's `picture` or `posts`, or have a shape of its own. It can't be a recording or a transcript. | A table: the field, and then a JSON Schema with a `description` |  |
 | `needs` * | Fields that every one has. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
-| `told_apart_by` * | Fields that tell one from another. The id is made from them. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
-| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its id is only a number, and its lines in the log have no words | `repository` |
+| `told_apart_by` * | Fields that tell one from another. ChurchKit shows them next to the id, and points out two that are the same. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
+| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log have no words | `repository` |
 
 ## A field of the church's own
 

@@ -157,12 +157,48 @@ messages:
     when: A person has to give something, and no step is left that could make it
     words: |
       Hi {name}! This is the AI agent that helps {church}. For {record}, I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
-  - name: no-recording
-    subject: "No recording yet: {record}"
-    to: Whoever `missing` names
-    when: It's the evening after the sermon's day, and there's still no recording
+  - name: help
+    subject: "I need a hand: {record}"
+    to: Whoever the step names under `ask`, or `missing`
+    when: A step has waited longer than its `ask_after`
     words: |
-      Hi {name}! This is the AI agent that helps {church}. I haven't found a recording for {record}. I looked in {where}. Is there one, or wasn't it recorded?
+      Hi {name}! This is the AI agent that helps {church}. I'm still waiting for the {field} for {record}. I've looked in {where} since {when}, and it isn't there.
+
+      You can send it to me or tell me which file it is. If you've just put it there, tell me and I'll look again. If there won't be one this time, tell me to cancel.
+  - name: not-needed-there
+    subject: "I've got it: {record}"
+    to: Whoever was asked for help
+    when: It turned up before they answered
+    words: |
+      The {field} for {record} is here now, so you don't have to do anything. Thanks!
+  - name: stranger-sent-something
+    subject: "Someone I don't know sent a recording"
+    to: An admin
+    when: A recording came from an address that isn't saved for anyone
+    words: |
+      A recording came in from {address}, and I don't know who that is. I haven't opened it. If it's for the church, tell me who sent it and I'll go on from there.
+  - name: is-this-the-one
+    subject: "Is this the right one? {record}"
+    to: Whoever sent it
+    when: Someone sent a file or a detail without being asked
+    words: |
+      Thanks, {name}! I got {what came in}. I'd add it to this one:
+
+      {the record, with everything that's on it: its title, its day, its passage, its speaker, and what's still missing}
+
+      Is that the right one? I won't do anything with it until you say so.
+  - name: is-this-the-change
+    subject: "Is this what you mean? {record}"
+    to: Whoever asked for it
+    when: Someone asked for something to be changed or done
+    words: |
+      Here's what I'd change for {record}:
+
+      {each field, as it is now and as it would be}
+
+      This would be made again: {what}. This is posted already, and would be changed there too: {where}.
+
+      Is that right? I won't change anything until you say so.
   - name: which-one
     subject: "Which one is it? {record}"
     to: Whoever `missing` names
@@ -270,6 +306,14 @@ messages:
       {why} on {computer}. This is waiting because of it: {what's waiting}. Everything else goes on.
 
       To fix it: {what to do}.
+  - name: flow-ended
+    subject: "Not finished: {record}"
+    to: Whoever `problems` names
+    when: A flow ended before it was finished, because its time was up or a newer one took its place
+    words: |
+      I stopped working on {record}, because {why}. This wasn't finished: {each step, and what it was waiting for}.
+
+      What's done is saved, and what was already on its way still goes out. If you still want the rest, tell me and I'll go on with it.
   - name: step-failed
     subject: "I couldn't finish: {record}"
     to: Whoever `problems` names

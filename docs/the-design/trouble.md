@@ -51,7 +51,8 @@ Each provider has a look, and so does a tool that needs one of its own. If the a
 | A provider refuses something | The step has failed, and so has its entry in the outbox, with the reason. Once it's fixed, the same entry goes out | The admin |
 | It isn't clear whether something was sent | Looks before anything else | The admin, only if it can't tell |
 | Something is there and wrong, and can't be corrected there | Leaves it, and saves the link | The admin |
-| Something hasn't arrived, like the recording | Looks again at each regular check | Whoever gives what's missing, the evening after the sermon's day |
+| Something isn't there yet, like the recording | Looks again, as often as the step says | Whoever the step names, [after the time that it says](flows.md#when-something-isnt-there-yet) |
+| A flow ended before it was finished | Keeps what was made, and goes on sending what's in the outbox | The admin, with what wasn't finished |
 | A worker stops | Does the step over | Nobody, unless it happens three times |
 | What a tool was given can't be used, like a silent recording | The step has failed | The admin |
 | The disk is full, or a program is missing | Only what needs it waits | The admin, with what to do |

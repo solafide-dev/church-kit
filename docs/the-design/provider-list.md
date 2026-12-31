@@ -13,7 +13,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [ChurchKit itself](#churchkit) | All that need nothing from outside | Code and the agent | Anywhere |
 | [Whisper](#whisper) | [`transcribe`](tool-list.md#transcribe), [`time-words`](tool-list.md#time-words) | Code | Anywhere |
 | [Cohere Transcribe](#cohere) | [`transcribe`](tool-list.md#transcribe), [`time-words`](tool-list.md#time-words) | Code | Anywhere |
-| [A folder on this computer](#folder) | [`take-in-recording`](tool-list.md#take-in-recording), [`file-recording`](tool-list.md#file-recording), [`put-file`](tool-list.md#put-file), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file), [`publish-website`](tool-list.md#publish-website) | Code | Anywhere |
+| [A folder on this computer](#folder) | [`ingest-recording`](tool-list.md#ingest-recording), [`file-recording`](tool-list.md#file-recording), [`put-file`](tool-list.md#put-file), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file), [`publish-website`](tool-list.md#publish-website) | Code | Anywhere |
 | [OpenLP](#openlp) | [`import-songs`](tool-list.md#import-songs) | Code | Anywhere |
 
 **Where sermons are posted**
@@ -22,21 +22,21 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | [YouTube by browser](#youtube-browser) | [`post-video`](tool-list.md#post-video), [`post-short`](tool-list.md#post-short), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post), [`change-post`](tool-list.md#change-post), [`hide-post`](tool-list.md#hide-post) | The agent | An agent with a browser that can upload files |
 | [YouTube through the agent's own connection](#youtube-agent) | [`post-video`](tool-list.md#post-video), [`post-short`](tool-list.md#post-short), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | The agent | An agent that's connected to YouTube |
-| [YouTube's public pages](#youtube-public) | [`import-sermons`](tool-list.md#import-sermons), [`get-recording`](tool-list.md#get-recording), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | Code | Anywhere |
+| [YouTube's public pages](#youtube-public) | [`ingest-recording`](tool-list.md#ingest-recording), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | Code | Anywhere |
 | [Facebook by browser](#facebook-browser) | [`post-video`](tool-list.md#post-video), [`post-message`](tool-list.md#post-message), [`post-short`](tool-list.md#post-short), [`post-story`](tool-list.md#post-story), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post), [`change-post`](tool-list.md#change-post), [`hide-post`](tool-list.md#hide-post) | The agent | An agent with a browser that can upload files |
 | [Facebook through the agent's own connection](#facebook-agent) | [`post-video`](tool-list.md#post-video), [`post-short`](tool-list.md#post-short), [`post-story`](tool-list.md#post-story), [`find-post`](tool-list.md#find-post) | The agent | An agent that's connected to Facebook |
 | [Facebook with a token](#facebook-token) | [`post-video`](tool-list.md#post-video), [`post-short`](tool-list.md#post-short), [`post-story`](tool-list.md#post-story), [`find-post`](tool-list.md#find-post) | Code | Anywhere |
 | [Spotify by browser](#spotify-browser) | [`post-audio`](tool-list.md#post-audio), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | Code and the agent | An agent with a browser that can upload files |
-| [A podcast's feed](#podcast-feed) | [`import-sermons`](tool-list.md#import-sermons), [`get-recording`](tool-list.md#get-recording), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | Code | Anywhere |
+| [A podcast's feed](#podcast-feed) | [`ingest-recording`](tool-list.md#ingest-recording), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | Code | Anywhere |
 | [A person posts it](#by-hand) | [`post-short`](tool-list.md#post-short) | Code and the agent | Anywhere |
 
 **Where files are**
 
 | Provider | Its tools | Who does the work | Works with |
 | --- | --- | --- | --- |
-| [Google Drive by browser](#drive-browser) | [`take-in-recording`](tool-list.md#take-in-recording), [`file-recording`](tool-list.md#file-recording), [`put-file`](tool-list.md#put-file), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file) | The agent | An agent with a browser that can upload and download files |
-| [Google Drive through the agent's own connection](#drive-agent) | [`take-in-recording`](tool-list.md#take-in-recording), [`file-recording`](tool-list.md#file-recording), [`put-file`](tool-list.md#put-file), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file) | The agent | An agent that's connected to Google Drive |
-| [Google Drive with a script](#drive-script) | [`take-in-recording`](tool-list.md#take-in-recording), [`file-recording`](tool-list.md#file-recording), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file) | Code | Anywhere |
+| [Google Drive by browser](#drive-browser) | [`ingest-recording`](tool-list.md#ingest-recording), [`file-recording`](tool-list.md#file-recording), [`put-file`](tool-list.md#put-file), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file) | The agent | An agent with a browser that can upload and download files |
+| [Google Drive through the agent's own connection](#drive-agent) | [`ingest-recording`](tool-list.md#ingest-recording), [`file-recording`](tool-list.md#file-recording), [`put-file`](tool-list.md#put-file), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file) | The agent | An agent that's connected to Google Drive |
+| [Google Drive with a script](#drive-script) | [`ingest-recording`](tool-list.md#ingest-recording), [`file-recording`](tool-list.md#file-recording), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file) | Code | Anywhere |
 
 **How people are reached**
 
@@ -97,8 +97,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`import-recordings`](tool-list.md#import-recordings) | Code. Needs ffmpeg |  |
-| [`get-recording`](tool-list.md#get-recording) | Code | `media`: Only a copy with a `file_link`, the address of the file itself. |
+| [`ingest-recording`](tool-list.md#ingest-recording) | Code |  |
 | [`cut-recording`](tool-list.md#cut-recording) | Code. Needs ffmpeg; heavy |  |
 | [`level-audio`](tool-list.md#level-audio) | Code. Needs ffmpeg; heavy |  |
 | [`make-subtitles`](tool-list.md#make-subtitles) | Code |  |
@@ -141,11 +140,17 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`send-message`](tool-list.md#send-message) | Code |  |
 | [`list-people`](tool-list.md#list-people) | Code | `people`: `csv`. A table with a column for the name. Columns for a title and an email address are read too, and no others. |
 | [`ask`](tool-list.md#ask) | Code and the agent |  |
-| ↳ `send` | Code | Sends the question to each person, in the way that they're reached. |
+| ↳ `send` | Code | Makes a question of it. ChurchKit sends it to each person, in the way that they're reached. |
 | ↳ `answer` | A person | Answers it. |
 | ↳ `understand` | The agent, with only words. No helper can do it | Says whether it's an answer, or a question back. It hands on `means`: what it is. |
 
 **Programs:** `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg` `typst`: ChurchKit gets it by itself. `onnxruntime`: ChurchKit gets it by itself.
+
+Only for `ingest-recording` with this provider:
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `link` | The address of the file itself, like of a recording on the church's own website. | An address that starts with `https://` | Nothing |
 
 **How it's checked:** code looks. Which of the programs that its tools need are there, and which version is each? If one is missing, only the tools that need it wait.
 
@@ -248,7 +253,7 @@ Only for `transcribe` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`take-in-recording`](tool-list.md#take-in-recording) | Code |  |
+| [`ingest-recording`](tool-list.md#ingest-recording) | Code |  |
 | [`file-recording`](tool-list.md#file-recording) | Code |  |
 | [`put-file`](tool-list.md#put-file) | Code |  |
 | [`list-files`](tool-list.md#list-files) | Code |  |
@@ -261,10 +266,18 @@ Only for `transcribe` with this provider:
 | `done` | The folder for finished recordings. | Text, up to 500 characters | Nothing |
 | `made` | The folder for what ChurchKit makes, like `~/Dropbox/Church`. The website goes here too, if another program puts it online from there. | Text, up to 500 characters | Nothing |
 
+Only for `ingest-recording` with this provider:
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `file` | One certain file, like one that someone handed over. It can be anywhere on this computer. Without it, it looks in `inbox`. | Text, up to 500 characters | Nothing |
+| `folder` | Another folder, like one with old recordings. Folders inside it are searched too. | Text, up to 500 characters | Nothing |
+
 **How it's checked:** code looks. Is each folder there, and can a small file be written into it and taken out again?
 
 **What else to know:**
 
+- It's set up from the start, without any folders. So a file that someone hands over can always be brought in.
 - ChurchKit never makes the folder. If it isn't there, like a drive that isn't plugged in, the provider isn't working, and the file waits in the outbox.
 - ChurchKit keeps a mark of each file that it put there, with the entry in the outbox. The mark is saved before the file is copied. A file with another mark was put there or changed by someone else, and is never written over.
 - If the website goes here, the pages of sermons that were taken down are removed too.
@@ -392,8 +405,7 @@ Only for `transcribe` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`import-sermons`](tool-list.md#import-sermons) | Code. Needs yt-dlp and deno; needs a home or office connection |  |
-| [`get-recording`](tool-list.md#get-recording) | Code. Needs yt-dlp and deno and ffmpeg; needs a home or office connection |  |
+| [`ingest-recording`](tool-list.md#ingest-recording) | Code. Needs yt-dlp and deno and ffmpeg; needs a home or office connection |  |
 | [`find-post`](tool-list.md#find-post) | Code. Needs yt-dlp and deno |  |
 | [`read-post`](tool-list.md#read-post) | Code. Needs yt-dlp and deno; needs a home or office connection |  |
 
@@ -403,6 +415,13 @@ Only for `transcribe` with this provider:
 | --- | --- | --- | --- |
 | `import_from` | The address of the playlist or channel to look at. With a channel, that's its videos and its past livestreams. | Text, up to 300 characters | It has to be given |
 | `pause` | How many seconds to wait between two videos, so that YouTube doesn't turn this computer away. | A number, 0 or more | `2` |
+
+Only for `ingest-recording` with this provider:
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `video` | One certain video, by its address. Without it, it looks at `import_from`. | An address that starts with `https://` | Nothing |
+| `height` | For a video: the most lines. | A whole number, 240 or more | `1080` |
 
 **How it's checked:** code looks. How many videos are listed at `import_from`, and what's the newest one?
 
@@ -587,8 +606,7 @@ Only for `transcribe` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`import-sermons`](tool-list.md#import-sermons) | Code |  |
-| [`get-recording`](tool-list.md#get-recording) | Code |  |
+| [`ingest-recording`](tool-list.md#ingest-recording) | Code |  |
 | [`find-post`](tool-list.md#find-post) | Code |  |
 | [`read-post`](tool-list.md#read-post) | Code |  |
 
@@ -596,7 +614,7 @@ Only for `transcribe` with this provider:
 | --- | --- | --- | --- |
 | `feed` | The feed's address. It's in the podcast's settings as "RSS feed". | An address that starts with `https://` | It has to be given |
 
-Only for `import-sermons` with this provider:
+Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -625,7 +643,7 @@ Only for `import-sermons` with this provider:
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`post-short`](tool-list.md#post-short) | Code and the agent |  |
-| ↳ `send` | Code | Sends the video, the cover and the words to the person. |
+| ↳ `send` | Code | Makes a question of it, with the video, the cover and the words. ChurchKit sends it to the person. |
 | ↳ `post` | A person | Posts it, and answers with the link or that it's up. |
 | ↳ `understand` | The agent, with only words. No helper can do it | Reads the answer: is it up, and is there a link? It hands on `up`: whether it's up. |
 
@@ -654,7 +672,7 @@ Only for `import-sermons` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`take-in-recording`](tool-list.md#take-in-recording) | The agent, with a browser |  |
+| [`ingest-recording`](tool-list.md#ingest-recording) | The agent, with a browser |  |
 | [`file-recording`](tool-list.md#file-recording) | The agent, with a browser |  |
 | ↳ its own look, before a flow | The agent | Is the folder for finished recordings there? |
 | [`put-file`](tool-list.md#put-file) | The agent, with a browser |  |
@@ -665,7 +683,7 @@ Only for `import-sermons` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `signed-in` | The browser is signed in to the church's own Google account | Open drive.google.com. A person types the password, and approves it on their phone. |
-| `moved` | The church has seen a file arrive on this computer and then land in the folder for finished recordings (for `take-in-recording`, `file-recording`) | Put a small file in the folder for new recordings, and use both tools with it. |
+| `moved` | The church has seen a file arrive on this computer and then land in the folder for finished recordings (for `ingest-recording`, `file-recording`) | Put a small file in the folder for new recordings, and use both tools with it. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -698,7 +716,7 @@ Only for `import-sermons` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`take-in-recording`](tool-list.md#take-in-recording) | The agent, with its own connection |  |
+| [`ingest-recording`](tool-list.md#ingest-recording) | The agent, with its own connection |  |
 | [`file-recording`](tool-list.md#file-recording) | The agent, with its own connection |  |
 | ↳ its own look, before a flow | The agent | Is the folder for finished recordings there? |
 | [`put-file`](tool-list.md#put-file) | The agent, with its own connection |  |
@@ -709,7 +727,7 @@ Only for `import-sermons` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `connected` | The agent's connection acts for the church's own Google account | Connect it in the agent's app. |
-| `moved` | The church has seen a whole sermon arrive on this computer and then land in the folder for finished recordings (for `take-in-recording`, `file-recording`) | Use both tools with a recording that's as long as a sermon. |
+| `moved` | The church has seen a whole sermon arrive on this computer and then land in the folder for finished recordings (for `ingest-recording`, `file-recording`) | Use both tools with a recording that's as long as a sermon. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -738,7 +756,7 @@ Only for `import-sermons` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`take-in-recording`](tool-list.md#take-in-recording) | Code |  |
+| [`ingest-recording`](tool-list.md#ingest-recording) | Code |  |
 | [`file-recording`](tool-list.md#file-recording) | Code |  |
 | [`list-files`](tool-list.md#list-files) | Code |  |
 | [`get-file`](tool-list.md#get-file) | Code |  |
@@ -747,7 +765,7 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- |
 | `script` | The script is in the church's Google account, and someone has approved it | Copy `apps-script.gs` into a new project at script.google.com, fill in the two folders, and publish it as a web app. Google warns once that it hasn't looked at the script. |
 | `address`, the key `DRIVE_SCRIPT_URL`, an address that is itself the key | The script's address is on this computer | The address is itself the key: whoever has it can use the two folders. Keep it in `.env`. If it gets out, publish the script again. That makes a new address. |
-| `moved` | The church has seen a file land in the folder for finished recordings (for `take-in-recording`, `file-recording`) | Put a small file in the folder for new recordings, and use both tools with it. |
+| `moved` | The church has seen a file land in the folder for finished recordings (for `ingest-recording`, `file-recording`) | Put a small file in the folder for new recordings, and use both tools with it. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |

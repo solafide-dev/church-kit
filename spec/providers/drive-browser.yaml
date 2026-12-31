@@ -2,7 +2,7 @@ name: drive-browser
 title: Google Drive by browser
 about: The agent uses the church's Google Drive in a browser, the way a person would.
 tools:
-  take-in-recording: {done_by: agent, takes: use-a-browser}
+  ingest-recording: {done_by: agent, takes: use-a-browser}
   file-recording: {done_by: agent, takes: use-a-browser, check: {done_by: agent, asks: "Is the folder for finished recordings there?"}}
   put-file: {done_by: agent, takes: use-a-browser, check: {done_by: agent, asks: "Is the folder for what ChurchKit makes there?"}}
   list-files: {done_by: agent, takes: use-a-browser}
@@ -12,7 +12,7 @@ reaches: [drive.google.com, accounts.google.com]
 account: The Google account's name, never its address.
 set_up:
   - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's own Google account", how: "Open drive.google.com. A person types the password, and approves it on their phone."}
-  - {name: moved, kind: test, what: "The church has seen a file arrive on this computer and then land in the folder for finished recordings", how: "Put a small file in the folder for new recordings, and use both tools with it.", for: [take-in-recording, file-recording]}
+  - {name: moved, kind: test, what: "The church has seen a file arrive on this computer and then land in the folder for finished recordings", how: "Put a small file in the folder for new recordings, and use both tools with it.", for: [ingest-recording, file-recording]}
 settings:
   inbox: {type: string, maxLength: 200, description: "The folder for new recordings, by its name, like \"Sermon uploads\". Never its address, because that's private."}
   done: {type: string, maxLength: 200, description: "The folder for finished recordings, by its name."}

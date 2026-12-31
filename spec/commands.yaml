@@ -2,8 +2,8 @@
 groups:
   - title: Flows
     commands:
-      - {use: "flow start FLOW [RECORD] [--FIELD VALUE]", does: "Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few.", was: [start, run, join]}
-      - {use: "flow continue [FLOW or RECORD]", does: "Goes on with whatever can go on. With one record, it also looks again for what wasn't there yet, like its recording.", was: [next, go, do]}
+      - {use: "flow start FLOW [RECORD] [--FIELD VALUE]", does: "Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. If too many runs of that flow are going on, it waits until there's room. With `--replace`, it takes the place of the oldest one.", was: [start, run, join]}
+      - {use: "flow continue [FLOW or RECORD]", does: "Goes on with whatever can go on. With one record, it also looks again right away for what wasn't there yet, like its recording.", was: [next, go, do]}
       - {use: flow answer CODE, does: "Hands in an agent task, and goes on", was: [do]}
       - {use: "flow status [FLOW, RECORD or CODE]", does: "Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed.", was: [next, map]}
       - {use: "flow show FLOW [--changed]", does: "Shows a flow as a table and a picture. With `--changed`, what a change would do.", was: [map, flows]}
@@ -14,22 +14,22 @@ groups:
       - {use: flow put-away FLOW, does: "Moves a flow that nobody needs to `flows/put-away/`. `flow bring-back` takes it out again.", was: [flows]}
   - title: The church's data
     commands:
-      - {use: "new KIND --FIELD VALUE", does: "Begins a record, like next week's sermon", was: [start]}
-      - {use: "set RECORD FIELD VALUE [--by PERSON --message ID] [--note WORDS]", does: "Saves what a person said. Without `--by`, that's the owner. For anyone else, `--message` names the message it was in. If the words are the agent's, even if it only improved someone's, it's `--by agent`. A file is given as a path. Part of a field has its name after a dot, like `lines.4.title`.", was: [set]}
-      - {use: unset RECORD FIELD, does: "Takes a field off, so that a step can make it", was: [unset]}
+      - {use: "new KIND --FIELD VALUE", does: "Begins a record, like next week's sermon. Like `set`, it shows it first.", was: [start]}
+      - {use: "set RECORD FIELD VALUE [--by PERSON --message ID] [--note WORDS]", does: "Saves what a person said. It first [shows what would change](approvals.md#what-comes-in-without-being-asked), and does it after the yes. Without `--by`, that's the owner. For anyone else, `--message` names the message it was in. If the words are the agent's, even if it only improved someone's, it's `--by agent`. A file is given as a path. Part of a field has its name after a dot, like `lines.4.title`.", was: [set]}
+      - {use: unset RECORD FIELD, does: "Takes a field off, so that a step can make it. Like `set`, it shows it first.", was: [unset]}
       - {use: "show RECORD [FIELD]", does: "Shows a record: every field, who gave it, who said yes, and where it was posted", was: [show]}
       - {use: "find KIND [WORDS] [--FIELD VALUE]", does: "Looks for records. `--missing FIELD` finds those that lack one, and `--made-before VERSION` those that an older ChurchKit made.", was: [find, songs, clips]}
       - {use: "log [RECORD, FIELD or PERSON] [--since DAY]", does: Shows what happened, was: [show]}
       - {use: note RECORD WORDS, does: "Adds a note to the log", was: [note]}
       - {use: "field list [KIND]", does: "Lists every field, with what can be written in it", was: [pieces]}
-      - {use: "transcript correct RECORD --from WORDS --to WORDS", does: "Corrects a word in a transcript, and in the clips from it. `transcript check` looks for gaps, `transcript put-back RECORD TIME` brings back a line that was left out, `transcript again` makes a new one, and `transcript try --hint WORD` shows whether a hint helps.", was: [transcripts]}
+      - {use: "transcript correct RECORD --from WORDS --to WORDS", does: "Corrects a word in a transcript, and in the clips from it. Like `set`, it shows it first. `transcript check` looks for gaps, `transcript put-back RECORD TIME` brings back a line that was left out, `transcript again` makes a new one, and `transcript try --hint WORD` shows whether a hint helps.", was: [transcripts]}
       - {use: "service save-order RECORD NAME", does: Keeps an order of service for others to begin from, was: [save-order]}
       - {use: "service serving DAY ROLE NAME", does: Writes down who does something on a day, was: [serving]}
       - {use: "song same ID ID", does: "Says that two songs are the same, and puts them together. The first one stays, and gets what only the other one had. If their words differ, it asks whose count. `song different` says that they aren't the same.", was: [songs]}
-      - {use: topic rename OLD NEW, does: "Gives a topic another name, on the list and in every sermon that has it"}
+      - {use: topic rename OLD NEW, does: "Gives a topic another name, on the list and in every sermon that has it. Like `set`, it shows it first."}
   - title: Tools and providers
     commands:
-      - {use: "use PROVIDER.TOOL [RECORD] [--SETTING VALUE]", does: "Uses one tool, outside a flow", was: [use, make, send]}
+      - {use: "use PROVIDER.TOOL [RECORD] [--SETTING VALUE] [--by PERSON --message ID]", does: "Uses one tool, outside a flow. If it changes something, it first shows what, and does it after the yes. `--by` and `--message` are the same as with `set`.", was: [use, make, send]}
       - {use: tool list, does: Lists every tool, was: [tools, tasks]}
       - {use: "tool show NAME [--task]", does: "Shows a tool: its contract, and every setting with where it comes from. With `--task`, what the agent is asked.", was: [tool, tasks]}
       - {use: provider list, does: "Lists every provider: those that are set up, and those that would work here", was: [providers]}
@@ -49,7 +49,7 @@ groups:
       - {use: people find WORDS, does: "Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it", was: [people]}
       - {use: "may ACTION --by PERSON [--from ADDRESS]", does: "Says whether someone may do or ask for something. For a request that came in a message, `--from` is the address it came from.", was: [may, requests]}
       - {use: "question list [--for PERSON]", does: "Lists what's open, and who's asked", was: [asked]}
-      - {use: "question answer CODE --by PERSON --means yes --words WORDS", does: "Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found` and `unclear`. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--settle` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in.", was: [answer, pass]}
+      - {use: "question answer CODE --by PERSON --means yes --words WORDS", does: "Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--settle` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in.", was: [answer, pass]}
       - {use: question check, does: "Reads replies, reminds people, asks the next person, and goes on with whatever got its answer"}
       - {use: ask WHO WORDS, does: "Asks someone what they think. It's never a yes to anything.", was: [ask]}
       - {use: tell WHO WORDS, does: "Sends someone a message, in the way they're reached", was: [tell]}

@@ -42,8 +42,16 @@
      "description": "Something that only a person can give, like a title"
     },
     {
+     "const": "help",
+     "description": "A step has waited too long, like for a recording. The answer can give it, say that it's there now, or stop the flow"
+    },
+    {
      "const": "choose",
      "description": "Which one it is, like which of two recordings"
+    },
+    {
+     "const": "confirm",
+     "description": "Whether ChurchKit understood what someone asked for. Nothing is changed before the yes"
     },
     {
      "const": "test",
@@ -73,7 +81,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "Which run is waiting for it."
   },
   "step": {
@@ -93,7 +101,7 @@
     "properties": {
      "thing": {
       "$ref": "common.schema.json#/$defs/thing",
-      "description": "A record, a flow, a setting, a person or a provider, like `sermon/2026-03-08-the-good-shepherd` or `flow/sunday`."
+      "description": "A record, a flow, a setting, a person or a provider, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `flow/sunday`."
      },
      "field": {
       "type": "string",
@@ -144,7 +152,7 @@
   },
   "choose_from": {
    "type": "array",
-   "description": "If there's something to choose from: the choices. Pictures are kept in `data/versions/` for as long as the question is open.",
+   "description": "If there's something to choose from: the choices. Pictures are kept in `data/versions/` for as long as this file is there.",
    "items": {
     "type": "string",
     "minLength": 1,
@@ -154,6 +162,92 @@
    },
    "minItems": 2,
    "uniqueItems": true
+  },
+  "would": {
+   "type": "object",
+   "description": "For `confirm`: what the yes would do. It's done exactly like this, or not at all.",
+   "additionalProperties": false,
+   "required": [
+    "does"
+   ],
+   "properties": {
+    "does": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 2000,
+     "description": "The command, as it's run after the yes."
+    },
+    "changes": {
+     "type": "array",
+     "description": "Each field that would change.",
+     "items": {
+      "type": "object",
+      "description": "One field.",
+      "additionalProperties": false,
+      "required": [
+       "field"
+      ],
+      "properties": {
+       "field": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.-]*$",
+        "description": "Which field.",
+        "x-write": "The field without the kind of record, like `passage`"
+       },
+       "now": {
+        "description": "What it says now. Left out if it's empty.",
+        "x-write": "Whatever that field holds"
+       },
+       "after": {
+        "description": "What it would say. Left out if it's taken off.",
+        "x-write": "Whatever that field holds"
+       }
+      }
+     }
+    },
+    "made_again": {
+     "type": "array",
+     "description": "What would be made again because of it.",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "A field or a post, like `picture`."
+     },
+     "uniqueItems": true
+    }
+   }
+  },
+  "asked_by": {
+   "type": "object",
+   "description": "For `confirm`: the request it came from.",
+   "additionalProperties": false,
+   "required": [
+    "person",
+    "by"
+   ],
+   "properties": {
+    "person": {
+     "$ref": "common.schema.json#/$defs/person",
+     "description": "Who asked."
+    },
+    "by": {
+     "$ref": "common.schema.json#/$defs/id",
+     "description": "Which configured provider it came through.",
+     "x-refers-to": [
+      "provider"
+     ]
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 300,
+     "description": "The id of the message there. Left out for the owner, in the agent's chat."
+    }
+   }
   },
   "asking": {
    "$ref": "asking.schema.json",
@@ -312,7 +406,15 @@
           },
           {
            "const": "found",
-           "description": "They found out what was missing"
+           "description": "They gave what was missing, or found out who has it"
+          },
+          {
+           "const": "now",
+           "description": "It's there now, so ChurchKit looks again right away"
+          },
+          {
+           "const": "stop",
+           "description": "Not this time. The flow is stopped for this record"
           },
           {
            "const": "unclear",
@@ -414,11 +516,11 @@
   {
    "question": "91c0",
    "kind": "approval",
-   "run": "sunday/2026-03-08-the-good-shepherd",
+   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "step": "picture",
    "about": [
     {
-     "thing": "sermon/2026-03-08-the-good-shepherd",
+     "thing": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
      "field": "picture",
      "version": 1,
      "print": "sha256:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2"
@@ -426,7 +528,7 @@
    ],
    "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
    "files": [
-    "data/pictures/2026-03-08-the-good-shepherd.jpg"
+    "data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
    ],
    "asking": {
     "who": "title.elder"

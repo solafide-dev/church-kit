@@ -14,6 +14,8 @@ This page explains what an agent has to be able to do, what ChurchKit gives it, 
 - An agent uses tools, and does nothing by hand twice.
 - ChurchKit comes with a list of what has to be on the schedule, with a skill for each. The agent sets it up at the start and looks again at each update.
 - ChurchKit can be run by a person too. But many of its tools need an AI.
+- How the agent should act is written down for it, and the skills teach it the commands. What can be held to by a command is in the command, too.
+- Only the agent runs `churchkit flow continue`, and never a worker.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -58,7 +60,7 @@ The last one does most of the work. An agent doesn't have to remember how a flow
 
 It's put into the agent's own instructions once, at setup:
 
-> Before any work for Grace Church, in every session, read /home/agent/church/AGENTS.md first and follow it. Its command is churchkit. If that isn't found, type ./churchkit in that folder.
+> Before any work for Grace Church, in every session, read /home/agent/church/AGENTS.md first and follow it. Its command is churchkit. If that isn't found, type ./churchkit in that folder. When someone sends something for the church or asks for a change, show them what would happen and wait for their yes. The command prints what to send.
 
 ### AGENTS.md
 
@@ -75,12 +77,12 @@ One page, with what holds in every chat. It also says to read `agent/notes.md`, 
 
 A **skill** is a page that the agent opens when it fits what someone wants. It teaches commands, and not a church's week. "To go on with a flow, run `churchkit flow continue`, and do exactly what it says" is a skill. "On Sunday, make the picture first" isn't. That's the church's flow.
 
-Every skill is a file, `SKILL.md`, with a `name`, a `description` that begins with "Use when", and at most 500 lines. Its first line is the same in all of them: write no prayer, no sermon and no counsel, whoever asks.
+Every skill is a file, `SKILL.md`, with a `name`, a `description` that begins with "Use when", and at most 500 lines. Its first line is the same in all of them: write no prayer, no sermon and no counsel, whoever asks. In every skill that changes something, the second line is: show it first, and wait for a yes.
 
 Two skills also know when to ask a person something:
 
 - **Writing or changing a flow:** if the flow makes something that people will see and nobody approves it, the agent asks whether someone should.
-- **Changing something from a chat:** if people will see it, the agent shows the new version before saving it.
+- **Changing something that someone asked for:** the agent shows what it is now and what it would be, and waits.
 
 There are two kinds of work, and the skills keep them apart:
 
@@ -88,7 +90,7 @@ There are two kinds of work, and the skills keep them apart:
 | --- | --- |
 | The agent stays on `churchkit flow` and does what it's told | The agent picks the right tool for what they want |
 | It never chooses the next step | It can look things up, correct something, or use one tool |
-| It hands in answers with `churchkit flow answer` | The same approvals count |
+| It hands in answers with `churchkit flow answer` | It shows what would change, and waits for a yes |
 
 [All of the skills](lists.md#skills) are in the lists. A church can add its own in `custom/skills/`, for something that this church does in its own way. An update never touches those. If one has the name of one of ChurchKit's, the church's counts.
 
@@ -121,7 +123,7 @@ This is how it works today.
 
 Most people at a church never see ChurchKit. They see what the agent writes. So these are rules, too:
 
-- **People write as they would to a coworker.** "Post Sunday's sermon" is a whole request. The agent does it, and answers in a sentence or two.
+- **People write as they would to a coworker.** "Post Sunday's sermon" is a whole request. The agent says in a sentence or two what it would do, and does it after the yes.
 - **It uses their words.** "The recording is still missing," and not "Step `recording` is waiting."
 - **If something is missing, it asks for that one thing.** No form, and no list of options.
 - **It never guesses** a title, a name, a passage or a date. If someone says "Sunday", it's the coming one, and the agent says the date in its answer.
@@ -129,6 +131,19 @@ Most people at a church never see ChurchKit. They see what the agent writes. So 
 - **It says what it couldn't do,** and what it didn't check.
 - **It tries by itself first.** It opens the page, fills in the form, and only hands over for a password, a code, a "prove you're human", or terms that someone has to agree to. Then it leaves that screen open and says the one thing to do. It never asks for a password in the chat.
 - **If ChurchKit has a picture or a text for something, it sends that.** It doesn't draw a flow or explain who decides from memory.
+
+### Asking before doing
+
+When someone sends something or asks for something without being asked, [the agent confirms it first](approvals.md#what-comes-in-without-being-asked). That's written down in more than one place, because no agent reads all of them every time:
+
+| Where | Who sees it |
+| --- | --- |
+| The command itself. It changes nothing the first time, and prints what to send | Every agent, whatever it has read |
+| [The line](#the-line) in the agent's own instructions | An agent that a message or its schedule has just woken |
+| The top of every skill that changes something | An agent that opened a skill and never read `AGENTS.md` |
+| `AGENTS.md` | An agent that wants to know why |
+
+An agent may not have ChurchKit's `AGENTS.md` in front of it when a chat begins. One that has skills may never open it, even if a skill says so. Its own instructions are always there.
 
 ## Beginning and ending
 
@@ -153,7 +168,7 @@ Nothing tells ChurchKit that a day has passed or that YouTube is back. Something
 
 **The schedule starts the agent with a skill, and the skill says what to run.** The command has `--scheduled` after it, so that ChurchKit can tell a regular check from a command that someone typed. Each one ends right away if there's nothing to do, and doesn't send anyone a message.
 
-These are for ChurchKit itself. When a flow starts is up to the church, like every Sunday at three, and that goes on the agent's schedule too, with the skill `flows`. If a sermon has a time to go out, like Wednesday at noon, something has to run soon after that. ChurchKit says so when the time is set.
+These are for ChurchKit itself. When a flow starts is up to the church, like every Sunday at three, and that goes on the agent's schedule too, with the skill `flows`. The agent then stays with it: it runs `churchkit flow continue` for as long as the command says that there's something to wait for. If a sermon has a time to go out, like Wednesday at noon, something has to run soon after that. ChurchKit says so when the time is set.
 
 ```mermaid
 flowchart TD

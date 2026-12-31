@@ -53,7 +53,7 @@ A church's library has each song once: its words in parts, and each way of singi
 - **A song is known by where it came from,** and its number there. It isn't known by its title.
 - **Two that could be the same are only pointed out.** A person says whether they are, and isn't asked again. If they are, the first one stays and gets what only the other one had. Every service that named the other one names this one from then on. If their words differ, the person says whose count.
 - **In a service,** a song is found by its title. If two have the same one, ChurchKit asks.
-- **After the service,** `keep-what-was-sung` saves which songs were sung, and how, in `service.sung`. It waits until the day is over. "When did we last sing Holy, Holy, Holy?" is answered from there.
+- **After the service,** `keep-what-was-sung` saves which songs were sung, and how, in `service.sung`. It's in a flow of its own that starts after the service, like on Sunday evening. "When did we last sing Holy, Holy, Holy?" is answered from there.
 - **Whose it is** is shown once with each song: who wrote it, the copyright line, and the church's CCLI number if the song has one of its own.
 
 ## The bulletin
@@ -74,7 +74,7 @@ A PDF, made from the service. The church says what's on it with `blocks`, in the
 
 **Never printed:** notes for those who lead or prepare, and how anyone is reached.
 
-**It's made again until its day is over.** Whatever it shows counts, wherever that's kept: a line of the service, the words of a song in the library, the week's news, the design. If something changes on Saturday, there's a new one, and people are asked again. If someone who's asked says that something in it is wrong, the agent corrects what's behind it, like a line of the service, and the bulletin is made again from that.
+**It's made again if something on it has changed.** Whatever it shows counts, wherever that's kept: a line of the service, the words of a song in the library, the week's news, the design. That's looked at while its flow is running, and each time it starts. So a church whose plans change late [starts it on Saturday, too](flows.md#other-flows). If something has changed then, there's a new one, and people are asked again. If someone who's asked says that something in it is wrong, the agent corrects what's behind it, like a line of the service, and the bulletin is made again from that.
 
 This week's news is in a file, like `resources/churchkit/news.md`, and not in a setting. A `text` block names it. A change to a setting takes an admin's yes, and the news shouldn't.
 

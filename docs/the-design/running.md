@@ -74,9 +74,18 @@ flowchart TD
 
 The agent never waits for a worker while there's something it could be doing.
 
-**A step that said `not-yet`** is looked at again at each regular check. That's `flow continue` with `--scheduled`, the way the schedule runs it. Otherwise, an agent that hands in "nothing there yet" would get the same task again at once. If someone says that the recording is there now, `churchkit flow continue` with that sermon's name looks right away.
+### A step that looks again
 
-Some agents can't wait long for a command. [`config/agent.yaml`](church-files.md#the-agent) says how long this one can. When that time is up, the command ends, and says what's still going and when to come back. The workers aren't affected.
+A step with `retry_every` looks for something that may not be there yet, like the recording. Its worker stays: it looks, waits, and looks again, until it finds something or the flow ends. Its status is `waiting`, and says when it looks the next time. That never counts as stuck. It's a worker like any other, so the rest of the flow goes on next to it, and the command waits for it when nothing else is left. While it's only waiting, it doesn't count as one of the steps that [run at the same time](#how-many-at-once).
+
+**Only the agent runs `churchkit flow continue`.** A worker never does, because the next step may be a task for the agent, and then nobody would hear about it.
+
+- **If the agent does the looking,** or the step has no `retry_every`, it answers `not-yet`, and the step is looked at again at each regular check. That's `flow continue` with `--scheduled`, the way the schedule runs it. Otherwise, an agent that hands in "nothing there yet" would get the same task again at once.
+- **If someone says that it's there now,** `churchkit flow continue` with that sermon's name looks right away. If a worker is waiting, that ends its wait.
+
+### If the agent can't wait that long
+
+Some agents can't wait long for a command. [`config/agent.yaml`](church-files.md#the-agent) says how long this one can. When that time is up, the command ends, and says what's still going and when to come back. The workers aren't affected. If all that's left is a step that looks again, the command says to come back at the next regular check, and not every few minutes. A church whose agent is like that can have [a regular check](agent.md#the-schedule) more often.
 
 ### What a command prints
 
@@ -94,6 +103,7 @@ NOW  Do agent task 5b07. Start with /home/agent/church/work/agent-tasks/5b07/tas
 | `NOW  Do agent task 5b07 …` | There's a task |
 | `NOW  Run churchkit flow continue again in about 9 minutes` | Nothing to do until a worker is done. If a tool can't tell how far it is, it's ten minutes |
 | `NOW  Nothing. Waiting for a yes from an elder` | Only people can go on. Nobody has to wait here |
+| `NOW  When they answer, run churchkit question answer 7d1f …` | Someone asked for something. [Nothing is done before their yes](approvals.md#what-comes-in-without-being-asked) |
 | `NOW  Nothing. Everything is finished` | |
 
 Everything that the agent should read is in the ordinary output, also why something was refused. Some agents never see what a program prints as an error.
@@ -123,10 +133,10 @@ Keys and passwords are taken out of the log before it's written.
 ```json as=worker-status
 {
   "worker": "7c31",
-  "run": "sunday/2026-03-08-the-good-shepherd",
+  "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "step": "video",
   "tool": "churchkit.make-video",
-  "record": "sermon/2026-03-08-the-good-shepherd",
+  "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "try": 1,
   "state": "working",
   "progress": 62,
@@ -139,8 +149,9 @@ Keys and passwords are taken out of the log before it's written.
 | State | What it means | What ChurchKit does |
 | --- | --- | --- |
 | `working` | The worker is running | Leaves it alone |
+| `waiting` | It looks for something that isn't there yet, and `looks_again` says when | Leaves it alone |
 | `done` | The result is complete | Checks it against the contract and saves it |
-| `not-yet` | There's nothing there yet | The step waits, and it's tried again at the next regular check |
+| `not-yet` | There's nothing there yet, and the step has no `retry_every` | The step waits, and it's tried again at the next regular check |
 | `asks` | A person has to choose | Asks, and starts a new worker with the answer |
 | `failed` | The tool ended with a problem, and says [which kind](tools.md#how-a-tool-can-end) | Tries again if that could help. Otherwise, the step has failed |
 | `stopped` | The worker ended without a result, because the computer restarted or something shut it down | Does it over |
@@ -186,8 +197,6 @@ Making a video twice only wastes time. Posting it twice is a real problem. So fo
 
 **When several things are ready, the newest sermon comes first.** So bringing in 200 old ones doesn't hold up this Sunday's. In a sermon, it's the order of the list. Things in the outbox go oldest first.
 
-> **Open:** [What keeps 200 old sermons from asking an elder 200 questions?](open-questions.md#many-at-once)
-
 ## Two commands at the same time
 
 The agent can type a command in a chat while one from its schedule is still running. That's fine:
@@ -224,7 +233,7 @@ Everything else can be worked out again. An agent that wakes up knowing nothing 
 
 ## What stays in `work/`
 
-`work/` can always be deleted when nothing is running. What's missing is made again when something needs it. Only a recording that exists nowhere else would be lost, and ChurchKit says so before it removes one. What people are choosing from, like three pictures, is in `data/versions/` for as long as the question is open.
+`work/` can always be deleted when nothing is running. What's missing is made again when something needs it. Only a recording that exists nowhere else would be lost, and ChurchKit says so before it removes one. What people are choosing from, like three pictures, is in `data/versions/` for as long as [the question's file](approvals.md#the-questions-file) is there.
 
 | What | How long it stays |
 | --- | --- |

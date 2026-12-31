@@ -76,7 +76,7 @@ flowchart TD
 2. **What the agent can do.** ChurchKit gives it small things to try: save a file and find it again, use a browser that stays signed in, choose a file on a website, start by itself.
 3. **[The line, the skills and the command](agent.md#how-it-finds-all-of-that),** so that every new chat finds ChurchKit.
 4. **The church:** its name, where it is, its website, its time zone, which Bible it reads from, and its own statement of faith. What's on its website is looked up and only confirmed. If the Bible is one that ChurchKit has, readings and the website use it. Otherwise, they use the Berean Standard Bible. The list of topics begins with ChurchKit's own, and the church can change it at any time.
-5. **The owner.** "What name should I use for you, and how do you like to be reached?" From here on, a change in how ChurchKit works takes an admin's yes. The owner gives it by asking for the change.
+5. **The owner.** "What name should I use for you, and how do you like to be reached?" From here on, a change in how ChurchKit works takes an admin's yes. The owner gives it after seeing what would be different.
 6. **What it wants done.** "Walk me through a normal week at your church. Which part do you wish you didn't have to think about?" One thing is set up first. The rest is written down for later.
 7. **Providers.** ChurchKit shows which ones work with this agent, and what each one costs. The church picks. The one that reaches people comes first, so that everyone who'll be asked gets [a hello](people.md#the-first-hello) and has time to answer.
 8. **[The look](look.md)**, before anyone sees something that ChurchKit made. Until then, everything has the example's look.

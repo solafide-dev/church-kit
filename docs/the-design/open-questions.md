@@ -2,60 +2,43 @@
 
 # Open questions
 
-What isn't decided yet: 97 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 96 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**27 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 70, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
+**25 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [Which sermon does a flow work on when the clock starts it?](#which-record)
-2. [Should a step wait for what it could use, if this flow is making it?](#wait-for-optional)
-3. [Which command takes an answer that someone gives in the chat?](#chat-answers)
-4. [Who publishes the website: the church's computer, or GitHub?](#website-who)
-5. [Where are the words and the link of each post kept?](#posts-shape)
-6. [Does the church have a record of its own?](#church-record)
-7. [What is a sermon called before it has a title?](#ids)
-8. [What still happens after a flow is finished?](#flow-finished)
-9. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-10. [Which tools are there, and what are they called?](#tool-names)
-11. [Which providers should ChurchKit come with?](#helper-tools)
-12. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-13. [What is looked at before a flow starts?](#preflight)
-14. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-15. [What does a yes cover if a step made several things?](#yes-covers)
-16. [What happens after a no?](#settling)
-17. [What exactly does each message say?](#messages)
-18. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-19. [What can keep something from going out, besides a missing yes?](#other-stops)
-20. [What are the commands called?](#commands)
-21. [Which form does a line of the log have?](#log-shape)
-22. [Which skills are there, and what are they cut by?](#skills)
-23. [How does the flag about the creeds fit with a log of everything?](#creeds)
-24. [What's still missing about recordings and clips?](#recordings)
-25. [What's still missing about services, songs, bulletins and slides?](#services)
-26. [What's still missing about the look?](#look)
-27. [What's still missing about the website?](#website)
+1. [Should a step wait for what it could use, if this flow is making it?](#wait-for-optional)
+2. [Which command takes an answer that someone gives in the chat?](#chat-answers)
+3. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+4. [Where are the words and the link of each post kept?](#posts-shape)
+5. [Does the church have a record of its own?](#church-record)
+6. [What still happens after a flow is finished?](#flow-finished)
+7. [What should a flow be able to say that it can't yet?](#flow-cant-say)
+8. [Which tools are there, and what are they called?](#tool-names)
+9. [Which providers should ChurchKit come with?](#helper-tools)
+10. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+11. [What is looked at before a flow starts?](#preflight)
+12. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+13. [What does a yes cover if a step made several things?](#yes-covers)
+14. [What happens after a no?](#settling)
+15. [What exactly does each message say?](#messages)
+16. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+17. [What can keep something from going out, besides a missing yes?](#other-stops)
+18. [What are the commands called?](#commands)
+19. [Which form does a line of the log have?](#log-shape)
+20. [Which skills are there, and what are they cut by?](#skills)
+21. [How does the flag about the creeds fit with a log of everything?](#creeds)
+22. [What's still missing about recordings and clips?](#recordings)
+23. [What's still missing about services, songs, bulletins and slides?](#services)
+24. [What's still missing about the look?](#look)
+25. [What's still missing about the website?](#website)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
-
-<a id="which-record"></a>
-
-### Which sermon does a flow work on when the clock starts it?
-
-It's Sunday at three. The flow starts, and there's a file called "Sunday service.mp3" in the folder. ChurchKit has to know whether that belongs to the sermon that got its title on Tuesday, to a new one, or to none.
-
-- **The sermon of that day.** If someone began it earlier in the week, that's the one. If not, it's begun now. The recording is then looked for, and has to fit that day.
-- **Whatever the first step finds.** Each new recording begins a sermon, and its date comes from the file's name or from a person. That's how it is today.
-
-**Proposed:** The sermon of that day. If there are two that day, the flow runs for each of them. If there's none, one begins with only its date. It's the same for a service. `{ at: Thursday 09:00, for: Sunday }` means next Sunday's. A flow that watches for something new, like a podcast, says `finds` and names the tool.
-
-It also has to be said which file fits. Proposed: if there's a date in its name, that has to be the day. If there's none, it's the day that it was put there. If two files fit, or one file fits two sermons, ChurchKit asks. An import looks for a sermon with the same date and title first, so that one that's here already doesn't get a second record.
-
-*This one has to be talked over.* On [What a church writes](church-files.md), [Flows](flows.md).
 
 <a id="wait-for-optional"></a>
 
@@ -130,21 +113,6 @@ A flow works on one record, and a step runs when the data that it needs is there
 
 *This one has to be talked over.* On [Flows](flows.md), [Records, field by field](records.md).
 
-<a id="ids"></a>
-
-### What is a sermon called before it has a title?
-
-A Sunday flow can start with a recording and no title. The files, the log and the outbox all name the sermon by its id. Today, the id changes when the title comes, and everything is renamed. The log can't be renamed, because nothing in it ever changes.
-
-- **The id never changes.** A sermon without a title is `2026-03-08-sermon` forever. The address of its page is a field of its own, made once when it's first shown.
-- **Only the date and a number,** like `2026-03-08` or `2026-03-08-2`, for every sermon.
-
-**Proposed:** The first one.
-
-How a title becomes an id, proposed: small letters, marks taken off (`señor` is `senor`), a hyphen for everything else, and 60 characters at most. If no letter is left, like in a Korean title, it's `2026-03-08-sermon`, too.
-
-*This one has to be talked over.* On [What ChurchKit keeps](data.md), [Records, field by field](records.md).
-
 ## Flows
 
 <a id="flow-finished"></a>
@@ -155,7 +123,7 @@ Someone corrects the speaker of a sermon from last year. Should its picture and 
 
 **Decided before:** "The flow can finish while an entry is open, and says so" (53). So it's finished when every step is done, skipped or in the outbox.
 
-**Proposed:** As long as something of it is still in the outbox, everything goes on as before: what changes is made again, and asked about again. After that, nothing happens by itself. ChurchKit says what still shows the old name, and someone can ask for it. The website is the exception: it always shows the last version, so it's published again right away. And a service isn't finished before its day is over. When it is, whatever still waits for a yes is closed.
+**Proposed:** As long as something of it is still in the outbox, everything goes on as before: what changes is made again, and asked about again. After that, nothing happens by itself. ChurchKit says what still shows the old name, and someone can ask for it. The website is the exception: it always shows the last version, so it's published again right away. And a flow that ran out of time isn't started again by itself.
 
 *This one has to be talked over.* On [Flows](flows.md).
 
@@ -245,9 +213,21 @@ Someone renames a step, or adds one that posts to Facebook, while last Sunday's 
 
 200 old sermons have no summary. And some sermon will never be finished, because its recording is lost.
 
-**Proposed:** `churchkit flow start sunday --missing sermon.summary` puts them on it, and `churchkit flow stop` takes one off, together with what it still has in the outbox. A sermon can be on two flows, and nothing is made twice. A summary that's there but has no yes isn't made again. People are asked about it.
+**Proposed:** `churchkit flow start sunday --missing sermon.summary` puts them on it, and `churchkit flow stop` takes one off, together with what it still has in the outbox. `max_copies` keeps an elder from getting 200 questions at once. A sermon can be on two flows, and nothing is made twice. A summary that's there but has no yes isn't made again. People are asked about it.
 
 *A yes is enough.* On [Flows](flows.md).
+
+<a id="new-ones"></a>
+
+### How does a flow begin for sermons that nobody planned?
+
+A church posts a podcast, and wants a page for every new episode. The clock starts a flow for the sermon of that day. But here, nobody knows ahead of time which sermons there will be, or how many.
+
+**Decided before:** A tool can't start a flow, and a flow is a short run (78).
+
+**Proposed:** Two short flows. The first one works on the church as a whole. It starts every morning, brings in what's new with `podcast.ingest-recording`, and ends. The second one works on one sermon, and says `starts: { new: sermon, from: podcast }`. So ChurchKit starts it for each sermon that came from there. Clips work the same way already.
+
+*A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [Flows](flows.md).
 
 <a id="goes-out"></a>
 
@@ -282,16 +262,6 @@ If a sermon breaks a rule, only that sermon waits. Today, a rule can also only w
 A rule that holds something back is a second hard stop. [That's a question of its own](open-questions.md#other-stops).
 
 *A yes is enough.* On [What a church writes](church-files.md), [Flows](flows.md).
-
-<a id="many-at-once"></a>
-
-### What keeps 200 old sermons from asking an elder 200 questions?
-
-A flow with an approval that brings in an archive would send one message for each sermon.
-
-**Proposed:** A flow works on five records at one time, unless it says otherwise with `records_at_once`. The next one begins when one is finished. This Sunday's always goes first.
-
-*A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [Flows](flows.md), [Running](running.md).
 
 <a id="ask-when"></a>
 
@@ -616,6 +586,20 @@ The agent sends messages exactly as they're written. So every one has to be writ
 
 *This one has to be talked over.* On [Approvals and questions](approvals.md), [Lists](lists.md).
 
+<a id="confirm-what"></a>
+
+### What is confirmed before it's done, and what isn't?
+
+If ChurchKit asks "Is that right?" about everything, people stop reading. If it asks too little, the wrong sermon gets the recording.
+
+**Decided before:** "any 'raw' request coming in deserves a confirmation before action", and a change is answered "with a diff or something similar" (80).
+
+**Proposed:** Everything that someone asks for and that changes something. Not confirmed again: an answer to something that ChurchKit asked, looking something up, and what the clock starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, there's one reminder after a day. After a week, the request is closed, and nothing was done.
+
+The rule is in the command, in the line in the agent's own instructions, and at the top of the skills. Which of those an agent has in front of it when an email wakes it still has to be found out.
+
+*A yes is enough. It isn't how it works today.* On [Approvals and questions](approvals.md).
+
 <a id="person-known"></a>
 
 ### What does ChurchKit know about a person, and how does it know that they can be reached?
@@ -801,7 +785,7 @@ Everyone who wants to know who did what reads these lines.
 **Decided before:** The maintainer's own idea was ""main-data-type": "sermon", "data-ref": "2027-01-03-saved-by-grace" or something", and "make sure that logs rotate out somehow".
 
 - **Two fields,** `main-data-type` and `data-ref`, as it was said.
-- **One field,** `about`, like `sermon/2026-03-08-the-good-shepherd`. Since then, every other name has gotten this form.
+- **One field,** `about`, like `sermon/` and its id. Since then, every other name has gotten this form.
 
 **Proposed:** One field. The rest, too: a folder for each month, a file in it for each computer, and in each line a mark of the one before it, so that an edit shows.
 
@@ -1090,7 +1074,7 @@ A clip can have its own yes while the pastor still says no to the sermon. Today,
 
 A step whose data is there is done. So a service that was read on Thursday would never be read again, even if it changed on Friday. With a program that only the agent can open, each look is a task in a browser.
 
-**Proposed:** Before the bulletin and the slides are made, and once a day until its day. If code can do it, at each regular check. Only a line that changed there is taken, and a line that a person corrected here stays.
+**Proposed:** Each time its flow starts, before the bulletin and the slides are made. A church whose plans change late starts that flow twice, like on Thursday and on Saturday evening. Only a line that changed there is taken, and a line that a person corrected here stays.
 
 *A yes is enough. It isn't how it works today.* On [Records, field by field](records.md), [Services, songs, bulletins and slides](services.md).
 

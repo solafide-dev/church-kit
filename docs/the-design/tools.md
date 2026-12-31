@@ -130,8 +130,9 @@ flowchart TB
 - **As much as possible is code.** The agent only gets the parts that need judgment or a pair of hands.
 - **The tool decides what happens next,** not the agent.
 - **It remembers where it was.** After a restart, a tool goes on from the part it was at. It doesn't ask or post again.
-- **A tool can use other tools.** `churchkit.ask` uses `send-message` and `read-replies` of whichever provider reaches that person. A tool that's used that way gets its settings from the church's own file for that provider.
+- **A tool can use other tools.** `folder.publish-website` uses `make-website`. A tool that's used that way gets its settings from the church's own file for that provider.
 - **A tool never asks for approval,** and doesn't know whether anyone will. That's up to the step.
+- **A tool never contacts anyone.** If it needs something from a person, it says so and ends, and [ChurchKit asks](approvals.md#the-question). That's true for `churchkit.ask` as well: it only says what to ask, and whom.
 
 Not every part is always needed. If a church uses one design for all of its pictures, there's nothing to design, and that part is skipped.
 
@@ -140,7 +141,7 @@ Not every part is always needed. If a church uses one design for all of its pict
 | It ends with | What it means | What ChurchKit does |
 | --- | --- | --- |
 | `done` | The result is complete. It can also say what it looked for and didn't find | Checks it against the contract and saves it |
-| `not-yet` | Nothing is there yet, like a recording that hasn't been uploaded | The step waits. It's tried again at each regular check |
+| `not-yet` | Nothing is there yet, like a recording that hasn't been uploaded | The step waits, and [looks again](flows.md#when-something-isnt-there-yet) |
 | `asks` | A person has to choose, like between two recordings that could both be right | [Asks](approvals.md#asking-which-one-it-is). The tool begins again with the answer |
 | `provider` | The provider isn't working: nobody can reach it, or it wants someone to sign in | Marks the provider as broken. What was going out waits in [the outbox](outbox.md) |
 | `refused` | The provider said no, like to a video that's too long | The step has failed, and the admin hears why |
@@ -408,16 +409,36 @@ A church that wants to say all of it in its own words can also [replace the whol
 People ask for things that aren't in a flow: "Make me another picture for last week." The agent runs the tool:
 
 ```text
-churchkit use churchkit.make-picture sermon/2026-03-08-the-good-shepherd
+churchkit use churchkit.make-picture sermon/2026-03-08
 ```
 
-It goes the same way as in a flow. The contract is checked, the work is done by a worker or as an agent task, and the result is saved with the sermon. If the step that made this field has an `approval` line, the new version needs that yes again. A tool that sends goes through the outbox.
+It goes the same way as in a flow. The contract is checked, the work is done by a worker or as an agent task, and the person who asked is shown the result. It's kept in `data/versions/` until they say yes, and only then is it saved with the sermon. If the step that made this field has an `approval` line, it's that yes that counts. A tool that sends goes through the outbox.
 
-`churchkit flow again sermon/2026-03-08-the-good-shepherd picture` [does a step of a flow over](flows.md#doing-a-step-again), with everything that's set there.
+`churchkit flow again sermon/2026-03-08 picture` [does a step of a flow over](flows.md#doing-a-step-again), with everything that's set there.
 
 **If no tool can do what someone asks,** the agent says so. It doesn't quietly do it by hand. If the owner says yes, it does it by hand once, writes that down with `churchkit note`, and builds a tool if it will come up again.
 
 > **Open:** [What does the agent do if no tool can do what someone asks?](open-questions.md#no-tool-fits)
+
+## A new source for recordings
+
+Some tools are mostly ChurchKit's own work, and only a small part is different for each provider. `ingest-recording` is one. Which sermon a recording belongs to, whether it's here already, and when to ask is [the same for every source](recordings.md#which-sermon-it-goes-to). So [its contract](tool-list.md#ingest-recording) says what's left for the provider: `list` says what's there, and `get` gets one.
+
+A church that has its recordings in Dropbox adds this:
+
+```text
+custom/providers/dropbox/
+  provider.yaml              says that it offers ingest-recording
+  ingest-recording.list.py   which recordings are there
+  ingest-recording.get.py    gets one of them
+```
+
+After that, it's a tool like any other:
+
+- in a flow, as a step with `tool: dropbox.ingest-recording`,
+- by itself, with `churchkit use dropbox.ingest-recording`.
+
+If only the agent can do it, the two files are runbooks: `ingest-recording.list.md` and `ingest-recording.get.md`. A provider can't bring rules of its own for which sermon a recording belongs to.
 
 ## A church's own tools and providers
 

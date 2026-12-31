@@ -227,7 +227,7 @@
   },
   "begins": {
    "type": "string",
-   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too.",
+   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole, and takes everything that's new.",
    "x-refers-to": [
     "kind"
    ],
@@ -365,6 +365,58 @@
   "finds": {
    "$ref": "common.schema.json#/$defs/id",
    "description": "If it sends: the tool that looks whether it's there."
+  },
+  "provider_does": {
+   "type": "object",
+   "description": "If ChurchKit does part of this tool the same way for every provider: the parts that are left for the provider, in order. Everything else in the contract is ChurchKit's.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One part.",
+    "additionalProperties": false,
+    "required": [
+     "about",
+     "returns"
+    ],
+    "properties": {
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 400,
+      "description": "What it does."
+     },
+     "gets": {
+      "type": "object",
+      "description": "What it's given.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "description": "Its shape, as a JSON Schema.",
+       "x-write": "A JSON Schema with a `description`"
+      },
+      "x-key": "its name",
+      "x-is-schema": true
+     },
+     "returns": {
+      "type": "object",
+      "description": "What it hands back.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "description": "Its shape, as a JSON Schema.",
+       "x-write": "A JSON Schema with a `description`"
+      },
+      "x-key": "its name",
+      "x-is-schema": true
+     }
+    }
+   },
+   "x-key": "the part"
   },
   "was": {
    "type": "array",

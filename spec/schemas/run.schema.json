@@ -28,7 +28,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "The flow and the record."
   },
   "flow": {
@@ -47,6 +47,10 @@
    "description": "Where it stands.",
    "oneOf": [
     {
+     "const": "queued",
+     "description": "It waits until there's room, because `max_copies` of this flow are running"
+    },
+    {
      "const": "running",
      "description": "Something is being done, or could be"
     },
@@ -61,6 +65,10 @@
     {
      "const": "stopped",
      "description": "Someone took the record off the flow"
+    },
+    {
+     "const": "ended",
+     "description": "It wasn't finished, and its time was up or a newer one took its place"
     }
    ]
   },
@@ -82,7 +90,7 @@
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 90,
-     "description": "Who or what started it: `schedule`, `finds`, `new`, or a person, like `person.ada-vale`."
+     "description": "Who or what started it: `schedule`, `new`, or a person, like `person.ada-vale`."
     }
    }
   },
@@ -111,7 +119,7 @@
        },
        {
         "const": "waiting",
-        "description": "It's waiting for someone's yes, an answer, a file that hasn't arrived, or a provider"
+        "description": "It's waiting for someone's yes, an answer, or a provider, or for something that isn't there yet"
        },
        {
         "const": "outbox",
@@ -171,6 +179,10 @@
       },
       "x-key": "the field"
      },
+     "looks_again": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "If it's waiting for something that isn't there yet: when it looks the next time."
+     },
      "why": {
       "type": "string",
       "minLength": 1,
@@ -214,14 +226,51 @@
   "finished": {
    "$ref": "common.schema.json#/$defs/when",
    "description": "When it was finished."
+  },
+  "ended": {
+   "type": "object",
+   "description": "If it ended unfinished.",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "why"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When."
+    },
+    "why": {
+     "description": "Why.",
+     "oneOf": [
+      {
+       "const": "time",
+       "description": "Its `give_up_after` was over"
+      },
+      {
+       "const": "replaced",
+       "description": "A newer one took its place"
+      }
+     ]
+    },
+    "by": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+     "x-refers-to": [
+      "run"
+     ],
+     "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+     "description": "If it was replaced: the newer one."
+    }
+   }
   }
  },
  "examples": [
   {
-   "id": "sunday/2026-03-08-the-good-shepherd",
+   "id": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "flow": "sunday",
    "flow_print": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-   "record": "sermon/2026-03-08-the-good-shepherd",
+   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "state": "waiting",
    "started": {
     "at": "2026-03-08T21:00:04Z",

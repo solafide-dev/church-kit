@@ -6,7 +6,7 @@
  "x-status": "today",
  "x-new": [
   "`posts` from the moment that the words are written",
-  "the id is the sermon's, with a number"
+  "the id is a UUID"
  ],
  "x-kept": "data/clips/<id>.json",
  "x-format": "json",
@@ -23,7 +23,7 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The sermon's id and a number, like `2026-03-08-the-good-shepherd-1`.",
+   "description": "A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has.",
    "x-given": "churchkit"
   },
   "type": {
@@ -322,9 +322,9 @@
  },
  "examples": [
   {
-   "id": "2026-03-08-the-good-shepherd-1",
+   "id": "b3d90f52-7a1e-4e68-8c04-5d2f6a9b1e77",
    "type": "clip",
-   "sermon": "2026-03-08-the-good-shepherd",
+   "sermon": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "title": "He knows your name",
    "stretch": {
     "start": 1412,

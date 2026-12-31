@@ -50,6 +50,9 @@ Each clip then goes through a flow of its own:
 title: Clips
 works_on: clip
 starts: { new: clip }
+max_copies: 5
+when_full: wait
+give_up_after: 1 week
 
 steps:
   - name: times

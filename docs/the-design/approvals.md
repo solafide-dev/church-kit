@@ -13,6 +13,9 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - When someone wants a change, or something changes while people are being asked, everyone who was asked hears about it.
 - Anything but a plain yes isn't a yes. The agent brings back the exact words.
 - What comes from a source that the church trusts counts as approved.
+- A step that has waited too long asks a person for help. They can give what's missing, say that it's there now, or stop the flow for this time.
+- If a recording could belong to two sermons, ChurchKit asks.
+- What comes in without being asked is confirmed before anything is done: ChurchKit shows what it has for the sermon it would go to. A request for a change is answered with what it is now and what it would be.
 - There's no approval step in a flow, no message that gathers everything, and no table of who approves what.
 - `churchkit flow show` says who approves what each step makes, and "nobody" where nobody does. It stops nothing. In a chat, the agent shows a new version before it's saved.
 
@@ -103,6 +106,36 @@ The preacher is asked. After three hours, they're asked again, another way. A da
 
 ## The question
 
+**Every question works the same way,** whatever it's about. A tool never contacts anyone, so an email provider has no tool for asking:
+
+```mermaid
+flowchart TD
+  tool["A step or a tool says<br>what it needs from a person"]
+  q["ChurchKit makes a question of it"]
+  who["<b>Who?</b> The step says it,<br>or the church's settings"]
+  how["<b>How?</b> That person's entry says it,<br>like Muse Network or email"]
+  send["<b>send-message</b> and <b>read-replies</b><br>of that provider carry it"]
+  back["The answer goes to the question,<br>and the flow goes on"]
+
+  tool --> q
+  q --> who
+  who --> how
+  how --> send
+  send --> back
+```
+
+| Kind | What it asks | Who's asked |
+| --- | --- | --- |
+| `approval` | "Is this okay?" | Whoever the step names under `approval` |
+| `missing` | "What's the title?" | Whoever `missing` names, or whoever a step with `churchkit.ask` names |
+| `help` | "The recording isn't there. Can you help?" | Whoever the step names under `ask`, or `missing` |
+| `choose` | "Which of these two is it?" | Whoever `missing` names |
+| `confirm` | "Is this what you mean?" | Whoever asked for it |
+
+There are [a few more](work-files.md#question), for a test, a changed setting, a decision, and something that a person posts by hand.
+
+### What it says
+
 Each step asks its own question, right away. A question about the summary and one about the picture are two conversations, so an answer can only mean one thing.
 
 ChurchKit writes the message. It has to make sense to someone who hasn't seen anything else. So it says who's writing and for which church, shows the real words or the real picture, says what happens after a yes, and asks what should be different if something isn't right.
@@ -155,7 +188,7 @@ Only a clear yes is a yes. The exact words are saved, along with who said them, 
 
 Someone who signs as John from another address isn't John. The agent tells an admin that it came.
 
-If a reply is waiting in the mailbox, the regular check reads it. Each mailbox is read once for all open questions, and ChurchKit sorts what came in. By email, only a reply to one of ChurchKit's own messages counts. Everything else is left in the mailbox, and nothing of it is kept. If someone just writes "Looks good" in the chat, the agent hands it in right away:
+If a reply is waiting in the mailbox, the regular check reads it. Each mailbox is read once for all open questions, and ChurchKit sorts what came in. By email, only a reply to one of ChurchKit's own messages counts as an answer. [What someone writes without being asked](#what-comes-in-without-being-asked) is confirmed first. If someone just writes "Looks good" in the chat, the agent hands it in right away:
 
 ```text
 churchkit question answer 91c0 --by person.ada-vale --means yes --words "Looks good"
@@ -260,11 +293,69 @@ ChurchKit doesn't decide for a church what needs a yes. Two things help it not t
 - **The skill for writing flows.** When the agent writes or changes a flow, it looks at everything the flow makes that people will see: pictures, summaries, posts. If nobody approves one of them, it asks: "Nobody approves the summary. Should someone?" The answer goes into the flow.
 - **`churchkit flow show`** has a column that says who approves what each step makes, and "nobody" where the line is missing.
 
-## When someone asks for a change in a chat
+## What comes in without being asked
 
-"Can you update the description of last week's sermon?" There's no flow there, so a skill covers it. If it's something people will see, the agent shows the new version and saves it after the person says it's right.
+Someone emails a recording. Someone writes "It's John 10 to verse 21" in the chat. Nobody asked for either one, so ChurchKit makes sure that it understood before it does anything. That's true even if the message says "It's for today's sermon."
 
-If the field came from a step with an `approval` line, the new version needs that yes again. If the person in the chat can give it, their "looks good" is the yes. If they can't, ChurchKit asks whoever can.
+**If something new came in,** the answer shows what ChurchKit has for the sermon it would go to:
+
+> Thanks! I got a recording, 41 minutes long. I'd add it to this one:
+>
+> **The Good Shepherd**, Sunday, March 8. John 10:1-18, John Carter. No recording yet.
+>
+> Is that the right one?
+
+**If someone wants something changed,** the answer shows what it is now and what it would be:
+
+> For The Good Shepherd, March 8:
+>
+> **Passage now:** John 10:1-18<br>
+> **Passage after:** John 10:1-21
+>
+> The picture and the text for YouTube would be made again. Is that right?
+
+### How the command holds to it
+
+The agent doesn't have to remember this. **The first command changes nothing.** It makes a question, and prints the message to send:
+
+```text
+$ churchkit set sermon/2026-03-08 passage "John 10:1-21"
+Nothing is changed yet. Send this to Ada Vale, exactly as it is:
+  ...
+NOW  When they answer, run churchkit question answer 7d1f --by person.ada-vale --means yes --words "..."
+```
+
+The second command does what was shown, and nothing else. If something has changed in the meantime, it asks again.
+
+- **By email or Muse Network,** the answer has to name the message that it was in. ChurchKit looks whether that message is there, and whether it's from that person.
+- **In the owner's own chat,** ChurchKit can't see whether the agent really asked. There, it's up to the agent, and [what it's told](agent.md#asking-before-doing).
+
+If the person can also approve what they were shown, their yes is the approval too. Nobody is asked twice.
+
+**Not confirmed again:** an answer to something that ChurchKit asked, looking something up, and what the clock starts. What can't be shown ahead of time, like a new picture, is made first and shown then. If nobody answers, nothing is done.
+
+> **Open:** [What is confirmed before it's done, and what isn't?](open-questions.md#confirm-what)
+
+### Whose it is, and where it goes
+
+1. **May they do this?** ChurchKit looks in [the church's list](people.md#who-may-do-what). Everyone with a title can hand in a recording or a detail, unless the church says otherwise. If someone may not, nothing is done, and an admin is asked.
+2. **Which sermon is it for?** A recording goes by [the same rules as everywhere](recordings.md#which-sermon-it-goes-to): the sermon that's waiting for one, a new one, or a question.
+3. **Is a flow working on that sermon?** Then it goes on, because what it needs is there now. If not, the agent starts the flow for it. If more than one could be meant, it asks.
+
+If the field came from a step with an `approval` line, the new version needs that yes again. If the person who asked can't give it, ChurchKit asks whoever can.
+
+## When a step needs help
+
+A step like the one that brings in the recording can say [how long it waits](flows.md#when-something-isnt-there-yet) before it asks someone. It goes on looking in the meantime.
+
+| They say | What happens |
+| --- | --- |
+| They send the file, or say which one it is | It's saved with the sermon, and the flow goes on |
+| "Sorry, I just uploaded it" | ChurchKit looks again right away |
+| "Cancel this week" | [The flow is stopped](flows.md#taking-a-sermon-off-a-flow) for this sermon |
+| Nothing | The next person is asked, if the step or the church's settings name one |
+
+If the file turns up first, the question is closed, and whoever was asked hears that they don't have to do anything.
 
 ## Asking for something that's missing
 
@@ -275,14 +366,28 @@ Some things only a person can give, like the title of next week's sermon. Nobody
 - **An answer can have several things in it.** "It's called The Good Shepherd, on John 10." The agent task that reads the reply has an empty field for each thing that was asked for. What's filled in is saved as given by that person.
 - **If only some of it comes back,** that's saved, and the same person is asked for the rest. If they don't have it, the next one is.
 - **If it was given somewhere else in the meantime,** the question is closed, and no reminder follows.
+- **Nobody is asked twice for the same thing.** If two flows need the title of the same sermon, they share one question.
 
 When someone gives the title, whatever was waiting for it goes on right away.
+
+**A flow can also ask on purpose,** with a step. `churchkit.ask` has a setting `for`, which says which fields the answer fills in. A church where someone sends the recording each week can have that in the place of a step that looks in a folder:
+
+```yaml as=flow.steps
+- name: recording
+  tool: churchkit.ask
+  settings:
+    for: [sermon.recording]
+    who: person.ada-vale
+    words: "Can you send me today's recording?"
+```
+
+If the file is there already, nobody is asked. A file that comes with the answer is saved as the recording.
 
 > **Open:** [When does ChurchKit ask for something that's missing, and whom?](open-questions.md#ask-when)
 
 ### Asking which one it is
 
-A tool can find two that could both be right: two recordings in the folder, two services on one day, two songs with the same name. It never guesses. ChurchKit asks whoever `missing` names, with a number in front of each, and the tool begins again with the answer.
+A tool can find two that could both be right: two recordings in the folder, two services on one day, two songs with the same name. It never guesses. It's the same the other way around: one recording, and two sermons on that day that both need one. ChurchKit asks whoever `missing` names, with a number in front of each, and the tool begins again with the answer.
 
 ## Asking something else
 

@@ -20,9 +20,6 @@
   "`posts.….media` and the transcript's `timed_on` name a copy that's there.",
   "Only pointed out: a topic that isn't on the church's list, a passage from a book that isn't one of the 66, and two copies that differ in length by more than 2 seconds."
  ],
- "x-open": [
-  "ids"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -33,7 +30,7 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The date and the title, like `2026-03-08-the-good-shepherd`. A sermon that begins without a title is `2026-03-08-sermon`. It never changes, even if the title does. A second one with the same id gets `-2`.",
+   "description": "A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has.",
    "x-given": "churchkit"
   },
   "type": {
@@ -201,10 +198,7 @@
   },
   "page": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The last part of its web address. It's made from the date and the title when the sermon is first shown, and never changes after that.",
-   "x-open": [
-    "ids"
-   ],
+   "description": "The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`.",
    "x-given": "churchkit"
   },
   "note": {
@@ -399,7 +393,6 @@
   "recording": {
    "type": "object",
    "required": [
-    "file",
     "kind"
    ],
    "additionalProperties": false,
@@ -409,7 +402,7 @@
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 300,
-     "description": "The name of the file, in the sermon's folder in `work/`."
+     "description": "The name of the file, in the sermon's folder in `work/`. Left out until a step has needed the file."
     },
     "original": {
      "type": "string",
@@ -453,6 +446,31 @@
       "end": {
        "$ref": "common.schema.json#/$defs/seconds",
        "description": "Where it ends in the longer one."
+      }
+     }
+    },
+    "got_from": {
+     "type": "object",
+     "description": "Where ChurchKit can get the file, now or again.",
+     "additionalProperties": false,
+     "required": [
+      "at",
+      "id_there"
+     ],
+     "properties": {
+      "at": {
+       "$ref": "common.schema.json#/$defs/id",
+       "description": "The configured provider.",
+       "x-refers-to": [
+        "provider"
+       ]
+      },
+      "id_there": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "maxLength": 300,
+       "description": "Its id there."
       }
      }
     },
@@ -595,7 +613,7 @@
  },
  "examples": [
   {
-   "id": "2026-03-08-the-good-shepherd",
+   "id": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "type": "sermon",
    "title": "The Good Shepherd",
    "date": "2026-03-08",
@@ -614,7 +632,7 @@
     }
    ],
    "picture": {
-    "file": "pictures/2026-03-08-the-good-shepherd.jpg"
+    "file": "pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
    },
    "public": true,
    "media": [

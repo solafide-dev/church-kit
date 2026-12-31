@@ -12,13 +12,13 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 One sermon that a church preached, or is going to preach.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `page`, `leveled`, `passed_over`, `posts` from the moment that the words are written, `sources`, in place of the history inside each record. Open: [What is a sermon called before it has a title?](open-questions.md#ids)
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `page`, `leveled`, `passed_over`, `posts` from the moment that the words are written, `sources`, in place of the history inside each record.
 
 **Where it is:** `data/sermons/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/sermon.schema.json`
 
 ```json
 {
-  "id": "2026-03-08-the-good-shepherd",
+  "id": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "type": "sermon",
   "title": "The Good Shepherd",
   "date": "2026-03-08",
@@ -34,7 +34,7 @@ One sermon that a church preached, or is going to preach.
       "note": "The shepherd lays down his life"
     }
   ],
-  "picture": {"file": "pictures/2026-03-08-the-good-shepherd.jpg"},
+  "picture": {"file": "pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"},
   "public": true,
   "media": [
     {
@@ -97,7 +97,7 @@ One sermon that a church preached, or is going to preach.
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `id` * | The date and the title, like `2026-03-08-the-good-shepherd`. A sermon that begins without a title is `2026-03-08-sermon`. It never changes, even if the title does. A second one with the same id gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
+| `id` * | A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `sermon` |  |
 | `title` | The title, as the church words it. | Text, up to 200 characters |  |
 | `date` * | The day it was preached, or will be. | A date, like `2026-03-08` |  |
@@ -110,8 +110,8 @@ One sermon that a church preached, or is going to preach.
 | `sections` | Stretches of the sermon that teach on a topic, with their times. | A list. [Each line has fields of its own](#sermon-sections) |  |
 | `picture` | The sermon's picture. It has either `file` or `link`. *It's in a file of its own.* | [Fields of its own](#sermon-picture) |  |
 | `ai_content` | Whether the recording itself was made or changed with AI, like a test sermon with an AI voice. Posts then say so. | `true` or `false` | `false` |
-| `service` | The order of service of that day, if the church keeps one. [Open](open-questions.md#links) | The id of a record, like `2026-03-08-the-good-shepherd` |  |
-| `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, and never changes after that. *Only ChurchKit writes it.* [Open](open-questions.md#ids) | Small letters, digits and hyphens, like `main-channel` |  |
+| `service` | The order of service of that day, if the church keeps one. [Open](open-questions.md#links) | The id of a record |  |
+| `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
 | `note` | A note to show under the transcript, like "The recording ends early." | Text, up to 500 characters |  |
 | `public` | Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: nothing more of it goes out. [Open](open-questions.md#when-shown) | `true` or `false` |  |
 | `goes_out` | The day its posts go out, and from what time on. The website doesn't wait for it. | A date, or a date and a time, like `2026-03-08 18:00` |  |
@@ -218,13 +218,14 @@ The audio or video file that the work is done with.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `file` * | The name of the file, in the sermon's folder in `work/`. | Text, up to 300 characters |
+| `file` | The name of the file, in the sermon's folder in `work/`. Left out until a step has needed the file. | Text, up to 300 characters |
 | `original` | The name it arrived with. | Text, up to 300 characters |
 | `kind` * | Whether it's sound or a video. | One of `audio`, `video` |
 | `duration` | How long it is. | A number of seconds, like `591.4` |
 | `fingerprint` | A mark of the file as it arrived. It tells two recordings with the same name apart. | `sha256:` and 64 characters. ChurchKit works it out |
 | `copy_of` | Which copy in `media` it was fetched from, if it was. | Small letters, digits and hyphens, like `main-channel` |
 | `cut` | If it was cut down to the sermon: which part of the longer one it is. | [Fields of its own](#sermon-recording-cut) |
+| `got_from` | Where ChurchKit can get the file, now or again. | [Fields of its own](#sermon-recording-got-from) |
 | `bytes` | How big the original is, in bytes. With its name and its time, that's how ChurchKit knows a file in the folder without getting it again. | A whole number, 1 or more |
 | `changed` | When the original was last changed, as the folder says. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
@@ -238,6 +239,17 @@ If it was cut down to the sermon: which part of the longer one it is.
 | --- | --- | --- |
 | `start` * | Where it starts in the longer one. | A number of seconds, like `591.4` |
 | `end` * | Where it ends in the longer one. | A number of seconds, like `591.4` |
+
+<a id="sermon-recording-got-from"></a>
+
+#### Sermon: recording: `got_from`
+
+Where ChurchKit can get the file, now or again.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `at` * | The configured provider. | The id of a configured provider, like `main-channel` |
+| `id_there` * | Its id there. | Text, up to 300 characters |
 
 <a id="sermon-leveled"></a>
 
@@ -386,15 +398,15 @@ One post of a sermon or a clip, from the moment its words are written until it's
 
 One short part of a sermon, made to go out by itself.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `posts` from the moment that the words are written, the id is the sermon's, with a number.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `posts` from the moment that the words are written, the id is a UUID.
 
 **Where it is:** `data/clips/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/clip.schema.json`
 
 ```json
 {
-  "id": "2026-03-08-the-good-shepherd-1",
+  "id": "b3d90f52-7a1e-4e68-8c04-5d2f6a9b1e77",
   "type": "clip",
-  "sermon": "2026-03-08-the-good-shepherd",
+  "sermon": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "title": "He knows your name",
   "stretch": {
     "start": 1412,
@@ -408,9 +420,9 @@ One short part of a sermon, made to go out by itself.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `id` * | The sermon's id and a number, like `2026-03-08-the-good-shepherd-1`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
+| `id` * | A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `clip` |
-| `sermon` * | The id of the sermon it comes from. | The id of a record, like `2026-03-08-the-good-shepherd` |
+| `sermon` * | The id of the sermon it comes from. | The id of a record |
 | `title` * | Its own title. | Text, up to 200 characters |
 | `stretch` * | Which part of the sermon it is, in seconds of the sermon's transcript. It's one stretch, never two joined together. | [Fields of its own](#clip-stretch) |
 | `why` | Why this part was chosen, for the person who approves it. | Text, up to 2,000 characters |
@@ -504,7 +516,7 @@ One service of the church, in order: what's sung, read, prayed and said, and who
 
 ```json
 {
-  "id": "2026-03-08-morning-worship",
+  "id": "41c7e8a0-2f5d-4b96-a3e1-97d06cb8f214",
   "type": "service",
   "date": "2026-03-08",
   "name": "Morning worship",
@@ -537,14 +549,18 @@ One service of the church, in order: what's sung, read, prayed and said, and who
     }
   ],
   "songs": {
-    "Holy, Holy, Holy": {"song": "holy-holy-holy", "arrangement": "sunday", "key": "D"}
+    "Holy, Holy, Holy": {
+      "song": "d85a13f7-96c2-4e0b-b7a4-21f3e6c09d58",
+      "arrangement": "sunday",
+      "key": "D"
+    }
   }
 }
 ```
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `id` * | The date and the name, like `2026-03-08-morning-worship`. A service that begins without a name is `2026-03-08-service`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
+| `id` * | A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `service` |
 | `date` * | The day. | A date, like `2026-03-08` |
 | `name` | What it's called, like "Morning worship". | Text, up to 200 characters |
@@ -620,7 +636,7 @@ One song.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `song` * | The song's id in the church's library. | The id of a record, like `2026-03-08-the-good-shepherd` |
+| `song` * | The song's id in the church's library. | The id of a record |
 | `arrangement` | Which of the song's arrangements is sung. Its first, when left out. | Small letters, digits and hyphens, like `main-channel` |
 | `key` | The key it is sung in on the day, where that is not the arrangement's. | Text, up to 20 characters |
 | `chosen` | Whether a person said which song it is, so that no tool says otherwise. | `true` or `false` |
@@ -820,7 +836,7 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
 
 ```json
 {
-  "id": "holy-holy-holy",
+  "id": "d85a13f7-96c2-4e0b-b7a4-21f3e6c09d58",
   "type": "song",
   "title": "Holy, Holy, Holy",
   "authors": [
@@ -846,7 +862,7 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `id` * | The title, like `holy-holy-holy`. A second song with the same title ends in `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
+| `id` * | A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `song` |
 | `title` * | The title. | Text, up to 200 characters |
 | `other_titles` | Other names it goes by. | A list. Each one: text, up to 200 characters |

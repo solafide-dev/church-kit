@@ -4,67 +4,40 @@ groups:
 
   - title: Getting a recording
     tools:
-      - name: take-in-recording
-        title: Take in the recording
-        about: "Finds the sermon's recording in the folder where the church puts recordings, and copies it to this computer. If a file has a date in its name, that has to be the sermon's day. Otherwise, it has to be the day that it was put there. If two files fit, or one fits two sermons, it asks. If the sermon had a recording before, it also looks in the folder for finished ones."
+      - name: ingest-recording
+        title: Bring in a recording
+        about: "Brings in recordings from one source, like a folder, Google Drive or a podcast. In a flow for sermons, it looks for the recording of the sermon that the flow is working on. By itself, or in a flow for the church as a whole, it takes everything that's new there: each recording goes to the sermon that it belongs to, or begins one. If ChurchKit can't tell, it asks. It's the same for every source. [Recordings](recordings.md#which-sermon-it-goes-to) has the rules."
         works_on: [sermon]
         begins: sermon
         reads: [sermons]
         gives: [record.recording]
-        may_give: [record.date, record.title, record.speaker, record.passage]
+        may_give: [record.date, record.title, record.speaker, record.passage, record.description, record.picture]
         only_with: {record.title: {name_pattern: given}, record.passage: {name_pattern: given}}
         adds: [record.media]
         remade_with: []
+        provider_does:
+          list:
+            about: "Says what's there."
+            returns:
+              found: {type: array, items: {type: object, additionalProperties: false, required: [id_there, name], properties: {id_there: {type: string}, name: {type: string}, bytes: {type: integer}, put_there: {$ref: "common.schema.json#/$defs/when"}, posted: {$ref: "common.schema.json#/$defs/when"}, title: {type: string}, description: {type: string}, speaker: {type: string}, passage: {type: string}, picture: {type: string}, link: {type: string}, duration: {$ref: "common.schema.json#/$defs/seconds"}}}, description: "Each one: its id there and its name. And whatever else the source says: how big it is, when it was put there or posted, its title, its description, its speaker, its passage, the address of its picture, its link, and how long it is."}
+          get:
+            about: "Gets one of them. It's only used when a step needs the file."
+            gets:
+              id_there: {type: string, description: "Which one, by the id from `list`."}
+            returns:
+              file: {type: string, description: "The path of the file on this computer."}
         settings:
-          date_when_missing: {enum: [ask, last-sunday, today], default: ask, description: "If it begins a sermon and the file's name has no date: ask someone, take the last Sunday, or take today. Until someone has answered, the file stays in its folder."}
           name_pattern: {type: string, description: "If the names of the files say more than the date: how they're put together, with `{date}`, `{title}`, `{speaker}` and `{passage}`. Without it, only a date is read from a name."}
+          date_format: {type: string, default: "%Y-%m-%d", description: "How the dates in the names are written, in the letters that Python uses. `%m-%d-%y` is 04-21-19."}
+          date_when_missing: {enum: [ask, last-sunday, today], default: ask, description: "If it begins a sermon and nothing says the date: ask someone, take the last Sunday, or take today. Until someone has answered, the recording stays where it is."}
           speaker: {type: string, maxLength: 120, description: "The preacher, if nobody names one. Without it, the sermon has no speaker."}
-          kinds: {type: array, items: {type: string, pattern: "^[a-z0-9]+$"}, default: [mp3, m4a, wav, aac, flac, ogg, mp4, mov, m4v, mkv, webm], description: Which kinds of file are recordings. Anything else in the folder is left alone.}
-        was: [take-from-storage]
-      - name: import-recordings
-        title: Bring in old recordings
-        about: Begins a sermon for each recording in a folder. It reads the date, title, speaker and passage from the names of the files.
-        begins: sermon
-        reads: [sermons]
-        gives: [new.recording, new.date]
-        may_give: [new.title, new.speaker, new.passage]
-        settings:
-          folder: {type: string, minLength: 1, description: The folder. Folders inside it are searched too.}
-          limit: {type: integer, minimum: 1, description: "The most new sermons at one time, the oldest first. Without it, all of them."}
-          name_pattern: {type: string, default: "{date} - {title}", description: "How the files are named, with `{date}`, `{title}`, `{speaker}` and `{passage}`."}
-          date_format: {type: string, default: "%Y-%m-%d", description: "How the dates are written, in the letters that Python uses. `%m-%d-%y` is 04-21-19."}
-          speaker: {type: string, description: The preacher for a file that doesn't name one. Without it, the sermon has no speaker.}
-          kinds: {type: array, items: {type: string, pattern: "^[a-z0-9]+$"}, default: [mp3, m4a, wav, flac, ogg, aac, wma, mp4, mov, mkv, m4v, avi, webm], description: Which kinds of file are recordings.}
-        must_set: [folder]
-        returns:
-          skipped: {type: array, items: {type: string}, description: Files that weren't brought in, each with the reason.}
-        was: [import-archive]
-      - name: import-sermons
-        title: Bring in sermons that are posted already
-        about: Looks at where the church posts its sermons, and begins a sermon for each one that ChurchKit doesn't have. One with the same date and title is taken for the same sermon, and so is one of that day that has no title yet.
-        begins: sermon
-        reads: [sermons]
-        gives: [new.title, new.date, new.media]
-        may_give: [new.speaker, new.passage, new.description, new.picture]
-        settings:
-          limit: {type: integer, minimum: 1, description: "The most new sermons at one time, the newest first. Without it, all of them."}
-          since: {type: string, format: date, description: Leave out everything from before this day. Without it, nothing is left out.}
-          speaker: {type: string, description: The preacher for a sermon that doesn't name one. Without it, the sermon has no speaker.}
-        returns:
-          skipped: {type: array, items: {type: string}, description: "What wasn't brought in, each with the reason: it's private, or it's still live."}
-        was: [import-podcast, import-youtube]
-      - name: get-recording
-        title: Get the recording
-        about: Downloads a sermon from where it's posted, so that other steps can work with the file.
-        works_on: [sermon]
-        needs: [record.media]
-        gives: [record.recording]
-        remade_with: []
-        settings:
+          kinds: {type: array, items: {type: string, pattern: "^[a-z0-9]+$"}, default: [mp3, m4a, wav, aac, flac, ogg, wma, mp4, mov, m4v, mkv, avi, webm], description: Which kinds of file are recordings. Anything else is left alone.}
           want: {enum: [audio, video], default: audio, description: What to get if there's a choice. Sound is enough for a transcript.}
-          copy: {type: string, description: "Which one to get, by its id in `sermon.media`. Without it, the first one that this provider can get."}
-          height: {type: integer, minimum: 240, default: 1080, description: "For a video: the most lines."}
-        was: [fetch-recording]
+          since: {type: string, format: date, description: Leave out everything from before this day. Without it, nothing is left out.}
+          limit: {type: integer, minimum: 1, description: "The most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. Without it, all of them."}
+        returns:
+          skipped: {type: array, items: {type: string}, description: "What wasn't brought in, each with the reason, like that it's here already or that it's still live."}
+        was: [take-from-storage, import-archive, import-podcast, import-youtube, fetch-recording]
       - name: cut-recording
         title: Cut the recording to the sermon
         about: "Cuts away what comes before and after the sermon, and moves every time that was based on the longer recording. The longer one is kept, so that it can be cut again."
@@ -488,7 +461,7 @@ groups:
         was: [make-presentation]
       - name: keep-what-was-sung
         title: Keep what was sung
-        about: "Saves which songs were sung, which parts of them, and in which key. It waits until the day is over."
+        about: "Saves which songs were sung, which parts of them, and in which key. Before the service is over, there's nothing to save yet."
         works_on: [service]
         needs: [record.lines]
         uses: [record.songs]
@@ -760,10 +733,13 @@ groups:
         was: [remind, send]
       - name: ask
         title: Ask people something
-        about: Asks what people think, or for a decision, and saves their answers. It's never a yes to something that goes out. For that, a step has an `approval` line.
+        about: "Asks someone for something, like the title or the recording, and saves it with the record. It can also ask what people think, or for a decision. It's never a yes to something that goes out. For that, a step has an `approval` line."
+        works_on: any
+        may_give: ["{for}"]
         settings:
           who: {$ref: "common.schema.json#/$defs/anyone", description: Who is asked.}
           words: {type: string, minLength: 1, maxLength: 20000, description: The question.}
+          for: {type: array, minItems: 1, uniqueItems: true, items: {$ref: "common.schema.json#/$defs/field"}, x-write: "Fields like `sermon.title` or `sermon.recording`", description: "The fields that the answer fills in. What comes back is saved as given by that person. If a field is there already, nobody is asked for it. Without this, the answer is only kept with the question."}
           decides: {$ref: asking.schema.json, description: "If it's a decision: who decides, in the same form as an `approval`. Everyone sees the exact words, and a yes covers only those. Without it, it's only a question."}
           choose_from: {type: array, minItems: 2, items: {type: string}, description: "If there's something to choose from: the choices."}
         must_set: [who, words]
@@ -771,11 +747,11 @@ groups:
           answers: {type: array, items: {type: object, additionalProperties: false, required: [person, words], properties: {person: {$ref: "common.schema.json#/$defs/person"}, words: {type: string}}}, description: "Who answered, and exactly what they said."}
       - name: read-replies
         title: Read the replies
-        about: Reads the replies that came in since the last time, all at once. By email, that's only what answers one of ChurchKit's own messages. Everything else is left in the mailbox, and nothing of it is kept.
+        about: "Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. If a stranger sent a recording, it says only that one came. Everything else is left where it is, and nothing of it is kept."
         settings:
           since: {$ref: "common.schema.json#/$defs/when", description: "From when on. Without it, since the last time."}
         returns:
-          replies: {type: array, items: {type: object, additionalProperties: false, required: [from, words, at, id_there], properties: {from: {type: string}, words: {type: string}, at: {$ref: "common.schema.json#/$defs/when"}, id_there: {type: string}, answers: {type: string}}}, description: "Each one: the address it came from, the words exactly as they are, when it came, its id, and which message it answers, if that can be told."}
+          replies: {type: array, items: {type: object, additionalProperties: false, required: [from, words, at, id_there], properties: {from: {type: string}, words: {type: string}, at: {$ref: "common.schema.json#/$defs/when"}, id_there: {type: string}, answers: {type: string}, files: {type: array, items: {type: string}}}}, description: "Each one: the address it came from, the words exactly as they are, when it came, its id, which message it answers, if that can be told, and the paths of the files that came along."}
       - name: list-people
         title: Read a list of people
         about: Reads a list of people that the church keeps somewhere else, to look someone up. Nothing of it is kept.
@@ -860,8 +836,8 @@ groups:
 
 # Tools of before 0.12 that have no tool here, and why.
 gone:
-  take-in: "A person gives the file, and that's a field like any other: `churchkit new sermon --recording FILE`."
-  hand-over: "The same. A step that needs the recording goes on as soon as someone gives it."
+  take-in: "`folder.ingest-recording`, with the setting `file`."
+  hand-over: "The same. A step that needs the recording goes on as soon as it's there."
   plan: "A sermon can begin with only a date. It's a record like any other, and needs no tool."
 
 # Ways of before 0.12 that have no provider here, and why.

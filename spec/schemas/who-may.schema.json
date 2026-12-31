@@ -53,7 +53,7 @@
   },
   "correct": {
    "$ref": "common.schema.json#/$defs/anyone",
-   "description": "Who can correct a sermon, a service or a song. Without it, that's the owner, and everyone who has a title."
+   "description": "Who can give or correct something for a sermon, a service or a song. Without it, that's the owner, and everyone who has a title."
   },
   "requests": {
    "type": "object",

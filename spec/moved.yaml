@@ -2,22 +2,24 @@
 # Whatever isn't here kept its name. make.py checks that for the settings.
 settings:
   cut-recording.copy: "`quick`, because `copy` means something else in other tools"
-  fetch-recording.place: "`copy`: which copy of the recording"
+  fetch-recording.height: "The setting of the same name of `ingest-recording` at the provider `youtube-public`"
+  fetch-recording.place: "The provider before the dot says where the recording comes from"
   fetch-recording.provider: The provider comes before the dot
   find-clips.sermon: The record that the tool is used on
   find-clips.why: "`churchkit set`, after the clip has begun"
   find-post.place: "`of`: the tool that would have posted it"
   find-post.provider: The provider comes before the dot
-  hand-over.file: "`sermon.recording`"
+  hand-over.file: "The setting `file` of `ingest-recording` at the provider `folder`"
   hide-stream.place: "`copy`"
   hide-stream.how: "Gone. The provider's own instructions say how, like those of `youtube-browser`"
+  import-archive.folder: "The setting `folder` of `ingest-recording` at the provider `folder`"
   import-archive.endings: "`kinds`"
   import-podcast.provider: The provider comes before the dot
   import-podcast.place: The id of the configured provider
   import-podcast.feed_file: The setting of the same name of the provider `podcast-feed`
   import-youtube.provider: The provider comes before the dot
   import-youtube.place: The id of the configured provider
-  import-youtube.video: "The setting `import_from` can be the address of one video"
+  import-youtube.video: "The setting `video` of `ingest-recording` at the provider `youtube-public`"
   library-from-openlp.folder: "The setting `folder` of the provider `openlp`"
   library-from-planner.file: It's in the agent task's answer
   make-bulletin.ccli_licence: "`ccli_license` in the church's settings"
@@ -39,9 +41,9 @@ settings:
   remind.message: "`words`"
   save.provider: "`saves_with` in the church's settings"
   save.message: "`note`"
-  take-in.date_when_missing: "The setting of the same name on `take-in-recording`. A person who gives a recording gives its date too"
-  take-in.speaker: "The setting of the same name on `take-in-recording`"
-  take-in.file: "`sermon.recording`"
+  take-in.date_when_missing: "The setting of the same name on `ingest-recording`"
+  take-in.speaker: "The setting of the same name on `ingest-recording`"
+  take-in.file: "The setting `file` of `ingest-recording` at the provider `folder`"
   take-in.date: "`sermon.date`"
   take-in.title: "`sermon.title`"
   take-in.passage: "`sermon.passage`"
@@ -51,7 +53,7 @@ settings:
   write-clip-posts.per_place: "`per_post`"
   write-posts.places: "`for`"
   write-posts.per_place: "`per_post`"
-  drive.kinds: "The setting `kinds` of `take-in-recording`"
+  drive.kinds: "The setting `kinds` of `ingest-recording`"
   email.to: "`problems` and `missing` in the church's settings, and `approval` in a flow"
   email.answers_from: "The same. An answer counts if it comes from someone who was asked"
   email.made_to: "The setting `to` of `send-message`"

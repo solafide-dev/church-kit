@@ -96,8 +96,8 @@ flowchart TD
   "entry": "c2d8",
   "tool": "main-channel.post-video",
   "settings": { "visibility": "public", "playlist": "Sermons" },
-  "about": "sermon/2026-03-08-the-good-shepherd",
-  "run": "sunday/2026-03-08-the-good-shepherd",
+  "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+  "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "step": "youtube",
   "sends": { "sermon.posts.main-channel.post-video.title": 1, "sermon.posts.main-channel.post-video.words": 1, "sermon.video": 1, "sermon.subtitles": 1 },
   "state": "waiting",
@@ -211,7 +211,7 @@ A flow tries to send right away. Whatever is left is picked up by [a regular che
 
 If the agent has to do the sending, such as in a browser, it gets an agent task like any other.
 
-When a link comes in late, the steps that were waiting for it start. A page on the website gets its video then, even weeks later.
+When a link comes in late, the steps that were waiting for it start. [Their flow is kept open](flows.md#how-many-copies-and-for-how-long) for that, and nothing else in it is done again. A page on the website gets its video then, even weeks later.
 
 ## Only one computer sends
 

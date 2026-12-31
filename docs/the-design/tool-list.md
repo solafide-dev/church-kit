@@ -4,16 +4,13 @@
 
 > **Proposed.** What a contract is, is decided. Which tools there are, and what's in each contract, isn't. Open: [Which tools are there, and what are they called?](open-questions.md#tool-names), [What is made again when something changes?](open-questions.md#out-of-date)
 
-Every tool that comes with ChurchKit, 61 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
+Every tool that comes with ChurchKit, 58 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
 
 **Getting a recording**
 
 | Tool | What it does | Offered by |
 | --- | --- | --- |
-| [`take-in-recording`](#take-in-recording) | Take in the recording | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder) |
-| [`import-recordings`](#import-recordings) | Bring in old recordings | [`churchkit`](provider-list.md#churchkit) |
-| [`import-sermons`](#import-sermons) | Bring in sermons that are posted already | [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
-| [`get-recording`](#get-recording) | Get the recording | [`churchkit`](provider-list.md#churchkit), [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
+| [`ingest-recording`](#ingest-recording) | Bring in a recording | [`churchkit`](provider-list.md#churchkit), [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder), [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
 | [`cut-recording`](#cut-recording) | Cut the recording to the sermon | [`churchkit`](provider-list.md#churchkit) |
 | [`find-sermon`](#find-sermon) | Find the sermon in a whole service | [`churchkit`](provider-list.md#churchkit) |
 | [`level-audio`](#level-audio) | Even out the volume | [`churchkit`](provider-list.md#churchkit) |
@@ -114,99 +111,38 @@ Every tool that comes with ChurchKit, 61 of them, each with its contract. A prov
 
 ## Getting a recording
 
-### take-in-recording
+### ingest-recording
 
-Finds the sermon's recording in the folder where the church puts recordings, and copies it to this computer. If a file has a date in its name, that has to be the sermon's day. Otherwise, it has to be the day that it was put there. If two files fit, or one fits two sermons, it asks. If the sermon had a recording before, it also looks in the folder for finished ones.
+Brings in recordings from one source, like a folder, Google Drive or a podcast. In a flow for sermons, it looks for the recording of the sermon that the flow is working on. By itself, or in a flow for the church as a whole, it takes everything that's new there: each recording goes to the sermon that it belongs to, or begins one. If ChurchKit can't tell, it asks. It's the same for every source. [Recordings](recordings.md#which-sermon-it-goes-to) has the rules.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon` |
 | **Begins** | `sermon` |
 | **Makes** | `record.recording` |
-| **Makes if it can** | `record.date`, `record.title`, `record.speaker`, `record.passage` |
+| **Makes if it can** | `record.date`, `record.title`, `record.speaker`, `record.passage`, `record.description`, `record.picture` |
 | **Adds a line to** | `record.media` |
 | **Only with a setting** | `record.title` with `name_pattern`; `record.passage` with `name_pattern` |
+| **What the provider does** | `list`: Says what's there. It hands back `found`: each one: its id there and its name. And whatever else the source says: how big it is, when it was put there or posted, its title, its description, its speaker, its passage, the address of its picture, its link, and how long it is.<br>`get`: Gets one of them. It's only used when a step needs the file. It hands back `file`: the path of the file on this computer. |
 | **Also reads** | every sermon |
 | **Made again if one of these changes** | Never by itself |
-| **Offered by** | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder) |
-| **Before 0.12** | `take-from-storage` |
+| **Offered by** | [`churchkit`](provider-list.md#churchkit), [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder), [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
+| **Before 0.12** | `take-from-storage`, `import-archive`, `import-podcast`, `import-youtube`, `fetch-recording` |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `date_when_missing` | If it begins a sermon and the file's name has no date: ask someone, take the last Sunday, or take today. Until someone has answered, the file stays in its folder. | One of `ask`, `last-sunday`, `today` | `ask` |
 | `name_pattern` | If the names of the files say more than the date: how they're put together, with `{date}`, `{title}`, `{speaker}` and `{passage}`. Without it, only a date is read from a name. | Text | Nothing |
+| `date_format` | How the dates in the names are written, in the letters that Python uses. `%m-%d-%y` is 04-21-19. | Text | `%Y-%m-%d` |
+| `date_when_missing` | If it begins a sermon and nothing says the date: ask someone, take the last Sunday, or take today. Until someone has answered, the recording stays where it is. | One of `ask`, `last-sunday`, `today` | `ask` |
 | `speaker` | The preacher, if nobody names one. Without it, the sermon has no speaker. | Text, up to 120 characters | Nothing |
-| `kinds` | Which kinds of file are recordings. Anything else in the folder is left alone. | A list. Each one: text | `["mp3", "m4a", "wav", "aac", "flac", "ogg", "mp4", "mov", "m4v", "mkv", "webm"]` |
-
-### import-recordings
-
-Begins a sermon for each recording in a folder. It reads the date, title, speaker and passage from the names of the files.
-
-| | |
-| --- | --- |
-| **Begins** | `sermon` |
-| **Makes** | `new.recording`, `new.date` |
-| **Makes if it can** | `new.title`, `new.speaker`, `new.passage` |
-| **Also reads** | every sermon |
-| **Made again if one of these changes** | Never by itself |
-| **Offered by** | [`churchkit`](provider-list.md#churchkit) |
-| **Before 0.12** | `import-archive` |
-
-| Setting | What it does | What you can write | If left out |
-| --- | --- | --- | --- |
-| `folder` | The folder. Folders inside it are searched too. | Text | It has to be given |
-| `limit` | The most new sermons at one time, the oldest first. Without it, all of them. | A whole number, 1 or more | Nothing |
-| `name_pattern` | How the files are named, with `{date}`, `{title}`, `{speaker}` and `{passage}`. | Text | `{date} - {title}` |
-| `date_format` | How the dates are written, in the letters that Python uses. `%m-%d-%y` is 04-21-19. | Text | `%Y-%m-%d` |
-| `speaker` | The preacher for a file that doesn't name one. Without it | Text | Nothing |
-| `kinds` | Which kinds of file are recordings. | A list. Each one: text | `["mp3", "m4a", "wav", "flac", "ogg", "aac", "wma", "mp4", "mov", "mkv", "m4v", "avi", "webm"]` |
-
-| It hands back | What that is |
-| --- | --- |
-| `skipped` | Files that weren't brought in |
-
-### import-sermons
-
-Looks at where the church posts its sermons, and begins a sermon for each one that ChurchKit doesn't have. One with the same date and title is taken for the same sermon, and so is one of that day that has no title yet.
-
-| | |
-| --- | --- |
-| **Begins** | `sermon` |
-| **Makes** | `new.title`, `new.date`, `new.media` |
-| **Makes if it can** | `new.speaker`, `new.passage`, `new.description`, `new.picture` |
-| **Also reads** | every sermon |
-| **Made again if one of these changes** | Never by itself |
-| **Offered by** | [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
-| **Before 0.12** | `import-podcast`, `import-youtube` |
-
-| Setting | What it does | What you can write | If left out |
-| --- | --- | --- | --- |
-| `limit` | The most new sermons at one time, the newest first. Without it, all of them. | A whole number, 1 or more | Nothing |
-| `since` | Leave out everything from before this day. Without it | Text | Nothing |
-| `speaker` | The preacher for a sermon that doesn't name one. Without it | Text | Nothing |
-
-| It hands back | What that is |
-| --- | --- |
-| `skipped` | What wasn't brought in, each with the reason: it's private, or it's still live. |
-
-### get-recording
-
-Downloads a sermon from where it's posted, so that other steps can work with the file.
-
-| | |
-| --- | --- |
-| **Works on** | `sermon` |
-| **Needs** | `record.media` |
-| **Makes** | `record.recording` |
-| **Made again if one of these changes** | Never by itself |
-| **Offered by** | [`churchkit`](provider-list.md#churchkit), [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
-| **Before 0.12** | `fetch-recording` |
-
-| Setting | What it does | What you can write | If left out |
-| --- | --- | --- | --- |
+| `kinds` | Which kinds of file are recordings. Anything else is left alone. | A list. Each one: text | `["mp3", "m4a", "wav", "aac", "flac", "ogg", "wma", "mp4", "mov", "m4v", "mkv", "avi", "webm"]` |
 | `want` | What to get if there's a choice. Sound is enough for a transcript. | One of `audio`, `video` | `audio` |
-| `copy` | Which one to get, by its id in `sermon.media`. Without it, the first one that this provider can get. | Text | Nothing |
-| `height` | For a video: the most lines. | A whole number, 240 or more | `1080` |
+| `since` | Leave out everything from before this day. Without it | Text | Nothing |
+| `limit` | The most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. Without it, all of them. | A whole number, 1 or more | Nothing |
+
+| It hands back | What that is |
+| --- | --- |
+| `skipped` | What wasn't brought in, each with the reason, like that it's here already or that it's still live. |
 
 ### cut-recording
 
@@ -820,7 +756,7 @@ Makes the slides for a service, with the songs in the order they're sung, the re
 
 ### keep-what-was-sung
 
-Saves which songs were sung, which parts of them, and in which key. It waits until the day is over.
+Saves which songs were sung, which parts of them, and in which key. Before the service is over, there's nothing to save yet.
 
 | | |
 | --- | --- |
@@ -1196,10 +1132,13 @@ Sends someone a message, with files if there are any.
 
 ### ask
 
-Asks what people think, or for a decision, and saves their answers. It's never a yes to something that goes out. For that, a step has an `approval` line.
+Asks someone for something, like the title or the recording, and saves it with the record. It can also ask what people think, or for a decision. It's never a yes to something that goes out. For that, a step has an `approval` line.
 
 | | |
 | --- | --- |
+| **Works on** | Any kind of record that has these fields |
+| **Makes if it can** | `{for}` |
+| **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | New |
 
@@ -1207,6 +1146,7 @@ Asks what people think, or for a decision, and saves their answers. It's never a
 | --- | --- | --- | --- |
 | `who` | Who is asked. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | It has to be given |
 | `words` | The question. | Text, up to 20,000 characters | It has to be given |
+| `for` | The fields that the answer fills in. What comes back is saved as given by that person. If a field is there already, nobody is asked for it. Without this, the answer is only kept with the question. | Fields like `sermon.title` or `sermon.recording` | Nothing |
 | `decides` | If it's a decision: who decides, in the same form as an `approval`. Everyone sees the exact words, and a yes covers only those. Without it, it's only a question. | [Fields of its own](church-files.md#who-is-asked) | Nothing |
 | `choose_from` | If there's something to choose from: the choices. | A list. Each one: text | Nothing |
 
@@ -1216,7 +1156,7 @@ Asks what people think, or for a decision, and saves their answers. It's never a
 
 ### read-replies
 
-Reads the replies that came in since the last time, all at once. By email, that's only what answers one of ChurchKit's own messages. Everything else is left in the mailbox, and nothing of it is kept.
+Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. If a stranger sent a recording, it says only that one came. Everything else is left where it is, and nothing of it is kept.
 
 | | |
 | --- | --- |
@@ -1229,7 +1169,7 @@ Reads the replies that came in since the last time, all at once. By email, that'
 
 | It hands back | What that is |
 | --- | --- |
-| `replies` | Each one: the address it came from, the words exactly as they are, when it came, its id, and which message it answers, if that can be told. |
+| `replies` | Each one: the address it came from, the words exactly as they are, when it came, its id, which message it answers, if that can be told, and the paths of the files that came along. |
 
 ### list-people
 
@@ -1395,6 +1335,6 @@ These have no tool in their place:
 
 | Before 0.12 | Why |
 | --- | --- |
-| `take-in` | A person gives the file, and that's a field like any other: `churchkit new sermon --recording FILE`. |
-| `hand-over` | The same. A step that needs the recording goes on as soon as someone gives it. |
+| `take-in` | `folder.ingest-recording`, with the setting `file`. |
+| `hand-over` | The same. A step that needs the recording goes on as soon as it's there. |
 | `plan` | A sermon can begin with only a date. It's a record like any other, and needs no tool. |

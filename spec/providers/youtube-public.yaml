@@ -2,8 +2,15 @@ name: youtube-public
 title: YouTube's public pages
 about: Reads what anyone can see on YouTube, with no account. It can bring in sermons, download them, and see whether a video is up.
 tools:
-  import-sermons: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}], computer: [home-internet], try_again: [no-connection]}
-  get-recording: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}], computer: [home-internet], try_again: [no-connection, stopped]}
+  ingest-recording:
+    done_by: code
+    brings: [record.title, record.date, record.description, record.picture]
+    settings:
+      video: {type: string, pattern: "^https://", description: "One certain video, by its address. Without it, it looks at `import_from`."}
+      height: {type: integer, minimum: 240, default: 1080, description: "For a video: the most lines."}
+    installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]
+    computer: [home-internet]
+    try_again: [no-connection, stopped]
   find-post: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}], try_again: [no-connection]}
   read-post: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}], computer: [home-internet], try_again: [no-connection]}
 reaches: [youtube.com, "*.googlevideo.com", i.ytimg.com]

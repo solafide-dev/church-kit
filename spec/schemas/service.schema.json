@@ -26,7 +26,7 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The date and the name, like `2026-03-08-morning-worship`. A service that begins without a name is `2026-03-08-service`.",
+   "description": "A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has.",
    "x-given": "churchkit"
   },
   "type": {
@@ -439,7 +439,7 @@
  },
  "examples": [
   {
-   "id": "2026-03-08-morning-worship",
+   "id": "41c7e8a0-2f5d-4b96-a3e1-97d06cb8f214",
    "type": "service",
    "date": "2026-03-08",
    "name": "Morning worship",
@@ -489,7 +489,7 @@
    ],
    "songs": {
     "Holy, Holy, Holy": {
-     "song": "holy-holy-holy",
+     "song": "d85a13f7-96c2-4e0b-b7a4-21f3e6c09d58",
      "arrangement": "sunday",
      "key": "D"
     }

@@ -51,7 +51,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
+   "x-write": "The flow, a slash and the record's id, like `sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "Which run it came from, if one did."
   },
   "step": {
@@ -285,8 +285,8 @@
     "visibility": "public",
     "playlist": "Sermons"
    },
-   "about": "sermon/2026-03-08-the-good-shepherd",
-   "run": "sunday/2026-03-08-the-good-shepherd",
+   "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+   "run": "sunday/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "step": "youtube",
    "sends": {
     "sermon.posts.main-channel.post-video.title": 1,
