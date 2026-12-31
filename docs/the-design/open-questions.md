@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 77 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 76 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 65, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 40 are new, and say so.
+**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 64, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 39 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -50,16 +50,6 @@ The passage can come from the order of service, from the name of the file, or fr
 **Proposed:** Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays.
 
 *A yes is enough. It isn't how it works today.* On [Flows](flows.md), [What tools and providers say about themselves](tool-files.md).
-
-<a id="flow-changes"></a>
-
-### What does a change to a flow mean for sermons that are on it?
-
-Someone renames a step, or adds one that posts to Facebook, while last Sunday's sermon is still waiting for a yes. Today, a renamed step is a new step, and is done again, even if it's a post.
-
-**Proposed:** Everyone follows the new version, as the table on the page says. A renamed step is the same step if its tool and settings are the same. A new step that sends doesn't reach back to a sermon that has already gone out.
-
-*A yes is enough. It isn't how it works today.* On [Flows](flows.md).
 
 <a id="several-flows"></a>
 

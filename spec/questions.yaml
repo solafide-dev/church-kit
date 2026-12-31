@@ -35,12 +35,6 @@ questions:
     title: What if a step changes a field that other steps use?
     why: "`cut-recording` cuts the recording down to the sermon, and moves every time in the transcript. If the subtitles are made at the same moment, they're wrong. A step runs when its data is there, and the transcript is there both before and after."
     proposed: "Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays."
-  flow-changes:
-    group: flows
-    new: true
-    title: What does a change to a flow mean for sermons that are on it?
-    why: "Someone renames a step, or adds one that posts to Facebook, while last Sunday's sermon is still waiting for a yes. Today, a renamed step is a new step, and is done again, even if it's a post."
-    proposed: "Everyone follows the new version, as the table on the page says. A renamed step is the same step if its tool and settings are the same. A new step that sends doesn't reach back to a sermon that has already gone out."
   several-flows:
     group: flows
     title: How does an older sermon get on a flow, and off it again?

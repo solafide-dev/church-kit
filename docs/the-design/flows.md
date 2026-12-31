@@ -21,6 +21,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - ChurchKit comes with [examples](lists.md#example-flows), and none of them is ever turned on by itself.
 - `requires` is one plain list of fields and steps, like `[sermon.subtitles, step.songs]`. It only adds to what the tool needs.
 - If two steps both always make the same field, the flow is refused, and ChurchKit says which two.
+- If a flow is changed while a sermon is on it, the sermon follows the new version. What is done stays done, and a new step that posts skips a sermon that has already gone out.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -439,8 +440,6 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 | Another `approval` line | It counts for what isn't approved yet and hasn't gone out. An open question is closed, and whoever the line names now is asked |
 | No `approval` line anymore | Whoever may change flows has said yes to that, so what was waiting goes on |
 | The flow has another name | With `churchkit flow rename`, everything moves along. If the file was just renamed, it's a new flow, and ChurchKit asks which one is meant |
-
-> **Open:** [What does a change to a flow mean for sermons that are on it?](open-questions.md#flow-changes)
 
 ## Doing a step again
 
