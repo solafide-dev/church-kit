@@ -370,7 +370,7 @@ Something that ChurchKit asked people. The file stays until everything it's abou
   "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
   "files": ["data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"],
   "asking": {"who": ["title.elder"]},
-  "people": ["person.john-carter", "person.ruth-hale"],
+  "people": ["person.john-carter", "person.paul-reed"],
   "asked": [
     {
       "person": "person.john-carter",
@@ -699,7 +699,7 @@ What ChurchKit knows about one configured provider on one computer. A program or
   "set_up": {
     "at": "2026-01-14T15:30:00Z",
     "by": "person.ada-vale",
-    "how": "The church's own Google account. The second person who gets the code is Ruth Hale."
+    "how": "The church's own Google account. The second person who gets the code is Paul Reed."
   },
   "proofs": {
     "youtube-browser/signed-in": "2026-01-14T15:21:00Z",

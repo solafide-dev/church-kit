@@ -10,7 +10,7 @@ skills:
   - {name: outbox, when: "Something hasn't gone out, or shouldn't", commands: [outbox show, outbox send, outbox sent, outbox drop]}
   - {name: providers, when: "A website, a mailbox or a key has to be connected, or has stopped working", commands: [provider list, provider add, provider check, provider off]}
   - {name: questions, when: "Someone should be asked or told something, or a message has come in", commands: [question list, question answer, ask, tell, use]}
-  - {name: people, when: "Someone new, a new address, a title, or \"Can Ruth ask for that?\"", commands: [people, people add, may, change list]}
+  - {name: people, when: "Someone new, a new address, a title, or \"Can Sam ask for that?\"", commands: [people, people add, may, change list]}
   - {name: look, when: "How something looks", commands: [look]}
   - {name: building, when: "The church needs something that ChurchKit doesn't have, or asks what else it can do", commands: [report, tool show, check], also: "It looks first at what others have shared"}
   - {name: trouble, when: "Something failed", commands: [flow status, provider check, check, report]}

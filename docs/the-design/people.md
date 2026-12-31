@@ -214,7 +214,7 @@ If a question to them is open, they don't have to answer anymore, and the next o
 
 ```text
 Before the picture of a sermon is used, one of these says yes:
-  John Carter (pastor, counts as elder), Ruth Hale (elder)
+  John Carter (pastor, counts as elder), Paul Reed (elder)
   If nobody answers in 1 day: Ada Vale (admin)
 
 Nobody is asked about:

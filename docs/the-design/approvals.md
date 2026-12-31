@@ -272,7 +272,7 @@ People mean one of three things, and each one is other work:
 
 > **Open:** [Is it a yes if someone gives the exact words?](open-questions.md#exact-words)
 
-**What people want is kept with the picture or the text,** together with the version that they were looking at. It doesn't matter whether they said it in the chat, by email or to another chat of the agent. This is what `sermon.picture` remembers after John and then Ruth wanted something different:
+**What people want is kept with the picture or the text,** together with the version that they were looking at. It doesn't matter whether they said it in the chat, by email or to another chat of the agent. This is what `sermon.picture` remembers after John and then Paul wanted something different:
 
 ```json as=sermon.sources.picture
 {
@@ -287,7 +287,7 @@ People mean one of three things, and each one is other work:
   ],
   "wanted": [
     { "person": "person.john-carter", "words": "Can you use a lighter background?", "version": 1 },
-    { "person": "person.ruth-hale", "words": "The title is too small.", "version": 2 }
+    { "person": "person.paul-reed", "words": "The title is too small.", "version": 2 }
   ],
   "approval": { "state": "change", "version": 2, "at": "2026-03-08T22:10:40Z", "question": "a3e1" }
 }
@@ -314,7 +314,7 @@ People mean one of three things, and each one is other work:
 
 Then [the post is dropped](outbox.md#the-life-of-an-entry), or [the flow is stopped](flows.md#taking-a-sermon-off-a-flow). If it's going up at that moment, it can't be stopped halfway. It's taken down or hidden once it's there, after someone has said so.
 
-**The new version needs that person's yes.** John turned down the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. If Ruth turns down the second one, the third one takes a yes from both. It's always everyone who wanted something since the last yes. Nobody can go over their heads by accident.
+**The new version needs that person's yes.** John turned down the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. If Paul turns down the second one, the third one takes a yes from both. It's always everyone who wanted something since the last yes. Nobody can go over their heads by accident.
 
 **An admin can override.** They have to say it on purpose, and the log says that they did. "Looks good" isn't enough for that. A church can give that to [someone else](people.md#who-may-do-what).
 

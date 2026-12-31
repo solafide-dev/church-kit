@@ -217,7 +217,7 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | `outbox` | Something hasn't gone out, or shouldn't | `outbox show`, `outbox send`, `outbox sent`, `outbox drop` |
 | `providers` | A website, a mailbox or a key has to be connected, or has stopped working | `provider list`, `provider add`, `provider check`, `provider off` |
 | `questions` | Someone should be asked or told something, or a message has come in | `question list`, `question answer`, `ask`, `tell`, `use` |
-| `people` | Someone new, a new address, a title, or "Can Ruth ask for that?" | `people`, `people add`, `may`, `change list` |
+| `people` | Someone new, a new address, a title, or "Can Sam ask for that?" | `people`, `people add`, `may`, `change list` |
 | `look` | How something looks | `look` |
 | `building` | The church needs something that ChurchKit doesn't have, or asks what else it can do. It looks first at what others have shared | `report`, `tool show`, `check` |
 | `trouble` | Something failed | `flow status`, `provider check`, `check`, `report` |

@@ -250,7 +250,7 @@ This is version 3. Go on from version 2, and don't begin a new one. It was drawn
 
 People wanted this. All of it counts, and what was changed already stays:
   John Carter, about version 1: "Can you use a lighter background?"
-  Ruth Hale, about version 2: "The title is too small."
+  Paul Reed, about version 2: "The title is too small."
 ```
 
 ChurchKit puts that in, for every tool. It comes from the record, where [everything about the field](data.md#what-a-field-remembers) is. So it doesn't matter who heard it, or in which chat. Being done over doesn't count as one of the three tries.
