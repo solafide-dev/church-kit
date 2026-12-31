@@ -242,8 +242,6 @@ Every flow has both lines, because neither answer is right for all of them. A ru
 
 **`give_up_after`** says how long one run can go on. Without it, a run ends when it's finished, stopped or replaced. If someone starts it again, the time starts again too.
 
-**A run that only waits for a link from the outbox doesn't count for either one.** If YouTube is down for three weeks, the step that needs the video's link still waits for it, and next Sunday's flow starts anyway.
-
 ### New ones that nobody planned
 
 Some sermons aren't known ahead of time, like the episodes of a podcast. That takes two short flows. The first one looks what's new:
@@ -399,7 +397,7 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 
 ## When a flow is finished
 
-**A flow is finished when every step is done, skipped or in the outbox, and nothing waits for what's in the outbox.** So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it.
+**A flow is finished when every step is done, skipped or in the outbox.** Waiting for a website is the outbox's work, and never the flow's. So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it.
 
 **As long as something of it is in the outbox, what's in there is kept right.** If someone corrects the title while the video still waits for YouTube, the words and the video are made again, and whoever the steps name is asked again, just as if the flow weren't finished. Nothing goes out with the old title.
 
@@ -450,16 +448,18 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 A link is data like anything else. Say YouTube can't be reached, and the video is in [the outbox](outbox.md). There's no link yet, so:
 
 - **A step that doesn't use the link goes on.** The Facebook post goes out.
-- **A step that needs it waits.** If the Facebook post should link to the video, it says so with the setting `links_to: youtube.post-video`, and can't go out without it.
+- **A step that needs it goes into the outbox, too, and waits there.** If the Facebook post should link to the video, it says so with the setting `links_to: youtube.post-video`. Its entry is sent once the video is up. The flow doesn't wait for either one.
 - **A step that could use it goes on without it.** The website shows the sermon without a player. When the video is up, the page gets it.
 
-If a church would rather hold the website until the video is up, it says so:
+If a church would rather hold the website until the video is up, it says so. Then the website waits in the outbox for the link:
 
 ```yaml as=flow.steps
 - name: website
   tool: github-pages.publish-website
   requires: [sermon.posts.youtube.post-video.link]
 ```
+
+If the video is dropped, its link will never come, so what waits for it is dropped as well, and the admin hears about it.
 
 ## When it goes out, and where it goes
 

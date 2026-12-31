@@ -59,7 +59,7 @@ One flow at work on one record.
 | `flow` * | Which flow. | Small letters, digits and hyphens, like `main-channel` |
 | `flow_print` * | A mark of the flow as it was when the run last went on. That's how ChurchKit notices that the flow changed. | `sha256:` and 64 characters. ChurchKit works it out |
 | `record` * | Which record it works on. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
-| `state` * | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done, skipped or in the outbox, and nothing waits for what's in the outbox<br>`stopped`: Someone took the record off the flow<br>`ended`: It wasn't finished, and its time was up or a newer one took its place |
+| `state` * | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done, skipped or in the outbox<br>`stopped`: Someone took the record off the flow<br>`ended`: It wasn't finished, and its time was up or a newer one took its place |
 | `started` * | How it began. | [Fields of its own](#run-started) |
 | `steps` * | Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out again each time, and never saved. | A table: the step's name, with [fields of its own](#run-steps) |
 | `notes` | What tools and the agent noticed. Each one is shown with every question about something that was made from its field. | A list. [Each line has fields of its own](#run-notes) |
@@ -337,12 +337,13 @@ One thing on its way to one configured provider, or one message to one person.
 | `step` | Which step. | Small letters, digits and hyphens, like `main-channel` |  |
 | `sends` | The fields that go out, and which version of each. | A table: the field, and then a whole number from 1 |  |
 | `message` | If it's a message to someone. | [Fields of its own](#outbox-entry-message) |  |
-| `state` * | Where it stands. | `waiting`: It hasn't been sent, or the provider can't be reached<br>`sending`: A worker or the agent is doing it now<br>`sent`: The provider said it took it. ChurchKit hasn't seen all of it there yet<br>`there`: ChurchKit found it there, with everything on it<br>`unchecked`: The provider took it, and nobody can look whether it's there, like an email. It's finished<br>`not-sure`: The sending broke off, so it could have gone out or not<br>`failed`: It was refused, or they took it and never showed it<br>`dropped`: It was too late to be useful, or someone took it out |  |
+| `state` * | Where it stands. | `waiting`: It hasn't been sent, the provider can't be reached, or it needs a link that isn't there yet<br>`sending`: A worker or the agent is doing it now<br>`sent`: The provider said it took it. ChurchKit hasn't seen all of it there yet<br>`there`: ChurchKit found it there, with everything on it<br>`unchecked`: The provider took it, and nobody can look whether it's there, like an email. It's finished<br>`not-sure`: The sending broke off, so it could have gone out or not<br>`failed`: It was refused, or they took it and never showed it<br>`dropped`: It was too late to be useful, or someone took it out |  |
 | `why` | Why it's waiting, not sure, failed or dropped, or what's wrong with it there. | Text, up to 1,000 characters |  |
 | `test` | Whether this is the first one of its kind, that the church looks at before any other goes out. | `true` or `false` | `false` |
 | `tries` * | How often it was tried. Waiting for a provider isn't a try. | A whole number, 0 or more |  |
 | `added` * | When it was put in. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
 | `last_try` | When it was last tried. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
+| `waits_for` | Links of other posts that it needs and that aren't there yet. It's sent once they are. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
 | `not_before` | If it has a day to go out: the first moment it may. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
 | `over` | When it's too late: the end of the day of its service. Left out if it's never too late. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
 | `approval` | If the step that sends has an `approval` line: where that yes stands. It's for exactly the versions in `sends`. | [Fields of its own](#outbox-entry-approval) |  |

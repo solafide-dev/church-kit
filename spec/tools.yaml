@@ -521,7 +521,7 @@ groups:
         gives: [record.posts.this.link, record.posts.this.id_there, record.posts.this.went_out]
         remade_with: []
         settings:
-          links_to: {$ref: "common.schema.json#/$defs/tool", description: "Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link. With it, the message waits until that post is up."}
+          links_to: {$ref: "common.schema.json#/$defs/tool", description: "Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link. With it, the message waits in the outbox until that post is up."}
         sends: true
         late: send
         there_already: once

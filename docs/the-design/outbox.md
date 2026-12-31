@@ -39,7 +39,7 @@ flowchart LR
   fixed --> sent
 ```
 
-- **The flow goes on.** Everything that doesn't need the video's link is done. If nothing in the flow waits for that link, the flow is finished, and says what's still on its way. [Flows](flows.md#steps-after-one-that-sends) explains what happens to a step that uses the link.
+- **The flow goes on, and finishes.** It says what's still on its way. A post that needs the video's link [waits here too](flows.md#steps-after-one-that-sends), next to the video, and goes out after it.
 - **The admin hears about it once,** when YouTube stops working, with what to do.
 - **The website shows the sermon without the video.** When the video is up, the page gets it.
 - **Each video keeps its own date,** the day the sermon was preached, if the website has a field for that.
@@ -76,7 +76,7 @@ flowchart TD
 
 | State | What it means | What happens next |
 | --- | --- | --- |
-| `waiting` | It hasn't been sent, or the provider can't be reached | It's sent as soon as the provider works |
+| `waiting` | It hasn't been sent, the provider can't be reached, or it needs the link of another post that isn't up yet | It's sent as soon as nothing is in the way |
 | `sending` | A worker or the agent is doing it now | If it ends without an answer, it's `not-sure` |
 | `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and each regular check tries them again |
 | `there` | ChurchKit found it, with everything on it, and those who are meant to can see it | It's finished. The link is saved. If something about it is wrong and can't be corrected, the admin hears what |
@@ -128,7 +128,7 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 5. **Is this the first one of its kind?** [The church looks at a test first](tools.md#the-test).
 6. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes).
 7. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?** For the website, there are [a few more](website.md#before-its-published).
-8. **Is the provider working?**
+8. **Is the provider working, and is every link there that it needs?**
 9. **Is it there already?**
 
 **The first seven are only for what puts something out.** Hiding a post, taking one down, or publishing the website without a sermon always goes ahead. Otherwise, a sermon that was hidden couldn't be taken off YouTube.
@@ -211,7 +211,7 @@ A flow tries to send right away. Whatever is left is picked up by [a regular che
 
 If the agent has to do the sending, such as in a browser, it gets an agent task like any other.
 
-When a link comes in late, the steps that were waiting for it start. [Their flow is kept open](flows.md#how-many-copies-and-for-how-long) for that, and nothing else in it is done again. A page on the website gets its video then, even weeks later.
+When a link comes in late, whatever waited for it in the outbox is sent next. No flow has to be open for that. A page on the website gets its video then, even weeks later.
 
 ## Only one computer sends
 

@@ -108,7 +108,7 @@
    "oneOf": [
     {
      "const": "waiting",
-     "description": "It hasn't been sent, or the provider can't be reached"
+     "description": "It hasn't been sent, the provider can't be reached, or it needs a link that isn't there yet"
     },
     {
      "const": "sending",
@@ -164,6 +164,16 @@
   "last_try": {
    "$ref": "common.schema.json#/$defs/when",
    "description": "When it was last tried."
+  },
+  "waits_for": {
+   "type": "array",
+   "description": "Links of other posts that it needs and that aren't there yet. It's sent once they are.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field",
+    "description": "One link."
+   },
+   "minItems": 1,
+   "uniqueItems": true
   },
   "not_before": {
    "$ref": "common.schema.json#/$defs/when",

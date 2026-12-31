@@ -846,7 +846,7 @@ Posts words, with a picture and a link if there are any.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `links_to` | Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link. With it, the message waits until that post is up. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | Nothing |
+| `links_to` | Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link. With it, the message waits in the outbox until that post is up. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | Nothing |
 
 ### post-short
 

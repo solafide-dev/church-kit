@@ -60,7 +60,7 @@
     },
     {
      "const": "finished",
-     "description": "Every step is done, skipped or in the outbox, and nothing waits for what's in the outbox"
+     "description": "Every step is done, skipped or in the outbox"
     },
     {
      "const": "stopped",
