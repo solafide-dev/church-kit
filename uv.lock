@@ -175,6 +175,7 @@ dependencies = [
     { name = "jsonschema" },
     { name = "pagefind", extra = ["extended"] },
     { name = "pillow" },
+    { name = "pyyaml" },
     { name = "tzdata" },
 ]
 
@@ -221,6 +222,7 @@ requires-dist = [
     { name = "pillow", specifier = ">=10" },
     { name = "pypdfium2", marker = "extra == 'services'", specifier = ">=4.30" },
     { name = "python-pptx", marker = "extra == 'services'", specifier = ">=1.0.2" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "reportlab", marker = "extra == 'services'", specifier = ">=4.4" },
     { name = "segno", marker = "extra == 'services'", specifier = ">=1.6" },
     { name = "typst", marker = "extra == 'services'", specifier = ">=0.15.2,<0.16" },
