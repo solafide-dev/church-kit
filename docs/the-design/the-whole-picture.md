@@ -104,7 +104,7 @@ John answers: "2, it was John 10." His words are kept with that version, and the
 
 Now the title is there, so the agent makes the title card and writes the posts. John gets a message for each of the two, because each step has its own `approval`. <!-- d71 d92 -->
 
-After his yes to both, the video is made, and everything goes up. Ada hears: "The sermon The Good Shepherd is on YouTube: https://youtu.be/example" The flow is done. <!-- d111 d125 -->
+After his yes to the title card, the video is made. After his yes to the posts, everything goes up, and the sermon gets its page on the website. Ada hears: "The sermon The Good Shepherd is on YouTube: https://youtu.be/example" The flow is done. <!-- d111 d125 -->
 
 ## Example 2: new podcast episodes get a page on the website
 
