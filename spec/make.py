@@ -211,9 +211,9 @@ def page_rules(path: Path) -> int:
         value, where = yaml.load(m[3], Loader=Plain), f"{path.name}: the example for {m[1]}"
         fit(m[1], value, where)
         names(value, where)
-    for title, flow, part in flows_of(path):
+    for title, flow, part, others in flows_of(path):
         played.append(f"{path.name}: {title}")
-        wrong.extend(f"{path.name}: {title}: {w}" for w in play(flow, {"tools": TOOLS, "here": HERE}, part)[1])
+        wrong.extend(f"{path.name}: {title}: {w}" for w in play(flow, {"tools": TOOLS, "here": HERE}, part, others)[1])
     for m in FENCE.finditer(text):
         if not re.search(r"<!-- (fits|example): ?[^>]*-->\s*$", text[:m.start()]):
             wrong.append(f"{path.name}: a block of code says neither which schema it fits nor that it's an example: {m[0][:50]!r}")
@@ -332,7 +332,7 @@ def lists_page() -> str:
     out += ["", "## Tools", "", "Every tool in which the agent has a part also takes `instructions`: words of the church's own that are added to its task. A setting with a star has to be given. In a field's name, `this` stands for the step's own tool, and `for` for each tool in the setting `for`.", "", "| Tool | What it does | Needs | Makes | Settings |", "| --- | --- | --- | --- | --- |"]
     for name, t in TOOLS.items():
         mark(f"tools: {name}", t.get("from"), t.get("needs_why"))
-        fit("contract", {k: v for k, v in t.items() if k != "from"}, f"tools: {name}")
+        fit("contract", {k: v for k, v in t.items() if k not in ("from", "needs_why")}, f"tools: {name}")
         for f in [f for k in ("needs", "may_need", "uses", "gives", "gives_with", "may_give", "remade_with") for f in t.get(k, [])]:
             if not field_there(f):
                 wrong.append(f"tools: {name} names '{f}', which leads nowhere")

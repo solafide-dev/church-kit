@@ -180,23 +180,24 @@ Every tool in which the agent has a part also takes `instructions`: words of the
 
 | Tool | What it does | Needs | Makes | Settings |
 | --- | --- | --- | --- | --- |
-| `ingest-recording` | Brings in a recording from one source. With a record, it looks for that one's. Without, it begins a record for each new one it finds. |  | `sermon.recording`, and if it can `sermon.title`, `sermon.passage`, `sermon.preacher`, `sermon.media` |  |
+| `ingest-recording` | Brings in a recording from one source. With a record, it looks for that one's. Without, it begins a record for each new one it finds. |  | `sermon.recording`, and if it can `sermon.title`, `sermon.passage`, `sermon.preacher`, `sermon.media` | `since`: Leaves out what was put there before this day. Without it, the first run without a record brings in everything that was ever there. |
 | `transcribe` | Writes down what was said. | `sermon.recording` | `sermon.transcript` |  |
 | `level-audio` | Evens out the sound, and keeps the original. | `sermon.recording` | `sermon.leveled` |  |
+| `cut-recording` | Cuts the sermon out of a longer recording, and moves the times in the transcript with it. The longer one is kept. | `sermon.recording`, `sermon.bounds`, `sermon.transcript` | `sermon.cut`, `sermon.cut_transcript` |  |
 | `make-subtitles` | Makes subtitles from the transcript. | `sermon.transcript` | `sermon.subtitles` |  |
-| `write-summary` | Writes a summary from the transcript. It fills in the passage if nobody gave one and the sermon has one. | `sermon.transcript` | `sermon.summary`, and if it can `sermon.passage`, and `sermon.title` with `title_when_missing: write` | `title_when_missing`: What it does if nobody gave a title. `leave`: nothing, so someone has to give one. `write`: it writes one, with the preacher's own words where it can. |
+| `write-summary` | Writes a summary from the transcript. It fills in the passage if nobody gave one and the sermon has one. | `sermon.transcript` | `sermon.summary`, and if it can `sermon.passage`, and `sermon.title` with `title_when_missing: write`, and `sermon.bounds` with `whole_service: True` | `title_when_missing`: What it does if nobody gave a title. `leave`: nothing, so someone has to give one. `write`: it writes one, with the preacher's own words where it can. `whole_service`: Whether the recording is a whole service. If so, it also finds where the sermon begins and ends. |
 | `make-title-card` | Makes the Sermon Title Card, in the church's own design. If that design always shows more than the title, the step says so with `requires`. | `sermon.title` | `sermon.title_card` |  |
 | `make-video` | Makes the video that goes out. If the recording is a film, it's that film. If it's only sound, it's the sound with the title card, and it can't be made without one. | `sermon.recording`, and in some cases `sermon.title_card` | `sermon.video` |  |
 | `write-posts` | Writes the words for each post, all in one go. It says nothing that the preacher didn't say. | `sermon.title` | `sermon.posts.for.words`, and if it can `sermon.posts.for.title` | `for` *: Which posts to write for, each by the tool that posts it. |
-| `post-video` | Posts a video. A title is enough. If the post has no words of its own, it uses the summary. If its day has passed: `send`. If it's there already: `leave`. | `sermon.video`, `sermon.title` | `sermon.posts.this.link` |  |
-| `post-audio` | Posts the sound as an episode of a podcast. If its day has passed: `send`. If it's there already: `leave`. | `sermon.recording`, `sermon.title`, `sermon.posts.this.words` | `sermon.posts.this.link` |  |
+| `post-video` | Posts a video. A title is enough. If the post has no words of its own, it uses the summary. If its day has passed: `send`. If it's there already: `leave`. | `sermon.video`, `sermon.title` | if it can `sermon.posts.this.link` |  |
+| `post-audio` | Posts the sound as an episode of a podcast. If its day has passed: `send`. If it's there already: `leave`. | `sermon.recording`, `sermon.title`, `sermon.posts.this.words` | if it can `sermon.posts.this.link` |  |
 | `change-video` | Changes the title, the words or the subtitles of a video that's up. If its day has passed: `send`. If it's there already: `replace`. | `sermon.title` |  |  |
 | `publish-website` | Puts the sermon website online, with whatever is there. A sermon is on it once it has a title, and a transcript or a place where it can be played. If its day has passed: `send`. If it's there already: `replace`. | `sermon.title`, and in some cases `sermon.transcript` |  |  |
 | `put-file` | Puts a file into a folder. Its name begins with the date. If its day has passed: `send`. If it's there already: `leave`. | what `field` names |  | `field` *: Which file, by its field. |
 | `send-message` | Sends one message to one person, and says what came back if it can read that. If its day has passed: `ask`. If it's there already: `leave`. |  |  |  |
 | `ask` | Asks someone for everything that's missing, in one message. If it's all there already, nobody is asked. |  | what `fields` names | `who` *: Who is asked. `fields` *: What is needed. |
 | `ask-agent` | Gives the agent a task in the church's own words. The answer goes on the record. | what `reads` names | what `fields` names | `instructions` *: What the agent should do. `reads` *: What it's given to work from. `fields` *: What it fills in. |
-| `notify` | Tells someone something. If its words have the link of a post that still waits in the outbox, the message says that the post is late, and there's a second one when it's up. If its day has passed: `ask`. If it's there already: `leave`. | what `words` names |  | `who` *: Who is told. `words` *: What the message says. A field in braces is filled in, like `{sermon.title}`. |
+| `notify` | Tells someone something. It never waits for a post to be up. If its words have the link of a post that is late, the message says that it's late, and a second one goes out when it's up. If its day has passed: `ask`. If it's there already: `leave`. | what `words` names |  | `who` *: Who is told. `words` *: What the message says. A field in braces is filled in, like `{sermon.title}`. |
 | `read-service` | Reads an order of service from the church's planning program. In development. |  | `service.name`, `service.lines` |  |
 | `find-songs` | Finds each song of the service in the church's library. In development. | `service.lines` | if it can `service.songs` |  |
 | `add-readings` | Fills in the words of each Bible reading, from a free translation. In development. | `service.lines` | if it can `service.passage_words` |  |
@@ -207,7 +208,7 @@ Every tool in which the agent has a part also takes `instructions`: words of the
 
 | Provider | Its tools | What it costs and takes |
 | --- | --- | --- |
-| `churchkit` | `level-audio`, `make-subtitles`, `write-summary`, `make-title-card`, `make-video`, `write-posts`, `find-songs`, `add-readings`, `make-bulletin`, `make-slides`, `ask`, `ask-agent`, `notify` | Free. It's ChurchKit itself. |
+| `churchkit` | `cut-recording`, `level-audio`, `make-subtitles`, `write-summary`, `make-title-card`, `make-video`, `write-posts`, `find-songs`, `add-readings`, `make-bulletin`, `make-slides`, `ask`, `ask-agent`, `notify` | Free. It's ChurchKit itself. |
 | `whisper` | `transcribe` | Free. It runs on the church's own computer. |
 | `cohere` | `transcribe` | Free. It runs on the church's own computer. |
 | `folder` | `ingest-recording`, `put-file` | Free. It takes a folder that this computer can reach. |

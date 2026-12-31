@@ -35,12 +35,12 @@
       "x-from": "d68 d162"
     },
     "needs_from": {
-      "description": "Settings that name more fields it can't work without: a field, a list of them, or words with fields in braces.",
+      "description": "Settings that name more fields it can't work without: a field, a list of them, or words with fields in braces. The link of a post is the exception: the step waits for the step that posts it, and not for the link.",
       "type": "array",
       "items": {
         "type": "string"
       },
-      "x-from": "d68 d10"
+      "x-from": "d68 d10 d156"
     },
     "uses": {
       "description": "Fields it uses if they're there. It doesn't wait for them.",

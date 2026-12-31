@@ -167,8 +167,13 @@ It begins with whatever is known first. It also has what [every record](#any-rec
 | `passage` | The passage. | Text. |
 | `preacher` | Who preached. | Text. |
 | `recording` | The recording, as it came. | The path of a file in the church's folder. |
-| `leveled` | The same recording with its sound evened out. | The path of a file in the church's folder. |
+| `bounds` | If the recording is longer than the sermon: where the sermon begins and ends in it. | A table. |
+| `bounds.start` * | Where it begins. | Seconds from the start. |
+| `bounds.end` * | Where it ends. | Seconds from the start. |
+| `cut` | Only the sermon, cut out of a longer recording. The longer one is kept. | The path of a file in the church's folder. |
+| `leveled` | The recording with its sound evened out. If the sermon was cut out of a longer one, it's the cut one. | The path of a file in the church's folder. |
 | `transcript` | [What was said](#a-transcript). | The path of a file in the church's folder. |
+| `cut_transcript` | The transcript of `cut`, with its times counted from where the cut begins. | The path of a file in the church's folder. |
 | `subtitles` | The subtitles. | The path of a file in the church's folder. |
 | `summary` | What the sermon teaches, in a few sentences. | Text. |
 | `title_card` | The Sermon Title Card, if the church uses one. | The path of a file in the church's folder. |
@@ -646,7 +651,7 @@ there_already: leave
 | `about` * | What it does. | Text. |
 | `needs` | The fields it can't work without. In a field's name, `this` stands for the step's own tool, and `for` for each tool in the setting `for`. If a field is of another kind than the flow's record, the step does its work once for each record of that kind that belongs to it. In a flow for the church, that's each one that this run began. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `may_need` | Fields it can't work without in some cases. `about` says in which. A flow has to have them for certain, because nobody knows beforehand which case it will be. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
-| `needs_from` | Settings that name more fields it can't work without: a field, a list of them, or words with fields in braces. | A list. Each one: text. |
+| `needs_from` | Settings that name more fields it can't work without: a field, a list of them, or words with fields in braces. The link of a post is the exception: the step waits for the step that posts it, and not for the link. | A list. Each one: text. |
 | `uses` | Fields it uses if they're there. It doesn't wait for them. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `gives` | The fields it always makes. Two steps of a flow can't give the same one. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `gives_from` | Settings that name the fields it makes. | A list. Each one: text. |

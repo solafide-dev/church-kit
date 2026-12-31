@@ -1,6 +1,6 @@
 # The providers that the core and its examples name. The others come over from before/ one by one, each held to this form.
 providers:
-  churchkit: {from: d69, tools: [level-audio, make-subtitles, write-summary, make-title-card, make-video, write-posts, find-songs, add-readings, make-bulletin, make-slides, ask, ask-agent, notify], costs: "Free. It's ChurchKit itself."}
+  churchkit: {from: d69, tools: [cut-recording, level-audio, make-subtitles, write-summary, make-title-card, make-video, write-posts, find-songs, add-readings, make-bulletin, make-slides, ask, ask-agent, notify], costs: "Free. It's ChurchKit itself."}
   whisper: {from: d41, tools: [transcribe], costs: "Free. It runs on the church's own computer."}
   cohere: {from: d41, tools: [transcribe], costs: "Free. It runs on the church's own computer."}
   folder: {from: d77, tools: [ingest-recording, put-file], costs: "Free. It takes a folder that this computer can reach."}

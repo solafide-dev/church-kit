@@ -86,10 +86,12 @@ class Step:
         return out
 
 
-def play(flow: dict, kit: dict, page: str = "") -> tuple[list[str], list[str]]:
-    """What happened, step by step, and what's wrong. `page` is the part of the page about this flow."""
+def play(flow: dict, kit: dict, page: str = "", others: tuple = ()) -> tuple[list[str], list[str]]:
+    """What happened, step by step, and what's wrong. `page` is the part of the page about this flow.
+    `others` are the church's other flows for the same kind of record: what this one makes can be for them."""
     tools, here = kit["tools"], kit["here"]
     steps = [Step(s, tools) for s in flow["steps"]]
+    later = [Step(s, tools) for o in others if o["works_on"] == flow["works_on"] for s in o["steps"]]
     by_name, told, wrong = {s.name: s for s in steps}, [], []
     if len(by_name) != len(steps):
         wrong.append("two steps have the same name")
@@ -104,6 +106,13 @@ def play(flow: dict, kit: dict, page: str = "") -> tuple[list[str], list[str]]:
             if f in makers:
                 wrong.append(f"{makers[f]} and {s.name} both always make {f}")
             makers[f] = s.name
+
+    # A message never waits for a link (decision-156), only for the step that posts.
+    for s in steps:
+        if s.contract.get("needs_from"):
+            for f in [f for f in s.takes if re.search(r"\.posts\..+\.link$", f)]:
+                if by := next((x for x in steps if f in (*x.gives, *x.may_give)), None):
+                    s.takes[s.takes.index(f)] = f"step.{by.name}"
 
     # One step after another.
     have, maybe, done, left = always_there(flow["works_on"], here), {}, [], list(steps)
@@ -144,13 +153,14 @@ def play(flow: dict, kit: dict, page: str = "") -> tuple[list[str], list[str]]:
 
     for s in steps:
         for f in s.uses:
+            sure = makers.get(f) in before(s.name)  # it's there by then, and nobody else fills it in after that
             for m in steps:
-                if m is not s and f in (*m.gives, *m.may_give) and m.name not in before(s.name) and s.name not in before(m.name):
+                if not (sure and f in m.may_give) and m is not s and f in (*m.gives, *m.may_give) and m.name not in before(s.name) and s.name not in before(m.name):
                     wrong.append(f"{s.name}: it uses {f}, which {m.name} makes, and doesn't wait for it. Whether it's in there depends on which one is faster")
         if s.sends:
             continue
         for f in s.gives or s.may_give:
-            if not any(f in (*x.takes, *x.uses, *x.requires) for x in steps if x is not s):
+            if not any(f in (*x.takes, *x.uses, *x.requires) for x in (*steps, *later) if x is not s and x.name != s.name):
                 wrong.append(f"{s.name}: it makes {f}, and nobody uses that")
 
     # What the page says about it.
@@ -174,7 +184,7 @@ def play(flow: dict, kit: dict, page: str = "") -> tuple[list[str], list[str]]:
 def stands(status: dict, steps: list[Step], by_name: dict, start: set[str]) -> list[str]:
     """Whether a status on the page could be this flow's: each step is there once, and what is under way or waits fits."""
     run, wrong = status["runs"][0], []
-    mine = [x["step"] for x in status["needs_you"].get("steps", []) if x["run"] == run["id"]]
+    mine = [x["step"] for x in status.get("needs_you", {}).get("steps", []) if x["run"] == run["id"]]
     begun = [*run["done"], *(x["step"] for x in run.get("working", [])), *mine]
     said = [*begun, *(x["step"] for x in run["waiting"]), *(x["step"] for x in run.get("failed", []))]
     if sorted(said) != sorted(by_name):
@@ -189,10 +199,13 @@ def stands(status: dict, steps: list[Step], by_name: dict, start: set[str]) -> l
 
 
 def flows_of(path: Path):
-    """Each flow on a page, with the heading that it stands under and the text of that part."""
-    for part in re.split(r"^(?=## )", path.read_text(encoding="utf-8"), flags=re.M):
-        for m in FLOW.finditer(part):
-            yield part.splitlines()[0].lstrip("# "), yaml.safe_load(m[1]), part
+    """Each flow on a page: the heading that it stands under, the flow, the text of that part, and the other flows
+    of the same church, which are those under the same `##`."""
+    for example in re.split(r"^(?=## )", path.read_text(encoding="utf-8"), flags=re.M):
+        here = [(part.splitlines()[0].lstrip("# "), yaml.safe_load(m[1]), part)
+                for part in re.split(r"^(?=### )", example, flags=re.M) for m in FLOW.finditer(part)]
+        for title, flow, part in here:
+            yield title, flow, part, tuple(f for _, f, _ in here if f is not flow)
 
 
 def the_kit() -> dict:
@@ -202,8 +215,8 @@ def the_kit() -> dict:
 def main() -> int:
     kit, bad = the_kit(), 0
     for path in [Path(a) for a in sys.argv[1:]] or sorted(PAGES.glob("*.md")):
-        for title, flow, part in flows_of(path):
-            told, wrong = play(flow, kit, part)
+        for title, flow, part, others in flows_of(path):
+            told, wrong = play(flow, kit, part, others)
             print(f"\n{path.name}: {title}")
             print("\n".join(f"  {t}" for t in told))
             print("\n".join(f"  WRONG: {w}" for w in wrong) or "  It goes through, by the contracts. No tool was run.")

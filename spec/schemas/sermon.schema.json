@@ -43,8 +43,37 @@
       "$ref": "common.schema.json#/$defs/path",
       "x-from": "d77"
     },
+    "bounds": {
+      "description": "If the recording is longer than the sermon: where the sermon begins and ends in it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "description": "Where it begins.",
+          "$ref": "common.schema.json#/$defs/seconds",
+          "x-from": "d137"
+        },
+        "end": {
+          "description": "Where it ends.",
+          "$ref": "common.schema.json#/$defs/seconds",
+          "x-from": "d137"
+        }
+      },
+      "x-from": "d137",
+      "x-needs": "a church that records the whole service has to cut the sermon out of it, and no decision says yet how that's kept"
+    },
+    "cut": {
+      "description": "Only the sermon, cut out of a longer recording. The longer one is kept.",
+      "$ref": "common.schema.json#/$defs/path",
+      "x-from": "d100",
+      "x-needs": "a church that records the whole service has to cut the sermon out of it, and no decision says yet how that's kept"
+    },
     "leveled": {
-      "description": "The same recording with its sound evened out.",
+      "description": "The recording with its sound evened out. If the sermon was cut out of a longer one, it's the cut one.",
       "$ref": "common.schema.json#/$defs/path",
       "x-from": "d100"
     },
@@ -52,6 +81,12 @@
       "description": "[What was said](#a-transcript).",
       "$ref": "common.schema.json#/$defs/path",
       "x-from": "d138"
+    },
+    "cut_transcript": {
+      "description": "The transcript of `cut`, with its times counted from where the cut begins.",
+      "$ref": "common.schema.json#/$defs/path",
+      "x-from": "d138",
+      "x-needs": "a church that records the whole service has to cut the sermon out of it, and no decision says yet how that's kept"
     },
     "subtitles": {
       "description": "The subtitles.",
