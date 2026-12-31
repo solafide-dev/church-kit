@@ -6,7 +6,7 @@
   place(center + top, dy: high * 0.27, rect(width: high * 0.66, height: high * 0.13, fill: paint))
 })
 
-// The whole panel in the parish's colour, with a cross and an arch.
+// The whole panel in the church's colour, with a cross and an arch.
 #let draw(service, settings, church) = {
   page-wide(block(width: 100%, height: 100%, fill: colors.band, inset: 0.3in, {
     let (w, h) = (page-width - 0.6in, page-height - 0.6in)

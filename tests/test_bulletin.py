@@ -125,10 +125,10 @@ def test_the_hymnal_the_people_hold_is_the_one_printed():
 
 def test_times_directions_who_serves_and_what_is_outside_the_service(tmp_path):
     text = text_of(whole(example("full-liturgy")), tmp_path, blocks=FULL)
-    order = [text.index(words) for words in ("BEFORE THE SERVICE", "Lighting of the candles", "ENTRANCE RITE", "Silence is kept.", "All bow.", "AFTER THE SERVICE", "Coffee", "SERVING TODAY")]
+    order = [text.index(words) for words in ("BEFORE THE SERVICE", "Welcome and announcements", "GATHERING", "Silence is kept.", "THE WORD", "AFTER THE SERVICE", "Coffee", "SERVING TODAY")]
     assert order == sorted(order)
     assert "8:00 am and 10:30 am" in text and "Thanks be to God." in text and "Ana Bell, Tom Reed" in text
-    assert "54:7-8, 10" in text and re.search(r"10 ?Though the mountains", text)  # verse 10, once lost
+    assert "3:(19-20) 21-28" in text and re.search(r"19 ?Now we know", text)  # verse 10, once lost
     without = text_of(whole(example("full-liturgy")), tmp_path, blocks=[{"block": "order", "outside": False}])
     assert "Coffee" not in without and "BEFORE" not in without
     star = text_of(whole(example("full-liturgy")), tmp_path, posture="star")
@@ -153,7 +153,7 @@ def test_what_is_said_together_is_not_split_over_two_pages_when_it_fits_on_one(d
 
 
 def test_a_response_stays_with_what_it_answers(tmp_path):
-    lines = [{"label": f"Line {n}"} for n in range(40)] + [{"label": "Dismissal", "words": [{"who": "Presider", "text": "Go in peace."}, {"who": "all", "text": "Thanks be to God."}]}]
+    lines = [{"label": f"Line {n}"} for n in range(40)] + [{"label": "Dismissal", "words": [{"who": "Minister", "text": "Go in peace."}, {"who": "all", "text": "Thanks be to God."}]}]
     for before in range(12, 30):
         pages = words_of(make({"date": "2027-01-03", "name": "S", "lines": lines[-before:]}, tmp_path, paper="5in x 6in", style={"margin": 36, "size": 10}, blocks=[{"block": "order"}])[0])
         assert any("Dismissal" in p and "Go in peace" in p and "Thanks be to God" in p for p in pages), before
@@ -294,8 +294,8 @@ def test_a_design_is_changed_without_being_copied(tmp_path):
     given = {"colors": {"accent": "#224466"}, "style": {"heading_case": "normal", "section_rule": "none"}, "looks": {"label": {"italic": True}}}
     design = bulletins.design("classic", settings(**given))
     assert design["colors"]["accent"] == "#224466" and design["colors"]["muted"] == "#555555" and design["looks"]["label"] == {"bold": True, "italic": True}
-    assert "ENTRANCE RITE" in text_of(example("full-liturgy"), tmp_path)
-    assert "Entrance Rite" in text_of(example("full-liturgy"), tmp_path, **given)
+    assert "GATHERING" in text_of(example("full-liturgy"), tmp_path)
+    assert "Gathering" in text_of(example("full-liturgy"), tmp_path, **given)
 
 
 def test_columns_side_panels_boxes_pictures_and_codes_to_scan(tmp_path):
@@ -817,13 +817,13 @@ def test_a_picture_that_cannot_be_read_is_said(tmp_path):
 
 
 def test_a_hymn_by_its_number_and_its_first_line(tmp_path):
-    """A parish whose people hold a hymn book asked for its hymns "by number and first line"."""
-    service = {"date": "2027-01-03", "name": "Sung Eucharist", "lines": [
-        {"label": "Hymn", "kind": "song", "title": "Nicaea", "hymnals": [{"book": "The Parish Hymnal", "number": 362}, {"book": "Another Book", "number": 12}],
+    """A church whose people hold a hymn book asked for its hymns "by number and first line"."""
+    service = {"date": "2027-01-03", "name": "Morning Worship", "lines": [
+        {"label": "Hymn", "kind": "song", "title": "Nicaea", "hymnals": [{"book": "The Church Hymnal", "number": 362}, {"book": "Another Book", "number": 12}],
          "song": {"verses": [{"name": "Verse 1", "text": "Holy, holy, holy! Lord God Almighty,\nEarly in the morning our song shall rise to Thee;"}]}},
         {"label": "Offertory hymn", "kind": "song", "title": "A Song With No Words Here"}]}
-    text = text_of(whole(service), tmp_path, songs="first-line", hymnal="The Parish Hymnal")
+    text = text_of(whole(service), tmp_path, songs="first-line", hymnal="The Church Hymnal")
     assert "Holy, holy, holy! Lord God Almighty" in text and "362" in text and "Early in the morning" not in text and "Nicaea" not in text and "Another Book" not in text
     assert "A Song With No Words Here" in text  # one whose words the church does not keep has its title, as before
-    other = text_of(whole(service), tmp_path, songs="number", hymnal="The Parish Hymnal")
-    assert "Nicaea" in other and "The Parish Hymnal 362" in other and "Lord God Almighty" not in other
+    other = text_of(whole(service), tmp_path, songs="number", hymnal="The Church Hymnal")
+    assert "Nicaea" in other and "The Church Hymnal 362" in other and "Lord God Almighty" not in other

@@ -1,51 +1,280 @@
 {
- "date": "2027-01-03",
- "name": "Holy Communion",
+ "date": "2027-10-31",
+ "name": "Lord’s Day Worship",
  "time": "10:30",
- "also_at": ["08:00"],
- "place": "St Mark's Chapel",
- "season": "The Second Sunday of Christmas",
- "theme": "The Word became flesh",
+ "also_at": [
+  "08:00"
+ ],
+ "place": "The Meeting House",
+ "season": "Reformation Sunday",
+ "theme": "The righteous will live by faith",
  "serving": [
-  {"role": "Presider", "names": ["The Rev. Ruth Cole"]},
-  {"role": "Readers", "names": ["Ana Bell", "Tom Reed"]},
-  {"role": "Organist", "names": ["Sam Lee"]}
+  {
+   "role": "Pastor",
+   "names": [
+    "Daniel Reed"
+   ]
+  },
+  {
+   "role": "Elders",
+   "names": [
+    "John Carter",
+    "Paul Hale"
+   ]
+  },
+  {
+   "role": "Readers",
+   "names": [
+    "Ana Bell",
+    "Tom Reed"
+   ]
+  },
+  {
+   "role": "Organist",
+   "names": [
+    "Sam Lee"
+   ]
+  }
  ],
  "lines": [
-  {"label": "Prelude", "kind": "music", "title": "Pastorale", "when": "before"},
-  {"label": "Lighting of the candles", "when": "before"},
-  {"label": "Entrance Rite", "kind": "section"},
-  {"label": "Hymn at the procession", "kind": "song", "title": "Holy, Holy, Holy", "posture": "stand", "hymnals": [{"book": "Example Hymnal", "number": "362"}], "tune": {"name": "NICAEA"},
-   "notes": "Sound: the second microphone."},
-  {"label": "Opening Acclamation", "kind": "response", "posture": "stand", "words": [
-   {"who": "Presider", "text": "Blessed be God: Father, Son, and Holy Spirit."},
-   {"who": "all", "text": "And blessed be God\u2019s kingdom, now and for ever. Amen."}]},
-  {"label": "Confession of Sin", "kind": "confession", "posture": "kneel", "words": [
-   {"who": "Presider", "text": "Let us confess our sins to God."},
-   {"direction": "Silence is kept."},
-   {"who": "all", "text": "Almighty and most merciful Father,\nwe have erred and strayed from thy ways like lost sheep.\nWe have followed too much the devices and desires of our own hearts.\nWe have offended against thy holy laws.\nHave mercy upon us, for the sake of Jesus Christ our Lord. Amen."}]},
-  {"label": "Liturgy of the Word", "kind": "section"},
-  {"label": "First Lesson", "kind": "scripture", "passage": "Isaiah 54:7-8, 10", "led_by": "Ana Bell", "posture": "sit",
-   "after": [{"who": "Reader", "text": "The word of the Lord."}, {"who": "all", "text": "Thanks be to God."}]},
-  {"label": "Psalm", "kind": "reading", "passage": "Psalm 25:4-5, 6-7", "direction": "Said by half verse."},
-  {"label": "Second Lesson", "kind": "scripture", "passage": "Sirach 27:4-7", "led_by": "Tom Reed"},
-  {"label": "Gospel", "kind": "scripture", "passage": "John 1:(1-9) 10-18", "posture": "stand", "direction": "All turn to face the reader.",
-   "after": [{"who": "Presider", "text": "The Gospel of the Lord."}, {"who": "all", "text": "Praise to you, Lord Christ."}]},
-  {"label": "Sermon", "kind": "sermon", "title": "Grace upon Grace", "passage": "John 1:10-18", "led_by": "The Rev. Ruth Cole"},
-  {"label": "The Apostles\u2019 Creed", "kind": "creed", "posture": "stand", "words": [
-   {"who": "all", "text": "I believe in God, the Father almighty,\nmaker of heaven and earth;\nAnd in Jesus Christ his only Son our Lord;\nwho was conceived by the Holy Ghost,\nborn of the Virgin Mary,"},
-   {"direction": "All bow."},
-   {"who": "all", "text": "suffered under Pontius Pilate,\nwas crucified, dead, and buried.\nHe descended into hell.\nThe third day he rose again from the dead.\nHe ascended into heaven,\nand sitteth on the right hand of God the Father almighty.\nFrom thence he shall come to judge the quick and the dead."},
-   {"who": "all", "text": "I believe in the Holy Ghost,\nthe holy catholic Church,\nthe communion of saints,\nthe forgiveness of sins,\nthe resurrection of the body,\nand the life everlasting. Amen."}]},
-  {"label": "Holy Communion", "kind": "section"},
-  {"label": "Offertory", "kind": "offering", "title": "Let All Mortal Flesh Keep Silence"},
-  {"label": "The Lord\u2019s Prayer", "kind": "prayer", "words": [
-   {"who": "Presider", "text": "And now, as our Savior Christ has taught us, we are bold to say,"},
-   {"who": "all", "text": "Our Father, who art in heaven, hallowed be thy Name.\nThy kingdom come, thy will be done, on earth as it is in heaven.\nGive us this day our daily bread.\nAnd forgive us our trespasses, as we forgive those who trespass against us.\nAnd lead us not into temptation, but deliver us from evil.\nFor thine is the kingdom, and the power, and the glory, for ever and ever. Amen."}]},
-  {"label": "Communion", "kind": "communion", "direction": "All who are baptized and trust in Christ are welcome. Please come forward by the center aisle."},
-  {"label": "Dismissal", "kind": "response", "posture": "stand", "words": [
-   {"who": "Presider", "text": "Go in peace to love and serve the Lord."}, {"who": "all", "text": "Thanks be to God."}]},
-  {"label": "Postlude", "kind": "music", "when": "after"},
-  {"label": "Coffee in the hall", "when": "after"}
+  {
+   "label": "Prelude",
+   "kind": "music",
+   "title": "Pastorale",
+   "when": "before"
+  },
+  {
+   "label": "Welcome and announcements",
+   "when": "before"
+  },
+  {
+   "label": "Gathering",
+   "kind": "section"
+  },
+  {
+   "label": "Call to Worship",
+   "kind": "response",
+   "passage": "Psalm 124:8",
+   "posture": "stand",
+   "words": [
+    {
+     "who": "Leader",
+     "text": "Our help is in the name of the LORD,"
+    },
+    {
+     "who": "all",
+     "text": "the Maker of heaven and earth."
+    }
+   ]
+  },
+  {
+   "label": "Hymn of Praise",
+   "kind": "song",
+   "title": "A Mighty Fortress Is Our God",
+   "posture": "stand",
+   "hymnals": [
+    {
+     "book": "Example Hymnal",
+     "number": "92"
+    }
+   ],
+   "tune": {
+    "name": "EIN FESTE BURG"
+   },
+   "notes": "Sound: the second microphone.",
+   "song": {
+    "copyright": "Public domain",
+    "composers": "Words: Martin Luther; translated by Frederick H. Hedge. Music: Martin Luther",
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "A mighty fortress is our God,\nA bulwark never failing;\nOur helper he, amid the flood\nOf mortal ills prevailing.\nFor still our ancient foe\nDoth seek to work us woe;\nHis craft and power are great,\nAnd armed with cruel hate,\nOn earth is not his equal."
+     },
+     {
+      "name": "Verse 2",
+      "text": "Did we in our own strength confide,\nOur striving would be losing,\nWere not the right man on our side,\nThe man of God’s own choosing.\nDost ask who that may be?\nChrist Jesus, it is he,\nLord Sabaoth his name,\nFrom age to age the same,\nAnd he must win the battle."
+     }
+    ]
+   }
+  },
+  {
+   "label": "Confession of Sin",
+   "kind": "confession",
+   "posture": "kneel",
+   "words": [
+    {
+     "who": "Minister",
+     "text": "Let us confess our sins to God."
+    },
+    {
+     "direction": "Silence is kept."
+    },
+    {
+     "who": "all",
+     "text": "Almighty and most merciful Father,\nwe have erred and strayed from thy ways like lost sheep.\nWe have followed too much the devices and desires of our own hearts.\nWe have offended against thy holy laws.\nHave mercy upon us, for the sake of Jesus Christ our Lord. Amen."
+    }
+   ]
+  },
+  {
+   "label": "Assurance of Pardon",
+   "kind": "scripture",
+   "passage": "1 John 1:9",
+   "after": [
+    {
+     "who": "all",
+     "text": "Thanks be to God."
+    }
+   ]
+  },
+  {
+   "label": "The Word",
+   "kind": "section"
+  },
+  {
+   "label": "Old Testament Reading",
+   "kind": "scripture",
+   "passage": "Jeremiah 31:31-34",
+   "led_by": "Ana Bell",
+   "posture": "sit",
+   "after": [
+    {
+     "who": "Reader",
+     "text": "The word of the Lord."
+    },
+    {
+     "who": "all",
+     "text": "Thanks be to God."
+    }
+   ]
+  },
+  {
+   "label": "Psalm",
+   "kind": "reading",
+   "passage": "Psalm 46:4-7, 10-11",
+   "direction": "Said by half verse."
+  },
+  {
+   "label": "New Testament Reading",
+   "kind": "scripture",
+   "passage": "Romans 3:(19-20) 21-28",
+   "led_by": "Tom Reed",
+   "posture": "stand",
+   "direction": "Stand, if you are able, for the reading of God’s Word.",
+   "after": [
+    {
+     "who": "Reader",
+     "text": "The word of the Lord."
+    },
+    {
+     "who": "all",
+     "text": "Thanks be to God."
+    }
+   ]
+  },
+  {
+   "label": "Sermon",
+   "kind": "sermon",
+   "title": "Justified by Faith",
+   "passage": "Romans 3:21-28",
+   "led_by": "Pastor Daniel Reed"
+  },
+  {
+   "label": "The Apostles’ Creed",
+   "kind": "creed",
+   "posture": "stand",
+   "words": [
+    {
+     "who": "all",
+     "text": "I believe in God, the Father almighty,\nmaker of heaven and earth;\nAnd in Jesus Christ his only Son our Lord;\nwho was conceived by the Holy Ghost,\nborn of the Virgin Mary,\nsuffered under Pontius Pilate,\nwas crucified, dead, and buried.\nHe descended into hell.\nThe third day he rose again from the dead.\nHe ascended into heaven,\nand sitteth on the right hand of God the Father almighty.\nFrom thence he shall come to judge the quick and the dead."
+    },
+    {
+     "who": "all",
+     "text": "I believe in the Holy Ghost,\nthe holy catholic Church,\nthe communion of saints,\nthe forgiveness of sins,\nthe resurrection of the body,\nand the life everlasting. Amen."
+    }
+   ]
+  },
+  {
+   "label": "The Lord’s Supper",
+   "kind": "section"
+  },
+  {
+   "label": "Hymn",
+   "kind": "song",
+   "title": "My Hope Is Built on Nothing Less",
+   "posture": "stand",
+   "song": {
+    "copyright": "Public domain",
+    "composers": "Words: Edward Mote. Music: William B. Bradbury",
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "My hope is built on nothing less\nThan Jesus’ blood and righteousness;\nI dare not trust the sweetest frame,\nBut wholly lean on Jesus’ name."
+     },
+     {
+      "name": "Chorus",
+      "text": "On Christ, the solid Rock, I stand;\nAll other ground is sinking sand,\nAll other ground is sinking sand."
+     },
+     {
+      "name": "Verse 2",
+      "text": "When darkness veils His lovely face,\nI rest on His unchanging grace;\nIn every high and stormy gale,\nMy anchor holds within the veil."
+     }
+    ],
+    "order": [
+     "Verse 1",
+     "Chorus",
+     "Verse 2",
+     "Chorus"
+    ]
+   }
+  },
+  {
+   "label": "Offering",
+   "kind": "offering",
+   "title": "Praise God, from Whom All Blessings Flow"
+  },
+  {
+   "label": "The Lord’s Supper",
+   "kind": "communion",
+   "direction": "All who are baptized and trust in Christ are welcome. The bread and the cup are passed along the rows."
+  },
+  {
+   "label": "The Lord’s Prayer",
+   "kind": "prayer",
+   "words": [
+    {
+     "who": "Minister",
+     "text": "Let us pray as our Lord taught us."
+    },
+    {
+     "who": "all",
+     "text": "Our Father, who art in heaven, hallowed be thy Name.\nThy kingdom come, thy will be done, on earth as it is in heaven.\nGive us this day our daily bread.\nAnd forgive us our trespasses, as we forgive those who trespass against us.\nAnd lead us not into temptation, but deliver us from evil.\nFor thine is the kingdom, and the power, and the glory, for ever and ever. Amen."
+    }
+   ]
+  },
+  {
+   "label": "Benediction",
+   "kind": "response",
+   "passage": "Numbers 6:24-26",
+   "posture": "stand",
+   "words": [
+    {
+     "who": "Minister",
+     "text": "May the LORD bless you and keep you;\nmay the LORD cause His face to shine upon you and be gracious to you;\nmay the LORD lift up His countenance toward you and give you peace."
+    },
+    {
+     "who": "all",
+     "text": "Amen."
+    }
+   ]
+  },
+  {
+   "label": "Postlude",
+   "kind": "music",
+   "when": "after"
+  },
+  {
+   "label": "Coffee in the hall",
+   "when": "after"
+  }
  ]
 }
