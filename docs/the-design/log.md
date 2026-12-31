@@ -76,7 +76,7 @@ Mar 8  5:20 PM  version 2  sent with main-channel.post-video
 
 There are no email addresses, phone numbers, passwords or keys in the log. People are named by their record. If someone's reply has a phone number in it, the log says `[left out]` there.
 
-[What may not be written down at all](safe.md#the-two-rules-about-teaching) is one more thing: if the agent thinks that a sermon departs from the creeds, that's a message to the admins. It's in this log like every other message, and in no other file.
+One kind of message is in the log and in no other file: [a flag to the admins](safe.md#the-two-rules-about-teaching), if the agent thinks that a sermon departs from the creeds.
 
 There's one case in which a line is changed. If something has to [go away for good](safe.md#getting-something-away-for-good), like a name that never should have been said, its words are replaced with `[left out]`. The line itself stays, and a new line says which one was emptied, and by whom. So ChurchKit can tell that one apart from an edit by hand.
 

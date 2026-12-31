@@ -456,7 +456,7 @@ A provider that offers `post-video` can be used in every flow right away. One ca
 
 Approvals, the outbox, workers, agent tasks and the log work the same as for all the others. An update never touches `custom/`.
 
-**A tool that sends has to say so.** ChurchKit can't stop a program that someone wrote to go around that. So everything in `custom/` is looked over before it's used, and [an admin says yes to it](people.md#how-a-change-waits-for-its-yes). A change to it takes a yes, too. Before that, the agent can try it with `churchkit tool use`, as long as it doesn't send.
+**A tool that sends has to say so.** ChurchKit can't stop a program that someone wrote to go around that. So everything in `custom/` is looked over before it's used, and [someone who may change settings says yes to it](people.md#how-a-change-waits-for-its-yes). A change to it takes a yes, too. Before that, the agent can try it with `churchkit tool use`, as long as it doesn't send.
 
 ### What the code gets, and what it hands back
 

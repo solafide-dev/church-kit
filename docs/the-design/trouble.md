@@ -118,7 +118,7 @@ flowchart TD
 - find its way around a website that changed, and write a note about it,
 - do a step over,
 - change its own notes, and its own schedule if it follows ChurchKit's list,
-- correct or build something of the church's own in `custom/`, such as a provider for a website that works differently now. It can try it, as long as it doesn't send. It's used after [an admin has said yes](people.md#how-a-change-waits-for-its-yes).
+- correct or build something of the church's own in `custom/`, such as a provider for a website that works differently now. It can try it, as long as it doesn't send. It's used after [someone who may change settings has said yes](people.md#how-a-change-waits-for-its-yes).
 
 **The agent may not:**
 
