@@ -414,18 +414,18 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
     first = slide()
 
     # Another service that day, and another line of this one, change nothing.
-    put("Evening worship", "The Door", "Ruth Cole")
+    put("Evening worship", "The Door", "Adam Cole")
     record, = [r for r in church.records.every(on="service") if r["name"] == "Morning worship"]
     record["lines"][0]["label"] = "Greeting"
     church.records.save(record)
     assert states()["details"] == "done"
 
     # The line changes so far that the other service's is nearer: it is still the first one's.
-    put("Morning worship", "One Flock", "Ruth Cole")
+    put("Morning worship", "One Flock", "Adam Cole")
     said = church.kit("next", capsys=capsys)[1]
     assert "order of service changed since this was done" in said and states()["approve"] == "waiting", said
     assert church.kit("go", "2026-03-08", capsys=capsys)[0] == 0
-    assert (sermon()["title"], sermon()["speaker"]) == ("One Flock", "Ruth Cole") and slide() != first
+    assert (sermon()["title"], sermon()["speaker"]) == ("One Flock", "Adam Cole") and slide() != first
     assert states() == {"details": "done", "slide": "done", "approve": "ready", "done": "waiting"}
 
     # On a machine that does not have the service, nothing is out of date.
@@ -436,9 +436,9 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
 
     # A person's word stands, and what the line says of the rest is taken.
     church.kit("set", "2026-03-08", "title", "He Lays Down His Life", capsys=capsys)
-    put("Morning worship", "The Hireling", "Ana Bell")
+    put("Morning worship", "The Hireling", "Mark Bell")
     church.kit("go", "2026-03-08", capsys=capsys)
-    assert (sermon()["title"], sermon()["speaker"]) == ("He Lays Down His Life", "Ana Bell")
+    assert (sermon()["title"], sermon()["speaker"]) == ("He Lays Down His Life", "Mark Bell")
 
     # Posted, it is left as it is, and that is said.
     posted = sermon()
@@ -453,7 +453,7 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
     church.records.save(posted)
     assert states()["details"] == "done" and "finished its flow" in church.kit("show", "2026-03-08", capsys=capsys)[1]
     church.kit("go", capsys=capsys)
-    assert sermon()["speaker"] == "Ana Bell"
+    assert sermon()["speaker"] == "Mark Bell"
 
 
 def test_a_service_begins_from_a_saved_order(church, capsys):

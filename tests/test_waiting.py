@@ -5,38 +5,38 @@ import pytest
 
 from tests.test_people import ID, agree, begin, folk, said_by  # noqa: F401 (a fixture)
 
-FIRST = ("people", "add", "Ada Vale", "--title", "admin", "--email", "ada@example.org", "--reach", "muse-network=Ada Vale", "--at-once")
+FIRST = ("people", "add", "Abe Vale", "--title", "admin", "--email", "abe@example.org", "--reach", "muse-network=Abe Vale", "--at-once")
 
 
 def test_the_owners_word_in_the_agents_own_chat_counts_and_nobody_elses_does(folk):
     folk.do(*FIRST)
-    assert folk.agreed.owner().name == "Ada Vale" and "The owner: whoever writes in your own chat" in folk.do("people")[1]
-    code, said = folk.do("people", "add", "John Carter", "--title", "elder", "--email", "john@example.org", "--by", "ada-vale", "--way", "chat", "--words", "Add John Carter, he's an elder.")
-    assert code == 0 and "agreed to by Ada Vale, by chat: John Carter is new" in said and "It counts from now on" in said and "churchkit people hello john-carter" in said
+    assert folk.agreed.owner().name == "Abe Vale" and "The owner: whoever writes in your own chat" in folk.do("people")[1]
+    code, said = folk.do("people", "add", "John Carter", "--title", "elder", "--email", "john@example.org", "--by", "abe-vale", "--way", "chat", "--words", "Add John Carter, he's an elder.")
+    assert code == 0 and "agreed to by Abe Vale, by chat: John Carter is new" in said and "It counts from now on" in said and "churchkit people hello john-carter" in said
     assert folk.people.find("john-carter").titles == ("elder",)
     code, said = folk.do("people", "change", "john-carter", "--title", "deacon", "--by", "john-carter", "--way", "chat", "--words", "I'm a deacon too")
     assert code == 1 and folk.people.find("john-carter").record["titles"] == ["elder"]  # and nothing was written
-    with pytest.raises(SystemExit, match="own chat is Ada Vale's"):
+    with pytest.raises(SystemExit, match="own chat is Abe Vale's"):
         folk.agreed.check_way(folk.people.find("john-carter"), "chat")
-    assert folk.do("may", "change_flows", "--by", "ada-vale", "--way", "chat")[1].startswith("yes")
+    assert folk.do("may", "change_flows", "--by", "abe-vale", "--way", "chat")[1].startswith("yes")
 
 
 def test_with_several_admins_it_is_written_down_who_writes_in_the_chat(folk):
     folk.do(*FIRST)
-    folk.do("people", "add", "Paul Reed", "--title", "admin", "--email", "paul@example.org", "--by", "ada-vale", "--way", "chat", "--words", "Add Paul as an admin too")
-    assert folk.agreed.owner().name == "Ada Vale"
-    record = folk.people.find("ada-vale").record
+    folk.do("people", "add", "Paul Reed", "--title", "admin", "--email", "paul@example.org", "--by", "abe-vale", "--way", "chat", "--words", "Add Paul as an admin too")
+    assert folk.agreed.owner().name == "Abe Vale"
+    record = folk.people.find("abe-vale").record
     assert record["owner"] is True
     folk.do("people", "change", "paul-reed", "--owner", "--by", "paul-reed", "--way", "email", "--words", "It's me in the chat from now on")
     assert folk.agreed.owner().name == "Paul Reed"
     with pytest.raises(SystemExit):
-        folk.agreed.check_way(folk.people.find("ada-vale"), "chat")
+        folk.agreed.check_way(folk.people.find("abe-vale"), "chat")
 
 
 def test_a_church_from_before_with_two_admins_and_no_owner_is_told_to_say_who_it_is(folk):
     folk.do(*FIRST)
-    folk.do("people", "add", "Paul Reed", "--title", "admin", "--email", "paul@example.org", "--by", "ada-vale", "--way", "chat", "--words", "Add Paul")
-    for who in ("ada-vale", "paul-reed"):  # as they were written before 0.12
+    folk.do("people", "add", "Paul Reed", "--title", "admin", "--email", "paul@example.org", "--by", "abe-vale", "--way", "chat", "--words", "Add Paul")
+    for who in ("abe-vale", "paul-reed"):  # as they were written before 0.12
         record = folk.people.find(who).record
         record.pop("owner", None)
         folk.records.save(record)
@@ -45,18 +45,18 @@ def test_a_church_from_before_with_two_admins_and_no_owner_is_told_to_say_who_it
     folk.do("agree", "--by", "paul-reed", "--way", "email", "--words", "Yes")
     assert folk.agreed.owner() is None
     with pytest.raises(SystemExit, match="several admins"):
-        folk.agreed.check_way(folk.people.find("ada-vale"), "chat")
+        folk.agreed.check_way(folk.people.find("abe-vale"), "chat")
 
 
 def test_the_owner_is_asked_in_the_chat_they_are_in(folk):
     begin(folk, table='approve = { title = "admin" }\n')
-    folk.do("people", "change", "ada-vale", "--reach", "muse-network=Ada Vale", "--email", "ada@example.org", "--no-reach", "chat", "--at-once", "--by", "ada-vale", "--way", "chat", "--words", "Use my email")
-    assert folk.people.find("ada-vale").ways == ["muse-network", "email"]
-    assert "Ada Vale (admin): in your chat, if you are talking with them now, and that is enough; or else by muse-network and email" in folk.do("next", ID)[1]
-    assert "If you are talking with Ada Vale in your own chat now, ask there, and by no other way." in folk.do("ask", "--at", ID, "approve")[1]
-    folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat")
+    folk.do("people", "change", "abe-vale", "--reach", "muse-network=Abe Vale", "--email", "abe@example.org", "--no-reach", "chat", "--at-once", "--by", "abe-vale", "--way", "chat", "--words", "Use my email")
+    assert folk.people.find("abe-vale").ways == ["muse-network", "email"]
+    assert "Abe Vale (admin): in your chat, if you are talking with them now, and that is enough; or else by muse-network and email" in folk.do("next", ID)[1]
+    assert "If you are talking with Abe Vale in your own chat now, ask there, and by no other way." in folk.do("ask", "--at", ID, "approve")[1]
+    folk.do("asked", ID, "approve", "--of", "abe-vale", "--way", "chat")
     assert "Ask now" not in folk.do("next", ID)[1]  # nor by the other ways, since they were asked where they are
-    assert "passed" in said_by(folk, "ada-vale", way="chat")[1]
+    assert "passed" in said_by(folk, "abe-vale", way="chat")[1]
 
 
 def test_each_change_is_taken_or_refused_by_itself(folk):
@@ -69,14 +69,14 @@ def test_each_change_is_taken_or_refused_by_itself(folk):
     assert "1. The flow “Sunday”" in said and "“Look” goes away." in said and "--was agreed" in said
     assert "2. Who may say yes where a question names nobody" in said and "Before: any elder says yes. After: any elder, or the admin says yes." in said
     assert "3. Who may settle" in said and "Each can be taken or refused by itself" in said and "flows/sunday.toml:" not in said
-    code, said = folk.do("agree", "--refuse", "1", "--by", "ada-vale", "--way", "chat", "--words", "No, keep that step")
+    code, said = folk.do("agree", "--refuse", "1", "--by", "abe-vale", "--way", "chat", "--words", "No, keep that step")
     assert code == 0 and flow.read_text(encoding="utf-8").count("[steps.") == 3 and folk.flows.get("sunday").steps.keys() >= {"keep"}, said
     assert "still waiting for a yes" in said and folk.agreed.words()[-1]["refused"] == ["flow sunday"]
     folk.do("agree")
-    folk.do("agree", "--only", "2", "--by", "ada-vale", "--way", "chat", "--words", "Elders can settle it")
+    folk.do("agree", "--only", "2", "--by", "abe-vale", "--way", "chat", "--words", "Elders can settle it")
     assert folk.agreed.table().whose("settle") == ((("title", "elder"),),) and folk.agreed.table().approve.who == ((("title", "elder"),),)
     folk.do("agree")
-    folk.do("agree", "--refuse", "1", "--by", "ada-vale", "--way", "chat", "--words", "No")
+    folk.do("agree", "--refuse", "1", "--by", "abe-vale", "--way", "chat", "--words", "No")
     assert folk.agreed.changes() == [] and folk.who_may.written() == {"approve": {"title": "elder"}, "settle": {"title": "elder"}}
 
 
@@ -91,7 +91,7 @@ def test_a_refused_file_comes_back_as_it_was_saved_and_a_new_one_goes(folk):
     folk.write("config/email.toml", 'way = "built-in"\nsubject = "X"\n')
     folk.write("config/youtube.toml", 'way = "website"\n')
     folk.do("agree")
-    folk.do("agree", "--refuse", "1,2", "--by", "ada-vale", "--way", "chat", "--words", "No to both")
+    folk.do("agree", "--refuse", "1,2", "--by", "abe-vale", "--way", "chat", "--words", "No to both")
     assert (folk.home / "config/email.toml").read_text(encoding="utf-8") == '# how we write\nway = "built-in"\n'
     assert not (folk.home / "config/youtube.toml").exists() and (folk.home / "work/_kit/refused/youtube.toml").exists()
 
@@ -130,7 +130,7 @@ def test_who_has_to_say_yes_is_one_command(folk):
 
 def test_a_reminder_is_a_few_lines_and_the_schedule_is_said(folk, monkeypatch):
     begin(folk)
-    code, said = folk.do("remind", "--role", "Media", "--every", "Saturday 09:00", "--by", "ada-vale", "--way", "chat", "--words", "Remind whoever is on media every Saturday morning")
+    code, said = folk.do("remind", "--role", "Media", "--every", "Saturday 09:00", "--by", "abe-vale", "--way", "chat", "--words", "Remind whoever is on media every Saturday morning")
     assert code == 0 and "It counts from now on" in said and "Set this on your own schedule now" in said and "churchkit run remind-media --again" in said
     assert len((folk.home / "flows/remind-media.toml").read_text(encoding="utf-8").splitlines()) < 9
     from datetime import datetime

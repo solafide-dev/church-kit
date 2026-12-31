@@ -51,7 +51,7 @@ def test_it_is_said_that_it_is_the_kits_and_what_to_run(broken):
     said = fall(broken, "clips")
     assert "ChurchKit itself broke here (KeyError in kit/cli.py, cmd_clips)" in said and "nothing to look for in the files" in said
     assert "Ask once: churchkit report ask" in said  # the church was not asked yet
-    broken.do("report", "answer", "yes", "--by", "ada-vale", "--way", "chat", "--words", "Yes, go ahead.")
+    broken.do("report", "answer", "yes", "--by", "abe-vale", "--way", "chat", "--words", "Yes, go ahead.")
     said = fall(broken, "clips")
     assert "The church has said yes to reports, and that yes covers this one: ask nobody. Report it now: churchkit report fault" in said
     assert "Traceback" not in said and "Paul Reed" not in said
@@ -59,7 +59,7 @@ def test_it_is_said_that_it_is_the_kits_and_what_to_run(broken):
 
 
 def test_one_command_writes_it_with_nothing_of_the_churchs_and_next_names_it_until_it_is_posted(broken):
-    broken.do("report", "answer", "yes", "--by", "ada-vale", "--way", "chat", "--words", "Yes, go ahead.")
+    broken.do("report", "answer", "yes", "--by", "abe-vale", "--way", "chat", "--words", "Yes, go ahead.")
     fall(broken, "clips", typed=["clips", "Saved by Grace"])
     code, said = broken.do("report", "fault")
     assert code == 0 and "# Read this once before it is posted" in said and "Title: churchkit clips falls over: KeyError in kit/cli.py, cmd_clips" in said, said
@@ -73,10 +73,10 @@ def test_one_command_writes_it_with_nothing_of_the_churchs_and_next_names_it_unt
 
 
 def test_a_no_is_kept_to_and_one_can_be_dropped(broken):
-    broken.do("report", "answer", "no", "--by", "ada-vale", "--way", "chat", "--words", "No, please don't.")
+    broken.do("report", "answer", "no", "--by", "abe-vale", "--way", "chat", "--words", "No, please don't.")
     said = fall(broken, "clips")
     assert "The church said no to reports" in said and "report fault" not in said and "ChurchKit broke" not in broken.do("next")[1]
-    broken.do("report", "answer", "yes", "--by", "ada-vale", "--way", "chat", "--words", "All right then.")
+    broken.do("report", "answer", "yes", "--by", "abe-vale", "--way", "chat", "--words", "All right then.")
     assert "ChurchKit broke" in broken.do("next")[1]
     assert "Dropped" in broken.do("report", "fault", "--drop")[1] and "ChurchKit broke" not in broken.do("next")[1]
     assert "Nothing of ChurchKit's has broken" in broken.do("report", "fault")[1]
@@ -88,7 +88,7 @@ def test_a_slip_in_a_tool_is_the_kits_and_in_the_churchs_own_tool_it_is_not(folk
     begin(folk)
     folk.write("custom/tools/look/tool.py", "def run(job):\n    return {}['x']\n")
     ref = folk.records.every()[0]["id"]
-    folk.do("report", "answer", "yes", "--by", "ada-vale", "--way", "chat", "--words", "Yes, go ahead.")
+    folk.do("report", "answer", "yes", "--by", "abe-vale", "--way", "chat", "--words", "Yes, go ahead.")
     tool = tools.get("custom-look")
     try:
         tools.module(tool).run(None)

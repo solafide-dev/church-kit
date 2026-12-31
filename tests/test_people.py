@@ -39,7 +39,7 @@ def begin(church, *flows, table='approve = { title = "elder" }\n', **asks):
     """People written down and agreed to, a flow, and a sermon on it with its first step done."""
     church.write("config/who-may.toml", table)
     church.flow("sunday", FLOW.format(who=asks.get("who", ""), missing=asks.get("missing", "")))
-    for name, *more in (("Ada Vale", "--title", "admin", "--reach", "chat"), ("John Carter", "--title", "elder", "--reach", "muse-network=John Carter", "--email", "john@example.org"),
+    for name, *more in (("Abe Vale", "--title", "admin", "--reach", "chat"), ("John Carter", "--title", "elder", "--reach", "muse-network=John Carter", "--email", "john@example.org"),
                         ("Paul Reed", "--title", "elder", "--email", "paul@example.org"), ("Mia Lund", "--email", "mia@example.org"), ("Tom Hale", "--email", "tom@example.org", "--also", "Pastor Tom")):
         code, said = church.do("people", "add", name, *more)
         assert code == 0, said
@@ -50,7 +50,7 @@ def begin(church, *flows, table='approve = { title = "elder" }\n', **asks):
     church.do("go")
 
 
-def agree(church, by="ada-vale", way="chat", words="Yes, all of that."):
+def agree(church, by="abe-vale", way="chat", words="Yes, all of that."):
     church.do("agree")
     code, said = church.do("agree", "--by", by, "--way", way, "--words", words)
     assert code == 0, said
@@ -72,7 +72,7 @@ def test_any_elder(folk):
     code, said = folk.do("next", ID)
     print(said)
     assert "one yes is enough, from any elder" in said and "john-carter" in said and "example.org" not in said
-    code, said = said_by(folk, "ada-vale", way="chat")
+    code, said = said_by(folk, "abe-vale", way="chat")
     assert code == 1 and "not one of those who are asked" in said
     assert folk.do("asked", ID, "approve", "--of", "john-carter", "--way", "email")[0] == 0
     assert folk.do("asked", ID, "approve", "--of", "paul-reed", "--way", "email")[0] == 0
@@ -116,14 +116,14 @@ def test_people_without_a_line_for_approving_change_no_pause(folk):
 def test_the_first_is_an_admin_and_the_line_about_approving_is_said(folk):
     code, said = folk.do("people", "add", "John Carter", "--title", "elder", "--email", "john@example.org")
     assert code == 1 and "The first person to be written down is the church's admin" in said and not folk.people.any_here()
-    code, said = folk.do("people", "add", "Ada Vale", "--title", "admin", "--reach", "chat")
+    code, said = folk.do("people", "add", "Abe Vale", "--title", "admin", "--reach", "chat")
     assert code == 0 and "first admin" in said and "nobody is named for approving yet" in said and "approve = {" in said
 
 
 def test_a_yes_is_taken_only_from_who_may_by_a_way_that_is_theirs(folk):
     begin(folk)
     for args, why in ((("mia-lund",), "not one of those who are asked"), (("nobody",), "Nobody is written down"), (("paul-reed", "yes", "chat"), "not written down with the way 'chat'"),
-                      (("paul-reed", "yes", "email", " "), "in their own words"), (("ada-vale", "settled", "carrier"), "not written down with the way")):
+                      (("paul-reed", "yes", "email", " "), "in their own words"), (("abe-vale", "settled", "carrier"), "not written down with the way")):
         code, said = said_by(folk, *args)
         assert code == 1 and why in said, said
     code, said = folk.do("pass", ID, "approve", "--by", "the pastor")
@@ -172,11 +172,11 @@ def test_a_yes_to_what_changed_wipes_what_the_others_said_of_the_old(folk):
 
 def test_one_of_each_takes_two_people(folk):
     begin(folk, who='who = [{ title = "elder" }, { title = "admin" }]\nyes = "each"')
-    folk.do("people", "change", "ada-vale", "--title", "elder")
+    folk.do("people", "change", "abe-vale", "--title", "elder")
     agree(folk)
-    assert "1 of 2" in said_by(folk, "ada-vale", way="chat")[1]
+    assert "1 of 2" in said_by(folk, "abe-vale", way="chat")[1]
     said = folk.do("next", ID)[1]
-    assert "John Carter" in said and "Ada Vale (" not in said  # she is not asked twice
+    assert "John Carter" in said and "Abe Vale (" not in said  # he is not asked twice
     assert "passed" in said_by(folk, "john-carter")[1]
 
 
@@ -184,22 +184,22 @@ def test_when_one_person_is_both_and_there_is_nobody_else_it_cannot_be_met_and_t
     begin(folk, who='who = [{ title = "elder" }, { title = "admin" }]\nyes = "each"')
     for who in ("john-carter", "paul-reed"):
         folk.do("people", "change", who, "--no-title", "elder")
-    folk.do("people", "change", "ada-vale", "--title", "elder")
+    folk.do("people", "change", "abe-vale", "--title", "elder")
     agree(folk)
-    said_by(folk, "ada-vale", way="chat")
+    said_by(folk, "abe-vale", way="chat")
     said = folk.do("next", ID)[1]
-    assert "tell Ada Vale, once, by chat: it cannot be met as it is written" in said and "2 different people have to say yes, and there are 1" in said, said
-    assert folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat", "--told")[0] == 0
+    assert "tell Abe Vale, once, by chat: it cannot be met as it is written" in said and "2 different people have to say yes, and there are 1" in said, said
+    assert folk.do("asked", ID, "approve", "--of", "abe-vale", "--way", "chat", "--told")[0] == 0
     said = folk.do("next", ID)[1]
     assert "once" not in said and "it waits for" in said and "settled" in said
     assert said_by(folk, "john-carter", "settled")[0] == 1
-    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "My word is enough this week.")[1]
+    assert "passed" in said_by(folk, "abe-vale", "settled", "chat", "My word is enough this week.")[1]
 
 
 def test_any_of_these(folk):
     begin(folk, who='who = { title = ["elder", "admin"] }')
     assert "from any elder, or any admin" in folk.do("next", ID)[1]
-    assert "passed" in said_by(folk, "ada-vale", way="chat")[1]
+    assert "passed" in said_by(folk, "abe-vale", way="chat")[1]
 
 
 PREACHER = 'who = { role = "preacher" }\nno_answer = [{ after = "3 hours", who = { role = "media" }, to = "find out" }]'
@@ -241,14 +241,14 @@ def test_when_all_are_through_the_admin_is_told_once_and_silence_is_no_yes(folk,
     for who in ("john-carter", "paul-reed"):
         folk.do("asked", ID, "approve", "--of", who, "--way", "email")
     later(folk, monkeypatch, 2)
-    folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat")
+    folk.do("asked", ID, "approve", "--of", "abe-vale", "--way", "chat")
     later(folk, monkeypatch, 5)
     said = folk.do("next", ID)[1]
-    assert "tell Ada Vale, once, by chat: everybody was asked, and nobody has answered" in said, said
-    folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat", "--told")
+    assert "tell Abe Vale, once, by chat: everybody was asked, and nobody has answered" in said, said
+    folk.do("asked", ID, "approve", "--of", "abe-vale", "--way", "chat", "--told")
     assert ", once," not in folk.do("next", ID)[1]
     assert folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))["approve"]["state"] == "ready"
-    assert "passed" in said_by(folk, "ada-vale", way="chat")[1]  # a fallback who may approve
+    assert "passed" in said_by(folk, "abe-vale", way="chat")[1]  # a fallback who may approve
 
 
 def test_the_same_people_another_way(folk, monkeypatch):
@@ -289,7 +289,7 @@ def test_a_no_is_settled_by_somebody_who_may_or_by_a_new_question(folk):
     assert "A no holds it" not in folk.do("next", ID)[1]  # what he said no to is not there any more
     said_by(folk, "paul-reed", "no")
     assert "may not settle it" in said_by(folk, "john-carter", "settled")[1]
-    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "We talked. It stays.")[1]
+    assert "passed" in said_by(folk, "abe-vale", "settled", "chat", "We talked. It stays.")[1]
 
 
 def test_an_unclear_answer_is_no_yes(folk):
@@ -324,7 +324,7 @@ def test_a_no_after_it_is_out_says_where_and_to_whom_to_go(folk):
     record["posts"] = [{"at": "youtube", "id_there": "abcdefghijk", "when": "2027-01-03T12:00:00+00:00"}]
     folk.records.save(record)
     code, said = said_by(folk, "paul-reed", "no", "email", "Take it down.")
-    assert code == 0 and "it is out already: youtube" in said and "Go to Ada Vale (chat)" in said, said
+    assert code == 0 and "it is out already: youtube" in said and "Go to Abe Vale (chat)" in said, said
 
 
 def test_what_is_missing_is_asked_of_whom_the_flow_names(folk):
@@ -369,7 +369,7 @@ def test_all_waits_for_somebody_who_cannot_be_reached_and_not_for_one_who_came_l
     folk.do("next", ID)  # the question is put afresh, and Sam is one of all
     assert "1 of 3" in said_by(folk, "john-carter")[1] and "2 of 3" in said_by(folk, "paul-reed")[1]
     said = folk.do("next", ID)[1]
-    assert "no way to reach Sam Oak is written down" in said and "tell Ada Vale, once" in said, said
+    assert "no way to reach Sam Oak is written down" in said and "tell Abe Vale, once" in said, said
     folk.do("people", "add", "Eli Ash", "--title", "elder")
     folk.do("people", "change", "sam-oak", "--email", "sam@example.org")
     agree(folk)
@@ -516,7 +516,7 @@ def test_every_command_that_next_prints_for_the_church_as_a_whole_can_be_run_as_
     for _ in range(4):  # what one prints is typed, and what comes of it is looked at again
         for line in re.findall(r"churchkit ((?:ask|asked|answer|show|next|pass) [^\n(]*church/flow-[^\n(]*)", said):
             typed = [w.replace("their own words", "The blue one is good.") for w in shlex.split(line.split(" (or")[0].strip())]
-            typed = ["ada-vale" if w == "WHO" else "chat" if w == "WAY" else w for w in typed]
+            typed = ["abe-vale" if w == "WHO" else "chat" if w == "WAY" else w for w in typed]
             if typed in seen:
                 continue
             seen.append(typed)
@@ -636,8 +636,8 @@ def test_one_by_one_again(folk):
     folk.do("people", "change", "john-carter", "--at-once")
     folk.do("people", "change", "john-carter", "--one-by-one")
     assert "muse-network, then email" in folk.do("people")[1] and "at_once" not in folk.records.read("person/john-carter")
-    assert folk.do("people", "add", "Eve Stone", "--title", "elder", "--reach", "chat", "--email", "eve@example.org", "--at-once")[0] == 0
-    assert folk.records.read("person/eve-stone")["at_once"] is True
+    assert folk.do("people", "add", "Evan Stone", "--title", "elder", "--reach", "chat", "--email", "evan@example.org", "--at-once")[0] == 0
+    assert folk.records.read("person/evan-stone")["at_once"] is True
 
 
 # The question as one text ----------------------------------------------------------------------------------
@@ -884,7 +884,7 @@ def test_a_yes_by_another_way_than_their_own_no_is_asked_about(folk):
     said = said_by(folk, "john-carter", "yes", "muse-network", "Good")[1]
     assert "which came last is not known" in said and "Ask John Carter which one stands" in said and where(folk) == "ready", said
     said = said_by(folk, "john-carter", "yes", "muse-network", "Good")[1]  # typed twice, it is still the same old yes, and it says so
-    assert "same words" in said and "or to answer by email" in said and "Ada Vale" in said and "which came last" not in said and where(folk) == "ready", said
+    assert "same words" in said and "or to answer by email" in said and "Abe Vale" in said and "which came last" not in said and where(folk) == "ready", said
     assert '"Good"' in folk.do("next", ID)[1], "their words are kept"
     code, said = said_by(folk, "john-carter", "yes", "muse-network", "The yes. I had looked again.")
     assert "passed" in said and where(folk) == "done", said

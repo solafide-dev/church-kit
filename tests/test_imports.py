@@ -441,9 +441,9 @@ def test_a_verse_or_a_hyphened_word_is_never_a_speaker():
 def test_a_file_that_does_not_fit_the_pattern_is_given_no_speaker_and_is_listed(church, capsys, tmp_path):
     church.write("config/import-archive.toml", 'name_pattern = "{date} - {title} - {speaker}"\nspeaker = "John Smith"\n')
     church.flow("archive", 'title = "A"\n[steps.import]\ntool = "import-archive"\n')
-    for name in ("2019_04_28 - The Good Shepherd - John Doe.mp3", "2019-05-05 - The Vine - Jane Roe.mp3"):
+    for name in ("2019_04_28 - The Good Shepherd - John Doe.mp3", "2019-05-05 - The Vine - James Roe.mp3"):
         ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=1", "-c:a", "libmp3lame", tmp_path / name)
     code, said = church.kit("start", "archive", "--folder", tmp_path, capsys=capsys)
     speakers = {r["date"]: r.get("speaker") for r in church.records.every()}
-    assert speakers == {"2019-04-28": None, "2019-05-05": "Jane Roe"}, said
+    assert speakers == {"2019-04-28": None, "2019-05-05": "James Roe"}, said
     assert "1 do not fit the name pattern" in said and "  2019_04_28 - The Good Shepherd - John Doe.mp3" in said

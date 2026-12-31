@@ -60,7 +60,7 @@ def test_the_plain_start_is_shown_without_a_fault_and_approved(looked, capsys):
 def test_a_card_is_made_by_code_from_the_churchs_design(looked, capsys):
     looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
     flow = looked.flow("c", CARD_FLOW)
-    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Mark Okafor")
     assert looked.flows.doer(flow.steps["slide"]) == "code"
     code, said = looked.kit("go", capsys=capsys)
     assert code == 0, said
@@ -147,7 +147,7 @@ def weekly(church, capsys):
     church.kit("design", "start", capsys=capsys)
     church.tools.every.cache_clear()
     flow = church.flow("c", CARD_FLOW)
-    record = church.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    record = church.sermon(flow="c", passage="John 10:1-18", speaker="Mark Okafor")
     return church, flow, record
 
 
@@ -246,7 +246,7 @@ def service(church, capsys, lines=None):
     flow = church.flow("service", SERVICE_FLOW)
     assert church.flows.problems(flow) == [], church.flows.problems(flow)
     lines = lines or [{"label": "Welcome"}, {"label": "Hymn", "kind": "song", "title": "Rock of Ages", "song": "rock"},
-                      {"label": "Sermon", "kind": "sermon", "title": "The Cleft Rock", "passage": "Exodus 33:18-23", "led_by": "Ruth Okafor"}]
+                      {"label": "Sermon", "kind": "sermon", "title": "The Cleft Rock", "passage": "Exodus 33:18-23", "led_by": "Mark Okafor"}]
     church.runner.take_things(flow, [{"pieces": {"date": "2099-01-04", "name": "Morning", "lines": lines}}], church.tools.get("service-from-a-person"), flow.steps["read"])
     return church.kit("go", capsys=capsys)
 
@@ -396,7 +396,7 @@ def test_a_church_that_made_its_picture_by_code_goes_on_making_it_by_code(church
     assert card["way"] == "template" and card["picture"] == "none" and card["show"] == ["passage", "date"]
     flow = church.flows.get("weekly")
     assert flow.steps["slide"].tool == "make-card" and church.flows.doer(flow.steps["slide"]) == "code"
-    record = church.sermon(flow="weekly", passage="John 10:1-18", speaker="Ruth Okafor")
+    record = church.sermon(flow="weekly", passage="John 10:1-18", speaker="Mark Okafor")
     code, said = church.kit("go", capsys=capsys)
     assert code == 0 and church.records.get(church.records.read(record["id"]), "picture"), said
 
@@ -657,7 +657,7 @@ def test_the_website_is_the_same_after_the_move_whatever_the_church_had_said(chu
     church.write("resources/transcribe/words.txt", "Emberfall\n")
     church.settings.settings.cache_clear()
     church.tools.config.cache_clear()
-    church.sermon(speaker="Ruth Okafor")
+    church.sermon(speaker="Mark Okafor")
     wide = "top of the repository" in what  # such a website copies the whole folder, itself included: it is not made twice here
     before, here = {} if wide else _site(church, capsys), sorted(p.relative_to(church.home).as_posix() for p in church.home.rglob("*") if p.is_file() and "dist" not in p.parts and "work" not in p.parts)
     code, said = church.kit("migrate", capsys=capsys)
@@ -724,7 +724,7 @@ def test_a_design_begun_before_the_move_takes_nothing_from_the_website(old, caps
 def test_what_the_church_wrote_beside_its_settings_is_kept_and_a_long_text_is_not_a_table(old, capsys):
     import tomllib
 
-    text = OLD_CHURCH.replace('accent = "#b5532a"\nband', 'accent = "#b5532a"  # the elders chose this on 3 May: do not change\n# text = "#333333"  ask Ruth\nband', 1)
+    text = OLD_CHURCH.replace('accent = "#b5532a"\nband', 'accent = "#b5532a"  # the elders chose this on 3 May: do not change\n# text = "#333333"  ask Mark\nband', 1)
     text = text.replace('timezone = "America/Chicago"', 'timezone = "America/Chicago"\nlocation = """\n[branding]\nTown"""')
     old.write("church.toml", text)
     before = tomllib.loads(text)
@@ -733,7 +733,7 @@ def test_what_the_church_wrote_beside_its_settings_is_kept_and_a_long_text_is_no
     after = tomllib.loads(old.read("church.toml"))
     assert after["church"] == before["church"] and after["work"] == before["work"] and "branding" not in after and after["schema"] == 3
     kept = old.read("design/moved-in-0.8/branding-as-it-was.toml")
-    assert "do not change" in kept and "ask Ruth" in kept and "branding-as-it-was.toml" in said
+    assert "do not change" in kept and "ask Mark" in kept and "branding-as-it-was.toml" in said
 
 
 # 63: the road a church takes. The update first, and then the move ----------------------------------
@@ -815,7 +815,7 @@ def test_a_machine_with_no_drawing_programs_runs_what_github_and_a_saving_machin
     church = looked  # it has a design folder, with a card of its own that has no yes
     church.write("config/make-website.toml", 'title = "S"\nurl = "https://example.org"\n')
     church.flow("c", CARD_FLOW)
-    church.sermon(flow="c", speaker="Ruth Okafor", passage="John 10:1-18")
+    church.sermon(flow="c", speaker="Mark Okafor", passage="John 10:1-18")
     env = {**os.environ, "KIT_HOME": str(church.home), "PYTHONPATH": str(conftest.REPO), "CI": ""}
     done = subprocess.run([sys.executable, "-c", HIDE, *command], cwd=church.home, env=env, capture_output=True, text=True)
     assert "Traceback" not in done.stderr and "ModuleNotFoundError" not in done.stderr, done.stderr[-1500:]
@@ -836,7 +836,7 @@ def test_the_logo_for_what_is_drawn_is_not_asked_of_the_website(church, capsys):
     church.settings.settings.cache_clear()
     church.tools.config.cache_clear()
     assert "logo" not in church.design.branding(church.design.read()) or church.design.branding(church.design.read())["logo"] != "anchor.svg"
-    church.sermon(speaker="Ruth Okafor")
+    church.sermon(speaker="Mark Okafor")
     code, said = church.kit("make", "website", "--quick", capsys=capsys)
     assert code == 0, said
 
@@ -1063,7 +1063,7 @@ def test_a_machine_too_busy_on_the_day_stops_the_step_and_does_not_make_the_plai
     lock, engine = design(looked).lock, design(looked).engine
     assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
     looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')  # with no pause: nobody would hear of a plain one
-    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Mark Okafor")
     real = engine.draw
 
     def busy(item, week, *args, **more):
@@ -1085,7 +1085,7 @@ def test_a_machine_too_busy_to_look_at_the_yes_stops_the_step_too(looked, capsys
     lock, engine = design(looked).lock, design(looked).engine
     assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
     looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')
-    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Mark Okafor")
     monkeypatch.setattr(lock, "kit_mark", lambda item: "another kit")  # as after an update
     real = engine.draw
 
@@ -1146,7 +1146,7 @@ def test_a_machine_too_busy_is_told_as_that_by_every_command_that_looks_at_a_des
     lock, engine = design(looked).lock, design(looked).engine
     assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
     looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')
-    looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    looked.sermon(flow="c", passage="John 10:1-18", speaker="Mark Okafor")
     monkeypatch.setattr(lock, "kit_mark", lambda item: "another kit")
 
     def busy(*args, **more):
@@ -1258,7 +1258,7 @@ def in_words(church, capsys):
     church.write("design/language.md", "# How this church looks\n\n## Settled\n\nGold on navy, an arch, and a painting.\n")
     church.tools.every.cache_clear()
     church.flow("c", CARD_FLOW)
-    return church, church.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    return church, church.sermon(flow="c", passage="John 10:1-18", speaker="Mark Okafor")
 
 
 def test_a_reading_of_the_fonts_that_fails_is_tried_again_and_then_said_plainly(looked, capsys, monkeypatch):
@@ -1267,7 +1267,7 @@ def test_a_reading_of_the_fonts_that_fails_is_tried_again_and_then_said_plainly(
 
     assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
     looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')
-    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Mark Okafor")
     real, checks = typst.Fonts, design(looked).checks
     fails = {"left": 1}
 
@@ -1324,7 +1324,7 @@ BASE = '''#import "/kit.typ": *
   if has(sermon.speaker) { block(sermon.speaker) }
 }))
 '''
-WEEK = {"name": "w", "sermon": {"title": "The Vine", "passage": "John 15:1-8", "speaker": "Ruth Okafor", "date": "2026-03-15"}, "art": None}
+WEEK = {"name": "w", "sermon": {"title": "The Vine", "passage": "John 15:1-8", "speaker": "Mark Okafor", "date": "2026-03-15"}, "art": None}
 
 
 @pytest.fixture
@@ -1339,7 +1339,7 @@ def based(church, capsys):
 
 def _card(church, day: str, title: str, change=None, art=None, capsys=None, yes=True):
     """One week, from its beginning to the yes."""
-    record = church.sermon(f"{day}-{title.split()[-1].lower()}", flow="c", title=title, date=day, passage="John 15:1-8", speaker="Ruth Okafor")
+    record = church.sermon(f"{day}-{title.split()[-1].lower()}", flow="c", title=title, date=day, passage="John 15:1-8", speaker="Mark Okafor")
     ID = record["id"]
     church.kit("do", ID, "slide", capsys=capsys)
     own = church.home / "work" / ID / "design" / "card" / "card.typ"
@@ -1440,7 +1440,7 @@ def test_the_weeks_card_is_shown_beside_the_last_few_that_were_approved(based, c
 def test_how_many_cards_there_are_to_choose_from_is_said(based, capsys):
     """5."""
     based.write("design/design.toml", BOTH + "options = 2\n")
-    record = based.sermon("2026-03-15-vine", flow="c", passage="John 15:1-8", speaker="Ruth Okafor")
+    record = based.sermon("2026-03-15-vine", flow="c", passage="John 15:1-8", speaker="Mark Okafor")
     ID = record["id"]
     based.kit("do", ID, "slide", capsys=capsys)
     folder = based.home / "work" / ID / "design" / "card"
@@ -1536,7 +1536,7 @@ def test_an_approved_card_joins_the_collection_with_all_that_draws_it(based, cap
     code, said = based.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
     assert code != 0 and "made new each week, so there is no one design to approve" in said, said
     # The next week may begin from it, or from nothing; and it says which.
-    record = based.sermon("2026-03-08-gate", flow="c", title="The Gate", date="2026-03-08", passage="John 10:7", speaker="Ruth Okafor")
+    record = based.sermon("2026-03-08-gate", flow="c", title="The Gate", date="2026-03-08", passage="John 10:7", speaker="Mark Okafor")
     code, said = based.kit("design", "week", "card", record["id"], "--from", ID, capsys=capsys)
     assert code == 0 and f"begun from {ID}" in said and (based.home / "work" / record["id"] / "design" / "card" / "card.typ").read_text(encoding="utf-8") == BASE, said
     code, said = based.kit("design", "week", "card", record["id"], "--from", "blank", capsys=capsys)
@@ -1548,7 +1548,7 @@ def test_an_approved_card_joins_the_collection_with_all_that_draws_it(based, cap
 
 def test_a_card_that_nobody_said_yes_to_does_not_join_and_options_only_when_asked(based, capsys):
     based.write("design/design.toml", BOTH + "options = 2\n")
-    record = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor")
+    record = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Mark Okafor")
     ID = record["id"]
     folder = based.home / "work" / ID / "design" / "card"
     based.kit("do", ID, "slide", capsys=capsys)
@@ -1574,7 +1574,7 @@ def test_nothing_says_that_a_card_is_like_another(based, capsys):
     """101: a church with one design that stays heard every week that its card was another over again."""
     based.write("design/design.toml", BOTH + "options = 2\n")
     first = _card(based, "2026-03-01", "The Vine", art=ART / "dark.jpg", capsys=capsys)
-    ID = based.sermon("2026-03-08-gate", flow="c", title="The Gate", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-08")["id"]
+    ID = based.sermon("2026-03-08-gate", flow="c", title="The Gate", passage="John 15:1-8", speaker="Mark Okafor", date="2026-03-08")["id"]
     based.kit("do", ID, "slide", capsys=capsys)
     folder = based.home / "work" / ID / "design" / "card"
     for option in ("1", "2"):
@@ -1728,7 +1728,7 @@ def test_slides_and_a_bulletin_made_new_each_week_have_a_collection_too(church, 
 def _two(church, capsys):
     """A week with two cards to choose from: the first light, the second dark."""
     church.write("design/design.toml", BOTH + "options = 2\n")
-    ID = church.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
+    ID = church.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Mark Okafor", date="2026-03-15")["id"]
     church.kit("do", ID, "slide", capsys=capsys)
     folder = church.home / "work" / ID / "design" / "card"
     (folder / "card.typ").write_text(BASE, encoding="utf-8")
@@ -1858,7 +1858,7 @@ def test_a_member_that_cannot_be_used_is_passed_over_and_named(based, capsys, ho
         (folder / "about.json").unlink()
     else:
         (folder / "about.json").write_text(json.dumps([] if how == "list" else {**about, how: ["the pastor"] if how == "by" else "The Vine"}), encoding="utf-8")
-    ID = based.sermon("2026-03-22-door", flow="c", title="The Door", date="2026-03-22", passage="John 10:9", speaker="Ruth Okafor")["id"]
+    ID = based.sermon("2026-03-22-door", flow="c", title="The Door", date="2026-03-22", passage="John 10:9", speaker="Mark Okafor")["id"]
     for command in (("do", ID, "slide"), ("design", "show", "card"), ("design", "status"), ("check",)):
         code, said = based.kit(*command, capsys=capsys)
         assert f"design/collection/card/{bad} is passed over in the collection: {why}" in said, (command, said)
@@ -1922,7 +1922,7 @@ def test_a_card_with_one_letter_changed_is_not_the_agents(based, capsys, tmp_pat
     """94: it joined with the source that has the old one."""
     record = based.records.read(_two(based, capsys))
     chosen = design(based).collection.chosen_option
-    for was, now in (("15:1-8", "15:1-9"), ("15:1-8", "15:1-3"), ("Okafor", "Okafer"), ("Ruth", "Rutb")):
+    for was, now in (("15:1-8", "15:1-9"), ("15:1-8", "15:1-3"), ("Okafor", "Okafer"), ("Mark", "Marx")):
         for wide in (1920, 1024):
             assert chosen(record, _changed(based, tmp_path, was, now, wide)) == 0, (was, now, wide)
     for wide in (1920, 1280, 1024):  # and the same card sent back is still known
@@ -1932,7 +1932,7 @@ def test_a_card_with_one_letter_changed_is_not_the_agents(based, capsys, tmp_pat
 def test_of_two_that_look_the_same_a_copy_is_neither_and_the_file_itself_is_the_right_one(based, capsys, tmp_path):
     """96."""
     based.write("design/design.toml", BOTH + "options = 2\n")
-    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
+    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Mark Okafor", date="2026-03-15")["id"]
     based.kit("do", ID, "slide", capsys=capsys)
     folder = based.home / "work" / ID / "design" / "card"
     for name, colour in (("card.typ", "#e8e4da"), ("card-2.typ", "#e7e3d9")):
@@ -2023,7 +2023,7 @@ def test_a_question_an_older_kit_put_does_not_take_a_card_for_offered(based, cap
 def test_a_finished_picture_of_the_churchs_script_goes_to_the_yes_and_joins(based, capsys, tmp_path, option):
     """105: it was refused, since its words could not be read."""
     based.write("design/design.toml", BOTH + "options = 2\n")
-    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
+    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Mark Okafor", date="2026-03-15")["id"]
     job = based.kit("do", ID, "slide", capsys=capsys) and (based.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8")
     assert f"churchkit design picture FILE --for {ID} --whole" in job, job
     Image.new("RGB", (1920, 1080), "#224466").save(tmp_path / "by-script.png")
@@ -2108,7 +2108,7 @@ def test_a_card_is_shown_beside_what_it_was_begun_from_and_each_note_says_its_op
     based.write("design/design.toml", BOTH + "options = 2\n")
     based.write("design/templates/card.typ", BASE)
     based.kit("migrate", capsys=capsys)
-    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
+    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Mark Okafor", date="2026-03-15")["id"]
     based.kit("do", ID, "slide", capsys=capsys)
     based.kit("design", "week", "card", ID, "--from", "first-card", capsys=capsys)
     based.kit("design", "week", "card", ID, "--from", "blank", "--option", "2", capsys=capsys)

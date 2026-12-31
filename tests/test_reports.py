@@ -111,13 +111,13 @@ def test_in_a_church_with_an_admin_the_admins_word_counts(folk, monkeypatch):
     hub = Hub()
     monkeypatch.setattr(folk.reports, "_open", hub.open)
     said = folk.do("report", "ask")[1]
-    assert "Ada Vale" in said and "Nobody else's word counts" in said
+    assert "Abe Vale" in said and "Nobody else's word counts" in said
     code, said = folk.do("report", "answer", "yes", "--by", "john-carter", "--way", "email", "--words", "Sure.")
     assert code == 1 and "may not change a setting" in said and not (folk.home / "config/reports.toml").exists()
     folk.write("config/reports.toml", "post = true\n")  # written by hand, with nobody's word
     code, said = folk.do("report", *FAULT)
     assert code == 1 and "nobody who may has said yes" in said
-    code, said = folk.do("report", "answer", "yes", "--by", "ada-vale", "--way", "chat", "--words", "Yes, go ahead.")
+    code, said = folk.do("report", "answer", "yes", "--by", "abe-vale", "--way", "chat", "--words", "Yes, go ahead.")
     assert code == 0 and folk.agreed.changes() == [], said
     assert "# Post this now" in folk.do("report", *FAULT)[1].replace("# Read this once", "# Post this now")
     folk.write("config/reports.toml", "post = false\n")  # a no holds at once

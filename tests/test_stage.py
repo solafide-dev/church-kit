@@ -125,7 +125,7 @@ def test_a_light_ground_is_not_dimmed_and_soft_dark_light_has_no_steps():
 def test_what_has_nothing_to_show_takes_no_room():
     clip = clips_.Clip(held())
     stage = parts.Stage(clip)
-    full = stage.add(parts.Stack(parts.Text("A title"), parts.Text("Romans 8"), parts.Text("Ruth Cole"), at=(80, 700)))
+    full = stage.add(parts.Stack(parts.Text("A title"), parts.Text("Romans 8"), parts.Text("Adam Cole"), at=(80, 700)))
     bare = stage.add(parts.Stack(parts.Mark(), parts.Text("A title"), parts.Text(""), parts.Text(None), at=(80, 700)))
     stage.ready()
     assert len(bare.placed) == 1 and bare.high < full.high / 2
@@ -423,13 +423,13 @@ def short(monkeypatch):
         __import__("kit.design.clips")
         made = church.design.clips
         two = {n: {"name": n, "made_up": True, "art": [], "clip": {"title": "A gift", "length": 3.8, "phrases": SAID}, "sermon": {"title": t, "passage": p, "speaker": s, "date": "2027-01-10", "series": ""}}
-               for n, t, p, s in (("plain", "Empty Hands", "Ephesians 2:1\u201310", "Ruth Cole"), ("bare", "Wait", "", ""), ("long", "Empty Hands and Full Barns", "Luke 12", "Ruth Cole"))}
+               for n, t, p, s in (("plain", "Empty Hands", "Ephesians 2:1\u201310", "Adam Cole"), ("bare", "Wait", "", ""), ("long", "Empty Hands and Full Barns", "Luke 12", "Adam Cole"))}
         monkeypatch.setattr(made, "samples", lambda: dict(two))
     return of
 
 
 def a_clip(church) -> str:
-    church.write("data/sermons/2027-01-10-empty-hands.json", json.dumps({"id": "2027-01-10-empty-hands", "type": "sermon", "title": "Empty Hands", "date": "2027-01-10", "speaker": "Ruth Cole", "passage": "Ephesians 2:1\u201310"}))
+    church.write("data/sermons/2027-01-10-empty-hands.json", json.dumps({"id": "2027-01-10-empty-hands", "type": "sermon", "title": "Empty Hands", "date": "2027-01-10", "speaker": "Adam Cole", "passage": "Ephesians 2:1\u201310"}))
     church.write("data/clips/2027-01-10-a-gift.json", json.dumps({"id": "2027-01-10-a-gift", "type": "clip", "sermon": "2027-01-10-empty-hands", "title": "A gift", "stretch": {"start": 10.0, "end": 13.8}, "timed_words": SAID}))
     record = church.records.read("clip/2027-01-10-a-gift")
     folder = church.records.work_folder(record)
@@ -712,7 +712,7 @@ def test_each_starting_point_can_be_read_in_any_churchs_colours(name):
     path = engine.BLANK / "clip.py" if name == "blank" else engine.STARTS / name / "templates" / "clip.py"
     for palette, colours in PALETTES.items():
         own = look(said={"colors": colours, "fonts": {"display": "EB Garamond", "body": "Figtree"}})
-        given = held(passage="Psalm 34:8", speaker="Ruth Cole")
+        given = held(passage="Psalm 34:8", speaker="Adam Cole")
         given["look"] = {**given["look"], "colors": own["colors"], "dark": own["dark"]}
         got = checks.check(run.look(path, given, times=[1.1, 3.2, 6.5]), given, rules())
         assert got["faults"] == [], (name, palette, got["faults"])

@@ -20,11 +20,11 @@ def test_a_flow_that_is_changed_without_a_word_goes_on_as_it_was_until_there_is_
     path.write_text(path.read_text(encoding="utf-8").replace("The card is right.", "Whatever."), encoding="utf-8")
     said = folk.do("next", ID)[1]
     assert "ready   approve: a pause for a person. The card is right." in said and "a change waits for a yes: the flow “Sunday”" in said, said
-    code, said = folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Yes")
+    code, said = folk.do("agree", "--by", "abe-vale", "--way", "chat", "--words", "Yes")
     assert code == 1 and "had not been shown" in said  # a word is about something they were shown
     code, said = folk.do("agree", "--by", "john-carter", "--way", "email", "--words", "Yes")
-    assert code == 1 and "may agree to none of this" in said and "Ada Vale (chat)" in said
-    assert "agreed to by Ada Vale" in folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Yes, change the question")[1]
+    assert code == 1 and "may agree to none of this" in said and "Abe Vale (chat)" in said
+    assert "agreed to by Abe Vale" in folk.do("agree", "--by", "abe-vale", "--way", "chat", "--words", "Yes, change the question")[1]
     assert folk.flows.get("sunday").steps["approve"].pause == "Whatever."  # from the yes on
     assert "passed" in said_by(folk, "john-carter")[1]
     assert folk.agreed.words()[-1]["words"] == "Yes, change the question"
@@ -51,15 +51,15 @@ def test_a_setting_that_was_changed_counts_from_the_yes_on_and_stops_nothing(fol
 
 def test_a_new_title_or_way_counts_for_nothing_until_it_is_agreed_to(folk):
     begin(folk)
-    folk.do("people", "change", "mia-lund", "--title", "elder")
-    assert "not one of those" in said_by(folk, "mia-lund")[1]
+    folk.do("people", "change", "tom-hale", "--title", "elder")
+    assert "not one of those" in said_by(folk, "tom-hale")[1]
     folk.do("people", "change", "paul-reed", "--email", "somebody.else@example.org")
     code, said = folk.do("agree")
-    assert "Paul Reed is reached by email in another place than before" in said and "example.org" not in said and "Mia Lund has the title elder now" in said
+    assert "Paul Reed is reached by email in another place than before" in said and "example.org" not in said and "Tom Hale has the title elder now" in said
     assert "so paul@example.org is where they are asked" in folk.do("people", "show", "paul-reed")[1]
     # His own word by the way he had is enough for where he is reached, and for nothing else.
     code, said = folk.do("agree", "--by", "paul-reed", "--way", "email", "--words", "Yes, that is my new address")
-    assert code == 0 and "agreed to by Paul Reed" in said and "still waits: Mia Lund has the title elder" in said, said
+    assert code == 0 and "agreed to by Paul Reed" in said and "still waits: Tom Hale has the title elder" in said, said
     assert "passed" in said_by(folk, "paul-reed")[1]
 
 
@@ -73,11 +73,11 @@ def test_the_table_is_judged_by_the_one_agreed_to(folk):
 
 def test_there_is_always_an_admin(folk):
     begin(folk)
-    code, said = folk.do("people", "remove", "ada-vale")
+    code, said = folk.do("people", "remove", "abe-vale")
     assert code == 1 and "there is always one" in said
-    folk.do("people", "change", "ada-vale", "--no-title", "admin")
+    folk.do("people", "change", "abe-vale", "--no-title", "admin")
     folk.do("agree")
-    code, said = folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Take it off me")
+    code, said = folk.do("agree", "--by", "abe-vale", "--way", "chat", "--words", "Take it off me")
     assert code == 1 and "Nothing was recorded" in said
     folk.do("people", "change", "john-carter", "--title", "admin")
     agree(folk)
@@ -87,12 +87,12 @@ def test_there_is_always_an_admin(folk):
 def test_an_admin_who_has_gone(folk):
     begin(folk)
     assert folk.do("people", "admin", "john-carter")[0] == 1
-    code, said = folk.do("people", "admin", "john-carter", "--instead-of", "ada-vale", "--why", "Ada moved away and cannot be reached.")
+    code, said = folk.do("people", "admin", "john-carter", "--instead-of", "abe-vale", "--why", "Abe moved away and cannot be reached.")
     assert code == 0 and "took nobody's word" in said
-    assert "John Carter is an admin in the place of Ada Vale" in folk.read("agent/decisions.md")
-    folk.do("people", "change", "ada-vale", "--no-title", "admin")
+    assert "John Carter is an admin in the place of Abe Vale" in folk.read("agent/decisions.md")
+    folk.do("people", "change", "abe-vale", "--no-title", "admin")
     agree(folk, "john-carter", "email")
-    assert folk.do("people", "remove", "ada-vale")[0] == 0
+    assert folk.do("people", "remove", "abe-vale")[0] == 0
 
 
 def test_somebody_taken_off_is_gone_and_their_yes_stays_by_name(folk):
@@ -145,7 +145,7 @@ def test_nobody_is_written_down_where_others_can_read(folk, private, own, good):
     if own:
         folk.write("config/data.toml", f'[kept]\nperson = "{own}"\n')
         folk.contracts._church_kept.cache_clear()
-    code, said = folk.do("people", "add", "Ada Vale", "--title", "admin", "--reach", "chat")
+    code, said = folk.do("people", "add", "Abe Vale", "--title", "admin", "--reach", "chat")
     assert (code == 0) is good, said
     assert (folk.home / "data/people").exists() is (good and own != "machine")
     assert not list(folk.home.rglob("*.tmp"))
@@ -306,5 +306,5 @@ def test_github_is_asked_whether_the_repository_is_private(church, capsys, monke
     asked = []
     monkeypatch.setattr(github, "repository", lambda settings: "grace/church")
     monkeypatch.setattr(github, "is_private", lambda settings, way: asked.append(way) or answer)
-    code, said = church.kit("people", "add", "Ada Vale", "--title", "admin", "--reach", "chat", capsys=capsys)
+    code, said = church.kit("people", "add", "Abe Vale", "--title", "admin", "--reach", "chat", capsys=capsys)
     assert says in said and asked == ["git-push"] and (code == 0) is (answer is True)

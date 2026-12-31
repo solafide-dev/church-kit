@@ -40,7 +40,7 @@ def site(church):
         topics=["Grace"], sections=[{"topic": "Prayer", "start": 140, "end": 200, "note": "Why we pray."}],
         places={"podcast": {"id": "abc", "url": "https://example.org/a", "audio": "https://example.org/a.mp3"},
                 "youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}})
-    stream = add(STREAM, "The Vine", SERVICE, speaker="Jane Doe", passage="John 15:1-11", description="The words the church posted with it.",
+    stream = add(STREAM, "The Vine", SERVICE, speaker="James Doe", passage="John 15:1-11", description="The words the church posted with it.",
                  bounds={"start": 100, "end": 900},
                  places={"youtube": {"id": "xyz12345678", "url": "https://www.youtube.com/watch?v=xyz12345678"}})
     from PIL import Image
@@ -106,7 +106,7 @@ def test_the_site_is_built(site, capsys):
     assert len(json.loads(page(site, "bible/john/10.json"))) == 42
     topic = page(site, "topics/prayer/index.html")
     assert "The Good Shepherd" in topic and "Why we pray." in topic
-    assert "Jane Doe" in page(site, "speakers/index.html")
+    assert "James Doe" in page(site, "speakers/index.html")
 
 
 def test_the_church_chooses_which_player_comes_first(site, capsys):

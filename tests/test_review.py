@@ -328,7 +328,7 @@ def test_only_what_the_church_names_is_sent(sending, capsys, way):
     church.write("kit/new.py", "one\n")  # as `churchkit update` saves the kit's own files
     git(church.home, "add", "agent/kit.json", "kit")
     git(church.home, "commit", "-q", "-m", "Take in a newer kit")
-    church.write("volunteers.csv", "Jane Doe,555-0100\n")
+    church.write("volunteers.csv", "James Doe,555-0100\n")
     church.write("kit/new.py", "changed here and not saved\n")
     church.write("agent/setup.md", "Words\n")
     git(church.home, "add", "volunteers.csv")  # ready for a saving of somebody's own
@@ -520,7 +520,7 @@ def test_orders_of_service_do_not_go_where_anyone_can_read_on_one_word(sending, 
     church = sending
     church.github.private = False
     old = old_service()
-    old["lines"] = [{"label": "Prayer", "led_by": "Jane Doe", "notes": "Only for those who lead"}]
+    old["lines"] = [{"label": "Prayer", "led_by": "James Doe", "notes": "Only for those who lead"}]
     put(church, f"work/service/{SERVICE}/record.json", old)
     church.sermon()
     assert church.kit("migrate", capsys=capsys)[0] == 0
@@ -536,12 +536,12 @@ def test_orders_of_service_do_not_go_where_anyone_can_read_on_one_word(sending, 
         assert "of the type" not in said and "data/progress/" in said, said
         code, said = church.kit("save", "--still-public", "--still-public", "Two", capsys=capsys)
     there = git(church.remote, "log", "-p", "main")
-    assert code == 0 and "The Good Shepherd" in there and "Jane Doe" not in there and "Only for those" not in there, said
+    assert code == 0 and "The Good Shepherd" in there and "James Doe" not in there and "Only for those" not in there, said
     church.github.private = True
     (church.home / "config/data.toml").unlink()
     church.contracts._church_kept.cache_clear()
     assert church.kit("migrate", capsys=capsys)[0] == 0 and church.kit("save", "Three", capsys=capsys)[0] == 0
-    assert "Jane Doe" in git(church.remote, "log", "-p", "main")
+    assert "James Doe" in git(church.remote, "log", "-p", "main")
 
 
 def test_twice_said_everything_goes(sending, capsys):
@@ -601,11 +601,11 @@ def test_what_people_were_told_and_the_notes_are_named_before_they_go(sending, c
     record = church.sermon(flow="w")
     church.history.add(record, "noted", by="agent", note="He was ill that day")
     church.records.save(record)
-    church.records.jot(record, "w", "t", told=["Jane Doe was told"])
+    church.records.jot(record, "w", "t", told=["James Doe was told"])
     code, said = church.kit("save", "--still-public", "One", capsys=capsys)
     assert code != 0 and "1 work file(s) in data/progress/" in said and "the notes in the history of 1 sermon(s)" in said, said
     there = git(church.remote, "log", "-p", "main")
-    assert "Jane Doe" not in there and "He was ill" not in there
+    assert "James Doe" not in there and "He was ill" not in there
 
 
 # The repository that is asked about is the one that is written to -----------------------------------

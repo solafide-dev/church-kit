@@ -146,10 +146,10 @@ def test_a_box_says_who_is_asked(church, capsys, monkeypatch, who, said):
     from kit import plainly
 
     monkeypatch.setattr(church.people, "_looked", lambda: (True, "grace/church"))
-    for name, title in (("Ada Vale", "admin"), ("John Carter", "elder"), ("Paul Reed", "elder")):
+    for name, title in (("Abe Vale", "admin"), ("John Carter", "elder"), ("Paul Reed", "elder")):
         assert church.kit("people", "add", name, "--title", title, "--reach", "chat", capsys=capsys)[0] == 0
     church.kit("agree", capsys=capsys)
-    church.kit("agree", "--by", "ada-vale", "--way", "chat", "--words", "Yes, all of that.", capsys=capsys)
+    church.kit("agree", "--by", "abe-vale", "--way", "chat", "--words", "Yes, all of that.", capsys=capsys)
     flow = church.flow("asks", f'title = "A"\nexpects = ["title"]\n[steps.first]\npause = "Is it there?"\n[steps.approve]\npause = "Yes?"\nafter = ["first"]\n{who}\n')
     assert flow.problems == [] and plainly.boxes(flow)[1].under == said
     assert plainly.named(flow) is bool(who)

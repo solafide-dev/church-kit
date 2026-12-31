@@ -740,7 +740,7 @@ def saved_there(church, tmp_path, branch, *paths, onto="site") -> str:
         (there / path).parent.mkdir(parents=True, exist_ok=True)
         (there / path).write_text("The week")
     git(there, "add", "-A")
-    git(there, "-c", "user.name=Jane Doe", "-c", "user.email=j@example.org", "commit", "-qm", "This week's sermon")
+    git(there, "-c", "user.name=James Doe", "-c", "user.email=j@example.org", "commit", "-qm", "This week's sermon")
     git(there, "push", "-q", "origin", f"HEAD:{branch}")
     return git(there, "rev-parse", "HEAD")
 

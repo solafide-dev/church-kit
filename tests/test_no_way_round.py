@@ -74,17 +74,17 @@ def test_shown_by_a_word_takes_somebody_who_may_settle_it(folk):
     begin(folk)
     plays(folk)
     code, said = folk.do("set", ID, "public", "true")
-    assert code == 1 and "waits for the answer at 'approve'" in said and "Ada Vale" in said
+    assert code == 1 and "waits for the answer at 'approve'" in said and "Abe Vale" in said
     assert folk.do("set", ID, "public", "true", "--by", "paul-reed")[0] == 1
     folk.do("leave", "sunday", ID)
     assert folk.do("set", ID, "public", "true")[0] == 1
     for part in ([], ["--way", "chat"], ["--words", "Let it go out."]):
-        code, said = folk.do("set", ID, "public", "true", "--by", "ada-vale", *part)
+        code, said = folk.do("set", ID, "public", "true", "--by", "abe-vale", *part)
         assert code == 1 and "Ask them first" in said and "--words" in said and not folk.records.is_public(folk.records.read(ID)), said
-    assert folk.do("set", ID, "public", "true", "--by", "ada-vale", "--way", "email", "--words", "Let it go out.")[0] == 1, "she is not reached that way"
-    assert folk.do("set", ID, "public", "true", "--by", "ada-vale", "--way", "chat", "--words", "Let it go out.")[0] == 0
+    assert folk.do("set", ID, "public", "true", "--by", "abe-vale", "--way", "email", "--words", "Let it go out.")[0] == 1, "he is not reached that way"
+    assert folk.do("set", ID, "public", "true", "--by", "abe-vale", "--way", "chat", "--words", "Let it go out.")[0] == 0
     assert "Let it go out." in json.dumps(folk.records.read(ID)["history"])
-    assert "By Ada Vale" in json.dumps(folk.records.read(ID)["history"]) and folk.records.is_public(folk.records.read(ID))
+    assert "By Abe Vale" in json.dumps(folk.records.read(ID)["history"]) and folk.records.is_public(folk.records.read(ID))
 
 
 def test_a_step_after_the_pause_is_not_done_by_name_either(folk):
@@ -133,12 +133,12 @@ def test_a_check_that_was_turned_off_without_a_word_goes_on_holding(folk):
 
 def test_nothing_is_settled_while_those_who_are_asked_can_answer(folk):
     begin(folk, who=ALL)
-    code, said = said_by(folk, "ada-vale", "settled", "chat", "Just do it")
+    code, said = said_by(folk, "abe-vale", "settled", "chat", "Just do it")
     assert code == 1 and "nothing to settle" in said and state(folk) == "ready"
     said_by(folk, "john-carter")
-    assert said_by(folk, "ada-vale", "settled", "chat", "Two are enough")[0] == 1
+    assert said_by(folk, "abe-vale", "settled", "chat", "Two are enough")[0] == 1
     said_by(folk, "paul-reed", "no", "email", "Not this one")
-    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "We talked about it")[1]
+    assert "passed" in said_by(folk, "abe-vale", "settled", "chat", "We talked about it")[1]
 
 
 def test_when_nobody_answers_an_admin_is_told_once_also_where_nothing_is_said_of_it(folk, monkeypatch):
@@ -146,12 +146,12 @@ def test_when_nobody_answers_an_admin_is_told_once_also_where_nothing_is_said_of
     for who in ("john-carter", "paul-reed"):
         folk.do("asked", ID, "approve", "--of", who, "--way", "email")
     later(folk, monkeypatch, 48)
-    assert "once" not in folk.do("next", ID)[1] and said_by(folk, "ada-vale", "settled", "chat", "Go")[0] == 1
+    assert "once" not in folk.do("next", ID)[1] and said_by(folk, "abe-vale", "settled", "chat", "Go")[0] == 1
     later(folk, monkeypatch, 80)
-    assert "tell Ada Vale, once, by chat: everybody was asked, and nobody has answered" in folk.do("next", ID)[1]
-    folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat", "--told")
+    assert "tell Abe Vale, once, by chat: everybody was asked, and nobody has answered" in folk.do("next", ID)[1]
+    folk.do("asked", ID, "approve", "--of", "abe-vale", "--way", "chat", "--told")
     assert "once" not in folk.do("next", ID)[1]
-    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "I will answer for it")[1]
+    assert "passed" in said_by(folk, "abe-vale", "settled", "chat", "I will answer for it")[1]
 
 
 # 171: what was said stands ----------------------------------------------------------------------------
@@ -198,7 +198,7 @@ def test_an_elder_who_was_taken_off_without_a_word_is_still_waited_for(folk):
     assert "1 of 2" in said and state(folk) == "ready"
     said = folk.do("next", ID)[1]
     assert "paul-reed was taken off, and nobody who may has said yes to that" in said and "They can settle it" not in said
-    assert "nothing to settle" in said_by(folk, "ada-vale", "settled", "chat", "John is enough")[1]
+    assert "nothing to settle" in said_by(folk, "abe-vale", "settled", "chat", "John is enough")[1]
     agree(folk)
     assert "That is enough now" in folk.do("next", ID)[1]
     assert "passed" in folk.do("pass", ID, "approve", "--by", "john-carter")[1]
@@ -208,8 +208,8 @@ def test_nor_is_somebody_else_asked_in_their_place_at_once(folk):
     begin(folk, who=ALL + '\nno_answer = [{ after = "3 days", who = { title = "admin" } }]')
     said_by(folk, "john-carter")
     folk.do("people", "remove", "paul-reed")
-    assert "Ada Vale (admin)" not in folk.do("next", ID)[1]
-    assert said_by(folk, "ada-vale", way="chat")[0] == 1
+    assert "Abe Vale (admin)" not in folk.do("next", ID)[1]
+    assert said_by(folk, "abe-vale", way="chat")[0] == 1
 
 
 def test_also_when_the_question_is_put_after_that(folk):
@@ -225,8 +225,8 @@ def test_somebody_whose_address_was_changed_is_asked_where_they_were(folk):
     folk.do("people", "change", "paul-reed", "--email", "x@example.org")
     folk.do("people", "change", "john-carter", "--no-reach", "muse-network", "--email", "y@example.org")
     said = folk.do("next", ID)[1]
-    assert "Paul Reed (elder): by email (by email where it was before" in said and "Ada Vale (admin)" not in said and "example.org" not in said, said
-    assert said_by(folk, "ada-vale", way="chat")[0] == 1
+    assert "Paul Reed (elder): by email (by email where it was before" in said and "Abe Vale (admin)" not in said and "example.org" not in said, said
+    assert said_by(folk, "abe-vale", way="chat")[0] == 1
     said = folk.do("ask", "--at", ID, "approve")[1]
     assert "paul@example.org" in said and "john@example.org" in said and "x@example.org" not in said and "y@example.org" not in said
     said = said_by(folk, "paul-reed")[1]
@@ -417,7 +417,7 @@ def test_people_who_are_kept_elsewhere_now_are_to_be_moved_first(folk):
     code, said = folk.do("agree")
     assert code == 1 and "churchkit migrate" in said
     folk.do("migrate")
-    assert [p.id for p in folk.agreed.those_who("change_this")] == ["ada-vale"]
+    assert [p.id for p in folk.agreed.those_who("change_this")] == ["abe-vale"]
 
 
 # All the elders, for something that is no sermon ---------------------------------------------------------------------------
@@ -499,7 +499,7 @@ def test_a_sermon_that_left_before_its_answer_is_let_out_by_no_other_flow(folk, 
     folk.do("note", ID, "x")
     assert not public(folk) and "before it had its answer" in folk.do("show", ID)[1]
     assert folk.do("set", ID, "public", "true")[0] == 1
-    assert folk.do("set", ID, "public", "true", "--by", "ada-vale", "--way", "chat", "--words", "Let it go out.")[0] == 0 and public(folk)
+    assert folk.do("set", ID, "public", "true", "--by", "abe-vale", "--way", "chat", "--words", "Let it go out.")[0] == 0 and public(folk)
     folk.do("join", "plain", ID)
     assert public(folk)
 
@@ -618,7 +618,7 @@ def test_a_no_that_was_settled_and_not_taken_back_stands_too(folk):
     begin(folk, table=BELIEF)
     put(folk, "We sell the hall.")
     says(folk, "john-carter", "no", "Never")
-    assert "passed" in folk.do("answer", "change-what-the-church-believes", "agreed", "settled", "--by", "ada-vale", "--way", "chat", "--words", "We talked")[1]
+    assert "passed" in folk.do("answer", "change-what-the-church-believes", "agreed", "settled", "--by", "abe-vale", "--way", "chat", "--words", "We talked")[1]
     put(folk, "We sell the hall.")
     assert "A no holds it" in folk.do("next", "change-what-the-church-believes")[1]
 
@@ -638,7 +638,7 @@ def test_on_a_second_machine_nobody_is_written_down(folk):
     before = {p for p in folk.home.rglob("*") if p.is_file()}
     import platform
 
-    for does in (("people", "add", "Eve Hill", "--title", "admin", "--reach", "chat"), ("people", "admin", "Eve Hill", "--reach", "chat", "--instead-of", "ada-vale", "--why", "x")):
+    for does in (("people", "add", "Eve Hill", "--title", "admin", "--reach", "chat"), ("people", "admin", "Eve Hill", "--reach", "chat", "--instead-of", "abe-vale", "--why", "x")):
         code, said = folk.do(*does)
         assert code == 1 and "are kept on the machine" in said and platform.node() in said, said
     assert {p for p in folk.home.rglob("*") if p.is_file()} == before
@@ -757,8 +757,8 @@ def test_a_clip_is_held_beside_another_flow_too_and_kit_show_says_when_it_is_hel
     folk.do("leave", "clips", ref)
     code, said = folk.do("show", ref)
     assert "held back: it was taken off the flow 'clips' before it had its answer" in said and "Ask them first" in said, said
-    assert folk.do("set", ref, "public", "true", "--by", "ada-vale")[0] == 1
-    assert folk.do("set", ref, "public", "true", "--by", "ada-vale", "--way", "chat", "--words", "It may go.")[0] == 0
+    assert folk.do("set", ref, "public", "true", "--by", "abe-vale")[0] == 1
+    assert folk.do("set", ref, "public", "true", "--by", "abe-vale", "--way", "chat", "--words", "It may go.")[0] == 0
     assert "held back" not in folk.do("show", ref)[1]
 
 

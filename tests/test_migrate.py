@@ -72,7 +72,7 @@ def old(church):
     church.records.MARKER.unlink()
     church.write("church.toml", OLD_CHURCH)
     put = lambda where, value, **how: church.write(where, json.dumps(value, **how))  # noqa: E731
-    put(f"data/sermons/{FIRST}.json", old_record(FIRST, title="The Door", speaker="Jane Doe", youtube_id="abc12345678",
+    put(f"data/sermons/{FIRST}.json", old_record(FIRST, title="The Door", speaker="James Doe", youtube_id="abc12345678",
                                                  published_to={"youtube": "https://youtu.be/abc12345678", "facebook": "https://www.facebook.com/x/videos/1"},
                                                  source_file="2026-03-01_The-Door.mp4", campus="North"))
     put(f"data/sermons/{SECOND}.json", old_record(SECOND, title="Good Shepherd (corrected)", transcript_note="The first minute is missing."))
@@ -171,7 +171,7 @@ def test_a_church_is_moved(old, capsys, monkeypatch):
     assert first["title"] == "I Am the Door"  # the reader's title, and the record says what it replaced
     assert first["sources"]["title"] == {"by": "agent", "tool": "read-transcript", "at": first["sources"]["title"]["at"],
                                         "model": "gemini-4-hydrogen", "was": "The Door"}
-    assert first["speaker"] == "Jane Doe"
+    assert first["speaker"] == "James Doe"
     assert first["passage"] == "John 10:1-10" and first["sources"]["passage"]["was"] == "John 10"  # narrowed from the transcript
     assert first["description"] == "From the feed." and first["summary"] == "Jesus is the door."
     assert first["topics"] == ["Grace"]

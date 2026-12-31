@@ -29,7 +29,7 @@ def test_who_is_who_and_how_each_is_reached_with_no_address(folk):
     assert "John Carter: elder. Reached by Muse Network, then email." in words
     assert "Sam Ortiz: pastor (counts as elder). There is no way to reach them yet." in words
     assert "Any elder: John Carter, Paul Reed and Sam Ortiz. They may say yes where a question names nobody." in words
-    assert "The admin: Ada Vale. They may say yes to how things look; settle a no" in words
+    assert "The admin: Abe Vale. They may say yes to how things look; settle a no" in words
     assert "Correct a title, a name or a passage: nobody is named for this" in words
     assert "Order flowers: Any office. The agent does it, and tells the owner. Nobody has the title office." in words
     assert "@" not in words and "example.org" not in words
@@ -47,7 +47,7 @@ def test_a_question_in_several_flows_is_said_once_with_who_says_yes(folk):
     words = said(folk)
     assert words.count("Is it all okay?") == 1 and "Is it all okay? (Midweek; Sunday)" in words
     asked = blocks(folk)["Is it all okay? (Midweek; Sunday)"]
-    assert "Any elder says yes. John Carter and Paul Reed." in asked and "The agent tells Ada Vale, once. They may settle it." in asked
+    assert "Any elder says yes. John Carter and Paul Reed." in asked and "The agent tells Abe Vale, once. They may settle it." in asked
     details = blocks(folk)["What are the title and the Bible passage? (Sunday)"]
     assert "The preacher." in details and "yes" not in details
 
@@ -55,11 +55,11 @@ def test_a_question_in_several_flows_is_said_once_with_who_says_yes(folk):
 def test_what_comes_when_nobody_answers(folk):
     begin(folk, who='who = { title = "elder" }\n' + NEXT, table='settle = { title = "elder" }\n')
     lines = blocks(folk)["Is it all okay? (Sunday)"].splitlines()
-    assert lines[2:] == ["No answer in 3 hours: They are asked again, another way. Only John Carter has one.", "No answer in 1 day: The admin is asked. Ada Vale.",
+    assert lines[2:] == ["No answer in 3 hours: They are asked again, another way. Only John Carter has one.", "No answer in 1 day: The admin is asked. Abe Vale.",
                          "Still no answer in 1 day: The agent tells John Carter, once. They may settle it. Until then it waits. No answer is never a yes."]
     folk.do("people", "change", "john-carter", "--at-once")
     lines = blocks(folk)["Is it all okay? (Sunday)"].splitlines()
-    assert lines[2:4] == ["No answer in 3 hours: They would be asked again, another way. But nobody has one.", "Right away: The admin is asked. Ada Vale."]
+    assert lines[2:4] == ["No answer in 3 hours: They would be asked again, another way. But nobody has one.", "Right away: The admin is asked. Abe Vale."]
 
 
 def test_who_is_told_is_who_the_kit_really_tells(folk):
@@ -83,7 +83,7 @@ def test_who_cannot_be_asked_is_pointed_out_and_what_hangs_on_a_day_is_not_guess
     begin(folk, who=who)
     asked = blocks(folk)["Is it all okay? (Sunday)"]
     assert first in asked and (lacks in asked if lacks else "There is no way" not in asked and "Nobody has" not in asked)
-    assert ("Right away: The agent tells Ada Vale" in asked) is bool(lacks)
+    assert ("Right away: The agent tells Abe Vale" in asked) is bool(lacks)
     assert ("3 days after the last was asked" in asked) is ("in_turn" in who)
     assert "Mia Lund" not in asked  # who does media, only that day's order of service says
 

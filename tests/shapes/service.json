@@ -11,7 +11,7 @@
   {
    "role": "Greeters",
    "names": [
-    "Jane Doe",
+    "James Doe",
     "John Doe"
    ]
   }
@@ -46,7 +46,7 @@
   {
    "label": "Holy, Holy, Holy",
    "kind": "song",
-   "led_by": "Jane Doe",
+   "led_by": "James Doe",
    "song": "holy-holy-holy",
    "arrangement": "sunday",
    "key": "D",
