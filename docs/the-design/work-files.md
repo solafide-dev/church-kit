@@ -878,9 +878,9 @@ A flow, a setting, a person or something in `custom/` as it was when someone who
 
 - If this folder is gone, nothing runs until it's back. Otherwise, anyone could make themselves an admin.
 
-## The schedule: when each one ran
+## What should be on the agent's schedule
 
-When each thing on the schedule last ran. That's how ChurchKit notices that one has stopped.
+ChurchKit's own list of every task that the agent should have on its schedule. The agent compares it with what's really there. ChurchKit can't look into an agent's schedule.
 
 > **Proposed.** This is a first draft that nobody has agreed to yet. Open: [What has to be on the schedule, and what can a church change?](open-questions.md#schedule-list)
 
@@ -888,40 +888,54 @@ When each thing on the schedule last ran. That's how ChurchKit notices that one 
 
 ```json
 {
-  "runs": {
-    "outbox": {"last": "2026-03-15T13:00:12Z", "every": "3 hours"},
-    "providers": {"last": "2026-03-13T13:00:09Z", "every": "1 week"}
-  },
-  "flows": {"sunday": {"last": "2026-03-08T21:00:04Z", "next": "2026-03-15T20:00:00Z"}}
+  "tasks": {
+    "outbox": {
+      "kind": "repeats",
+      "when": "every 3 hours",
+      "runs": "churchkit outbox send --scheduled",
+      "skill": "outbox",
+      "set_up": "2026-01-14T15:30:00Z",
+      "last": "2026-03-15T13:00:12Z"
+    },
+    "sunday": {
+      "kind": "repeats",
+      "when": "Sunday 15:00",
+      "runs": "churchkit flow start sunday --scheduled",
+      "skill": "flows",
+      "because": "flow/sunday",
+      "set_up": "2026-01-14T15:30:00Z",
+      "last": "2026-03-08T21:00:04Z"
+    },
+    "clip-goes-out": {
+      "kind": "once",
+      "when": "2026-03-11 12:05",
+      "runs": "churchkit outbox send --scheduled",
+      "skill": "outbox",
+      "because": "clip/b3d90f52-7a1e-4e68-8c04-5d2f6a9b1e77"
+    }
+  }
 }
 ```
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `runs` * | Every required schedule. | A table: its name, from [the list](lists.md#the-schedule), with [fields of its own](#the-schedule-when-each-one-ran-runs) |
-| `flows` | Every flow with `starts`. | A table: the flow, with [fields of its own](#the-schedule-when-each-one-ran-flows) |
+| `tasks` * | Every task. | A table: its name, with [fields of its own](#what-should-be-on-the-agents-schedule-tasks) |
 
-<a id="the-schedule-when-each-one-ran-runs"></a>
+<a id="what-should-be-on-the-agents-schedule-tasks"></a>
 
-### The schedule: when each one ran: `runs`
+### What should be on the agent's schedule: `tasks`
 
-One of them.
-
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `last` | When the schedule last started it. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `every` * | How often it should run. | Like `3 hours`, `1 day` or `1 week` |
-
-<a id="the-schedule-when-each-one-ran-flows"></a>
-
-### The schedule: when each one ran: `flows`
-
-One flow.
+One task.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `last` | When its routine last ran, even if there was nothing to do. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `next` | When it should run next. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `kind` * | How often it runs. | `repeats`: Again and again<br>`once`: One time |
+| `when` * | When it runs, by the church's clock. | For one that repeats, like `every 3 hours` or `Sunday 15:00`. For one time, a day and a time, like `2026-05-01 09:00` |
+| `runs` * | The command. | Text, up to 300 characters |
+| `skill` * | The skill that it starts the agent with. | Small letters, digits and hyphens, like `main-channel` |
+| `because` | What it's there for, if it isn't one that every church has: a flow, a record or an outbox entry. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |
+| `set_up` | When the agent last said that it's on its schedule like this. Left out if it's new, or has changed since. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `last` | When it last ran. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
 ## Computers
 

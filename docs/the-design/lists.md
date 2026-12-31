@@ -82,6 +82,8 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
+| `schedule show` | Lists everything that should be on the agent's schedule: when, and what it runs. It says first what's new or has changed, and what didn't run. | New |
+| `schedule set-up [NAME]` | Says that the agent has it on its schedule now, one task or all of them | New |
 | `check` | Reads everything, says what's wrong, and changes nothing | `check`, `checks` |
 | `save [WORDS]` | Saves to the church's repository now | `save` |
 | `get` | Brings in what was saved from another computer, and says what's new since this agent last worked here | `pull` |
@@ -158,7 +160,7 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `data/providers/<computer>/<id>.json` | How a provider is doing on one computer | [How a provider is doing](work-files.md#how-a-provider-is-doing) |
 | `data/agreed/<kind>/<id>.json` | A flow, a setting, a person, a design or something in `custom/`, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
 | `data/agreed/custom/` | The files in `custom/` as they were when someone said yes to them. These are the ones that run |  |
-| `data/schedule.json` | When everything on the schedule last ran | [The schedule: when each one ran](work-files.md#the-schedule-when-each-one-ran) |
+| `data/schedule.json` | When everything on the schedule last ran | [What should be on the agent's schedule](work-files.md#what-should-be-on-the-agents-schedule) |
 | `data/computers.json` | Which computers there are, and which one sends | [Computers](work-files.md#computers) |
 | `data/churchkit.json` | Which form the data is in, and what the agent has caught up with | [What this church has taken in](work-files.md#what-this-church-has-taken-in) |
 | `data/reports/<code>.json` | A report to the people who make ChurchKit | [Report](work-files.md#report) |
@@ -206,6 +208,7 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | `flows` | A flow has to start or go on, a command hands over an agent task, or someone asks how far something is | `flow start`, `flow continue`, `flow answer`, `flow status`, `flow again`, `flow stop` |
 | `writing-flows` | Someone wants something done every week, or done differently. It asks who should approve what people will see, and what a step should wait for | `flow list`, `flow show`, `flow rename`, `flow put-away`, `tool list`, `tool show`, `change list` |
 | `correcting` | Someone gives something, or says that a title, a name or a post is wrong. It shows what it is now and what it would be, and waits for a yes | `new`, `set`, `unset`, `transcript correct`, `topic rename`, `use` |
+| `scheduling` | A command says that something has to go on the schedule, or someone asks whether everything is on it. It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once | `schedule show`, `schedule set-up` |
 | `ingesting` | Someone hands over a recording, or old ones should be brought in. ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer | `use`, `tool show`, `provider list`, `question answer` |
 | `finding` | "When did we last preach on Romans?" "Who approved that?" | `find`, `show`, `log`, `note` |
 | `using-tools` | Someone wants one thing done, like one clip or this week's bulletin. What there is to know about each tool is in the tool itself | `use`, `tool list`, `tool show` |

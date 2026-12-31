@@ -56,6 +56,8 @@ groups:
       - {use: change list, does: "Lists changes to flows, settings, people and `custom/` that wait for a yes. `change show` has the details.", was: [agree]}
   - title: ChurchKit itself
     commands:
+      - {use: schedule show, does: "Lists everything that should be on the agent's schedule: when, and what it runs. It says first what's new or has changed, and what didn't run."}
+      - {use: "schedule set-up [NAME]", does: "Says that the agent has it on its schedule now, one task or all of them"}
       - {use: check, does: "Reads everything, says what's wrong, and changes nothing", was: [check, checks]}
       - {use: "save [WORDS]", does: "Saves to the church's repository now", was: [save]}
       - {use: get, does: "Brings in what was saved from another computer, and says what's new since this agent last worked here", was: [pull]}

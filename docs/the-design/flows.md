@@ -184,7 +184,9 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 - **A routine on the agent's schedule.** "Every Sunday at three" is a routine that the agent has, like any other it was given. It wakes the agent with the skill `flows`, and the agent runs `churchkit flow start sunday --scheduled`.
 - **A person who asks for it.** The agent runs the same command, without `--scheduled`.
 
-`starts` in the flow says what the routine has to be. It doesn't make it happen. When someone says yes to a new flow or to another time, ChurchKit prints the routine that the agent has to set up or change.
+`starts` in the flow says what the agent should have on its schedule. It doesn't make it happen. ChurchKit has no scheduler of its own. It keeps [a list of what should be there](agent.md#what-should-be-on-it), and says when that changes.
+
+**Something that happens once is a task that runs once.** Say a flow reminds people four weeks before a retreat. When someone saves the retreat's date, ChurchKit tells the agent to schedule one task for that morning. If the date moves, it says that the task has to move, too. Nothing wakes up every day to look at a calendar.
 
 | Written like this | When the routine runs, and for which record |
 | --- | --- |
@@ -192,7 +194,7 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 | `starts: { at: Thursday 09:00, for: Sunday }` | Every Thursday at nine, for next Sunday's service |
 | `starts: { at: Monday 09:00, for: last Sunday }` | Every Monday at nine, for the Sunday that has just been |
 | `starts: Monday, Thursday 18:30` | On both days |
-| `starts: { at: every day 07:00, before: 4 weeks, of: retreat.date }` | Every day at seven, for each retreat that's four weeks away. On any other day, it ends right away |
+| `starts: { before: 4 weeks, of: retreat.date, at: "09:00" }` | One time for each retreat, at nine in the morning, four weeks before it |
 | `starts: { new: clip }` | No routine. A command that the agent runs, like the one that made the clips, starts it for each new clip. If someone has to approve the step that begins clips, it's after the yes. Clips that are there when the flow is turned on aren't new |
 | No `starts` | When someone asks |
 
