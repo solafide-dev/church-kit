@@ -2,58 +2,42 @@
 
 # Open questions
 
-What isn't decided yet: 96 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 95 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**25 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**24 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [Should a step wait for what it could use, if this flow is making it?](#wait-for-optional)
-2. [Which command takes an answer that someone gives in the chat?](#chat-answers)
-3. [Who publishes the website: the church's computer, or GitHub?](#website-who)
-4. [Where are the words and the link of each post kept?](#posts-shape)
-5. [Does the church have a record of its own?](#church-record)
-6. [What still happens after a flow is finished?](#flow-finished)
-7. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-8. [Which tools are there, and what are they called?](#tool-names)
-9. [Which providers should ChurchKit come with?](#helper-tools)
-10. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-11. [What is looked at before a flow starts?](#preflight)
-12. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-13. [What does a yes cover if a step made several things?](#yes-covers)
-14. [What happens after a no?](#settling)
-15. [What exactly does each message say?](#messages)
-16. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-17. [What can keep something from going out, besides a missing yes?](#other-stops)
-18. [What are the commands called?](#commands)
-19. [Which form does a line of the log have?](#log-shape)
-20. [Which skills are there, and what are they cut by?](#skills)
-21. [How does the flag about the creeds fit with a log of everything?](#creeds)
-22. [What's still missing about recordings and clips?](#recordings)
-23. [What's still missing about services, songs, bulletins and slides?](#services)
-24. [What's still missing about the look?](#look)
-25. [What's still missing about the website?](#website)
+1. [Which command takes an answer that someone gives in the chat?](#chat-answers)
+2. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+3. [Where are the words and the link of each post kept?](#posts-shape)
+4. [Does the church have a record of its own?](#church-record)
+5. [What still happens after a flow is finished?](#flow-finished)
+6. [What should a flow be able to say that it can't yet?](#flow-cant-say)
+7. [Which tools are there, and what are they called?](#tool-names)
+8. [Which providers should ChurchKit come with?](#helper-tools)
+9. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+10. [What is looked at before a flow starts?](#preflight)
+11. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+12. [What does a yes cover if a step made several things?](#yes-covers)
+13. [What happens after a no?](#settling)
+14. [What exactly does each message say?](#messages)
+15. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+16. [What can keep something from going out, besides a missing yes?](#other-stops)
+17. [What are the commands called?](#commands)
+18. [Which form does a line of the log have?](#log-shape)
+19. [Which skills are there, and what are they cut by?](#skills)
+20. [How does the flag about the creeds fit with a log of everything?](#creeds)
+21. [What's still missing about recordings and clips?](#recordings)
+22. [What's still missing about services, songs, bulletins and slides?](#services)
+23. [What's still missing about the look?](#look)
+24. [What's still missing about the website?](#website)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
-
-<a id="wait-for-optional"></a>
-
-### Should a step wait for what it could use, if this flow is making it?
-
-A YouTube video can go up without subtitles. If a church forgets to write `requires: [sermon.subtitles]`, the video goes out before the subtitles are done, and nobody notices until someone looks. The same goes for the evened-out sound.
-
-**Decided before:** Of what's only nice to have: "that has to be defined church by church" (68). The pages have it that way now.
-
-- **Only what's in `requires`.** Everything is said out loud. A forgotten line means that it goes out without.
-- **Whatever this flow makes, unless the church says not to.** If a flow has a step for subtitles, it's because the church wants them. A step that shouldn't wait says so, like `without: [sermon.subtitles]`. This changes what was decided.
-
-**Proposed:** The second one, because it's safe if someone forgets. It only counts what a step always makes. What a step may find, like a passage, is waited for only with `requires`, or some flows would wait for themselves. And it leaves out whatever only comes back from the outbox: if YouTube is down for three weeks, the website can't wait three weeks for the video's link.
-
-*This one has to be talked over.* *The proposal isn't on the pages yet.* On [Flows](flows.md), [What tools and providers say about themselves](tool-files.md).
 
 <a id="chat-answers"></a>
 

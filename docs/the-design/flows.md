@@ -12,6 +12,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - A step can say how long to wait before it looks again, and after how long a person is asked for help.
 - A flow can say how long it goes on before it gives up. It says how many copies of it can run at once, and what happens when it starts and they're all running.
 - A step with an `approval` line isn't done until someone has said yes to what it made.
+- A step waits for what its tool needs and for what `requires` says, and for nothing else.
 - What a step needs and no step makes comes from a person.
 - What's broken only stops the steps that need it.
 - A flow can finish while something is still in the outbox.
@@ -159,10 +160,10 @@ Nobody wrote those arrows down. They come from what each step needs and what eac
 
 **A step,** like `step.songs`. That's for two cases: a step that leaves no data behind, like sending a reminder, and a step that may find nothing, like looking up the words of a song. The step that requires it waits until it's done, whether it found something or not.
 
+**A step only waits if it's told to.** If the flow makes subtitles and nothing says that the video needs them, it can go out without them. ChurchKit [points that out](#checked-before-it-starts) when it checks the flow. What comes too late isn't added to the post by itself.
+
 A church can add to what a tool needs. It can't take anything away.
 
-> **Open:** [Should a step wait for what it could use, if this flow is making it?](open-questions.md#wait-for-optional) As it stands, only `requires` makes it wait. If a church forgets the line, the video goes out without subtitles, or with the raw sound.
->
 > **Open:** [What can `requires` say?](open-questions.md#requires)
 
 ### When a tool changes a field
@@ -575,7 +576,9 @@ A sermon can be on several flows. The fields are shared, so nothing is made twic
 
 Only an admin can change a flow, [unless the church says otherwise](people.md#who-may-do-what). The agent writes the change into the file. It doesn't count until there's a yes, and until then the flow runs as it was.
 
-**The skill for writing flows asks about approvals.** If a step makes something that people will see, and nobody approves it, the agent asks: "Nobody approves the summary. Should someone?" What the church answers goes into the flow. A flow without the line sends what it made without anyone seeing it. That's the church's choice.
+**The skill for writing flows asks what a step should wait for.** "This flow makes subtitles. Should the video wait for them?"
+
+**It also asks about approvals.** If a step makes something that people will see, and nobody approves it, the agent asks: "Nobody approves the summary. Should someone?" What the church answers goes into the flow. A flow without the line sends what it made without anyone seeing it. That's the church's choice.
 
 A flow that nobody needs anymore can be put away. ChurchKit moves the file to `flows/put-away/`, and the agent takes it off its schedule. If something is still on it, ChurchKit lists that, and each one is finished or taken off first.
 

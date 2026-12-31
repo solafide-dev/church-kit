@@ -20,17 +20,6 @@ groups:
 questions:
 
   # ------------------------------------------------------------------ the first ones
-  wait-for-optional:
-    group: first
-    talk: true
-    not_yet: true
-    title: Should a step wait for what it could use, if this flow is making it?
-    why: "A YouTube video can go up without subtitles. If a church forgets to write `requires: [sermon.subtitles]`, the video goes out before the subtitles are done, and nobody notices until someone looks. The same goes for the evened-out sound."
-    decided: "Of what's only nice to have: \"that has to be defined church by church\" (68). The pages have it that way now."
-    choices:
-      - "**Only what's in `requires`.** Everything is said out loud. A forgotten line means that it goes out without."
-      - "**Whatever this flow makes, unless the church says not to.** If a flow has a step for subtitles, it's because the church wants them. A step that shouldn't wait says so, like `without: [sermon.subtitles]`. This changes what was decided."
-    proposed: "The second one, because it's safe if someone forgets. It only counts what a step always makes. What a step may find, like a passage, is waited for only with `requires`, or some flows would wait for themselves. And it leaves out whatever only comes back from the outbox: if YouTube is down for three weeks, the website can't wait three weeks for the video's link."
   chat-answers:
     group: first
     talk: true

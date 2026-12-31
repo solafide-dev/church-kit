@@ -92,10 +92,7 @@
     ],
     "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
-   "uniqueItems": true,
-   "x-open": [
-    "wait-for-optional"
-   ]
+   "uniqueItems": true
   },
   "reads": {
    "type": "array",

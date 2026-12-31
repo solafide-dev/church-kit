@@ -204,7 +204,7 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | Skill | When the agent uses it | Its commands |
 | --- | --- | --- |
 | `flows` | A flow has to start or go on, a command hands over an agent task, or someone asks how far something is | `flow start`, `flow continue`, `flow answer`, `flow status`, `flow again`, `flow stop` |
-| `writing-flows` | Someone wants something done every week, or done differently. It asks who should approve what people will see | `flow list`, `flow show`, `flow rename`, `flow put-away`, `tool list`, `tool show`, `change list` |
+| `writing-flows` | Someone wants something done every week, or done differently. It asks who should approve what people will see, and what a step should wait for | `flow list`, `flow show`, `flow rename`, `flow put-away`, `tool list`, `tool show`, `change list` |
 | `correcting` | Someone gives something, or says that a title, a name or a post is wrong. It shows what it is now and what it would be, and waits for a yes | `new`, `set`, `unset`, `transcript correct`, `topic rename`, `use` |
 | `ingesting` | Someone hands over a recording, or old ones should be brought in. ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer | `use`, `tool show`, `provider list`, `question answer` |
 | `finding` | "When did we last preach on Romans?" "Who approved that?" | `find`, `show`, `log`, `note` |
