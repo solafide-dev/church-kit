@@ -30,7 +30,7 @@ flowchart LR
   answer --> tool
 ```
 
-Checking a provider and reading someone's reply are agent tasks too, because those are tools as well.
+Checking a provider and reading through a mailbox can be agent tasks too, because those are tools as well.
 
 ## From the task to the answer
 
@@ -281,7 +281,7 @@ If the agent was signed out, the step hasn't failed. ChurchKit marks the provide
 
 | State | What it means |
 | --- | --- |
-| `open` | It's written, and nobody has it |
+| `open` | It's written for a helper, and none has it yet |
 | `taken` | The agent or a helper has it, since when, and for how long it may. Nobody else gets it |
 | `done` | The answer fit, and it was used |
 | `failed` | It couldn't be done, or the answer didn't fit three times |
