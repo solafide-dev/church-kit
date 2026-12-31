@@ -15,7 +15,7 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 3. [How does an agent set up a provider, and show that it works?](#test-post)
 4. [What exactly does each message say?](#messages)
 5. [What are the commands called?](#commands)
-6. [Which skills are there, and what are they cut by?](#skills)
+6. [Which skills are there exactly, and what does each one say?](#skills)
 7. [What's still missing about recordings and clips?](#recordings)
 8. [What's still missing about services, songs, bulletins and slides?](#services)
 9. [What's still missing about the look?](#look)
@@ -693,16 +693,13 @@ Something has to know that a step failed, or that a reminder was sent, because t
 
 <a id="skills"></a>
 
-### Which skills are there, and what are they cut by?
+### Which skills are there exactly, and what does each one say?
 
-A skill teaches the agent something that it needs again and again. There are 20 today.
+The idea is agreed: one skill for each kind of command. [The list](lists.md#skills) has a first draft of which ones there are. None of them is written.
 
-**Decided before:** The 20 were "cut by kinds of church work, with no concept behind them". "The 20 are thrown away, not mended", and nothing new is written before the maintainer has agreed to the concept (33).
+**Decided before:** Skills are cut by what the commands do, and not by kinds of church work (97). A skill holds nothing that a flow would define (33).
 
-- **By what the commands do:** running flows, writing them, correcting something, finding something, the outbox, questions, people, providers. They stay true if a church throws out all of its flows. What there is to know about a clip or a bulletin is in the tool itself, and `churchkit tool show` prints it.
-- **By kinds of church work,** like clips, services and the website, as it is today.
-
-**Proposed:** The first one. [The list](lists.md#skills) has it that way. They're written once the commands are settled, and not before the maintainer has agreed to the cut.
+**Proposed:** The list as it is. The maintainer sees each skill before it's final. They're written once the commands have their names.
 
 *This one has to be talked over.* On [The agent](agent.md), [Lists](lists.md).
 

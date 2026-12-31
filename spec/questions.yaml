@@ -405,13 +405,10 @@ questions:
   skills:
     group: agent
     talk: true
-    title: Which skills are there, and what are they cut by?
-    why: "A skill teaches the agent something that it needs again and again. There are 20 today."
-    decided: "The 20 were \"cut by kinds of church work, with no concept behind them\". \"The 20 are thrown away, not mended\", and nothing new is written before the maintainer has agreed to the concept (33)."
-    choices:
-      - "**By what the commands do:** running flows, writing them, correcting something, finding something, the outbox, questions, people, providers. They stay true if a church throws out all of its flows. What there is to know about a clip or a bulletin is in the tool itself, and `churchkit tool show` prints it."
-      - "**By kinds of church work,** like clips, services and the website, as it is today."
-    proposed: "The first one. [The list](lists.md#skills) has it that way. They're written once the commands are settled, and not before the maintainer has agreed to the cut."
+    title: Which skills are there exactly, and what does each one say?
+    why: "The idea is agreed: one skill for each kind of command. [The list](lists.md#skills) has a first draft of which ones there are. None of them is written."
+    decided: "Skills are cut by what the commands do, and not by kinds of church work (97). A skill holds nothing that a flow would define (33)."
+    proposed: "The list as it is. The maintainer sees each skill before it's final. They're written once the commands have their names."
   find-churchkit:
     group: agent
     title: How does an agent find ChurchKit, its skills and its command?

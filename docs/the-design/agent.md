@@ -9,7 +9,7 @@ This page explains what an agent has to be able to do, what ChurchKit gives it, 
 - The agent runs ChurchKit, works through what it's given, and talks to people. It isn't a provider.
 - There's no code for each kind of agent. All it takes is running a command, following instructions, and running another command.
 - What reaches an agent is what comes with ChurchKit: one line in its own instructions, `AGENTS.md`, the skills, and what each command prints.
-- A skill teaches commands, and nothing that a flow decides. It has to stay true if a church throws out all of its flows.
+- There's one skill for each kind of command, and none for a kind of church work. A skill teaches commands, and nothing that a flow decides. It has to stay true if a church throws out all of its flows.
 - In a flow, the agent stays on the flow commands and answers only the way they say. Outside a flow, it picks the right tool.
 - An agent uses tools, and does nothing by hand twice.
 - ChurchKit comes with a list of what has to be on the schedule, with a skill for each. The agent sets it up at the start and looks again at each update.
@@ -95,7 +95,7 @@ There are two kinds of work, and the skills keep them apart:
 
 [All of the skills](lists.md#skills) are in the lists. A church can add its own in `custom/skills/`, for something that this church does in its own way. An update never touches those. If one has the name of one of ChurchKit's, the church's counts.
 
-> **Open:** [Which skills are there, and what are they cut by?](open-questions.md#skills)
+> **Open:** [Which skills are there exactly, and what does each one say?](open-questions.md#skills)
 
 ### How it finds all of that
 

@@ -199,7 +199,7 @@ What has to run regularly. Each line starts the agent with a skill, and the skil
 
 ## Skills
 
-> **Open:** [Which skills are there, and what are they cut by?](open-questions.md#skills)
+> **Open:** [Which skills are there exactly, and what does each one say?](open-questions.md#skills)
 
 The names have `churchkit-` in front of them where the agent sees them, so that they don't get mixed up with skills of its own.
 
