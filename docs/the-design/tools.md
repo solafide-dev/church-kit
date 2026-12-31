@@ -75,7 +75,7 @@ question: Is this picture okay?
 | --- | --- |
 | `record.title` | A field of the record that the step works on. If the tool works on several kinds, every one of them has that field |
 | `sermon.date` | The same, but only when it works on that kind |
-| `church.website` | A field of the one record for the church, whatever the step works on |
+| `church.sermon_website` | A field of the one record for the church, whatever the step works on |
 | `record.sermon.transcript` | A field of another record that this one points to |
 | `record.songs.*.song.parts` | The same for each one in a list: the words of every song in the service |
 | `new.title` | A field of a record that the tool begins |

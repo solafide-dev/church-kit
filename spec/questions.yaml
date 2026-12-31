@@ -21,15 +21,6 @@ groups:
 questions:
 
   # ------------------------------------------------------------------ the first ones
-  church-record:
-    group: first
-    talk: true
-    title: Does the church have a record of its own?
-    why: "A flow works on one record, and a step runs when the data that it needs is there. For a flow about the whole church, like making the website again, there's no sermon that could hold that data."
-    choices:
-      - "**One record for the church,** with fields like `church.website`. Such a flow then works like every other one."
-      - "**No record.** Those flows keep their data with the run."
-    proposed: "One record for the church. Such a flow isn't done once and for all, though: each start is a new run, and what it made the last time doesn't count as done."
   # ------------------------------------------------------------------ flows
   flow-finished:
     group: flows

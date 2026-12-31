@@ -531,12 +531,12 @@ steps:
 
   - name: publish
     tool: github-pages.publish-website
-    requires: [church.website]
+    requires: [church.sermon_website]
 ```
 
-There's one record for the church, and what the steps make is saved with it, like `church.website`. Each start is a new run, with the day in its name, and what was made the last time doesn't count as done. If one is still open, `when_full` says what happens. A second run on the same day ends in `-2`.
+There's one record for the church, and what the steps make is saved with it, like `church.sermon_website`. Each start is a new run, with the day in its name, and what was made the last time doesn't count as done. If one is still open, `when_full` says what happens. A second run on the same day ends in `-2`.
 
-> **Open:** [Does the church have a record of its own?](open-questions.md#church-record) · [What should a flow be able to say that it can't yet?](open-questions.md#flow-cant-say)
+> **Open:** [What should a flow be able to say that it can't yet?](open-questions.md#flow-cant-say)
 
 ## A church's own rules
 

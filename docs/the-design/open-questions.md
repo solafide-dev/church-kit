@@ -2,53 +2,39 @@
 
 # Open questions
 
-What isn't decided yet: 93 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 92 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**22 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**21 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [Does the church have a record of its own?](#church-record)
-2. [What still happens after a flow is finished?](#flow-finished)
-3. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-4. [Which tools are there, and what are they called?](#tool-names)
-5. [Which providers should ChurchKit come with?](#helper-tools)
-6. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-7. [What is looked at before a flow starts?](#preflight)
-8. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-9. [What does a yes cover if a step made several things?](#yes-covers)
-10. [What happens after a no?](#settling)
-11. [What exactly does each message say?](#messages)
-12. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-13. [What can keep something from going out, besides a missing yes?](#other-stops)
-14. [What are the commands called?](#commands)
-15. [Which form does a line of the log have?](#log-shape)
-16. [Which skills are there, and what are they cut by?](#skills)
-17. [How does the flag about the creeds fit with a log of everything?](#creeds)
-18. [What's still missing about recordings and clips?](#recordings)
-19. [What's still missing about services, songs, bulletins and slides?](#services)
-20. [What's still missing about the look?](#look)
-21. [What's still missing about the website?](#website)
-22. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+1. [What still happens after a flow is finished?](#flow-finished)
+2. [What should a flow be able to say that it can't yet?](#flow-cant-say)
+3. [Which tools are there, and what are they called?](#tool-names)
+4. [Which providers should ChurchKit come with?](#helper-tools)
+5. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+6. [What is looked at before a flow starts?](#preflight)
+7. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+8. [What does a yes cover if a step made several things?](#yes-covers)
+9. [What happens after a no?](#settling)
+10. [What exactly does each message say?](#messages)
+11. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+12. [What can keep something from going out, besides a missing yes?](#other-stops)
+13. [What are the commands called?](#commands)
+14. [Which form does a line of the log have?](#log-shape)
+15. [Which skills are there, and what are they cut by?](#skills)
+16. [How does the flag about the creeds fit with a log of everything?](#creeds)
+17. [What's still missing about recordings and clips?](#recordings)
+18. [What's still missing about services, songs, bulletins and slides?](#services)
+19. [What's still missing about the look?](#look)
+20. [What's still missing about the website?](#website)
+21. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
-
-<a id="church-record"></a>
-
-### Does the church have a record of its own?
-
-A flow works on one record, and a step runs when the data that it needs is there. For a flow about the whole church, like making the website again, there's no sermon that could hold that data.
-
-- **One record for the church,** with fields like `church.website`. Such a flow then works like every other one.
-- **No record.** Those flows keep their data with the run.
-
-**Proposed:** One record for the church. Such a flow isn't done once and for all, though: each start is a new run, and what it made the last time doesn't count as done.
-
-*This one has to be talked over.* On [Flows](flows.md), [Records, field by field](records.md).
 
 ## Flows
 

@@ -6,6 +6,7 @@ Everything in ChurchKit happens to data. A flow works on a sermon, a tool reads 
 
 - Tools don't hand anything to each other. One saves a field, and the next one finds it there.
 - Every name says first what kind of thing it is: `sermon.passage`, `title.elder`.
+- The church has one record of its own, next to its settings. In a flow, both begin with `church.`
 - A post is named by its provider and its tool: `sermon.posts.youtube.post-video.link`.
 - A yes is kept with the field, for exactly the version that someone saw.
 - What a person gave beats what a tool made.
@@ -62,6 +63,8 @@ Every name says what kind of thing it is, and then which one. So a name in a flo
 | `person.` | One person | `person.john-carter` |
 | `step.` | A step of the same flow | `step.level` |
 | provider`.`tool | Who does it, and what | `whisper.transcribe` |
+
+**`church.` stands for two files.** `church.name` is in [the church's settings](church-files.md#the-churchs-settings), which the church writes. `church.sermon_website` is in [its record](records.md#the-church-as-a-record), which ChurchKit writes. A change to the settings takes a yes, and the record changes each time something is made. No field is in both, so a name can only mean one thing.
 
 **A name can go deeper.** If a field has fields of its own, another dot follows: `sermon.posts.main-channel.post-video.link` is the link of the video on the main channel.
 

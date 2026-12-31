@@ -657,9 +657,9 @@ groups:
         about: "Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online. A change to the church's look isn't put online by itself."
         works_on: [sermon, church]
         needs: [sermon.title, sermon.date]
-        uses: [sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.sermon_bounds, sermon.media, sermon.picture, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, church.website]
+        uses: [sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.sermon_bounds, sermon.media, sermon.picture, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, church.sermon_website]
         gives: [sermon.public, sermon.page]
-        changes: [church.website]
+        changes: [church.sermon_website]
         remade_with: [sermon.title, sermon.date, sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.sermon_bounds, sermon.media, sermon.picture, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, sermon.public, topics, church, named]
         settings:
           fewer: {type: boolean, default: false, description: "Whether to publish even if the new website has far fewer sermons than the one that's up. It's for one time, when that's on purpose."}
@@ -672,8 +672,8 @@ groups:
         title: Have the church's main website built again
         about: Tells the program that makes the church's main website to run again, so that new sermon pages show up there. It's there when the main website serves the same `made.json`.
         works_on: [sermon, church]
-        needs: [sermon.page, church.website]
-        remade_with: [church.website]
+        needs: [sermon.page, church.sermon_website]
+        remade_with: [church.sermon_website]
         sends: true
         late: newest
         there_already: replace

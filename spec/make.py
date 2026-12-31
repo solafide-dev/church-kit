@@ -110,7 +110,10 @@ def field_there(kind: str, path: list[str]) -> str:
         return "" if kind in ("retreat", "furnace") else f"there's no kind of record '{kind}'"
     if path[:1] == ["own"] and len(path) == 2:
         return ""  # a field of the church's own, from custom/fields/
-    held = whole(KINDS[kind])
+    if kind == "church" and path[:1] and path[0] in SCHEMAS["church-settings"]["properties"]:
+        held = whole(SCHEMAS["church-settings"])  # `church.` stands for the settings and the record
+    else:
+        held = whole(KINDS[kind])
     for n, part in enumerate(path):
         if (kind, *path[:n + 1]) in LINKS and len(path) > n + 1:
             return field_there(LINKS[(kind, *path[:n + 1])], path[n + 1:])
@@ -749,6 +752,8 @@ def provider_problems(value: dict) -> list[str]:
 
 
 def check_contracts() -> None:
+    both = set(SCHEMAS["church"]["properties"]) & set(SCHEMAS["church-settings"]["properties"])
+    wrong.extend(f"'{f}' is in the church's settings and in its record, so `church.{f}` means two things" for f in sorted(both))
     for name, t in TOOLS.items():
         wrong.extend(f"tool {name}: {p}" for p in problems(SCHEMAS["contract"], t))
         anything = t.get("works_on") == "any"

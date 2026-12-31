@@ -2,14 +2,11 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "church.schema.json",
  "title": "The church as a record",
- "description": "The one record for what belongs to the church as a whole. A flow that works on the church keeps its data here.",
+ "description": "The one record for what ChurchKit makes for the church as a whole. What the church tells ChurchKit is in its settings. A flow that works on the church keeps its data here.",
  "x-status": "proposed",
  "x-kept": "data/church.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
- "x-open": [
-  "church-record"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -27,7 +24,7 @@
    "description": "What kind of record this is.",
    "x-given": "churchkit"
   },
-  "website": {
+  "sermon_website": {
    "type": "object",
    "description": "The sermon website that was made last.",
    "additionalProperties": false,
@@ -90,7 +87,7 @@
   {
    "id": "church",
    "type": "church",
-   "website": {
+   "sermon_website": {
     "folder": "work/church/church/website",
     "made": "2026-03-08T22:41:00Z",
     "sermons": 212,

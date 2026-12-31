@@ -1020,9 +1020,9 @@ Makes the website if something on it changed, and puts it online in place of the
 | --- | --- |
 | **Works on** | `sermon`, `church` |
 | **Needs** | `sermon.title`, `sermon.date` |
-| **Uses, if it's there** | `sermon.summary`, `sermon.topics`, `sermon.sections`, `sermon.transcript`, `sermon.sermon_bounds`, `sermon.media`, `sermon.picture`, `sermon.speaker`, `sermon.passage`, `sermon.topical`, `sermon.description`, `sermon.note`, `church.website` |
+| **Uses, if it's there** | `sermon.summary`, `sermon.topics`, `sermon.sections`, `sermon.transcript`, `sermon.sermon_bounds`, `sermon.media`, `sermon.picture`, `sermon.speaker`, `sermon.passage`, `sermon.topical`, `sermon.description`, `sermon.note`, `church.sermon_website` |
 | **Makes** | `sermon.public`, `sermon.page` |
-| **Changes** | `church.website` |
+| **Changes** | `church.sermon_website` |
 | **Made again if one of these changes** | `sermon.title`, `sermon.date`, `sermon.summary`, `sermon.topics`, `sermon.sections`, `sermon.transcript`, `sermon.sermon_bounds`, `sermon.media`, `sermon.picture`, `sermon.speaker`, `sermon.passage`, `sermon.topical`, `sermon.description`, `sermon.note`, `sermon.public`, the church's list of topics, the church's settings, like its name and its time zone, whatever its settings name |
 | **If it's late** | `newest`: Send only the newest of its kind, and close the older ones with it |
 | **If it's there already** | `replace`: Put the new one in its place. It's also sent again by itself when it's out of date |
@@ -1041,7 +1041,7 @@ Tells the program that makes the church's main website to run again, so that new
 | | |
 | --- | --- |
 | **Works on** | `sermon`, `church` |
-| **Needs** | `sermon.page`, `church.website` |
+| **Needs** | `sermon.page`, `church.sermon_website` |
 | **If it's late** | `newest`: Send only the newest of its kind, and close the older ones with it |
 | **If it's there already** | `replace`: Put the new one in its place. It's also sent again by itself when it's out of date |
 | **Offered by** | [`church-website-hook`](provider-list.md#church-website-hook), [`church-website-key`](provider-list.md#church-website-key) |

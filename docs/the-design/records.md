@@ -1060,9 +1060,9 @@ One way.
 
 ## The church as a record
 
-The one record for what belongs to the church as a whole. A flow that works on the church keeps its data here.
+The one record for what ChurchKit makes for the church as a whole. What the church tells ChurchKit is in its settings. A flow that works on the church keeps its data here.
 
-> **Proposed.** This is a first draft that nobody has agreed to yet. Open: [Does the church have a record of its own?](open-questions.md#church-record)
+> **Proposed.** This is a first draft that nobody has agreed to yet.
 
 **Where it is:** `data/church.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/church.schema.json`
 
@@ -1070,7 +1070,7 @@ The one record for what belongs to the church as a whole. A flow that works on t
 {
   "id": "church",
   "type": "church",
-  "website": {
+  "sermon_website": {
     "folder": "work/church/church/website",
     "made": "2026-03-08T22:41:00Z",
     "sermons": 212,
@@ -1085,12 +1085,12 @@ The one record for what belongs to the church as a whole. A flow that works on t
 | --- | --- | --- |
 | `id` * | Always `church`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `church` |
-| `website` | The sermon website that was made last. *Only ChurchKit writes it.* | [Fields of its own](#the-church-as-a-record-website) |
+| `sermon_website` | The sermon website that was made last. *Only ChurchKit writes it.* | [Fields of its own](#the-church-as-a-record-sermon-website) |
 | `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |
 
-<a id="the-church-as-a-record-website"></a>
+<a id="the-church-as-a-record-sermon-website"></a>
 
-### The church as a record: `website`
+### The church as a record: `sermon_website`
 
 The sermon website that was made last.
 
