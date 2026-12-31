@@ -210,7 +210,7 @@
   },
   "public": {
    "type": "boolean",
-   "description": "Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: nothing more of it goes out.",
+   "description": "Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: whatever is still on its way is held, and that person is asked.",
    "x-open": [
     "when-shown"
    ]

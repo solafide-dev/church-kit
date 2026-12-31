@@ -87,7 +87,6 @@ questions:
     title: What can a church's own rule say?
     why: "If a sermon breaks a rule, only that sermon waits. Today, a rule can also only warn, leave old sermons alone, or notice what didn't happen, like a sermon that's on YouTube and not in the podcast."
     proposed: "All of that stays: what has to be there, what it has to look like, since when, and whether it holds the sermon or only tells the admin. With `within: 7 days`, it's about something that should have happened by then. If none of that can say it, a few lines of code can."
-    also: "A rule that holds something back is a second hard stop. [That's a question of its own](open-questions.md#other-stops)."
   ask-when:
     group: flows
     new: true
@@ -187,10 +186,13 @@ questions:
     proposed: "In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down and tells the admin two weeks before."
   test-post:
     group: tools
-    new: true
-    title: What does a test have to show, and what waits for it?
-    why: "A provider that can read a website may still not be able to post there. YouTube takes a short test, and throws away a whole sermon if the channel isn't verified."
-    proposed: "The first thing that a tool posts is its test: a real sermon, hidden if the website can do that. The admin hears when one is ready, says that it may go, looks at it, and then it's made public or taken down. Until then, the others wait in the outbox. A tool with no test on the provider's list doesn't wait. A new way under the same id needs a new test. On Facebook, a test can't be hidden, so it has to be a sermon that the church is glad to have there."
+    talk: true
+    not_yet: true
+    title: How does an agent set up a provider, and show that it works?
+    why: "Setting up YouTube means signing in, picking the channel, and finding out whether posting really works. The pages have the first real sermon as a test, and the others wait behind it. That puts the special treatment in the flow."
+    decided: "\"We don't do special treatment on a flow, but I think a tool that 'configured a provider' should come with verification steps that it is setup. For YouTube this could be a short test video. Same for things like reels that could then be deleted after.\" It has to be talked over: \"Agent driven provider configuration defined by each provider\" (95)."
+    proposed: "Each provider brings its own steps for setting it up, and the last ones show that it works, with something short that's deleted afterward. A flow then uses it like any other. To talk over: what each provider has to show, who looks at the test, and what happens where nothing can be hidden or deleted."
+    also: "Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up."
   second-way:
     group: tools
     title: Can a church have a second way for when the first one fails?
@@ -318,20 +320,6 @@ questions:
     proposed: "The agent, and never a helper. The person's own words go into the log, so anyone can check. What counts is what the person wrote. If their own AI says \"Approved\" for them, they're asked once more."
 
   # ------------------------------------------------------------------ running and sending
-  other-stops:
-    group: running
-    talk: true
-    title: What can keep something from going out, besides a missing yes?
-    why: "It was decided that there's one hard stop. While the pages were written, six more came up. Each one makes sense by itself, and together they change what was said."
-    decided: "\"In code, and the only hard stop: a piece that was put to somebody and has no yes yet, or a no, is sent by nothing\" (71)."
-    choices:
-      - "**A sermon that someone hid.** Nothing more of it goes out."
-      - "**The first post of a new provider.** The others wait until the church has seen it. [More](open-questions.md#test-post)"
-      - "**A clip whose sermon is waiting for a yes.** [More](open-questions.md#clip-waits)"
-      - "**A clip whose words changed in the transcript** after its yes, and nobody knows why."
-      - "**A website with far fewer sermons** than the one that's up."
-      - "**A rule of the church's own,** like \"no sermon without a passage\". [More](open-questions.md#own-rules)"
-    proposed: "All six. Five of them protect a church from something that it wouldn't expect. The last one only exists if a church writes it. None of them stops something from being taken down."
   commands:
     group: running
     talk: true
@@ -501,11 +489,6 @@ questions:
     title: Which part of transcribing is the provider's, and which is ChurchKit's?
     why: "Most of what makes a transcript good isn't Whisper. It's what's done about Whisper's mistakes. Cohere will be the second transcriber, and it makes other ones."
     proposed: "A provider only listens: a recording and a stretch of it go in, and each word comes back with its start and its end. ChurchKit does the seven steps around it, for every transcriber."
-  clip-waits:
-    group: church
-    title: Does a clip wait for its sermon?
-    why: "A clip can have its own yes while the pastor still says no to the sermon. Today, a church can also allow it with `ahead`, for a clip that invites people to come on Sunday."
-    proposed: "Yes. A clip goes out only if nothing of its sermon is waiting for a yes or has a no. A flow for clips that go out before Sunday says `ahead: true`."
   read-again:
     group: church
     new: true

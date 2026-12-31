@@ -744,13 +744,18 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > {what it is} for {record} didn't go out in time, because {why}. I've dropped it.
 
-### held-by-a-rule
+### looks-off
 
-**When:** A record breaks a rule of the church's own. **To:** whoever `problems` names.
+**When:** Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). **To:** whoever caused it, or an admin.
 
-> **A rule holds this back: {record}**
+> **Should this go out? {record}**
 >
-> {record} doesn't fit the rule "{rule}": {why}. {what happens to it}
+> Hi {name}! {what it is} for {record} is ready to go out, and I've held it: {why}.
+>
+> Reply with a number, or in your own words:
+> 1 - Send it anyway
+> 2 - Fix it first. Tell me what
+> 3 - Don't send it
 
 ### clip-changed
 

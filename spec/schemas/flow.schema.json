@@ -169,10 +169,7 @@
   "ahead": {
    "type": "boolean",
    "description": "For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday.",
-   "default": false,
-   "x-open": [
-    "clip-waits"
-   ]
+   "default": false
   },
   "steps": {
    "type": "array",

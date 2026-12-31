@@ -123,18 +123,16 @@ A message to a person is an entry as well. It says who gets it, and the exact wo
 ChurchKit checks these every time, even if the entry has been waiting for weeks:
 
 1. **Is anything in it waiting for a yes, or did someone say no?** That goes all the way down: a no to the picture also holds the video that was made with it. A yes stays good while an entry waits. If a field was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out. If a field is being made again, the entry waits for it.
-2. **Did someone hide it?** If a person set `public` to `false`, nothing more of that sermon or its clips goes out, and what's waiting is dropped.
+2. **Did someone hide it?** If a person set `public` to `false`, whatever is still on its way for that sermon or its clips is held, and [that person is asked](approvals.md#when-something-looks-off).
 3. **Is it still supposed to go there?** If [`goes_to`](flows.md#when-it-goes-out-and-where-it-goes) leaves that place out now, it's dropped.
-4. **For a clip: is its sermon ready?** If anything of the sermon is waiting for a yes or has a no, the clip waits too. So does one whose words [changed in the transcript](clips.md#when-the-sermon-changes).
+4. **For a clip: is its sermon ready?** If anything of the sermon is still waiting for a yes, the clip is held, and [someone is asked](approvals.md#when-something-looks-off). It's the same for one whose words [changed in the transcript](clips.md#when-the-sermon-changes).
 5. **Is this the first one of its kind?** [The church looks at a test first](tools.md#the-test).
 6. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes).
-7. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?** For the website, there are [a few more](website.md#before-its-published).
+7. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?** Then it's held, and someone is asked. For the website, there are [a few more](website.md#before-its-published).
 8. **Is the provider working, and is every link there that it needs?**
 9. **Is it there already?**
 
 **The first seven are only for what puts something out.** Hiding a post, taking one down, or publishing the website without a sermon always goes ahead. Otherwise, a sermon that was hidden couldn't be taken off YouTube.
-
-> **Open:** [What can keep something from going out, besides a missing yes?](open-questions.md#other-stops)
 
 **The entry is taken before the sending begins.** If the agent has it, no program sends it at the same time, and the other way around. That's true for a flow, a second flow and a request in a chat.
 

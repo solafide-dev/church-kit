@@ -50,6 +50,10 @@
      "description": "Which one it is, like which of two recordings"
     },
     {
+     "const": "held",
+     "description": "Something looked off, like a clip of a sermon that was hidden. The answer sends it, puts it right or drops it"
+    },
+    {
      "const": "confirm",
      "description": "Whether ChurchKit understood what someone asked for. Nothing is changed before the yes"
     },

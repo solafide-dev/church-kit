@@ -113,7 +113,7 @@ One sermon that a church preached, or is going to preach.
 | `service` | The order of service of that day, if the church keeps one. [Open](open-questions.md#links) | The id of a record |  |
 | `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
 | `note` | A note to show under the transcript, like "The recording ends early." | Text, up to 500 characters |  |
-| `public` | Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: nothing more of it goes out. [Open](open-questions.md#when-shown) | `true` or `false` |  |
+| `public` | Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: whatever is still on its way is held, and that person is asked. [Open](open-questions.md#when-shown) | `true` or `false` |  |
 | `goes_out` | The day its posts go out, and from what time on. The website doesn't wait for it. | A date, or a date and a time, like `2026-03-08 18:00` |  |
 | `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |  |
 | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder. | A list. [Each line has fields of its own](#sermon-media) |  |

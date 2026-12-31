@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 85 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 83 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**13 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**13 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 70, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -12,8 +12,8 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 
 1. [Which tools are there, and what are they called?](#tool-names)
 2. [Which providers should ChurchKit come with?](#helper-tools)
-3. [What exactly does each message say?](#messages)
-4. [What can keep something from going out, besides a missing yes?](#other-stops)
+3. [How does an agent set up a provider, and show that it works?](#test-post)
+4. [What exactly does each message say?](#messages)
 5. [What are the commands called?](#commands)
 6. [Which form does a line of the log have?](#log-shape)
 7. [Which skills are there, and what are they cut by?](#skills)
@@ -145,8 +145,6 @@ A clip should go out on Wednesday at noon, and the computer was off until Friday
 If a sermon breaks a rule, only that sermon waits. Today, a rule can also only warn, leave old sermons alone, or notice what didn't happen, like a sermon that's on YouTube and not in the podcast.
 
 **Proposed:** All of that stays: what has to be there, what it has to look like, since when, and whether it holds the sermon or only tells the admin. With `within: 7 days`, it's about something that should have happened by then. If none of that can say it, a few lines of code can.
-
-A rule that holds something back is a second hard stop. [That's a question of its own](open-questions.md#other-stops).
 
 *A yes is enough.* On [What a church writes](church-files.md), [Flows](flows.md).
 
@@ -316,13 +314,17 @@ A key can end after a year. Today, the first sign is a step that fails on a Sund
 
 <a id="test-post"></a>
 
-### What does a test have to show, and what waits for it?
+### How does an agent set up a provider, and show that it works?
 
-A provider that can read a website may still not be able to post there. YouTube takes a short test, and throws away a whole sermon if the channel isn't verified.
+Setting up YouTube means signing in, picking the channel, and finding out whether posting really works. The pages have the first real sermon as a test, and the others wait behind it. That puts the special treatment in the flow.
 
-**Proposed:** The first thing that a tool posts is its test: a real sermon, hidden if the website can do that. The admin hears when one is ready, says that it may go, looks at it, and then it's made public or taken down. Until then, the others wait in the outbox. A tool with no test on the provider's list doesn't wait. A new way under the same id needs a new test. On Facebook, a test can't be hidden, so it has to be a sermon that the church is glad to have there.
+**Decided before:** "We don't do special treatment on a flow, but I think a tool that 'configured a provider' should come with verification steps that it is setup. For YouTube this could be a short test video. Same for things like reels that could then be deleted after." It has to be talked over: "Agent driven provider configuration defined by each provider" (95).
 
-*A yes is enough. It isn't how it works today.* On [Tools and providers](tools.md).
+**Proposed:** Each provider brings its own steps for setting it up, and the last ones show that it works, with something short that's deleted afterward. A flow then uses it like any other. To talk over: what each provider has to show, who looks at the test, and what happens where nothing can be hidden or deleted.
+
+Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up.
+
+*This one has to be talked over.* *The proposal isn't on the pages yet.* On [Tools and providers](tools.md).
 
 <a id="second-way"></a>
 
@@ -545,25 +547,6 @@ Reminders, the next person, and a restart all read this file. It has a first dra
 *A yes is enough.* On [Approvals and questions](approvals.md).
 
 ## Running and sending
-
-<a id="other-stops"></a>
-
-### What can keep something from going out, besides a missing yes?
-
-It was decided that there's one hard stop. While the pages were written, six more came up. Each one makes sense by itself, and together they change what was said.
-
-**Decided before:** "In code, and the only hard stop: a piece that was put to somebody and has no yes yet, or a no, is sent by nothing" (71).
-
-- **A sermon that someone hid.** Nothing more of it goes out.
-- **The first post of a new provider.** The others wait until the church has seen it. [More](open-questions.md#test-post)
-- **A clip whose sermon is waiting for a yes.** [More](open-questions.md#clip-waits)
-- **A clip whose words changed in the transcript** after its yes, and nobody knows why.
-- **A website with far fewer sermons** than the one that's up.
-- **A rule of the church's own,** like "no sermon without a passage". [More](open-questions.md#own-rules)
-
-**Proposed:** All six. Five of them protect a church from something that it wouldn't expect. The last one only exists if a church writes it. None of them stops something from being taken down.
-
-*This one has to be talked over.* On [Approvals and questions](approvals.md), [The outbox](outbox.md).
 
 <a id="commands"></a>
 
@@ -861,16 +844,6 @@ Most of what makes a transcript good isn't Whisper. It's what's done about Whisp
 **Proposed:** A provider only listens: a recording and a stretch of it go in, and each word comes back with its start and its end. ChurchKit does the seven steps around it, for every transcriber.
 
 *A yes is enough. It isn't how it works today.* On [Recordings and transcripts](recordings.md).
-
-<a id="clip-waits"></a>
-
-### Does a clip wait for its sermon?
-
-A clip can have its own yes while the pastor still says no to the sermon. Today, a church can also allow it with `ahead`, for a clip that invites people to come on Sunday.
-
-**Proposed:** Yes. A clip goes out only if nothing of its sermon is waiting for a yes or has a no. A flow for clips that go out before Sunday says `ahead: true`.
-
-*A yes is enough.* On [What a church writes](church-files.md), [Clips](clips.md).
 
 <a id="read-again"></a>
 

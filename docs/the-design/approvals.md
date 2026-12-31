@@ -13,6 +13,7 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - The owner, in the agent's chat, can approve everything, unless the church says otherwise.
 - What was shown to someone and has no yes is sent by nothing. What nobody was asked about goes out.
 - A no to something that was made means "try again", with whatever they said about it. An admin can override.
+- **When something looks off, ChurchKit holds it and asks.** It never drops it by itself, and never sends it anyway.
 - **Every question lists its answers,** with numbers. People can always answer in their own words.
 - "No, cancel the post" is clear, and it's done. If someone only sounds as if they want to cancel, the agent asks first.
 - When someone wants a change, or something changes while people are being asked, everyone who was asked hears about it.
@@ -318,7 +319,19 @@ When the owner says "Post it" in the chat, that's a yes to everything that's sti
 
 What nobody was asked about goes out.
 
-> **Open:** [What can keep something from going out, besides a missing yes?](open-questions.md#other-stops)
+### When something looks off
+
+Sometimes everything has its yes, and something still doesn't look right. **ChurchKit holds it and asks.** It doesn't drop it, and it doesn't send it anyway.
+
+| What it noticed | What it asks |
+| --- | --- |
+| Someone hid the sermon, and a clip of it is still on its way | "You hid this sermon. Should Wednesday's clip still go out?" |
+| A clip's day has come, and its sermon is still waiting for a yes | "The sermon isn't out yet. Post the clip anyway?" |
+| The words of a clip changed in the transcript after its yes | "This is what it says now. Is it still okay?" |
+| The new website has fewer than half as many sermons as the one that's up | "It would go from 370 sermons to 150. Is that right?" |
+| It breaks [a rule that the church wrote](flows.md#a-churchs-own-rules) | "This sermon has no passage, and your rule says that every sermon has one. Send it anyway?" |
+
+Whoever caused it is asked, like the person who hid the sermon, and otherwise an admin. The answers have numbers, like in every question. Everything else goes on in the meantime. None of this ever keeps something from being taken down.
 
 ## When a flow forgets to ask
 

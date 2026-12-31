@@ -45,7 +45,7 @@ A sermon has a page when all of these are true:
 2. **It has a title and a date.**
 3. **There's something to play, or a transcript to read.**
 
-- **To take one down,** someone says so: `churchkit set sermon/2026-03-08 public false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** Nothing more of it or its clips goes out, and what's still waiting in the outbox is dropped. Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
+- **To take one down,** someone says so: `churchkit set sermon/2026-03-08 public false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
 - **Once a sermon has a page, it keeps it,** so that links go on working, even if a new summary is waiting for a yes. The page shows the last version that was approved.
 
 > **Open:** [Which sermons are on the website, and how much of each one?](open-questions.md#when-shown)
@@ -100,7 +100,7 @@ At most one with sound and one with video. The sound has to be a file with its o
 
 The website isn't put online if:
 
-- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. Someone can say that it's on purpose, with `fewer`. The very first time, a website with no sermons is fine: it says that they'll be here soon,
+- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. It's held, and an admin is asked whether that's right. The very first time, a website with no sermons is fine: it says that they'll be here soon,
 - what's in the website's repository isn't a website that ChurchKit made. It could be the church's own files, saved there by mistake, and the only copy,
 - the repository is the church's own private one,
 - it was made without its search, with `quick`, for a look on this computer.

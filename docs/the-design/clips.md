@@ -126,9 +126,7 @@ If there's no film, the clip is drawn: the words light up as they're said, with 
 - **For Instagram,** a person posts it. That was decided. The provider for it is [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and reminds them like with any question. When they say that it's up, it's saved, with the link if they send one.
 - **A story has no words and is gone after a day.** Facebook doesn't show stories to people who aren't signed in, so ChurchKit can't look whether one is there.
 
-**A clip doesn't go out while its sermon is waiting for a yes.** If anything of the sermon was shown to someone and has no yes, or a no, the clip waits, even if its day has come. Otherwise, if the pastor still says no to the sermon, a clip of it could be the first thing that people see. If the sermon was taken off its flow before the yes, the clip waits too. A flow for clips that go out ahead of the sermon, like an invitation for Sunday, says `ahead: true`.
-
-> **Open:** [Does a clip wait for its sermon?](open-questions.md#clip-waits)
+**If a clip's day has come and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved. A flow for clips that go out ahead of time, like an invitation for Sunday, says `ahead: true`. Then nobody is asked.
 
 ## When the sermon changes
 
@@ -141,4 +139,4 @@ A clip keeps the words that it was chosen with. Each time something is done with
 | A word that someone corrected with `churchkit transcript correct` | It's corrected in the clip too. The clip is made again, and needs its yes again |
 | Other words, and nobody corrected them on purpose | It isn't posted. Whoever approved it, or an admin, [is asked to look at it](lists.md#clip-changed) |
 | Another title, passage or speaker of the sermon | The closing screen and the words of its posts are made again |
-| Someone hid the sermon | Nothing more is done with its clips, and none is posted. The ones that are up stay up until someone takes them down |
+| Someone hid the sermon | What's still on its way is held, and that person is asked whether it should go out. The ones that are up stay up until someone takes them down |

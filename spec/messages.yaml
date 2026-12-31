@@ -385,12 +385,17 @@ messages:
     when: Something was too late to be useful
     words: |
       {what it is} for {record} didn't go out in time, because {why}. I've dropped it.
-  - name: held-by-a-rule
-    subject: "A rule holds this back: {record}"
-    to: Whoever `problems` names
-    when: A record breaks a rule of the church's own
+  - name: looks-off
+    subject: "Should this go out? {record}"
+    to: Whoever caused it, or an admin
+    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off)
     words: |
-      {record} doesn't fit the rule "{rule}": {why}. {what happens to it}
+      Hi {name}! {what it is} for {record} is ready to go out, and I've held it: {why}.
+
+      Reply with a number, or in your own words:
+      1 - Send it anyway
+      2 - Fix it first. Tell me what
+      3 - Don't send it
   - name: clip-changed
     subject: "Please look at a clip: {record}"
     to: Whoever approved it, or an admin

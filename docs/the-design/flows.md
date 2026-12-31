@@ -558,7 +558,7 @@ since: 2026-01-01
 breaks: held
 ```
 
-ChurchKit checks them before anything is sent. If a sermon breaks one, that sermon waits and ChurchKit says why. Nothing else is held up. With `breaks: told`, it goes out, and the admin hears about it. A rule never keeps something from being taken down.
+ChurchKit checks them before anything is sent. If a sermon breaks one, that sermon is held, and [an admin is asked](approvals.md#when-something-looks-off): it can be put right, or sent anyway. Nothing else is held up. With `breaks: told`, it goes out, and the admin hears about it. A rule never keeps something from being taken down.
 
 A rule can also be about something that should have happened by then, like "a week later, it's on YouTube and in the podcast". That's `within: 7 days`. If none of that can say it, there can be a few lines of code next to the rule.
 

@@ -82,7 +82,7 @@
    "oneOf": [
     {
      "const": "held",
-     "description": "It doesn't go out, and nothing else is stopped"
+     "description": "It's held, and an admin is asked whether it should go out anyway"
     },
     {
      "const": "told",

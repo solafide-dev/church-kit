@@ -358,7 +358,7 @@ Reading a website is no proof that posting there works. And a sermon that was po
 
 Until then, the others wait in the outbox. So ten approved sermons can't go out before anyone has looked at the first one. A tool that has no test in the provider's list doesn't wait. A new way under the same id needs its own test.
 
-> **Open:** [What does a test have to show, and what waits for it?](open-questions.md#test-post)
+> **Open:** [How does an agent set up a provider, and show that it works?](open-questions.md#test-post)
 
 ### Turning one off
 

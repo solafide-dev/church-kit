@@ -45,7 +45,7 @@ steps:
 | `max_copies` * | How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count. | A whole number, 1 or more |  |
 | `when_full` * | What happens when it starts and that many are running already. | `replace`: If a routine starts it, the oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
 | `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
-| `ahead` | For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday. [Open](open-questions.md#clip-waits) | `true` or `false` | `false` |
+| `ahead` | For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday. | `true` or `false` | `false` |
 | `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
 
 <a id="flow-steps"></a>
@@ -475,7 +475,7 @@ breaks: held
 | `shapes` | Fields that have to fit a shape of the church's own. | A table: the field, like `sermon.title`, and then a JSON Schema with a `description` |  |
 | `since` | Leave out records from before this day, so that old ones aren't held to a new rule. | A date, like `2026-03-08` |  |
 | `within` | How long after the record's day it has to be true, for something that should have happened by then, like a post on every website. After that, the admin hears about it. Without it, the rule is looked at before something goes out. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
-| `breaks` | What happens to a record that breaks it. | `held`: It doesn't go out, and nothing else is stopped<br>`told`: It goes out, and the admin hears about it | `held` |
+| `breaks` | What happens to a record that breaks it. | `held`: It's held, and an admin is asked whether it should go out anyway<br>`told`: It goes out, and the admin hears about it | `held` |
 
 **What else is checked:**
 
