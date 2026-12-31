@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 88 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 87 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**16 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**15 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -12,20 +12,19 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 
 1. [Which tools are there, and what are they called?](#tool-names)
 2. [Which providers should ChurchKit come with?](#helper-tools)
-3. [What does a yes cover if a step made several things?](#yes-covers)
-4. [What happens after a no?](#settling)
-5. [What exactly does each message say?](#messages)
-6. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-7. [What can keep something from going out, besides a missing yes?](#other-stops)
-8. [What are the commands called?](#commands)
-9. [Which form does a line of the log have?](#log-shape)
-10. [Which skills are there, and what are they cut by?](#skills)
-11. [How does the flag about the creeds fit with a log of everything?](#creeds)
-12. [What's still missing about recordings and clips?](#recordings)
-13. [What's still missing about services, songs, bulletins and slides?](#services)
-14. [What's still missing about the look?](#look)
-15. [What's still missing about the website?](#website)
-16. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+3. [What happens after a no?](#settling)
+4. [What exactly does each message say?](#messages)
+5. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+6. [What can keep something from going out, besides a missing yes?](#other-stops)
+7. [What are the commands called?](#commands)
+8. [Which form does a line of the log have?](#log-shape)
+9. [Which skills are there, and what are they cut by?](#skills)
+10. [How does the flag about the creeds fit with a log of everything?](#creeds)
+11. [What's still missing about recordings and clips?](#recordings)
+12. [What's still missing about services, songs, bulletins and slides?](#services)
+13. [What's still missing about the look?](#look)
+14. [What's still missing about the website?](#website)
+15. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -394,21 +393,6 @@ Every name says what it belongs to. But a few tools work on several kinds, like 
 *A yes is enough.* On [Tools and providers](tools.md).
 
 ## People and approvals
-
-<a id="yes-covers"></a>
-
-### What does a yes cover if a step made several things?
-
-`write-summary` writes the summary, and while it's reading, it also picks topics and may find the passage. An elder is asked: "Is this summary okay?" Meanwhile, the picture needs the passage.
-
-**Decided before:** The step "is not done until somebody has said yes to what it made" (71).
-
-- **Everything that the step made.** All of it is in the message. The picture waits until an elder has answered.
-- **Only what the tool always makes,** which is the summary. The passage is used right away, and the elder sees it with the summary. It's faster, and a passage that nobody has seen can end up on the picture. But the picture has a yes of its own.
-
-**Proposed:** The first one, because it's what was decided. A church that doesn't want the wait gives the passage itself, or takes it from the order of service. What a person gives doesn't need the yes of a step that only might have found it.
-
-*This one has to be talked over.* On [Approvals and questions](approvals.md).
 
 <a id="settling"></a>
 

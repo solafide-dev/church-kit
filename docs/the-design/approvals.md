@@ -7,6 +7,7 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - An approval is one line on a step. What the step made is shown to people right away, in a message of its own.
 - The step isn't done until there's a yes, and nothing uses what it made before that.
 - A step that posts can have an `approval` line, too, for one last look at the whole post. It's only there if the church writes it.
+- A yes covers everything that the step made, and the message shows all of it.
 - A yes is kept with the field, with who said it and when, and only for the version that they saw.
 - Whoever may approve something approves it by giving it. That has to be their own words. What the agent improved needs a yes.
 - The owner, in the agent's chat, can approve everything, unless the church says otherwise.
@@ -54,9 +55,7 @@ flowchart TD
 
 A step without the line is done as soon as its work is done. Nobody is asked.
 
-**The yes covers everything that the step made.** `write-summary` may also find the passage and pick topics. Those are in the message too, and nothing uses them before the yes.
-
-> **Open:** [What does a yes cover if a step made several things?](open-questions.md#yes-covers)
+**The yes covers everything that the step made.** `write-summary` may also find the passage and pick topics. Those are in the message too, and nothing uses them before the yes. If someone says that the passage is wrong and the summary is good, the summary has its yes, and only the passage is corrected. A church that doesn't want to wait for that gives the passage itself.
 
 ## Who's asked
 

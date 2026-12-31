@@ -231,16 +231,6 @@ questions:
     proposed: "It says so. If the owner says yes, it does it by hand once and writes it down with `churchkit note`. If it will come up again, it builds a tool for it."
 
   # ------------------------------------------------------------------ people and approvals
-  yes-covers:
-    group: people
-    talk: true
-    title: What does a yes cover if a step made several things?
-    why: "`write-summary` writes the summary, and while it's reading, it also picks topics and may find the passage. An elder is asked: \"Is this summary okay?\" Meanwhile, the picture needs the passage."
-    decided: "The step \"is not done until somebody has said yes to what it made\" (71)."
-    choices:
-      - "**Everything that the step made.** All of it is in the message. The picture waits until an elder has answered."
-      - "**Only what the tool always makes,** which is the summary. The passage is used right away, and the elder sees it with the summary. It's faster, and a passage that nobody has seen can end up on the picture. But the picture has a yes of its own."
-    proposed: "The first one, because it's what was decided. A church that doesn't want the wait gives the passage itself, or takes it from the order of service. What a person gives doesn't need the yes of a step that only might have found it."
   settling:
     group: people
     talk: true
