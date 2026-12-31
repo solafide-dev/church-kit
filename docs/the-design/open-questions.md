@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 91 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 90 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**19 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**18 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -12,23 +12,22 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 
 1. [Which tools are there, and what are they called?](#tool-names)
 2. [Which providers should ChurchKit come with?](#helper-tools)
-3. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-4. [What is looked at before a flow starts?](#preflight)
-5. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-6. [What does a yes cover if a step made several things?](#yes-covers)
-7. [What happens after a no?](#settling)
-8. [What exactly does each message say?](#messages)
-9. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-10. [What can keep something from going out, besides a missing yes?](#other-stops)
-11. [What are the commands called?](#commands)
-12. [Which form does a line of the log have?](#log-shape)
-13. [Which skills are there, and what are they cut by?](#skills)
-14. [How does the flag about the creeds fit with a log of everything?](#creeds)
-15. [What's still missing about recordings and clips?](#recordings)
-16. [What's still missing about services, songs, bulletins and slides?](#services)
-17. [What's still missing about the look?](#look)
-18. [What's still missing about the website?](#website)
-19. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+3. [What is looked at before a flow starts?](#preflight)
+4. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+5. [What does a yes cover if a step made several things?](#yes-covers)
+6. [What happens after a no?](#settling)
+7. [What exactly does each message say?](#messages)
+8. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+9. [What can keep something from going out, besides a missing yes?](#other-stops)
+10. [What are the commands called?](#commands)
+11. [Which form does a line of the log have?](#log-shape)
+12. [Which skills are there, and what are they cut by?](#skills)
+13. [How does the flag about the creeds fit with a log of everything?](#creeds)
+14. [What's still missing about recordings and clips?](#recordings)
+15. [What's still missing about services, songs, bulletins and slides?](#services)
+16. [What's still missing about the look?](#look)
+17. [What's still missing about the website?](#website)
+18. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -299,23 +298,6 @@ What's inside a tool is called a **part**, so that nobody mixes it up with a ste
 The providers for a new session of Muse and of GrokBot are still to be designed. Until then, The Design presumes that such a session can do what the agent can: the same sign-ins, the same browser and the same connections.
 
 *This one has to be talked over.* On [When a tool needs an AI](agent-tasks.md), [The list of providers](provider-list.md).
-
-<a id="provider-files"></a>
-
-### How does a church write down its providers: one list, or a file for each?
-
-A church has five or ten of them, and an agent changes one at a time.
-
-**Decided before:** "I'd almost rather providers that are enabled just live in a list that contains config" (69). In the same message: "(or a folder containing multiple files defining the connection)".
-
-- **One list,** `config/providers.yaml`. Everything is in one place, the way it was said.
-- **A file for each,** like `config/providers/main-channel.yaml`. A yes then covers one provider, a mistake in one doesn't stop the others, and two people don't change the same file.
-
-**Proposed:** A file for each. The pages have it that way.
-
-Where a setting can be: with the step, with a tool of that provider, with one computer, or with the provider. The closest one to the step wins, and ChurchKit's own default comes last.
-
-*This one has to be talked over.* On [What a church writes](church-files.md), [Tools and providers](tools.md).
 
 <a id="preflight"></a>
 

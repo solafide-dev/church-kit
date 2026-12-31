@@ -173,17 +173,6 @@ questions:
     decided: "Cohere \"is added as a second transcriber\", and whether it becomes the default \"is settled after it has been used on real sermons\" (41). A helper can be \"an Orca worker, an AI on the command line, a model's API\" (64). Only the last one is on the list."
     proposed: "What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them."
     also: "The providers for a new session of Muse and of GrokBot are still to be designed. Until then, The Design presumes that such a session can do what the agent can: the same sign-ins, the same browser and the same connections."
-  provider-files:
-    group: tools
-    talk: true
-    title: "How does a church write down its providers: one list, or a file for each?"
-    why: "A church has five or ten of them, and an agent changes one at a time."
-    decided: "\"I'd almost rather providers that are enabled just live in a list that contains config\" (69). In the same message: \"(or a folder containing multiple files defining the connection)\"."
-    choices:
-      - "**One list,** `config/providers.yaml`. Everything is in one place, the way it was said."
-      - "**A file for each,** like `config/providers/main-channel.yaml`. A yes then covers one provider, a mistake in one doesn't stop the others, and two people don't change the same file."
-    proposed: "A file for each. The pages have it that way."
-    also: "Where a setting can be: with the step, with a tool of that provider, with one computer, or with the provider. The closest one to the step wins, and ChurchKit's own default comes last."
   preflight:
     group: tools
     talk: true

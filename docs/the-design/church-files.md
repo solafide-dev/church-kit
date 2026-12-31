@@ -347,7 +347,7 @@ One helper.
 
 A provider that this church has set up, with an id.
 
-> **Partly decided.** [This page](tools.md#a-configured-provider) says which parts are. Open: [How does a church write down its providers: one list, or a file for each?](open-questions.md#provider-files)
+> **Partly decided.** [This page](tools.md#a-configured-provider) says which parts are.
 
 **Where it is:** `config/providers/<id>.yaml`. **Who writes it:** The church, with its agent. **Its schema:** `spec/schemas/configured-provider.schema.json`
 

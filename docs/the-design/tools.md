@@ -7,7 +7,7 @@ Every step in a flow uses a **tool**: something that transcribes a recording, ma
 - Every tool is offered by a provider, and all of them have the same shape of contract.
 - It's written `whisper.transcribe`: who does it, and what. The name of a tool stands for its contract. A tool with another contract needs another name.
 - Something is a provider if a church would ever choose it.
-- A church sets up a provider with an id, and can set up the same one twice.
+- A church sets up a provider with an id, and can set up the same one twice. Each one is a file of its own, in `config/providers/`.
 - One provider is one way. It never tries a second way by itself.
 - The id stays if the way changes. A provider can take more than the contract gives, and never needs more.
 - If an update brings a name that a church already uses for something else, the church stays on its version until that's settled.
@@ -242,8 +242,6 @@ flowchart LR
 - **There's never a key, a password or a code in it.**
 
 `churchkit.yaml` in the same folder has this church's settings for ChurchKit's own tools. It isn't needed until the church wants something different.
-
-> **Open:** [How does a church write down its providers: one list, or a file for each?](open-questions.md#provider-files)
 
 ### Looking is different from sending
 

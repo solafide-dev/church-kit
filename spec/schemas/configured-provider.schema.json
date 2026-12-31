@@ -15,9 +15,6 @@
   "The provider in `looks_with` has the same `account`.",
   "If the provider can be set up only once, there's only one."
  ],
- "x-open": [
-  "provider-files"
- ],
  "type": "object",
  "additionalProperties": false,
  "required": [
