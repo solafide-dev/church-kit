@@ -277,7 +277,7 @@
      },
      "check": {
       "type": "object",
-      "description": "If this tool needs a look of its own before a flow starts, for the settings it's used with, like whether the playlist is there.",
+      "description": "If this tool needs a check of its own for the settings it's used with, like whether the playlist is there. It's done when such a setting is new or has changed, and once a week.",
       "additionalProperties": false,
       "required": [
        "done_by",
@@ -308,7 +308,7 @@
      },
      "uses_tools": {
       "type": "array",
-      "description": "Other tools that it uses, by their names. Before a flow starts, their settings are checked too.",
+      "description": "Other tools that it uses, by their names. When a flow is checked, their settings are checked too.",
       "items": {
        "$ref": "common.schema.json#/$defs/id"
       },

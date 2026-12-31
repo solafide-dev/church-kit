@@ -195,8 +195,8 @@ How this provider does one tool.
 | `takes` | For an agent task: what it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No outside helper has that |  |
 | `agent_only` | Whether only the agent may do it and no helper, because it's about what a person said. | `true` or `false` | `false` |
 | `computer` | What the computer has to have for this tool. | A list. Each one: `home-internet`: A home or office connection. The website turns data centers away |  |
-| `check` | If this tool needs a look of its own before a flow starts, for the settings it's used with, like whether the playlist is there. | [Fields of its own](#provider-tools-check) |  |
-| `uses_tools` | Other tools that it uses, by their names. Before a flow starts, their settings are checked too. | A list. Each one: small letters, digits and hyphens, like `main-channel` |  |
+| `check` | If this tool needs a check of its own for the settings it's used with, like whether the playlist is there. It's done when such a setting is new or has changed, and once a week. | [Fields of its own](#provider-tools-check) |  |
+| `uses_tools` | Other tools that it uses, by their names. When a flow is checked, their settings are checked too. | A list. Each one: small letters, digits and hyphens, like `main-channel` |  |
 | `time_limit` | For an agent task: how long the agent has before the task is withdrawn. [Open](open-questions.md#task-time) | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `1 hour` |
 | `installed` | Programs it can't run without. | A list. [Each line has fields of its own](#provider-tools-installed) |  |
 | `link_form` | For a tool that posts: what a link of its posts looks like, so that a link to another website is noticed. | A pattern, with the id of the post in a group called `id` |  |
@@ -239,7 +239,7 @@ What it can't take.
 
 #### Provider: tools: `check`
 
-If this tool needs a look of its own before a flow starts, for the settings it's used with, like whether the playlist is there.
+If this tool needs a check of its own for the settings it's used with, like whether the playlist is there. It's done when such a setting is new or has changed, and once a week.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |

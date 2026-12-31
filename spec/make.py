@@ -528,7 +528,7 @@ def provider_page() -> str:
                 hands = "".join(f" It hands on `{n}`: {as_said(v['description'])}" for n, v in part.get("returns", {}).items())
                 out.append(f"| ↳ `{part['name']}` | {WHO[part['done_by']]}{', with ' + TAKES[part['takes']] if part.get('takes') else ''}{'. No helper can do it' if part.get('agent_only') else ''} | {cell(part['about'] + hands)} |")
             if held.get("check"):
-                out.append(f"| ↳ its own look, before a flow | {WHO[held['check']['done_by']]} | {cell(held['check']['asks'])} |")
+                out.append(f"| ↳ its own check | {WHO[held['check']['done_by']]} | {cell(held['check']['asks'])} |")
         programs = {i["name"]: i for held in p["tools"].values() for i in held.get("installed", [])}
         if programs:
             out += ["", "**Programs:** " + " ".join(f"`{n}`: {'ChurchKit gets it by itself.' if i.get('gets_itself') else i.get('how', '')}" for n, i in programs.items())]

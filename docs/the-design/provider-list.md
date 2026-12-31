@@ -320,7 +320,7 @@ Only for `ingest-recording` with this provider:
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`post-video`](tool-list.md#post-video) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 12 hours long, 256 GB. A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own.<br>`subtitles`: `srt`, `vtt` |
-| ↳ its own look, before a flow | The agent | If a playlist is set: is it there, under that name? |
+| ↳ its own check | The agent | If a playlist is set: is it there, under that name? |
 | [`post-short`](tool-list.md#post-short) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 3 minutes long. It has to be upright. That's what makes it a Short. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
@@ -674,9 +674,9 @@ Only for `ingest-recording` with this provider:
 | --- | --- | --- |
 | [`ingest-recording`](tool-list.md#ingest-recording) | The agent, with a browser |  |
 | [`file-recording`](tool-list.md#file-recording) | The agent, with a browser |  |
-| ↳ its own look, before a flow | The agent | Is the folder for finished recordings there? |
+| ↳ its own check | The agent | Is the folder for finished recordings there? |
 | [`put-file`](tool-list.md#put-file) | The agent, with a browser |  |
-| ↳ its own look, before a flow | The agent | Is the folder for what ChurchKit makes there? |
+| ↳ its own check | The agent | Is the folder for what ChurchKit makes there? |
 | [`list-files`](tool-list.md#list-files) | The agent, with a browser |  |
 | [`get-file`](tool-list.md#get-file) | The agent, with a browser |  |
 
@@ -718,9 +718,9 @@ Only for `ingest-recording` with this provider:
 | --- | --- | --- |
 | [`ingest-recording`](tool-list.md#ingest-recording) | The agent, with its own connection |  |
 | [`file-recording`](tool-list.md#file-recording) | The agent, with its own connection |  |
-| ↳ its own look, before a flow | The agent | Is the folder for finished recordings there? |
+| ↳ its own check | The agent | Is the folder for finished recordings there? |
 | [`put-file`](tool-list.md#put-file) | The agent, with its own connection |  |
-| ↳ its own look, before a flow | The agent | Is the folder for what ChurchKit makes there? |
+| ↳ its own check | The agent | Is the folder for what ChurchKit makes there? |
 | [`list-files`](tool-list.md#list-files) | The agent, with its own connection |  |
 | [`get-file`](tool-list.md#get-file) | The agent, with its own connection |  |
 

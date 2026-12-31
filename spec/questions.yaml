@@ -173,13 +173,6 @@ questions:
     decided: "Cohere \"is added as a second transcriber\", and whether it becomes the default \"is settled after it has been used on real sermons\" (41). A helper can be \"an Orca worker, an AI on the command line, a model's API\" (64). Only the last one is on the list."
     proposed: "What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them."
     also: "The providers for a new session of Muse and of GrokBot are still to be designed. Until then, The Design presumes that such a session can do what the agent can: the same sign-ins, the same browser and the same connections."
-  preflight:
-    group: tools
-    talk: true
-    title: What is looked at before a flow starts?
-    why: "If the agent has to look, that's one task in a browser for each provider, before every flow."
-    decided: "\"Each tool and provider brings its own look, for the settings it is used with. The flow runs them all before its first step\" (52)."
-    proposed: "Every provider of the flow, and every tool that has a look of its own, with the settings of its steps. So a playlist that was renamed shows up before the work begins. One change: a look that the agent has to do can be left out if that provider worked in the past seven days."
   look-with:
     group: tools
     new: true

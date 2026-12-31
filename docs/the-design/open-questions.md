@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 90 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 89 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**18 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**17 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -12,22 +12,21 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 
 1. [Which tools are there, and what are they called?](#tool-names)
 2. [Which providers should ChurchKit come with?](#helper-tools)
-3. [What is looked at before a flow starts?](#preflight)
-4. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-5. [What does a yes cover if a step made several things?](#yes-covers)
-6. [What happens after a no?](#settling)
-7. [What exactly does each message say?](#messages)
-8. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-9. [What can keep something from going out, besides a missing yes?](#other-stops)
-10. [What are the commands called?](#commands)
-11. [Which form does a line of the log have?](#log-shape)
-12. [Which skills are there, and what are they cut by?](#skills)
-13. [How does the flag about the creeds fit with a log of everything?](#creeds)
-14. [What's still missing about recordings and clips?](#recordings)
-15. [What's still missing about services, songs, bulletins and slides?](#services)
-16. [What's still missing about the look?](#look)
-17. [What's still missing about the website?](#website)
-18. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+3. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+4. [What does a yes cover if a step made several things?](#yes-covers)
+5. [What happens after a no?](#settling)
+6. [What exactly does each message say?](#messages)
+7. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+8. [What can keep something from going out, besides a missing yes?](#other-stops)
+9. [What are the commands called?](#commands)
+10. [Which form does a line of the log have?](#log-shape)
+11. [Which skills are there, and what are they cut by?](#skills)
+12. [How does the flag about the creeds fit with a log of everything?](#creeds)
+13. [What's still missing about recordings and clips?](#recordings)
+14. [What's still missing about services, songs, bulletins and slides?](#services)
+15. [What's still missing about the look?](#look)
+16. [What's still missing about the website?](#website)
+17. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -298,18 +297,6 @@ What's inside a tool is called a **part**, so that nobody mixes it up with a ste
 The providers for a new session of Muse and of GrokBot are still to be designed. Until then, The Design presumes that such a session can do what the agent can: the same sign-ins, the same browser and the same connections.
 
 *This one has to be talked over.* On [When a tool needs an AI](agent-tasks.md), [The list of providers](provider-list.md).
-
-<a id="preflight"></a>
-
-### What is looked at before a flow starts?
-
-If the agent has to look, that's one task in a browser for each provider, before every flow.
-
-**Decided before:** "Each tool and provider brings its own look, for the settings it is used with. The flow runs them all before its first step" (52).
-
-**Proposed:** Every provider of the flow, and every tool that has a look of its own, with the settings of its steps. So a playlist that was renamed shows up before the work begins. One change: a look that the agent has to do can be left out if that provider worked in the past seven days.
-
-*This one has to be talked over.* On [Flows](flows.md), [When something breaks](trouble.md).
 
 <a id="look-with"></a>
 

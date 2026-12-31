@@ -4,7 +4,7 @@ Sign-ins expire. Websites move their buttons. Computers restart. ChurchKit expec
 
 **Decided on this page:**
 
-- Before a flow starts, ChurchKit looks at what it needs. What fails stops only the step that needs it and what comes after that step.
+- Before a flow starts, ChurchKit checks what code can check in seconds. The agent never gets a task for it, and nothing about posting is checked. What fails stops only the step that needs it and what comes after that step.
 - If something is done a second way, the admin hears that it was, and why.
 - An agent may fix some things by itself, and not others. Which ones belongs on this page.
 - A church is asked once, at setup, whether its agent may send reports. After a yes, it posts by itself, from the church's own account. After a no, it posts nothing and doesn't ask again.
@@ -15,33 +15,37 @@ Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design
 
 ## Before a flow starts
 
-ChurchKit looks at everything the flow will need: the tools, the providers, and the settings of each step, like a playlist that may have another name now. Then it says in one message what's broken, and what won't happen because of it. If the admin already knows, because it was broken last week too, nobody gets a new message.
+ChurchKit checks what the work itself will need. It only checks what code can see in seconds:
+
+| What | For example |
+| --- | --- |
+| **The flow** | Does every tool, setting and person in it exist? |
+| **This computer** | Are Whisper and ffmpeg there, and is there room on the disk? |
+| **Where things come from** | Can the folder with the recordings be opened? |
+| **Keys** | Does the key for a helper still work? |
+| **Reaching people** | Does the mail server take the password? |
+
+Then it says in one message what's broken, and what won't happen because of it. If the admin already knows, because it was broken last week too, nobody gets a new message.
+
+**Posting isn't checked here.** It doesn't hold up the flow, so there's nothing to find out ahead of time. [The outbox](outbox.md#before-anything-is-sent) looks at each provider before it sends, and keeps what can't go out.
+
+**The agent doesn't get a task for this.** If only the agent can see whether something works, like a mailbox in its app, that shows when the step runs, or in [the weekly check](agent.md#the-schedule).
 
 ```mermaid
 flowchart TD
-  look["Check what the flow needs"]
-  yt["YouTube: signed out"]
-  sp["Spotify: works"]
-  fb["Facebook: works"]
-  video["The video is made"]
-  hold["The YouTube post waits<br>in the outbox"]
-  post1["Posted to Spotify"]
-  post2["Posted to Facebook"]
-  tell["The admin hears:<br>YouTube is signed out,<br>and how to fix it"]
+  look["Check what the work needs"]
+  gem["The key for Gemini<br>has ended"]
+  ok["Everything else is fine"]
+  agent["The agent writes<br>the summary itself"]
+  rest["The rest of the flow runs"]
+  tell["The admin hears it,<br>and how to fix it"]
 
-  look --> video
-  look --> yt
-  look --> sp
-  look --> fb
-  yt --> tell
-  yt --> hold
-  sp --> post1
-  fb --> post2
+  look --> gem
+  look --> ok
+  gem --> tell
+  gem --> agent
+  ok --> rest
 ```
-
-Each provider has a look, and so does a tool that needs one of its own. If the agent has to do the looking, and that provider worked in the past seven days, it isn't looked at again.
-
-> **Open:** [What is looked at before a flow starts?](open-questions.md#preflight)
 
 ## What can go wrong
 

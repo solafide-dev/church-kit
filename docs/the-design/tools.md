@@ -309,11 +309,11 @@ It only counts after its check has passed. Nobody can just say that it works.
 
 **A check never posts or changes anything,** apart from a small file that it puts in a folder and takes away again. It's done:
 
-- before a flow that uses the provider,
+- before a flow, if the flow's own work needs that provider and code can do the check,
 - before the outbox sends something with a provider that's `broken`: each time if code does the check, and once a day if the agent has to,
 - once a week for the ones that haven't been used.
 
-**A tool can have a look of its own,** for the settings that it's used with: is the playlist there, or the folder for finished recordings? That's done before a flow, too.
+**A tool can have a look of its own,** for the settings that it's used with: is the playlist there, or the folder for finished recordings? That's done when the setting is new or has changed, and once a week.
 
 **If a program is missing,** like ffmpeg, only the tools that need it wait. The others still work.
 

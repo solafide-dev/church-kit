@@ -343,9 +343,7 @@ It also points out what may be a surprise, and starts anyway:
 
 > **Open:** [Can two steps make the same field?](open-questions.md#same-field-twice)
 
-Then it [checks the providers](trouble.md#before-a-flow-starts) that the flow uses, with the settings of its steps. If one is broken, only the steps that need it wait.
-
-> **Open:** [What is looked at before a flow starts?](open-questions.md#preflight)
+Then it [checks what the work needs](trouble.md#before-a-flow-starts), as far as code can see it in seconds. If something is broken, only the steps that need it wait.
 
 ## Where a step can be
 
