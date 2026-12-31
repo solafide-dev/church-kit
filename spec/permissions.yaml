@@ -1,7 +1,0 @@
-permissions:
-  - {name: change-flows, allows: "Changing flows and the schedule, starting and stopping a flow, and releasing one that's held", from: d116}
-  - {name: change-people, allows: "Changing people, their roles and what they may do", from: d116}
-  - {name: change-settings, allows: "Changing settings and providers", from: d116}
-  - {name: update, allows: "Getting a new version of ChurchKit", from: d116}
-  - {name: post, allows: "Posting something outside a flow, and deciding about something in the outbox", from: d116}
-  - {name: add-sending-tools, allows: "Adding a tool of the church's own that sends something", from: d116}

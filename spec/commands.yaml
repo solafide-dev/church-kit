@@ -1,62 +1,113 @@
-# Every command. A thing, what to do with it, at most one id inline, and everything else with a full name (decision-118).
-# from: the decision behind it. needs: why it doesn't work without this, if no decision says it in so many words.
-# permission: what the person who asked has to have. Without the line, nobody has to have anything.
-everywhere:
-  - {flag: "--from PERSON", does: "Who asked for it or said it. It's `agent` for what the agent decided by itself. Without it, that's the agent's main chat, which counts as an admin", from: d115 d47 d159}
-  - {flag: "--brought-by PERSON", does: "Who passed it on, if someone else said it", from: d44}
+# Every command. The rule (decision-118): a thing, what to do with it, at most one id inline, and everything else with a full name.
+# What the agent tells ChurchKit that has happened is in the past tense: task finished, message sent.
+# "was" says which command of 0.11 and 0.12 it takes the place of. Every old one is somewhere here, or under "gone".
+# "permission" is what the person in --from has to have. RECORD-KIND stands for the record's kind, like change-sermon. Without the line, nobody has to have anything.
+# The same in every command: --from is the person who said it, and without it, that's the owner in the agent's chat. If it came in a message, --by is the way, --address where it came from there, and --message-id the id it has there.
+# flow start and tool use also take --from schedule.NAME.
 groups:
   - title: Flows
     commands:
-      - {use: "flow list", does: "Lists the church's flows", from: d113}
-      - {use: "flow show FLOW", does: "Shows a flow's steps, what each one waits for, and who has to say yes. Where nobody has to, it says so", from: d113 d71}
-      - {use: "flow save FLOW --file PATH", permission: change-flows, does: "Adds a flow, or puts a new version in its place, after checking it", from: d113 d99}
-      - {use: "flow remove FLOW", permission: change-flows, does: "Removes a flow", from: d113}
-      - {use: "flow start FLOW --record RECORD", permission: change-flows, does: "Starts a flow on a record", from: d104 d120}
-      - {use: "flow status [RUN]", does: "Says where a run stands, what needs the agent now, and which file to watch. Without an id, it's everything that's open: runs, messages and the outbox", from: d120 d128}
-      - {use: "flow wait RUN --at-most DURATION", does: "Answers like `flow status`, as soon as the agent can do something or the run is over, and at the latest after that time. It's for an agent that can't watch a file", from: d128 d109}
-      - {use: "flow do RUN --step STEP [--record RECORD]", does: "Does a step that can be done now. If it's the agent's part, the answer is the task. `--record` says which record, if the step works on several", from: d128}
-      - {use: "flow hold RUN --reason WORDS", does: "Puts a run on hold. Nothing of it goes out until it's released", from: d159}
-      - {use: "flow release RUN --reason WORDS", permission: "change-flows, or none if the agent releases what it held itself", does: "Ends a hold, so that the run goes on. The agent can do that when what it held the run for is settled. The log says who released it and why", from: d159 d47}
-      - {use: "flow stop RUN --reason WORDS", permission: change-flows, does: "Ends a run for good", from: d78 d79}
-      - {use: "task finished TASK", does: "Hands in the answer to an agent task. If something is missing or has the wrong form, it says what", from: d61}
-  - title: Messages
+      - {use: "flow list [--running]", does: "Lists the church's flows: what each one is for, when it last ran, and what's running on it. With `--running`, only the flows that are running now, with the id of each run.", was: [flows]}
+      - {use: "flow show FLOW [--changed]", does: "Shows a flow as a table and a picture. With `--changed`, what a change would do.", was: [map, flows]}
+      - {use: "flow start FLOW --record RECORD [--FIELD VALUE] [--from PERSON] [--replace-oldest]", permission: run-flow, does: "Starts a flow on a record, and answers with the id of this run, like `7c31`. With `--record new`, it begins the record, with the fields that are given. If none are, the flow's first step has to bring one, and until then [the run has no record](flows.md#which-record-it-works-on). If the flow is running on that record already, it says where that run stands. If too many are running, it waits until there's room, or [the oldest one ends](flows.md#how-many-copies-and-for-how-long). With `--replace-oldest`, the oldest one always ends.", was: [start, run, join]}
+      - {use: "flow status [RUN] [--picture]", does: "Says where a running flow stands, and what can be done now. Without an id, it's everything that's open. With `--picture`, it draws it.", was: [next, go, map]}
+      - {use: "flow do RUN --step STEP [--record RECORD]", does: "Opens what the agent has to do for a step, and hands it over: an agent task, or messages to send. If the step works on several records, like the clips of a sermon, `--record` says which one.", was: [do]}
+      - {use: "flow wait [RUN] [--at-most DURATION]", does: "Answers as soon as there's something for the agent, or when the flow is over. Without an id, it's about every flow and every question that's open. It never takes longer than `--at-most`, or than `waits` in `config/agent.yaml`."}
+      - {use: "flow redo RUN --step STEP --reason WORDS [--from PERSON]", permission: run-flow, does: "Does a step over when nobody wants it different, like after a file was damaged. If someone wants it different, it's `feedback add`.", was: [do]}
+      - {use: "flow stop RUN --reason WORDS [--from PERSON]", permission: run-flow, does: "Ends a running flow, and takes what it still has in the outbox out of it", was: [leave]}
+      - {use: "flow write FLOW --file PATH [--from PERSON]", permission: change-flow, does: "Adds a flow, or puts a whole new version in its place, from a file. It's checked first, and [shown like every change](people.md#how-a-change-waits-for-its-yes)."}
+      - {use: "flow set FLOW [--step STEP] --field FIELD --value VALUE [--from PERSON]", permission: change-flow, does: "Changes one thing in a flow, or in one of its steps. `flow unset` takes it out. Both are checked and shown first."}
+      - {use: "flow add-step FLOW --step STEP --tool TOOL [--SETTING VALUE] [--from PERSON]", permission: change-flow, does: "Adds a step, with the settings that its tool takes. `flow remove-step` takes one out."}
+      - {use: "flow rename FLOW --to NAME [--from PERSON]", permission: change-flow, does: "Gives a flow another name. Everything that's running on it moves along."}
+      - {use: "flow put-away FLOW [--from PERSON]", permission: change-flow, does: "Moves a flow that nobody needs to `flows/put-away/`. `flow bring-back` takes it out again.", was: [flows]}
+  - title: What the agent does for a flow
     commands:
-      - {use: "message new --to PERSON --words WORDS", does: "Makes a message in the agent's own words, for the way that person is reached", from: d132 d18}
-      - {use: "message sent MESSAGE", does: "Says that the agent has sent it", from: d132, needs: "the agent sends messages itself, so ChurchKit only knows that one went out if it's told"}
-      - {use: "message failed MESSAGE --reason WORDS", does: "Says that it couldn't be sent. The answer has the next way to reach that person, and the admins hear what broke", from: d132}
-      - {use: "message answered MESSAGE --means MEANING --words WORDS [--chose NUMBER] [--field FIELD --value VALUE]", does: "Hands in what someone answered: `yes`, `change`, `cancel` or `given`, with their exact words. `--chose` is the number of the choice that they picked. `--field` and `--value` can be there several times, for what they gave", from: d132 d93 d79}
-  - title: Records
+      - {use: task list, does: "Lists the agent tasks that are open, and since when"}
+      - {use: "task show TASK", does: "Hands over an agent task again, and says where it stands"}
+      - {use: "task finished TASK", does: "Hands in an agent task. The answer is in the task's file. If something doesn't fit, it says what, and the task stays open.", was: [do]}
+      - {use: "task failed TASK --because KIND --reason WORDS", does: "Says that an agent task couldn't be done. `--because` is `signed-out`, `refused` or `something-else`, and `--reason` says at which step and what was there."}
+      - {use: "message list [--for PERSON]", does: "Lists who was asked or told something, and whose answer is still open", was: [asked]}
+      - {use: "message show MESSAGE", does: "Hands over a message again: to whom it goes, by which way, and the exact words"}
+      - {use: "message sent MESSAGE [--message-id ID]", does: "Says that the agent has sent a message. `--message-id` is the id that it has there, if there is one."}
+      - {use: "message failed MESSAGE --reason WORDS", does: "Says that a message couldn't be sent. ChurchKit takes the next way to reach that person."}
+      - {use: "message answered MESSAGE --meaning MEANING --their-words WORDS [--from PERSON] [--message-id ID] [--about FIELD] [--chose NUMBER] [--FIELD VALUE] [--override]", permission: "override, and only with `--override`", does: "Hands in what someone answered, word for word. Without `--about`, it's about all of it. If they said something different about one field, like the words for one page, it's run once for each, with `--about`. `--meaning` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. Without `--from`, it's the person whom the message went to. If they were asked for something, like a title, each thing has a place of its own: `--title \"The Good Shepherd\"`. `--chose` says which number they took, and can be there several times. If someone says \"Not quite\" to a request, what's right goes in the same way: `--meaning change --passage \"John 10:1-20\"`. After a no, `--override` decides it.", was: [answer, pass]}
+      - {use: "message new --to PERSON --words WORDS [--wants-answer]", does: "Sends someone a message, in the way they're reached. With `--wants-answer`, what they say is brought back. It's never a yes to anything.", was: [ask, tell]}
+      - {use: "worker show WORKER [--log]", does: "Shows something that's running in the background, and how far it is. With `--log`, what it printed. `worker list` shows all of them."}
+  - title: The church's data
     commands:
-      - {use: "record new KIND [--field FIELD --value VALUE]", does: "Begins a record", from: d76 d113}
-      - {use: "record find KIND [--field FIELD --value VALUE] [--missing FIELD]", does: "Finds records by what they have, or by what they lack", from: d104}
-      - {use: "record show RECORD", does: "Shows a record, and for each field who gave it and who said yes to it", from: d113 d47}
-      - {use: "record set RECORD --field FIELD [--value VALUE] [--file PATH]", permission: "change-people, for a person", does: "Saves something that a person gave or put right. It answers with what will be made again, and with every post that still shows the old version. If it's a date, the answer also lists the one-time tasks on the schedule, and the agent decides whether one of them has to move", from: d113 d102 d86 d88}
-      - {use: "record feedback RECORD --field FIELD --words WORDS", does: "Keeps what someone wants different, for the next version", from: d112}
-      - {use: "record approve RECORD --field FIELD --words WORDS [--override]", does: "Saves the yes of someone who may approve it and has seen it, but wasn't asked. With `--override`, an admin goes over someone's no", from: d115 d44}
-      - {use: "record remove RECORD", permission: "admin", does: "Deletes a record", from: d115}
-  - title: Tools and providers
+      - {use: "record new KIND [--FIELD VALUE] [--from PERSON] [--message-id ID]", permission: change-RECORD-KIND, does: "Begins a record, like next week's sermon. It [shows it first](approvals.md#what-comes-in-without-being-asked).", was: [start]}
+      - {use: "record show RECORD [--field FIELD]", does: "Shows a record: every field, who gave it, who said yes, and where it was posted", was: [show]}
+      - {use: "record set RECORD --field FIELD --value VALUE [--file PATH] [--from PERSON] [--message-id ID]", permission: change-RECORD-KIND, does: "Saves what a person said. It first [shows what would change](approvals.md#what-comes-in-without-being-asked), and does it after the yes. A file is given with `--file` in the place of `--value`. If the words are the agent's, even if it only improved someone's, it's `--from agent`. Part of a field has its name after a dot, like `lines.4.title`.", was: [set]}
+      - {use: "record unset RECORD --field FIELD [--from PERSON] [--message-id ID]", permission: change-RECORD-KIND, does: "Takes a field off, so that a step can make it. It shows it first.", was: [unset]}
+      - {use: "record find KIND [--words WORDS] [--FIELD VALUE] [--missing FIELD] [--ready-to-post PROVIDER] [--not-sung-since DATE] [--made-before VERSION]", does: "Looks for records. `--missing` finds those that lack a field, `--ready-to-post` those that have every yes they need, the oldest first, without the ones that are posted there or in the outbox for it already, or hidden, or canceled as a whole or for that provider, `--not-sung-since` the songs that haven't been sung since that day, and `--made-before` those that an older ChurchKit made.", was: [find, songs, clips]}
+      - {use: "feedback add RECORD --field FIELD --their-words WORDS [--from PERSON] [--message-id ID]", permission: "change-RECORD-KIND, or none if they were asked about it", does: "Says what someone wants different about something that was made. It's kept with that version, and the step that made it does it over."}
+      - {use: "log show [--about THING] [--since DATE]", does: "Shows what happened, with all of it or with one record, field or person", was: [show]}
+      - {use: "log add --about THING --words WORDS", does: "Adds a note to the log", was: [note]}
+      - {use: "transcript correct RECORD --wrong WORDS --right WORDS [--at SECONDS] [--from PERSON]", permission: change-sermon, does: "Corrects a word in a transcript, and in the clips from it, everywhere or only `--at` one place. It shows it first. `transcript check` looks for gaps, `transcript put-back` with `--at` brings back a line that was left out, and `transcript try` with `--hint` shows whether a hint helps.", was: [transcripts]}
+      - {use: "service save-order RECORD --name NAME", permission: change-service, does: "Keeps an order of service for others to begin from", was: [save-order]}
+      - {use: "service set-serving RECORD --does WORDS --name NAME [--from PERSON]", permission: change-service, does: "Writes down who does something in a service, like the slides", was: [serving]}
+      - {use: "song same SONG --other SONG [--from PERSON]", permission: change-song, does: "Says that two songs are the same, and puts them together. The first one stays, and gets what only the other one had. If their words differ, it asks whose count. `song different` says that they aren't the same.", was: [songs]}
+      - {use: "topic rename TOPIC --to NAME [--from PERSON]", permission: change-sermon, does: "Gives a topic another name, on the list and in every sermon that has it. It shows it first."}
+  - title: Tools, providers and the outbox
     commands:
-      - {use: "tool list", does: "Lists the tools that this church can use", from: d113}
-      - {use: "tool show TOOL", does: "Shows a tool: what it needs and makes, its settings, and what the agent is asked", from: d113 d10}
-      - {use: "tool use TOOL [--record RECORD] [--settings JSON]", permission: "post, if it sends something", does: "Uses one tool outside a flow", from: d42}
-      - {use: "provider list", does: "Lists the providers that are set up, and the others with what each one costs", from: d113 d14}
-      - {use: "provider add ID --provider PROVIDER", permission: change-settings, does: "Sets one up, step by step, and proves that it works", from: d89 d143}
-      - {use: "provider check [ID]", does: "Says whether it's still connected", from: d90 d50}
-      - {use: "provider remove ID", permission: change-settings, does: "Removes one", from: d113}
-  - title: The outbox
+      - {use: tool list, does: "Lists every tool", was: [tools, tasks]}
+      - {use: "tool show TOOL [--task]", does: "Shows a tool: its contract, and every setting with where it comes from. With `--task`, what the agent is asked.", was: [tool, tasks]}
+      - {use: "tool use TOOL [--record RECORD] [--SETTING VALUE] [--from PERSON] [--message-id ID]", permission: "post if it sends something, or else change-RECORD-KIND", does: "Uses one tool, outside a flow. If it changes something, it first shows what, and does it after the yes.", was: [use, make, send]}
+      - {use: "provider list", does: "Lists every provider: those that are set up, and those that would work here", was: [providers]}
+      - {use: "provider show ID", does: "Shows one, with its settings and everything that names it", was: [provider, place]}
+      - {use: "provider add ID --provider PROVIDER [--from PERSON]", permission: change-setting, does: "Sets one up, step by step, under the id that the church's flows use for it", was: [provider]}
+      - {use: "provider set ID --field FIELD --value VALUE [--from PERSON]", permission: change-setting, does: "Changes one of its settings. `provider unset` takes one out."}
+      - {use: "provider check [ID]", does: "Checks one, or all that are due", was: [provider]}
+      - {use: "provider off ID [--from PERSON]", permission: change-setting, does: "Turns one off. `provider on` turns it on again.", was: [place]}
+      - {use: "outbox list", does: "Lists what's waiting to be sent, and why"}
+      - {use: "outbox show ENTRY", does: "Shows one thing that's waiting, exactly as it will go out"}
+      - {use: "outbox send [ENTRY] [--test]", does: "Sends what can be sent now. What code or a helper can send goes out in the background. For the rest, it hands over the messages, or opens one agent task. With an id, it's that one, also if it failed and is fixed now. With `--test`, it's the first one of a new provider."}
+      - {use: "outbox drop ENTRY --reason WORDS [--from PERSON]", permission: run-flow, does: "Takes something out before it goes"}
+  - title: People and what they may do
     commands:
-      - {use: "outbox send [ENTRY]", permission: "post, for one that's held or unsure", does: "Sends what can go out now. With an id, it's that one, also if it was held or unsure. After that, it isn't held again for the same reason", from: d81 d95 d160}
-      - {use: "outbox cancel ENTRY --reason WORDS", permission: post, does: "Cancels one, so that it's never sent", from: d93 d160}
-      - {use: "outbox send-from-here", permission: admin, does: "Says that this folder is the real one and not a copy", from: d163, needs: "a copy has every file of the real one, so something outside the folder has to say which one sends"}
-  - title: Settings, the schedule and the rest
+      - {use: "person list [--asked]", does: "Shows who's who. With `--asked`, who's asked what, for all flows and all changes.", was: [people, who, map]}
+      - {use: "person show PERSON", does: "Shows one person: their roles, how they're reached, and everything they may do, with where it comes from"}
+      - {use: "person add --name NAME [--role ROLE] [--reach WAY=ADDRESS] [--from PERSON]", permission: change-person, does: "Writes someone down. Their id is made from the name. `--role` and `--reach` can be there several times.", was: [people]}
+      - {use: "person change PERSON [--name NAME] [--add-role ROLE] [--remove-role ROLE] [--add-permission PERMISSION] [--remove-permission PERMISSION] [--add-reach WAY=ADDRESS] [--remove-reach WAY] [--from PERSON]", permission: "change-person, and everything that the other person may do", does: "Changes someone. Nobody can give what they don't have themselves."}
+      - {use: "person remove PERSON [--from PERSON]", permission: "change-person, and everything that the other person may do", does: "Takes someone off. The last admin can't be taken off."}
+      - {use: "person hello PERSON", does: "Sends the short hello again, by each way that hasn't been answered yet"}
+      - {use: "person replace-admin PERSON --instead-of PERSON --reason WORDS", does: "Makes someone an admin when the only one is gone", was: [people]}
+      - {use: "person import --file PATH [--from PERSON]", permission: change-person, does: "Brings in a list of people from a table", was: [people]}
+      - {use: "person find --words WORDS", does: "Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it", was: [people]}
+      - {use: "role list", does: "Lists the church's roles, what each one may do, and who has it. `role show` has the details of one."}
+      - {use: "role add ROLE --called NAME [--permission PERMISSION] [--from PERSON]", permission: "change-person, and every permission that is given", does: "Adds a role. `--permission` can be there several times, or not at all."}
+      - {use: "role change ROLE [--called NAME] [--add-permission PERMISSION] [--remove-permission PERMISSION] [--from PERSON]", permission: "change-person, and every permission that the role has or gets", does: "Changes a role. `role remove` takes one off the list, after it has shown who has it and which flows ask it."}
+      - {use: "permission list", does: "Lists every permission: what it allows, which commands take it, and who has it"}
+      - {use: "permission check PERMISSION --from PERSON", does: "Says whether someone may do something, and whether the message came from them.", was: [may, requests]}
+      - {use: "change list", does: "Lists changes to flows, settings, people and `custom/` that wait for a yes. `change show` has the details of one.", was: [agree]}
+  - title: The church's settings and what it adds
     commands:
-      - {use: "setting list", does: "Lists every setting of the church and its providers, what it is and what it could be", from: d113}
-      - {use: "setting set SETTING --value VALUE", permission: change-settings, does: "Changes one, like `church.time_zone` or `youtube.channel`", from: d113}
-      - {use: "schedule show", does: "Lists what should be on the agent's schedule, and what should have started and didn't", from: d105}
-      - {use: "schedule set NAME [--cron CRON] [--at WHEN] --prompt WORDS", permission: change-flows, does: "Adds a task or changes it. The agent does the same on its own schedule", from: d105 d88}
-      - {use: "schedule remove NAME", permission: change-flows, does: "Removes a task", from: d105}
-      - {use: "schedule started NAME", does: "Says that a task has started. That's how one that didn't is noticed", from: d105}
-      - {use: "log show [--about THING]", does: "Shows what happened, all of it or about one thing", from: d47}
-      - {use: "draw WHAT", does: "Makes a picture to show someone: `flow/NAME`, `run/ID`, `people`, or `asked` for who's asked what", from: d145}
-      - {use: "check", does: "Reads every file and says what doesn't fit its schema", from: d74}
-      - {use: "skills link", does: "Links the skills to where this agent looks, and checks that `AGENTS.md` is there", from: d130}
+      - {use: "setting list [--of PART]", does: "Lists every setting, what it is now, and what it could be. `--of` is `church`, `agent` or a tool, like `churchkit.make-picture`."}
+      - {use: "setting show SETTING", does: "Shows one: what it does, what it is, where that comes from, and what it could be"}
+      - {use: "setting set SETTING --value VALUE [--from PERSON]", permission: change-setting, does: "Changes a setting, like `church.time_zone`, `agent.waits` or `churchkit.make-picture.size`. It's checked and shown first. `setting unset` takes it out, so that what ChurchKit comes with counts again."}
+      - {use: "field list [--kind KIND]", does: "Lists every field of every record, with what can be written in it. `field show` has the details of one.", was: [pieces]}
+      - {use: "field write FIELD --file PATH [--from PERSON]", permission: change-setting, does: "Adds a field of the church's own, or changes one. `field remove` takes it off. It's the same with `kind write` for a kind of record, and `rule write` for a rule. Each of them has `list`, `show` and `remove`."}
+      - {use: "schedule show", does: "Lists everything that should be on the agent's own schedule: when, and with which words. It says first what's new or has changed, and what didn't start."}
+      - {use: "schedule set NAME [--cron CRON] [--at MOMENT] [--prompt WORDS] [--from PERSON]", permission: change-flow, does: "Adds a task to that list, or changes one. `schedule remove` takes one off."}
+      - {use: "schedule updated [NAME]", does: "Says that the agent's own schedule matches the list now, for one task or for all of them"}
+      - {use: "schedule started NAME", does: "Says that a task on the schedule has started. That's how ChurchKit notices one that didn't, and for the next 24 hours, [`--from schedule.NAME`](agent.md#when-the-schedule-starts-something) counts for that task. If it's more than 20 hours late, it refuses, and says what to ask the owner."}
+      - {use: "look status", does: "Says how far the church's look is. `look show` shows it, `look begin` with `--design` starts from one that comes along, `look add` with `--file` and `--license` adds a font or a picture, and `look remember` with `--words` keeps what the church said about it.", was: [design]}
+      - {use: "look approve [--from PERSON] [--message-id ID]", permission: change-look, does: "Saves the yes to the church's look"}
+  - title: ChurchKit itself
+    commands:
+      - {use: check, does: "Reads everything, says what's wrong, and changes nothing", was: [check, checks]}
+      - {use: "repository save [--words WORDS]", does: "Saves to the church's repository now", was: [save]}
+      - {use: "repository fetch", does: "Brings in what was saved from another computer, and says what's new since this agent last worked here", was: [pull]}
+      - {use: "setup next", does: "Says what's next in the setup", was: [setup]}
+      - {use: "setup run PART", does: "Runs one part of the setup by itself: `skills`, `fetch`, `website`, `copy` or `send-from-here`", was: [skills, fetch]}
+      - {use: "version show", does: "Says which version this is, and what's new since the last one that the agent dealt with", was: [version]}
+      - {use: "version update [--to VERSION] [--from PERSON]", permission: change-setting, does: "Gets a new version, and moves the data if it has to", was: [update, migrate]}
+      - {use: "version updated", does: "Says that the agent has done its part of an update"}
+      - {use: "report send --kind KIND [--about THING] [--FIELD VALUE]", does: "Tells the people who make ChurchKit about something. `--about` names a bug that was kept, like `fault/0-12-0-keyerror-3f9a`, and ChurchKit writes the report from that. For everything else, each part of [the report](work-files.md#report) has a flag of its own, like `--ran` and `--happened`. It goes out if the church has said yes to [reports](trouble.md#reporting-a-problem).", was: [report]}
+      - {use: "report find --words WORDS", does: "Searches what others wrote. `report remove` takes one of the church's own down again."}
+gone:
+  build: "What `make-website` was called before 0.8"
+  remind: "Telling someone something is a step with `churchkit.notify`. Reminding whoever serves on a day comes later."
+  plan: "Nobody has to work out the order of the steps anymore. The agent writes the list."
+  edges: "Showing the words at each end is part of the question about a cut."
+  reference: "It writes pages for the people who make ChurchKit. It isn't for churches."

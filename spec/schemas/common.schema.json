@@ -1,110 +1,227 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "common.schema.json",
-  "title": "What the others share",
-  "description": "The forms that every other schema uses. Each is a standard one, or a name with its kind first.",
-  "x-from": "d73 d106",
-  "$defs": {
-    "name": {
-      "description": "A name in small letters, like `john-carter`",
-      "type": "string",
-      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "common.schema.json",
+ "title": "Shapes that are used everywhere",
+ "description": "Small shapes that the other schemas point to.",
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+   "maxLength": 130,
+   "description": "A name that ChurchKit can use in a file name and in a flow. A new one has 80 characters at most.",
+   "x-write": "Small letters, digits and hyphens, like `main-channel`"
+  },
+  "field-name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]*$",
+   "maxLength": 60,
+   "description": "The name of a field.",
+   "x-write": "Small letters, digits and underscores, like `sermon_bounds`"
+  },
+  "code": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{4}$",
+   "description": "A short code that ChurchKit makes up for something that's open.",
+   "x-write": "Four of the characters `0` to `9` and `a` to `f`, like `4f2a`"
+  },
+  "date": {
+   "type": "string",
+   "format": "date",
+   "description": "A day, by the church's clock.",
+   "x-write": "A date, like `2026-03-08`"
+  },
+  "clock": {
+   "type": "string",
+   "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+   "description": "A time of day, by the church's clock.",
+   "x-write": "A time on a 24-hour clock, like `10:30`"
+  },
+  "when": {
+   "type": "string",
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+   "description": "An exact moment, in universal time.",
+   "x-write": "An exact time that ends in `Z`, like `2026-03-08T18:05:12Z`"
+  },
+  "duration": {
+   "type": "string",
+   "format": "duration",
+   "pattern": "^P([0-9]+W|[0-9]+D|([0-9]+D)?T([0-9]+H)?([0-9]+M)?([0-9]+S)?)$",
+   "description": "A length of time.",
+   "x-write": "An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days"
+  },
+  "cron": {
+   "type": "string",
+   "format": "cron",
+   "pattern": "^(\\S+ ){4}\\S+$",
+   "description": "When something happens again and again, by the church's time zone.",
+   "x-write": "Cron with five fields, like `0 15 * * 0` for Sundays at three"
+  },
+  "moment": {
+   "type": "string",
+   "format": "date-time",
+   "description": "A day and a time.",
+   "x-write": "An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00`"
+  },
+  "seconds": {
+   "type": "number",
+   "minimum": 0,
+   "description": "A place in a recording, in seconds from its start.",
+   "x-write": "A number of seconds, like `591.4`"
+  },
+  "passage": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "A Bible passage.",
+   "x-write": "A reference that starts with a book of the Bible, like `John 10:1-18`. Several are joined with `; `"
+  },
+  "address": {
+   "type": "string",
+   "pattern": "^https://",
+   "description": "A web address.",
+   "x-write": "An address that starts with `https://`"
+  },
+  "fingerprint": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "A mark that changes when what it was made from changes in any way.",
+   "x-write": "`sha256:` and 64 characters. ChurchKit works it out"
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "Which version of something, counted from 1.",
+   "x-write": "A whole number from 1"
+  },
+  "who": {
+   "type": "string",
+   "pattern": "^(role|person)\\.[a-z0-9]+(-[a-z0-9]+)*$",
+   "description": "Everyone with a role, or one person.",
+   "x-refers-to": [
+    "role",
+    "person"
+   ],
+   "x-write": "`role.` with a role from the church's list, or `person.` with a person's id, like `role.elder`"
+  },
+  "anyone": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "$ref": "common.schema.json#/$defs/who"
+   },
+   "description": "One or several: roles, people, or both. Any of them will do.",
+   "x-write": "A list like `[role.elder]` or `[role.elder, person.ada-vale]`"
+  },
+  "person": {
+   "type": "string",
+   "pattern": "^person\\.[a-z0-9]+(-[a-z0-9]+)*$",
+   "description": "One person.",
+   "x-refers-to": [
+    "person"
+   ],
+   "x-write": "`person.` and their id, like `person.john-carter`"
+  },
+  "permission": {
+   "type": "string",
+   "anyOf": [
+    {
+     "enum": [
+      "change-flow",
+      "run-flow",
+      "post",
+      "change-setting",
+      "change-person",
+      "change-look",
+      "override"
+     ]
     },
-    "id": {
-      "description": "A short id that ChurchKit makes, like `7c31`",
-      "type": "string",
-      "pattern": "^[0-9a-f]{4,}$"
-    },
-    "record": {
-      "description": "A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`",
-      "type": "string",
-      "pattern": "^[a-z]+(-[a-z]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "thing": {
-      "description": "What it's about: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`, `flow/new-episode` or `outbox/a91d`",
-      "type": "string",
-      "pattern": "^[a-z]+(-[a-z]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "field": {
-      "description": "A field, with its kind first, like `sermon.passage`",
-      "type": "string",
-      "pattern": "^[a-z]+(-[a-z]+)*(\\.[a-z0-9]+([_-][a-z0-9]+)*)+$"
-    },
-    "step": {
-      "description": "A step of the same flow, like `step.texts`",
-      "type": "string",
-      "pattern": "^step\\.[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "tool": {
-      "description": "Who does it, and what, like `whisper.transcribe`",
-      "type": "string",
-      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "who": {
-      "description": "A role or a person, like `role.elder` or `person.john-carter`",
-      "type": "string",
-      "pattern": "^(role|person)\\.[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "person": {
-      "description": "A person, like `person.john-carter`",
-      "type": "string",
-      "pattern": "^person\\.[a-z0-9]+(-[a-z0-9]+)*$"
-    },
-    "permission": {
-      "description": "A permission from [the list](lists.md#permissions)",
-      "enum": [
-        "change-flows",
-        "change-people",
-        "change-settings",
-        "update",
-        "post",
-        "add-sending-tools"
-      ]
-    },
-    "when": {
-      "description": "A date and time with its offset, like `2026-03-08T13:00:00-05:00`",
-      "type": "string",
-      "format": "date-time"
-    },
-    "date": {
-      "description": "A date, like `2026-03-08`",
-      "type": "string",
-      "format": "date"
-    },
-    "duration": {
-      "description": "A length of time in days, hours and minutes, from large to small, like `10m`, `3h` or `5h30m`",
-      "type": "string",
-      "format": "duration"
-    },
-    "cron": {
-      "description": "Five fields of cron in the church's time zone, like `0 13 * * 0`",
-      "type": "string",
-      "format": "cron"
-    },
-    "address": {
-      "description": "A web address",
-      "type": "string",
-      "pattern": "^https://"
-    },
-    "path": {
-      "description": "The path of a file in the church's folder",
-      "type": "string",
-      "pattern": "^[^/].*$"
-    },
-    "seconds": {
-      "description": "Seconds from the start",
-      "type": "number",
-      "minimum": 0
-    },
-    "version": {
-      "description": "A whole number, counted from 1",
-      "type": "integer",
-      "minimum": 1
-    },
-    "text": {
-      "description": "Text",
-      "type": "string",
-      "minLength": 1
+    {
+     "pattern": "^change-[a-z0-9]+(-[a-z0-9]+)*$"
     }
+   ],
+   "description": "Something that a person can be allowed to do.",
+   "x-refers-to": [
+    "permission"
+   ],
+   "x-write": "A [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon`"
+  },
+  "record": {
+   "type": "string",
+   "pattern": "^[a-z]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$",
+   "description": "One certain record.",
+   "x-refers-to": [
+    "record"
+   ],
+   "x-write": "Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`"
+  },
+  "thing": {
+   "type": "string",
+   "pattern": "^[a-z]+(-[a-z0-9]+)*/[a-z0-9]+([-/][a-z0-9]+)*$",
+   "description": "One certain thing that ChurchKit keeps: a record, a flow, a provider, a setting.",
+   "x-write": "Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel`"
+  },
+  "field": {
+   "type": "string",
+   "pattern": "^[a-z]+(-[a-z0-9]+)*(\\.[a-z0-9]+([_-][a-z0-9]+)*)+$",
+   "description": "A field, with the kind of record in front.",
+   "x-refers-to": [
+    "field"
+   ],
+   "x-write": "The kind of record, a dot and the field, like `sermon.passage`"
+  },
+  "step": {
+   "type": "string",
+   "pattern": "^step\\.[a-z0-9]+(-[a-z0-9]+)*$",
+   "description": "A step of the same flow.",
+   "x-refers-to": [
+    "step"
+   ],
+   "x-write": "`step.` and its name, like `step.level`"
+  },
+  "tool": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$",
+   "description": "Who does it, and what.",
+   "x-refers-to": [
+    "tool"
+   ],
+   "x-write": "The id of a configured provider, a dot and one of its tools, like `whisper.transcribe`"
+  },
+  "command": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "A command, word by word. What stands in capitals is filled in.",
+   "x-write": "A list of words, like `[\"churchkit\", \"flow\", \"status\"]`"
+  },
+  "by": {
+   "description": "Who or what did it.",
+   "oneOf": [
+    {
+     "const": "person",
+     "description": "Somebody at the church"
+    },
+    {
+     "const": "agent",
+     "description": "The church's agent"
+    },
+    {
+     "const": "helper",
+     "description": "A helper"
+    },
+    {
+     "const": "tool",
+     "description": "Code, with no AI and no person"
+    },
+    {
+     "const": "hand",
+     "description": "Someone changed the file, and ChurchKit doesn't know who"
+    }
+   ]
   }
+ }
 }

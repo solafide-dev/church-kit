@@ -1,131 +1,177 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "flow.schema.json",
-  "title": "A flow",
-  "description": "A list of steps, in no particular order. The name of the file is the name of the flow.",
-  "x-from": "d67",
-  "x-kept": "flows/<name>.yaml",
-  "x-format": "yaml",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "works_on",
-    "steps"
-  ],
-  "properties": {
-    "works_on": {
-      "description": "The kind of record that it works on. For something that's about the whole church, it's `church`.",
-      "$ref": "common.schema.json#/$defs/name",
-      "x-from": "d85"
-    },
-    "steps": {
-      "description": "The steps.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name",
-          "tool"
-        ],
-        "properties": {
-          "name": {
-            "description": "What the church calls this step. Each name is there once.",
-            "$ref": "common.schema.json#/$defs/name",
-            "x-from": "d67"
-          },
-          "tool": {
-            "description": "Who does it, and what.",
-            "$ref": "common.schema.json#/$defs/tool",
-            "x-from": "d70"
-          },
-          "settings": {
-            "description": "What the tool is told, for this step only. [The list of tools](lists.md#tools) has the settings of each.",
-            "type": "object",
-            "x-from": "d10"
-          },
-          "requires": {
-            "description": "What this step waits for besides what its tool needs: fields and steps, in one list.",
-            "type": "array",
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "common.schema.json#/$defs/step"
-                },
-                {
-                  "$ref": "common.schema.json#/$defs/field"
-                }
-              ]
-            },
-            "minItems": 1,
-            "x-from": "d68"
-          },
-          "approval": {
-            "description": "Whose yes it takes before the step is done. Without it, nobody is asked.",
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "who"
-            ],
-            "properties": {
-              "who": {
-                "description": "Who is asked. A role is everyone who has it.",
-                "type": "array",
-                "items": {
-                  "$ref": "common.schema.json#/$defs/who"
-                },
-                "minItems": 1,
-                "x-from": "d133 d106"
-              },
-              "yeses": {
-                "description": "How many have to say yes.",
-                "type": "integer",
-                "minimum": 1,
-                "default": 1,
-                "x-from": "d133"
-              }
-            },
-            "x-from": "d71 d106"
-          },
-          "helper": {
-            "description": "A configured provider that does the agent's part of this step. Without it, the agent does it.",
-            "$ref": "common.schema.json#/$defs/name",
-            "x-from": "d64"
-          },
-          "try_again_after": {
-            "description": "If the tool finds nothing yet: how long until it looks again.",
-            "$ref": "common.schema.json#/$defs/duration",
-            "x-from": "d78"
-          },
-          "help_after": {
-            "description": "How long the step can wait, for data or for an answer, before the admins are told that it's stuck. Without it, the agent decides when to tell them.",
-            "$ref": "common.schema.json#/$defs/duration",
-            "x-from": "d79 d133"
-          }
-        }
-      },
-      "minItems": 1,
-      "x-from": "d67"
-    }
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "flow.schema.json",
+ "title": "Flow",
+ "description": "What a church wants done with one kind of record, as a list of steps.",
+ "x-status": "partly",
+ "x-explained": "flows.md",
+ "x-kept": "flows/<name>.yaml",
+ "x-format": "yaml",
+ "x-writer": "The church, with its agent",
+ "x-also": [
+  "Every tool belongs to a provider that's set up, and the settings fit that tool.",
+  "Every field in `requires` is a field of the record that the step works on, or of the one that the flow works on.",
+  "Every step in `requires` is in the same flow, and no two steps wait for each other.",
+  "What a tool needs and no step makes is something that a person can give.",
+  "No two steps always make the same field.",
+  "A step with `ask` has `ask_after`, and `ask_after` isn't longer than `give_up_after`.",
+  "Everyone in `approval` and `ask` exists: a role from the church's list, or a person."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "title",
+  "works_on",
+  "max_copies",
+  "when_full",
+  "steps"
+ ],
+ "properties": {
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 120,
+   "description": "What people call it."
   },
-  "examples": [
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 300,
+   "description": "What it's for, in a sentence."
+  },
+  "works_on": {
+   "type": "string",
+   "description": "The kind of record that goes through it.",
+   "x-refers-to": [
+    "kind"
+   ],
+   "x-write": "`sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own"
+  },
+  "max_copies": {
+   "type": "integer",
+   "description": "How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count.",
+   "minimum": 1
+  },
+  "when_full": {
+   "description": "What happens when it starts and that many are running already.",
+   "oneOf": [
     {
-      "works_on": "sermon",
-      "steps": [
+     "const": "replace",
+     "description": "The oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way. If the new one is for an earlier day, it waits instead"
+    },
+    {
+     "const": "wait",
+     "description": "The new one waits until there's room. That's for a flow that works through many, like an archive"
+    }
+   ]
+  },
+  "give_up_after": {
+   "$ref": "common.schema.json#/$defs/duration",
+   "description": "How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced."
+  },
+  "ahead": {
+   "type": "boolean",
+   "description": "For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it.",
+   "default": false
+  },
+  "steps": {
+   "type": "array",
+   "description": "The steps. Their order doesn't matter.",
+   "items": {
+    "type": "object",
+    "description": "One step.",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "tool"
+    ],
+    "properties": {
+     "name": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "What you call this step. You make it up, and each name is used once."
+     },
+     "tool": {
+      "$ref": "common.schema.json#/$defs/tool",
+      "description": "Who does it, and what. If the tool works on records that belong to this one, like a sermon's clips, the step does its work once for each of them."
+     },
+     "settings": {
+      "type": "object",
+      "description": "Settings for that tool, for this step only.",
+      "x-write": "The settings that the tool has, by name"
+     },
+     "requires": {
+      "type": "array",
+      "description": "What this church wants to wait for, in addition to what the tool needs.",
+      "items": {
+       "description": "A field or a step.",
+       "anyOf": [
         {
-          "name": "transcript",
-          "tool": "whisper.transcribe"
+         "$ref": "common.schema.json#/$defs/step"
         },
         {
-          "name": "texts",
-          "tool": "churchkit.write-summary",
-          "approval": {
-            "who": [
-              "person.john-carter"
-            ]
-          }
+         "$ref": "common.schema.json#/$defs/field"
         }
-      ]
+       ],
+       "x-write": "A field like `sermon.subtitles`, or a step like `step.songs`"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+     },
+     "retry_every": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow."
+     },
+     "ask_after": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked."
+     },
+     "ask": {
+      "$ref": "asking.schema.json",
+      "description": "Who is asked for help. Without it, it's whoever `missing` in the church's settings names."
+     },
+     "approval": {
+      "$ref": "asking.schema.json",
+      "description": "Who has to say yes to what the step made before it's done. Without it, nobody is asked."
+     }
     }
-  ]
+   },
+   "minItems": 1
+  }
+ },
+ "examples": [
+  {
+   "title": "Sunday's sermon",
+   "about": "From the recording to YouTube, Facebook and the website",
+   "works_on": "sermon",
+   "max_copies": 1,
+   "when_full": "replace",
+   "give_up_after": "P6D",
+   "steps": [
+    {
+     "name": "recording",
+     "tool": "folder.ingest-recording",
+     "retry_every": "PT5M",
+     "ask_after": "PT2H"
+    },
+    {
+     "name": "transcript",
+     "tool": "whisper.transcribe"
+    },
+    {
+     "name": "picture",
+     "tool": "churchkit.make-picture",
+     "requires": [
+      "sermon.passage"
+     ],
+     "approval": {
+      "who": [
+       "role.elder"
+      ]
+     }
+    }
+   ]
+  }
+ ]
 }

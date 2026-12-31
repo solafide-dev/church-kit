@@ -1,79 +1,95 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "schedule.schema.json",
-  "title": "The schedule",
-  "description": "What the agent should have on its own schedule. ChurchKit starts none of it.",
-  "x-from": "d105 d87",
-  "x-kept": "config/schedule.yaml",
-  "x-format": "yaml",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "tasks"
-  ],
-  "properties": {
-    "tasks": {
-      "description": "Every task. Each has either `cron` or `at`.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name",
-          "prompt"
-        ],
-        "properties": {
-          "name": {
-            "description": "Its name.",
-            "$ref": "common.schema.json#/$defs/name",
-            "x-from": "d105"
-          },
-          "cron": {
-            "description": "When, if it repeats.",
-            "$ref": "common.schema.json#/$defs/cron",
-            "x-from": "d88 d106"
-          },
-          "at": {
-            "description": "When, if it happens once.",
-            "$ref": "common.schema.json#/$defs/when",
-            "x-from": "d88 d106"
-          },
-          "prompt": {
-            "description": "What the agent is told.",
-            "$ref": "common.schema.json#/$defs/text",
-            "x-from": "d105"
-          }
-        },
-        "oneOf": [
-          {
-            "required": [
-              "cron"
-            ]
-          },
-          {
-            "required": [
-              "at"
-            ]
-          }
-        ]
-      },
-      "x-from": "d105"
-    }
-  },
-  "examples": [
-    {
-      "tasks": [
-        {
-          "name": "new-episodes",
-          "cron": "0 7 * * *",
-          "prompt": "Start the flow new-episodes for the church, and see it through."
-        },
-        {
-          "name": "retreat-reminder",
-          "at": "2026-05-01T09:00:00-05:00",
-          "prompt": "Start the flow remind-leaders for the spring retreat."
-        }
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schedule.schema.json",
+ "title": "The schedule",
+ "description": "Every task that the agent should have on its own schedule. It's a reference: the agent does the scheduling, and compares what it has with this.",
+ "x-status": "partly",
+ "x-explained": "agent.md#the-schedule",
+ "x-kept": "config/schedule.yaml",
+ "x-format": "yaml",
+ "x-writer": "The church, with its agent",
+ "x-also": [
+  "Each task has `cron` or `at`, and not both.",
+  "Each name is there once.",
+  "The task that every church needs is there: `every-morning`."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "tasks"
+ ],
+ "properties": {
+  "tasks": {
+   "type": "array",
+   "description": "Every task.",
+   "items": {
+    "type": "object",
+    "description": "One task.",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "prompt"
+    ],
+    "properties": {
+     "name": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Its name."
+     },
+     "cron": {
+      "$ref": "common.schema.json#/$defs/cron",
+      "description": "When it starts, if it starts again and again."
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/moment",
+      "description": "When it starts, if it starts once."
+     },
+     "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 2000,
+      "description": "What the agent is told when it starts. It has to make sense to an agent that knows nothing else yet."
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "cron"
       ]
+     },
+     {
+      "required": [
+       "at"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "examples": [
+  {
+   "tasks": [
+    {
+     "name": "every-morning",
+     "cron": "0 9 * * *",
+     "prompt": "Look after everything that ChurchKit has open, until there's nothing left that you can do now. Use the skill churchkit-flows."
+    },
+    {
+     "name": "sunday",
+     "cron": "0 15 * * 0",
+     "prompt": "Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over. Use the skill churchkit-flows."
+    },
+    {
+     "name": "clips-from-an-older-sermon",
+     "cron": "0 9 * * 1",
+     "prompt": "It's time for clips from an older sermon. Use the skill clips-from-an-older-sermon."
+    },
+    {
+     "name": "retreat-reminder",
+     "at": "2026-05-01T09:00:00-05:00",
+     "prompt": "Run ChurchKit's flow retreat-reminder for the retreat on May 29. Use the skill churchkit-flows."
     }
-  ]
+   ]
+  }
+ ]
 }

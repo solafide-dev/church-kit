@@ -1,26 +1,13 @@
-# The churches in the examples: what is set up there, so that make.py can check that every name leads somewhere.
-providers: {churchkit: churchkit, whisper: whisper, sundays-folder: folder, drive: drive-script, shared-folder: folder, podcast: podcast-feed, planner: churchtrac-browser, youtube: youtube-browser, spotify: spotify-browser, facebook: facebook-token, website: github-pages, gmail: gmail, chat: chat}
-people: [john-carter, ada-vale, mark-jones]
-roles: [admin, elder, flow-manager, group-leader]
-# What a new record of these kinds has for certain. For the others, their schema says it.
-starts: {service: [id, date]}
-# The values in the examples, so that a message on a page can be held to the flow that sends it.
-values: {sermon.title: The Good Shepherd, sermon.posts.youtube.post-video.link: "https://youtu.be/example"}
-kinds:
-  clip:   # its own schema comes with the page about clips
-    title: {type: string, description: Its title.}
-    video: {type: string, description: The finished clip.}
-  retreat:
-    title: {type: string, description: What it's called.}
-    starts: {type: string, format: date, description: The day it begins.}
-    place: {type: string, description: Where it is.}
-    cost: {type: string, description: What it costs.}
-    reminder: {type: string, description: The words of the reminder.}
-  service:   # its own schema comes with the page about services
-    date: {type: string, format: date, description: The day of the service.}
-    name: {type: string, description: "What it's called."}
-    lines: {type: array, description: "What is sung, read, prayed and said, in order."}
-    songs: {type: object, description: "For each song, which one of the library it is."}
-    passage_words: {type: object, description: The words of each reading.}
-    bulletin: {type: string, description: The printed bulletin.}
-    slides: {type: string, description: The slides.}
+# The example flows that come with ChurchKit. They're in its program, and an agent begins a church's own flow from the closest one.
+examples:
+  - {name: sunday, works_on: sermon, what: "This week's sermon: from the recording in a folder to the picture, the posts and the website", was: [weekly, sunday, from-drive]}
+  - {name: from-a-file, works_on: sermon, what: "One recording that someone hands over, with nothing else known about it", was: [from-a-file]}
+  - {name: live-stream, works_on: sermon, what: "The whole service was streamed. The sermon is found in it, cut out and posted by itself, and the stream is hidden", was: [live-stream]}
+  - {name: ask-for-title, works_on: sermon, what: "On Saturday evening, it asks for the title and the passage if they aren't there yet"}
+  - {name: podcast, works_on: sermon, what: "Every morning, it takes the next new episode of the church's podcast: a transcript, a summary and a page, and it can go to YouTube too", was: [website, podcast-to-video]}
+  - {name: archive, works_on: sermon, what: "A folder of old recordings, a few at a time", was: [archive]}
+  - {name: fill-gaps, works_on: sermon, what: "Sermons that are here already, and lack a transcript, a summary or a picture", was: [fill-gaps]}
+  - {name: clips, works_on: sermon, what: "A few short clips from one sermon, each with a yes of its own. A task on the schedule posts them"}
+  - {name: service, works_on: service, what: "The order of service, a bulletin and slides", was: [service]}
+  - {name: songs, works_on: church, what: "The church's songs, brought in from where they're kept", was: [songs]}
+  - {name: new-look, works_on: church, what: "The whole website made again, after the church's look changed"}

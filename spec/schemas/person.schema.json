@@ -1,82 +1,155 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "person.schema.json",
-  "title": "A person",
-  "description": "Someone ChurchKit has to contact, or who may do something.",
-  "x-from": "d94",
-  "x-kept": "data/person/<id>.json",
-  "x-format": "json",
-  "allOf": [
-    {
-      "$ref": "record.schema.json"
-    }
-  ],
-  "type": "object",
-  "unevaluatedProperties": false,
-  "required": [
-    "id",
-    "name"
-  ],
-  "properties": {
-    "name": {
-      "description": "Their name.",
-      "$ref": "common.schema.json#/$defs/text",
-      "x-from": "d94"
-    },
-    "roles": {
-      "description": "Their roles, from the church's list. `admin` is always one of them.",
-      "type": "array",
-      "items": {
-        "$ref": "common.schema.json#/$defs/name"
-      },
-      "x-from": "d119"
-    },
-    "may": {
-      "description": "Permissions of their own, besides those of their roles.",
-      "type": "array",
-      "items": {
-        "$ref": "common.schema.json#/$defs/permission"
-      },
-      "x-from": "d116"
-    },
-    "reach": {
-      "description": "How they're reached. The first way is used first, and the next one if it fails.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "by"
-        ],
-        "properties": {
-          "by": {
-            "description": "A configured provider that sends messages.",
-            "$ref": "common.schema.json#/$defs/name",
-            "x-from": "d134"
-          },
-          "at": {
-            "description": "Their address there. The agent's own chat has none.",
-            "type": "string",
-            "x-from": "d134"
-          }
-        }
-      },
-      "x-from": "d134 d132"
-    }
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "person.schema.json",
+ "title": "Person",
+ "description": "Someone at the church: what they're called, their roles, what they may do, and how they're reached.",
+ "x-status": "partly",
+ "x-explained": "people.md",
+ "x-kept": "data/people/<id>.json, or private/people/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-also": [
+  "In the repository, they're only saved if it's private.",
+  "A way is listed once. For a second address, use the one they read.",
+  "There's always at least one person with the role `admin`, and exactly one `owner`.",
+  "Every role is on the church's list, and a permission like `change-retreat` is for a kind of record that's there."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "type",
+  "name"
+ ],
+ "properties": {
+  "id": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The name, like `john-carter`. It never changes, even if the name does. A second person with the same name gets `-2`."
   },
-  "examples": [
-    {
-      "id": "john-carter",
-      "name": "John Carter",
-      "roles": [
-        "elder"
-      ],
-      "reach": [
-        {
-          "by": "gmail",
-          "at": "john@example.org"
-        }
+  "type": {
+   "const": "person",
+   "description": "What kind of record this is."
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200,
+   "description": "Their name, as it appears next to anything they approve."
+  },
+  "also_called": {
+   "type": "array",
+   "description": "Other names the church uses, so that \"Pastor John\" on a sermon is known to be this person.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 200,
+    "description": "A name."
+   },
+   "uniqueItems": true,
+   "x-open": [
+    "speaker-person"
+   ]
+  },
+  "roles": {
+   "type": "array",
+   "description": "Their roles at the church. Someone can have several.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "A role from the church's list, or `admin`.",
+    "x-refers-to": [
+     "role"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "may": {
+   "type": "array",
+   "description": "Permissions that this person has besides the ones that come with their roles.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/permission"
+   },
+   "uniqueItems": true
+  },
+  "reach": {
+   "type": "array",
+   "description": "How to reach them. The first way in the list is tried first.",
+   "items": {
+    "type": "object",
+    "description": "One way.",
+    "additionalProperties": false,
+    "required": [
+     "by"
+    ],
+    "properties": {
+     "by": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which configured provider carries the message, like `gmail` or `muse-network`. It has to have the tool `send-message`.",
+      "x-refers-to": [
+       "provider"
       ]
+     },
+     "at": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 300,
+      "description": "Their address or name there. The provider says what it has to look like. Left out for the agent's own chat."
+     },
+     "answered": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When an answer first came back this way. Until then, ChurchKit says that it hasn't been tried. It's taken off when the church changes its agent or its mailbox."
+     }
     }
-  ]
+   }
+  },
+  "every_way": {
+   "type": "boolean",
+   "description": "Whether to ask by every way at the same time. It's still one question. When it's settled, the other ways are told.",
+   "default": false
+  },
+  "owner": {
+   "type": "boolean",
+   "description": "Whether this is the person who writes in the agent's own chat. Exactly one person is.",
+   "default": false
+  }
+ },
+ "examples": [
+  {
+   "id": "john-carter",
+   "type": "person",
+   "name": "John Carter",
+   "also_called": [
+    "Pastor John"
+   ],
+   "roles": [
+    "pastor",
+    "elder"
+   ],
+   "reach": [
+    {
+     "by": "muse-network",
+     "at": "John Carter",
+     "answered": "2026-01-14T16:02:11Z"
+    },
+    {
+     "by": "gmail",
+     "at": "john@example.org"
+    }
+   ]
+  },
+  {
+   "id": "mark-jones",
+   "type": "person",
+   "name": "Mark Jones",
+   "roles": [
+    "elder",
+    "flow-manager"
+   ],
+   "may": [
+    "change-song"
+   ]
+  }
+ ]
 }
