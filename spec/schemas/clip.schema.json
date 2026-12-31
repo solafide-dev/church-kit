@@ -6,7 +6,8 @@
  "x-status": "today",
  "x-new": [
   "`posts` from the moment that the words are written",
-  "the id is a UUID"
+  "the id is a UUID",
+  "`ahead` on each clip"
  ],
  "x-kept": "data/clips/<id>.json",
  "x-format": "json",
@@ -189,6 +190,11 @@
   "goes_out": {
    "$ref": "common.schema.json#/$defs/moment",
    "description": "When its posts go out: from this moment on, on that day. The website doesn't wait for it."
+  },
+  "ahead": {
+   "type": "boolean",
+   "description": "Whether it can go out before its sermon has its yeses, like a clip that invites people for Sunday. ChurchKit writes it when the clip is begun, if the flow says `ahead: true`. A person can change it. An agent can't by itself.",
+   "default": false
   },
   "goes_to": {
    "type": "array",

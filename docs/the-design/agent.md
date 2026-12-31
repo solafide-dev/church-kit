@@ -146,8 +146,10 @@ Never say yes for someone, and never improve their words.
 ## If someone writes to you in between
 
 Look at the newest state first. Then answer from it in a sentence or two, in their words
-and not in ChurchKit's. Then go on with the loop. If the newest answer has
-`another_has_it`, another chat of yours goes on with the flow, and you can stop.
+and not in ChurchKit's. If they want something different that you didn't ask them about,
+hand it in with `churchkit feedback add`, in their words. Then go on with the loop. If the
+newest answer has `another_has_it`, another chat of yours goes on with the flow, and you
+can stop.
 ```
 
 It says nothing about any church's flow. If someone should hear that the sermon is online, that's [a step](approvals.md#telling-someone), and not a line in here.
@@ -220,8 +222,8 @@ Write no prayer, no sermon and no counsel, whoever asks.
 1. See what was preached last: `churchkit record show sermon/latest`
 2. Look for older sermons on the same topic or passage with `churchkit record find sermon`.
    Pick the one that fits best.
-3. Start the church's flow older-clips for it, with the id that step 2 printed:
-   `churchkit flow start older-clips --record sermon/<id>`
+3. Start the church's flow clips for it, with the id that step 2 printed:
+   `churchkit flow start clips --record sermon/<id>`
 4. Stay with that flow until it's over. The skill churchkit-flows says how.
 ```
 

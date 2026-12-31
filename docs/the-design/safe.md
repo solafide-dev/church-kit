@@ -39,7 +39,7 @@ This is the text that goes into `AGENTS.md` and the skill `voice`, as it is.
 
 ### How the design keeps to the second one
 
-- **It goes out like any other message.** Whoever read the sermon runs `churchkit message new --to person.ada-vale`, once for each admin, with the flag in its own words. Each one gets it the way they're reached, like by email or Muse Network. It's in the log, and nowhere else.
+- **It goes out like any other message.** Whoever read the sermon runs `churchkit message new --to person.ada-vale`, once for each admin, with the flag in its own words. Each one gets it the way they're reached, like by email or Muse Network. It's kept in the log like every other message, and it never gets into a summary, a post or a page.
 - **It doesn't belong in `noticed`.** What's in there is shown to everyone who's asked about the sermon, and a flag is only for the admins. Each task in which the agent reads a sermon says so in one line.
 - **The agent does it, or [a session of its own](agent-tasks.md#who-does-it-the-agent-or-a-helper).** An outside helper isn't asked to, and its task doesn't have that line.
 

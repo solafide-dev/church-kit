@@ -19,7 +19,7 @@ ChurchKit checks what the work itself will need. It only checks what code can se
 
 | What | For example |
 | --- | --- |
-| **The flow** | Does every tool, setting and person in it exist? |
+| **The flow** | Does every tool, setting, role and person in it exist? |
 | **This computer** | Are Whisper and ffmpeg there, and is there room on the disk? |
 | **Where things come from** | Can the folder with the recordings be opened? |
 | **Keys** | Does the key for a helper still work? |
@@ -152,13 +152,13 @@ If ChurchKit's own code breaks, the agent shouldn't look for the mistake in the 
   "do_now": [
     {
       "instructions": "Tell the people who make ChurchKit about the bug. The church has said yes to that.",
-      "command": ["churchkit", "report", "send", "--kind", "bug", "--words", "0-12-0-keyerror-3f9a"]
+      "command": ["churchkit", "report", "send", "--kind", "bug", "--about", "fault/0-12-0-keyerror-3f9a"]
     }
   ]
 }
 ```
 
-With the kind `bug`, the name of what was kept is enough for `--words`. ChurchKit writes the report from that. At a church that said no to reports, `do_now` doesn't have it.
+`--about` names what was kept, and ChurchKit writes the report from that. At a church that said no to reports, `do_now` doesn't have it.
 
 [What's kept](work-files.md#a-bug-that-happened) is the version, the command without anything that was typed after it, the kind of error, and the last places in ChurchKit's own code. Nothing that belongs to the church is in it. The same bug twice is one file with a higher number.
 

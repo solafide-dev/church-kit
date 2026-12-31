@@ -22,7 +22,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | --- | --- | --- | --- |
 | `flow list [--running]` | Lists the church's flows: what each one is for, when it last ran, and what's running on it. With `--running`, only the flows that are running now, with the id of each run. | None | `flows` |
 | `flow show FLOW [--changed]` | Shows a flow as a table and a picture. With `--changed`, what a change would do. | None | `map`, `flows` |
-| `flow start FLOW --record RECORD [--FIELD VALUE] [--from PERSON] [--replace-oldest]` | Starts a flow on a record, and answers with the id of this run, like `7c31`. With `--record new`, it begins the record, with the fields that are given. If the flow is running on that record already, it says where that run stands. If too many are running, it waits until there's room, or [the oldest one ends](flows.md#how-many-copies-and-for-how-long). With `--replace-oldest`, the oldest one always ends. | `run-flow` | `start`, `run`, `join` |
+| `flow start FLOW --record RECORD [--FIELD VALUE] [--from PERSON] [--replace-oldest]` | Starts a flow on a record, and answers with the id of this run, like `7c31`. With `--record new`, it begins the record, with the fields that are given. If none are, the flow's first step has to bring one, and until then [the run has no record](flows.md#which-record-it-works-on). If the flow is running on that record already, it says where that run stands. If too many are running, it waits until there's room, or [the oldest one ends](flows.md#how-many-copies-and-for-how-long). With `--replace-oldest`, the oldest one always ends. | `run-flow` | `start`, `run`, `join` |
 | `flow status [RUN] [--picture]` | Says where a running flow stands, and what can be done now. Without an id, it's everything that's open. With `--picture`, it draws it. | None | `next`, `go`, `map` |
 | `flow do RUN --step STEP [--record RECORD]` | Opens what the agent has to do for a step, and hands it over: an agent task, or messages to send. If the step works on several records, like the clips of a sermon, `--record` says which one. | None | `do` |
 | `flow wait [RUN] [--at-most DURATION]` | Answers as soon as there's something for the agent, or when the flow is over. It never takes longer than `--at-most`, or than `waits` in `config/agent.yaml`. | None | New |
@@ -58,7 +58,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `record show RECORD [--field FIELD]` | Shows a record: every field, who gave it, who said yes, and where it was posted | None | `show` |
 | `record set RECORD --field FIELD --value VALUE [--file PATH] [--from PERSON] [--message-id ID]` | Saves what a person said. It first [shows what would change](approvals.md#what-comes-in-without-being-asked), and does it after the yes. A file is given with `--file` in the place of `--value`. If the words are the agent's, even if it only improved someone's, it's `--from agent`. Part of a field has its name after a dot, like `lines.4.title`. | `change-RECORD-KIND` | `set` |
 | `record unset RECORD --field FIELD [--from PERSON] [--message-id ID]` | Takes a field off, so that a step can make it. It shows it first. | `change-RECORD-KIND` | `unset` |
-| `record find KIND [--words WORDS] [--FIELD VALUE] [--missing FIELD] [--ready-to-post PROVIDER] [--made-before VERSION]` | Looks for records. `--missing` finds those that lack a field, `--ready-to-post` those that have every yes they need and aren't posted there yet, the oldest first, and `--made-before` those that an older ChurchKit made. | None | `find`, `songs`, `clips` |
+| `record find KIND [--words WORDS] [--FIELD VALUE] [--missing FIELD] [--ready-to-post PROVIDER] [--not-sung-since DATE] [--made-before VERSION]` | Looks for records. `--missing` finds those that lack a field, `--ready-to-post` those that have every yes they need and aren't posted there yet, the oldest first, `--not-sung-since` the songs that haven't been sung since that day, and `--made-before` those that an older ChurchKit made. | None | `find`, `songs`, `clips` |
 | `feedback add RECORD --field FIELD --their-words WORDS [--from PERSON] [--message-id ID]` | Says what someone wants different about something that was made. It's kept with that version, and the step that made it does it over. | `change-RECORD-KIND`, or none if they were asked about it | New |
 | `log show [--about THING] [--since DATE]` | Shows what happened, with all of it or with one record, field or person | None | `show` |
 | `log add --about THING --words WORDS` | Adds a note to the log | None | `note` |
@@ -134,7 +134,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `version show` | Says which version this is, and what's new since the last one that the agent dealt with | None | `version` |
 | `version update [--to VERSION] [--from PERSON]` | Gets a new version, and moves the data if it has to | `change-setting` | `update`, `migrate` |
 | `version updated` | Says that the agent has done its part of an update | None | New |
-| `report send --kind KIND --words WORDS` | Tells the people who make ChurchKit about something. It goes out after the owner's yes. | None | `report` |
+| `report send --kind KIND [--about THING] [--words WORDS]` | Tells the people who make ChurchKit about something. `--about` names a bug that was kept, like `fault/0-12-0-keyerror-3f9a`, and ChurchKit writes the report from that. For everything else, `--words` says what it is. It goes out if the church has said yes to [reports](trouble.md#reporting-a-problem). | None | `report` |
 | `report find --words WORDS` | Searches what others wrote. `report remove` takes one of the church's own down again. | None | New |
 
 ### What became of the others
@@ -142,7 +142,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | Before 0.12 | Why it's gone |
 | --- | --- |
 | `build` | What `make-website` was called before 0.8 |
-| `remind` | A reminder is a step with `churchkit.notify`, in a flow for services. |
+| `remind` | Telling someone something is a step with `churchkit.notify`. Reminding whoever serves on a day comes later. |
 | `plan` | Nobody has to work out the order of the steps anymore. The agent writes the list. |
 | `edges` | Showing the words at each end is part of the question about a cut. |
 | `reference` | It writes pages for the people who make ChurchKit. It isn't for churches. |
@@ -251,7 +251,7 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | `scheduling` | A command says that something has to go on the schedule, or someone asks whether everything is on it. It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once | `schedule show`, `schedule set`, `schedule updated`, `schedule started` |
 | `ingesting` | Someone hands over a recording, or old ones should be brought in. ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer | `tool use`, `tool show`, `provider list`, `message answered` |
 | `finding` | "When did we last preach on Romans?" "Who approved that?" | `record find`, `record show`, `log show`, `log add` |
-| `using-tools` | Someone wants one thing done, like one clip or this week's bulletin. What there is to know about each tool is in the tool itself | `tool use`, `tool list`, `tool show` |
+| `using-tools` | Someone wants one thing done, like one clip or this week's bulletin. What there is to know about each tool is in the tool itself | `tool use`, `tool list`, `tool show`, `record find`, `message new` |
 | `outbox` | Something hasn't gone out, or shouldn't | `outbox list`, `outbox show`, `outbox send`, `outbox drop` |
 | `providers` | A website, a mailbox or a key has to be connected, or has stopped working | `provider list`, `provider add`, `provider set`, `provider check`, `provider off` |
 | `questions` | Someone should be asked or told something, or a message has come in | `message list`, `message new`, `message answered`, `permission check`, `tool use` |
@@ -300,8 +300,7 @@ These come with ChurchKit's program. A church's own flow is begun from the close
 | `from-a-file` | `sermon` | One recording that someone hands over, with nothing else known about it | `from-a-file` |
 | `live-stream` | `sermon` | The whole service was streamed. The sermon is found in it, cut out and posted by itself, and the stream is hidden | `live-stream` |
 | `ask-for-title` | `sermon` | On Saturday evening, it asks for the title and the passage if they aren't there yet | New |
-| `new-episodes` | `church` | Every morning, it brings in what's new on the church's podcast | New |
-| `podcast` | `sermon` | For each sermon that came from the podcast: a transcript, a summary and a page, and it can go to YouTube too | `website`, `podcast-to-video` |
+| `podcast` | `sermon` | Every morning, it takes the next new episode of the church's podcast: a transcript, a summary and a page, and it can go to YouTube too | `website`, `podcast-to-video` |
 | `archive` | `sermon` | A folder of old recordings, a few at a time | `archive` |
 | `fill-gaps` | `sermon` | Sermons that are here already, and lack a transcript, a summary or a picture | `fill-gaps` |
 | `clips` | `sermon` | A few short clips from one sermon, each with a yes of its own. A task on the schedule posts them | New |
@@ -1042,7 +1041,7 @@ Every setting that isn't here kept its name.
 | `ask` | Gone. What a step needs and no step makes is asked of a person by itself |
 | `missing` | `missing` in the church's settings |
 | `expects` | Gone. A sermon that lacks something waits for it, and the others go on |
-| `ahead` | The same, for a flow whose clips go out ahead of time |
+| `ahead` | The same, for a flow that makes clips. Each clip gets the field `ahead` from it |
 | `[steps.<id>]` | A line in the list `steps`, with a `name` |
 | `tool` | `tool`, with the provider in front of it: `whisper.transcribe` |
 | `pause` | `approval`, on the step that makes what's approved. The question comes from the tool |

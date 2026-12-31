@@ -101,7 +101,7 @@ If several fit, ChurchKit lists them and does nothing. Wherever it prints an id,
 
 An id from before 0.12 stays the way it is. ChurchKit never reads anything out of an id, so the two kinds can be next to each other.
 
-> **Open:** [How does someone look through the records?](open-questions.md#search)
+**To look through the records,** there's `churchkit record find`. It takes words and fields, like `churchkit record find sermon --passage Romans`, and prints the id of each one. `churchkit record find song --not-sung-since 2025-12-01` lists the songs that haven't been sung since that day.
 
 ## Where each field is kept
 

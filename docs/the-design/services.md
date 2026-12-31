@@ -82,7 +82,7 @@ A PDF, made from the service. The church says what's on it with `blocks`, in the
 
 **It's made again if something on it has changed.** Whatever it shows counts, wherever that's kept: a line of the service, the words of a song in the library, the week's news, the design. That's looked at while its flow is running, and each time it starts. So a church whose plans change late [starts it on Saturday, too](flows.md#other-flows). If something has changed then, there's a new one, and people are asked again. If someone who's asked says that something in it is wrong, the agent corrects what's behind it, like a line of the service, and the bulletin is made again from that.
 
-This week's news is in a file, like `resources/churchkit/news.md`, and not in a setting. A `text` block names it. A change to a setting takes an admin's yes, and the news shouldn't.
+This week's news is in a file, like `resources/churchkit/news.md`, and not in a setting. A `text` block names it. A change to a setting takes a yes from [someone who may change settings](people.md#permissions), and the news shouldn't.
 
 ## The slides
 

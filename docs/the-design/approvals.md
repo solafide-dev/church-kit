@@ -106,7 +106,7 @@ John Carter is asked. After three hours, he's asked again, another way. A day la
 - **What counts is the last clear answer of each person.**
 - **One no holds it,** however many yeses there are.
 - **When there are enough, it's settled.** The others are told that they don't have to answer anymore.
-- **If there are several to choose from,** like three clips, the yeses are counted for each one by itself. "Looks good" is a yes to all of them, if all of them can be made. If only one can be used, like of three pictures, the agent asks which one.
+- **If one message is about several things,** like three clips, the yeses are counted for each one by itself. "Looks good" is a yes to all of them, if all of them can be made. If only one can be used, like of three pictures, the agent asks which one.
 - **An admin can always say yes,** without being asked, and that settles it. If someone said no, it takes [an override](#after-a-no).
 - **If fewer people can be reached than yeses are needed,** ChurchKit doesn't wait for something that can't come. It asks the next ones right away, or tells an admin why.
 
@@ -260,7 +260,7 @@ People mean one of three things, and each one is other work:
 
 | They say | What it is | What the agent does |
 | --- | --- | --- |
-| "Can you use a lighter background?" | It should be made differently | Hands it in as a change. The step does it over |
+| "Can you use a lighter background?" | It should be made differently | Hands it in as a change: with `churchkit message answered` if they were asked, and otherwise with `churchkit feedback add`. The step does it over |
 | "It's Shepherd, not Shephard" | The exact words | Puts those words in, and changes nothing else |
 | "The passage is wrong, it's John 10:1-21" | What it was made from is wrong | Corrects the passage. The picture is made again because of that |
 
@@ -316,7 +316,7 @@ Then [the post is dropped](outbox.md#the-life-of-an-entry), or [the flow is stop
 
 **If they say yes one way and no another,** and nobody can tell which one came later, the no holds until the agent has asked which one they meant. Otherwise, the later one counts.
 
-**If someone answers who wasn't asked,** it's kept, and it only counts if it's an admin. Otherwise, [an admin hears about it](lists.md#answered-unasked).
+**If someone answers who wasn't asked,** it's kept, and it only counts if it's an admin, or the owner in the chat. Otherwise, [an admin hears about it](lists.md#answered-unasked).
 
 ## How an answer finds its question
 
@@ -380,7 +380,7 @@ The clock runs as long as the yeses that are needed aren't there. If two are nee
 
 **ChurchKit writes to nobody at night:** from 8 in the evening to 8 in the morning by the church's clock, unless the church chose [other quiet hours](church-files.md#the-churchs-settings). A picture that's finished at 3 a.m. is shown at 8. Only someone who has written to the agent within the last hour isn't kept waiting. If the owner says "Let's do it now" at nine in the evening, they see the picture as soon as it's there.
 
-When something is due, like a reminder, it's in [`do_now`](running.md#what-can-be-in-do_now), with the message. `come_back` tells the agent when that is. If nobody has the flow anymore, [the look each morning](agent.md#the-look-each-morning) finds it.
+When something is due, like a reminder, it's in [`do_now`](running.md#what-can-be-in-do_now). Its command is `churchkit message show`, which hands the message over. `come_back` tells the agent when that is. If nobody has the flow anymore, [the look each morning](agent.md#the-look-each-morning) finds it.
 
 ## When a person gives it
 
@@ -413,8 +413,6 @@ The admin sees everything exactly as it will go out: the title, the words, the p
 
 **The post waits for that yes in [the outbox](outbox.md),** and not in the flow. So the flow can finish, and the question stays open after that. The yes is kept with the entry, for exactly the versions that it sends. If something in the post changes before it goes out, they're asked again.
 
-If the video is too big for an email, over 20 MB, its first minute and three pictures from it go along, and the message says so.
-
 ## What can't be sent
 
 **If someone was asked about something and hasn't said yes, nothing can send it.** Not this flow, not another one, and not a request in a chat. The tool says whose yes is missing. It doesn't send anyone a message about it.
@@ -434,7 +432,7 @@ Sometimes everything has its yes, and something still doesn't look right. **Chur
 | What it noticed | What it asks |
 | --- | --- |
 | Someone hid the sermon, and a clip of it is still on its way | "You hid this sermon. Should Wednesday's clip still go out?" |
-| It's time for a clip, and its sermon is still waiting for a yes | "The sermon isn't out yet. Post the clip anyway?" |
+| It's time for a clip, and its sermon is still waiting for a yes. (Not for a clip with [`ahead: true`](clips.md#its-words-and-where-it-goes)) | "The sermon isn't out yet. Post the clip anyway?" |
 | The words of a clip changed in the transcript after its yes | "This is what it says now. Is it still okay?" |
 | The new website has fewer than half as many sermons as the one that's up | "It would go from 370 sermons to 150. Is that right?" |
 | It breaks [a rule that the church wrote](flows.md#a-churchs-own-rules) | "This sermon has no passage, and your rule says that every sermon has one. Send it anyway?" |
@@ -503,7 +501,7 @@ $ churchkit record set sermon/2026-03-08 --field passage --value "John 10:1-21"
 }
 ```
 
-The second command does what was shown, and nothing else. If something has changed in the meantime, it asks again.
+Nothing has changed yet. After a yes, `churchkit message answered` does what was shown, and nothing else. If something has changed in the meantime, it asks again.
 
 - **By email or Muse Network,** the answer has to name the message that it was in. If ChurchKit can read that mailbox by itself, it looks whether the message is there, and whether it's from that person. If only the agent can, it's the agent's word, and the log says so.
 - **In the owner's own chat,** ChurchKit can't see whether the agent really asked. There, it's up to the agent, and [what it's told](agent.md#asking-before-doing).

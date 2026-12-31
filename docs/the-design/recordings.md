@@ -36,7 +36,7 @@ If nothing brings it, a person is asked: [with a step that does that](approvals.
 
 ### Which sermon it goes to
 
-**In a flow, the step takes only the recording of the sermon that the flow is about.** If it sees one that belongs to another sermon, and that one has none yet, it says so, and the agent asks whether to go on with that sermon. By itself, or in a flow for the church as a whole, the tool takes everything that's new. How ChurchKit decides is always the same:
+**In a flow, the step takes only the recording of the sermon that the flow is about.** If it sees one that belongs to another sermon, and that one has none yet, it says so, and the agent asks whether to go on with that sermon. If the flow was started with [`--record new`](flows.md#which-record-it-works-on), the step takes one that's new, and begins its sermon. By itself, or in a flow for the church as a whole, the tool takes everything that's new. How ChurchKit decides is always the same:
 
 1. **It's here already:** it's skipped.
 2. **It belongs to one sermon that has no recording yet:** it goes there.
@@ -140,7 +140,7 @@ No program finds a name that was misheard. A person does: "The transcript says C
 churchkit transcript correct sermon/2026-03-08 --wrong "Colossus" --right "Colossians"
 ```
 
-It changes that word wherever it stands, or only at a time that's given. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.
+It changes that word wherever it stands. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.
 
 **A corrected word stays corrected.** The transcript keeps a list of them, in `corrected`. If the sermon is transcribed again, they're put in again.
 
@@ -148,7 +148,7 @@ It changes that word wherever it stands, or only at a time that's given. The sam
 
 ### Transcribing again
 
-ChurchKit never does it by itself, not even after an update. When someone asks for it, the new transcript is compared with the old one, word by word. If little has changed, the summary and the topics stay. If more than 5 words in 100 have changed, or 100 in one place, whatever the agent wrote from it is written again. What a person wrote stays. The 5 is a setting, `much`.
+ChurchKit never does it by itself, not even after an update. When someone asks for it, the agent runs `churchkit tool use whisper.transcribe` for that sermon. The new transcript is compared with the old one, word by word. If little has changed, the summary and the topics stay. If more than 5 words in 100 have changed, or 100 in one place, whatever the agent wrote from it is written again. What a person wrote stays. The 5 is a setting, `much`.
 
 ## The sermon in a recording of the whole service
 

@@ -2,7 +2,7 @@
 
 Each word means one thing, everywhere in ChurchKit.
 
-**Decided on this page:** agent, agent task, configured provider, contract, field, flow, helper, log, outbox, provider, record, step and tool. The rest follows from them. The one that's new and still open is "part".
+**Decided on this page:** agent, agent task, configured provider, contract, field, flow, helper, log, outbox, permission, provider, record, role, step and tool. The rest follows from them. The one that's new and still open is "part".
 
 > **Open:** [Which tools are there, and what are they called?](open-questions.md#tool-names)
 

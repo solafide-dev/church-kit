@@ -110,6 +110,28 @@ def test_what_a_flow_command_answers_has_the_id_of_the_run():
     assert not fits("flow-answer.schema.json", {k: v for k, v in answer.items() if k != "run"})
 
 
+def test_a_run_and_its_answer_can_wait_for_a_record():
+    """A flow that was started with `--record new` has none until its first step has brought one."""
+    assert fits("run.schema.json", {k: v for k, v in run().items() if k != "record"})
+    answer = SCHEMAS["flow-answer.schema.json"]["examples"][0]
+    assert fits("flow-answer.schema.json", {k: v for k, v in answer.items() if k not in ("record", "name")})
+    assert not fits("flow-answer.schema.json", {k: v for k, v in answer.items() if k != "name"})  # a record has a name
+
+
+def test_a_clip_can_say_that_it_goes_out_ahead_of_its_sermon():
+    clip = SCHEMAS["clip.schema.json"]["examples"][0]
+    assert fits("clip.schema.json", {**clip, "ahead": True})
+    assert not fits("clip.schema.json", {**clip, "ahead": "Sunday"})
+
+
+def test_a_message_has_its_id_before_it_is_sent():
+    question = copy.deepcopy(SCHEMAS["question.schema.json"]["examples"][0])
+    question["asked"] = [{"message": "5e1c", "person": "person.john-carter", "by": "gmail"}]
+    assert fits("question.schema.json", question)
+    del question["asked"][0]["message"]
+    assert not fits("question.schema.json", question)
+
+
 def test_a_task_that_failed_is_not_said_in_its_answer():
     assert fits("answer.schema.json", {"task": "4f2a", "result": "not-yet"})
     assert not fits("answer.schema.json", {"task": "4f2a", "result": "failed"})

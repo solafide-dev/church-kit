@@ -6,7 +6,7 @@ skills:
   - {name: scheduling, when: "A command says that something has to go on the schedule, or someone asks whether everything is on it", commands: [schedule show, schedule set, schedule updated, schedule started], also: "It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once"}
   - {name: ingesting, when: "Someone hands over a recording, or old ones should be brought in", commands: [tool use, tool show, provider list, message answered], also: "ChurchKit goes through a folder by itself. The agent only gets the ones that need an answer"}
   - {name: finding, when: "\"When did we last preach on Romans?\" \"Who approved that?\"", commands: [record find, record show, log show, log add]}
-  - {name: using-tools, when: "Someone wants one thing done, like one clip or this week's bulletin", commands: [tool use, tool list, tool show], also: "What there is to know about each tool is in the tool itself"}
+  - {name: using-tools, when: "Someone wants one thing done, like one clip or this week's bulletin", commands: [tool use, tool list, tool show, record find, message new], also: "What there is to know about each tool is in the tool itself"}
   - {name: outbox, when: "Something hasn't gone out, or shouldn't", commands: [outbox list, outbox show, outbox send, outbox drop]}
   - {name: providers, when: "A website, a mailbox or a key has to be connected, or has stopped working", commands: [provider list, provider add, provider set, provider check, provider off]}
   - {name: questions, when: "Someone should be asked or told something, or a message has come in", commands: [message list, message new, message answered, permission check, tool use]}

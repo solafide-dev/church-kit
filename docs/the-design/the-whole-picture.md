@@ -208,7 +208,7 @@ These pages say how ChurchKit works, in every detail. The code is checked agains
 
 | You see | It means |
 | --- | --- |
-| **Decided on this page,** and a list | The maintainer has decided these. Everything else on that page is a proposal: it's what seemed to follow, written down so that the whole can be read and compared |
+| **Decided on this page,** and a list | The maintainer has decided these. Everything else on that page is a proposal: it's what seemed to follow. ChurchKit is built that way, and the maintainer can still change any of it |
 | **Open:** and a question | It has to be settled before it's built. What's written there is the proposal |
 | **Carried over** | It's how ChurchKit works today. Nobody has gone over it for this design |
 | **Proposed** or **Partly decided** | The same, for one file or one list under "Every detail" |

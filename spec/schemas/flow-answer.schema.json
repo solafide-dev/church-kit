@@ -31,14 +31,14 @@
   },
   "record": {
    "$ref": "common.schema.json#/$defs/record",
-   "description": "Which record it's about."
+   "description": "Which record it's about. Left out as long as the flow has none, because its first step still has to bring one."
   },
   "name": {
    "type": "string",
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 300,
-   "description": "What to call it when talking to people. Never its id."
+   "description": "What to call it when talking to people. Never its id. Left out as long as there's no record."
   },
   "state": {
    "description": "Where it stands.",
@@ -433,8 +433,6 @@
     "required": [
      "run",
      "flow",
-     "record",
-     "name",
      "state"
     ],
     "properties": {
@@ -448,14 +446,14 @@
      },
      "record": {
       "$ref": "common.schema.json#/$defs/record",
-      "description": "Which record it works on."
+      "description": "Which record it works on. Left out as long as there's none."
      },
      "name": {
       "type": "string",
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 300,
-      "description": "What to call it when talking to people."
+      "description": "What to call it when talking to people. Left out as long as there's no record."
      },
      "state": {
       "description": "Where it stands.",
@@ -481,6 +479,11 @@
       "maxLength": 500,
       "description": "What it's waiting for, in a sentence."
      }
+    },
+    "dependentRequired": {
+     "record": [
+      "name"
+     ]
     }
    }
   },
@@ -558,8 +561,6 @@
  "dependentRequired": {
   "flow": [
    "run",
-   "record",
-   "name",
    "state",
    "steps",
    "watch"
@@ -567,6 +568,9 @@
   "tool": [
    "name",
    "state"
+  ],
+  "record": [
+   "name"
   ]
  },
  "examples": [

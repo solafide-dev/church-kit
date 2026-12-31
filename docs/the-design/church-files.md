@@ -45,7 +45,7 @@ steps:
 | `max_copies` * | How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count. | A whole number, 1 or more |  |
 | `when_full` * | What happens when it starts and that many are running already. | `replace`: The oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way. If the new one is for an earlier day, it waits instead<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
 | `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
-| `ahead` | For a flow whose clips go out ahead of time: whether that can be before their sermon has its yeses, like a clip that invites people for Sunday. | `true` or `false` | `false` |
+| `ahead` | For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it. | `true` or `false` | `false` |
 | `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
 
 <a id="flow-steps"></a>

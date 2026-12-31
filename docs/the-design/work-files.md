@@ -90,8 +90,8 @@ Every command about a flow answers with this, so the agent always has the newest
 | `run` | The id of the run. Every command about it takes this. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |  |
 | `flow` | Which flow. | Small letters, digits and hyphens, like `main-channel` |  |
 | `tool` | If someone used a tool by itself, and not a flow: which one. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |  |
-| `record` | Which record it's about. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |  |
-| `name` | What to call it when talking to people. Never its id. | Text, up to 300 characters |  |
+| `record` | Which record it's about. Left out as long as the flow has none, because its first step still has to bring one. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |  |
+| `name` | What to call it when talking to people. Never its id. Left out as long as there's no record. | Text, up to 300 characters |  |
 | `state` | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done, skipped or in the outbox<br>`stopped`: Someone took the record off the flow<br>`ended`: It wasn't finished, and its time was up or a newer one took its place |  |
 | `do_now` * | Everything that the agent can do now, the most useful first. It's empty if there's nothing. | A list. [Each line has fields of its own](#what-a-flow-command-answers-do-now) |  |
 | `task` | The agent task that the command just opened. | [Fields of its own](#what-a-flow-command-answers-task) |  |
@@ -196,8 +196,8 @@ One flow at work.
 | --- | --- | --- |
 | `run` * | The id of the run. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `flow` * | Which flow. | Small letters, digits and hyphens, like `main-channel` |
-| `record` * | Which record it works on. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
-| `name` * | What to call it when talking to people. | Text, up to 300 characters |
+| `record` | Which record it works on. Left out as long as there's none. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
+| `name` | What to call it when talking to people. Left out as long as there's no record. | Text, up to 300 characters |
 | `state` * | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider |
 | `why` | What it's waiting for, in a sentence. | Text, up to 500 characters |
 
@@ -270,7 +270,7 @@ One flow at work on one record.
 | `id` * | The run's id. It never changes, and every command about this run takes it. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `flow` * | Which flow. | Small letters, digits and hyphens, like `main-channel` |
 | `flow_print` * | A mark of the flow as it was when the run last went on. That's how ChurchKit notices that the flow changed. | `sha256:` and 64 characters. ChurchKit works it out |
-| `record` * | Which record it works on. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
+| `record` | Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `state` * | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done, skipped or in the outbox<br>`stopped`: Someone took the record off the flow<br>`ended`: It wasn't finished, and its time was up or a newer one took its place |
 | `started` * | How it began. | [Fields of its own](#run-started) |
 | `changed` * | When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
@@ -374,7 +374,7 @@ Something that ChurchKit asked people. The file stays until everything it's abou
   "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
   "files": ["data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"],
   "asking": {"who": ["role.elder"]},
-  "people": ["person.john-carter", "person.paul-reed"],
+  "people": ["person.john-carter", "person.mark-jones", "person.paul-reed"],
   "asked": [
     {
       "message": "5e1c",
@@ -416,7 +416,7 @@ Something that ChurchKit asked people. The file stays until everything it's abou
 | `asking` * | Who is asked, and what happens if they don't answer. | [Fields of its own](church-files.md#who-is-asked) |
 | `people` | Everyone who the rule named when the question was asked. With the rule `all`, these are all of them. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `has_to_say_yes` | Everyone who turned down a version since the last yes. Theirs is needed for this one too. | A list. Each one: `person.` and their id, like `person.john-carter` |
-| `asked` * | Every message that was sent so far, one for each person and each way. | A list. [Each line has fields of its own](#question-asked) |
+| `asked` * | Every message so far, one for each person and each way. It's here from the moment that it's handed over. | A list. [Each line has fields of its own](#question-asked) |
 | `answers` * | What came back. | A list. [Each line has fields of its own](#question-answers) |
 | `state` * | Where it stands. | `open`: Not enough answers yet<br>`answered`: It's settled<br>`withdrawn`: What it was about changed, and everyone who was asked was told<br>`closed`: Nobody has to answer anymore, because it was given or decided somewhere else |
 | `next` | What happens next if the answers don't come. | [Fields of its own](#question-next) |
@@ -493,7 +493,7 @@ One message.
 | `message` * | The id of this message at ChurchKit. Each person's message has one of its own. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `person` * | Who. | `person.` and their id, like `person.john-carter` |
 | `by` * | Which configured provider carried it. | The id of a configured provider, like `main-channel` |
-| `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `at` | When it was sent. Left out until then. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `message_id` | The id that the message has where it was sent, so that a reply can be found. | Text, up to 300 characters |
 | `why` | Why they were asked. | `first`: They're the ones that the rule names<br>`next`: Nobody else answered<br>`find-out`: They should go and find out<br>`reminder`: They hadn't answered |
 | `failed` | Why it couldn't be sent, if it couldn't. | Text, up to 500 characters |

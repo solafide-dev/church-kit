@@ -271,7 +271,7 @@ There are two checks, and they're different.
 
 Work that's only words, like a summary, can't be looked up anywhere. That's what approvals are for.
 
-If the agent was signed out, the step hasn't failed. ChurchKit marks the provider as broken, and the video waits in [the outbox](outbox.md).
+If the agent was signed out, it says so with `churchkit task failed` and `--because signed-out`. The step hasn't failed then. ChurchKit marks the provider as broken, and the video waits in [the outbox](outbox.md).
 
 ## Where a task can be
 

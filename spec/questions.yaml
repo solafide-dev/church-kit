@@ -77,12 +77,6 @@ questions:
     why: "Today, one mistake in any file stops the whole save. Now, ChurchKit counts on a save right after each post, so that another computer doesn't post it again."
     proposed: "Only the file with the mistake is held back. A key or a password holds back the file it's in, everywhere. An address or a phone number holds back a file too, but not what people will read anyway, like a sermon or this week's news: there, it's only pointed out. The church's own address and number don't count. No recording is ever saved, and nothing over 10 MB. A repository that anyone can read stops everything."
     also: "If both computers changed the same line, the agent gets a task that shows both. To find out whether the repository is private, ChurchKit looks at it without a key, the way a stranger would."
-  search:
-    group: data
-    new: true
-    title: How does someone look through the records?
-    why: "\"When did we last preach on Romans?\" \"Which songs haven't we sung in a year?\" Today, no command searches titles or transcripts."
-    proposed: "`churchkit record find` takes words and fields, like `churchkit record find sermon --passage Romans`. For \"not sung in a year\", it doesn't have anything yet."
   typed-by-hand:
     group: data
     new: true
@@ -239,7 +233,7 @@ questions:
     title: How do the churches that use ChurchKit now get to the new design?
     why: "Nearly every file gets a new form. Nothing may be posted twice, and nobody should be asked again for a yes that they gave. The updater they have doesn't know the new rules."
     decided: "\"ChurchKit stays in Python, inside the church's repository\" (20). So an update brings new files into that repository."
-    proposed: "Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: an admin says yes, no work is running, and ChurchKit's files and the changed data are saved together. An id from before stays the way it is, however long."
+    proposed: "Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: someone who may change settings says yes, no work is running, and ChurchKit's files and the changed data are saved together. An id from before stays the way it is, however long."
   reports:
     group: agent
     title: How are reports sent?

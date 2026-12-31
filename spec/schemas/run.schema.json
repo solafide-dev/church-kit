@@ -13,7 +13,6 @@
   "id",
   "flow",
   "flow_print",
-  "record",
   "state",
   "started",
   "changed",
@@ -34,7 +33,7 @@
   },
   "record": {
    "$ref": "common.schema.json#/$defs/record",
-   "description": "Which record it works on."
+   "description": "Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet."
   },
   "state": {
    "description": "Where it stands.",

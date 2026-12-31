@@ -108,7 +108,7 @@ flow_keys:
   ask: "Gone. What a step needs and no step makes is asked of a person by itself"
   missing: "`missing` in the church's settings"
   expects: "Gone. A sermon that lacks something waits for it, and the others go on"
-  ahead: "The same, for a flow whose clips go out ahead of time"
+  ahead: "The same, for a flow that makes clips. Each clip gets the field `ahead` from it"
   "[steps.<id>]": "A line in the list `steps`, with a `name`"
   tool: "`tool`, with the provider in front of it: `whisper.transcribe`"
   pause: "`approval`, on the step that makes what's approved. The question comes from the tool"

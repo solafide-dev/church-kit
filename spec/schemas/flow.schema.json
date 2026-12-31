@@ -73,7 +73,7 @@
   },
   "ahead": {
    "type": "boolean",
-   "description": "For a flow whose clips go out ahead of time: whether that can be before their sermon has its yeses, like a clip that invites people for Sunday.",
+   "description": "For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it.",
    "default": false
   },
   "steps": {

@@ -214,9 +214,9 @@ That file is a reference, and nothing runs because of it. [The agent does the sc
 **The answer has the id of this run,** like `7c31`. Every other command about it takes that id: `churchkit flow status 7c31`. The run keeps it until it's over, and also if it goes on later. Without an id, `churchkit flow status` lists everything that's open.
 
 - **If there's none for that day,** one begins, because a sermon needs only an id and a date. If someone gave its title on Tuesday, it's there already. It's the same for services. Of a church's own kind, none begins that way.
-- **`--record new`** begins a sermon with what's given next to it, like `--title "The Good Shepherd"`. It's also for a flow whose first step brings the sermon in, like one that looks for new podcast episodes. Then nothing is given, and nothing begins until that step has found something. If there's nothing new, the run is finished.
+- **`--record new`** begins a sermon with what's given next to it, like `--title "The Good Shepherd"`. It's also for a flow whose first step brings the sermon in, like one that looks for new podcast episodes. Then nothing is given, and the run has no record until that step has found something. As long as it's still looking, a second `churchkit flow start` with `--record new` and nothing given begins no other run, and answers with that one. If there's nothing new, the run is finished.
 
-**If the sermon is on that flow already,** nothing is begun a second time, and the answer says where that run stands. There's only one run of a flow on a record. If it was finished, had ended, or the sermon was taken off it, the same run goes on from there, with the same id. What's done stays done, and a message that was sent isn't sent again.
+**If the sermon is on that flow already,** nothing is begun a second time, and the answer says where that run stands. There's only one run of a flow on a record. (Only [the church as a whole](flows.md#other-flows) gets a new one each time.) If it was finished, had ended, or the sermon was taken off it, the same run goes on from there, with the same id. What's done stays done, and a message that was sent isn't sent again.
 
 What a sermon already has isn't made again. If its summary is there but has no yes, and the flow asks for one, people are shown the summary that's there.
 
@@ -419,6 +419,8 @@ flowchart TD
 
 **A step only holds up the steps that need what it makes.** Everything else goes on.
 
+If a step [works on several records](#a-step-that-works-on-several-records), each one has a state of its own.
+
 ### When a step is done
 
 - **Its result was saved,** and if it has an `approval` line, there's a yes.
@@ -565,7 +567,7 @@ steps:
     requires: [church.sermon_website]
 ```
 
-There's one record for the church, and what the steps make is saved with it, like `church.sermon_website`. Here, each start is a new run with an id of its own, and what was made the last time doesn't count as done. If one is still open, `when_full` says what happens.
+There's one record for the church, and what the steps make is saved with it, like `church.sermon_website`. Here, each start is a new run with an id of its own, and what was made the last time doesn't count as done: a sermon is made once, and what a church does as a whole comes around again. If one is still open, `when_full` says what happens.
 
 > **Open:** [What else could a church ask a flow for?](open-questions.md#later-wishes)
 
@@ -590,7 +592,7 @@ A rule can also be about something that should have happened by then, like "a we
 
 ## Taking a sermon off a flow
 
-Sometimes a sermon will never be finished: the recording is lost, or nobody wants the clip. `churchkit flow stop` takes it off.
+Sometimes a sermon will never be finished: the recording is lost, or nobody wants it posted. `churchkit flow stop` takes it off.
 
 - What was done stays.
 - What still waits in the outbox is taken out. Only something that's being sent at that moment can't be stopped.

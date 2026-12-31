@@ -319,7 +319,7 @@
   },
   "asked": {
    "type": "array",
-   "description": "Every message that was sent so far, one for each person and each way.",
+   "description": "Every message so far, one for each person and each way. It's here from the moment that it's handed over.",
    "items": {
     "type": "object",
     "description": "One message.",
@@ -327,8 +327,7 @@
     "required": [
      "message",
      "person",
-     "by",
-     "at"
+     "by"
     ],
     "properties": {
      "message": {
@@ -348,7 +347,7 @@
      },
      "at": {
       "$ref": "common.schema.json#/$defs/when",
-      "description": "When."
+      "description": "When it was sent. Left out until then."
      },
      "message_id": {
       "type": "string",
@@ -590,6 +589,7 @@
    },
    "people": [
     "person.john-carter",
+    "person.mark-jones",
     "person.paul-reed"
    ],
    "asked": [

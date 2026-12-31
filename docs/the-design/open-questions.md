@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 49 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 48 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**10 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 39, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 24 are new, and say so.
+**10 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 38, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 23 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -124,16 +124,6 @@ Today, one mistake in any file stops the whole save. Now, ChurchKit counts on a 
 If both computers changed the same line, the agent gets a task that shows both. To find out whether the repository is private, ChurchKit looks at it without a key, the way a stranger would.
 
 *A yes is enough. It isn't how it works today.* On [What ChurchKit keeps](data.md), [What it never does, and what stays private](safe.md).
-
-<a id="search"></a>
-
-### How does someone look through the records?
-
-"When did we last preach on Romans?" "Which songs haven't we sung in a year?" Today, no command searches titles or transcripts.
-
-**Proposed:** `churchkit record find` takes words and fields, like `churchkit record find sermon --passage Romans`. For "not sung in a year", it doesn't have anything yet.
-
-*A yes is enough. It isn't how it works today.* On [What ChurchKit keeps](data.md).
 
 <a id="typed-by-hand"></a>
 
@@ -403,7 +393,7 @@ Nearly every file gets a new form. Nothing may be posted twice, and nobody shoul
 
 **Decided before:** "ChurchKit stays in Python, inside the church's repository" (20). So an update brings new files into that repository.
 
-**Proposed:** Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: an admin says yes, no work is running, and ChurchKit's files and the changed data are saved together. An id from before stays the way it is, however long.
+**Proposed:** Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: someone who may change settings says yes, no work is running, and ChurchKit's files and the changed data are saved together. An id from before stays the way it is, however long.
 
 *A yes is enough.* On [Setting up, and new versions](setup.md), [What ChurchKit writes while it works](work-files.md).
 

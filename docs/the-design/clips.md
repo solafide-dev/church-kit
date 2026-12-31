@@ -130,7 +130,9 @@ If there's no film, the clip is drawn: the words light up as they're said, with 
 - **For Instagram,** a person posts it. That was decided. The provider for it is [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and reminds them like with any question. When they say that it's up, it's saved, with the link if they send one.
 - **A story has no words and is gone after a day.** Facebook doesn't show stories to people who aren't signed in, so ChurchKit can't look whether one is there.
 
-**If it's time for a clip and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. It's one question for all the clips of that sermon. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved. A flow for clips that go out ahead of time, like an invitation for Sunday, says `ahead: true`. Then nobody is asked.
+**If it's time for a clip and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. It's one question for all the clips of that sermon. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved.
+
+**Clips that invite people for Sunday** go out before the sermon is finished. The flow that makes them says `ahead: true`, and each clip that it begins gets that as a field of its own. When a clip is posted, ChurchKit looks only at the clip: with `ahead`, it isn't held, and nobody is asked. A person can change it for one clip, like any field. The agent can't set it by itself.
 
 ### Posting them on their days
 
