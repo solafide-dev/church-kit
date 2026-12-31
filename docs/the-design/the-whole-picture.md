@@ -1,12 +1,12 @@
 # The whole picture
 
-ChurchKit is a toolkit that an AI agent uses to do things in a church. The agent drives. ChurchKit does what's code, and keeps track of the rest. People say yes to what the church wants to see first. <!-- d110 d126 -->
+ChurchKit is a toolkit that an AI agent uses to do things in a church. The agent drives. ChurchKit does what's code, and keeps track of the rest. People approve what the church wants approved. <!-- d110 d126 -->
 
-What gets done is up to each church. It's written down in **flows**: lists of steps, each with a tool. ChurchKit comes with none of its own. Here are three that churches could write. They have little in common, and none is how it should be. <!-- d33 d67 d127 -->
+What gets done is up to each church. It's written down in **flows**: lists of steps, each with a tool. ChurchKit comes with none of its own. Here are three examples, for three different churches. None of them is a default. <!-- d33 d67 d127 -->
 
-## Example 1: a recording from a folder becomes a video
+## Example 1: a filmed sermon goes on YouTube
 
-This church wants one elder, John, to see the texts before they're used. <!-- example -->
+This church films its sermons and puts the file in a folder. One elder, John, approves the texts before they're used. <!-- example -->
 
 <!-- fits: flow -->
 ```yaml
@@ -65,7 +65,7 @@ The video goes to YouTube, and Ada hears: "Sunday's sermon, The Good Shepherd, i
 
 ## Example 2: a page for each podcast episode
 
-This church's podcast is somewhere else. It wants a page for each episode, and nobody wants to be asked. <!-- example -->
+This church already has a podcast. It wants a page on its website for each episode, and it doesn't want anyone to be asked. <!-- example -->
 
 <!-- fits: flow -->
 ```yaml
@@ -86,7 +86,7 @@ steps:
 
 ## Example 3: a reminder about a retreat
 
-This one is about no sermon at all. The church has made a kind of record of its own, `retreat`, with fields like its date, its place and its cost. <!-- d9 d85 -->
+This one has nothing to do with a sermon. The church added a kind of record of its own, `retreat`, with fields like its date, its place and its cost. <!-- d9 d85 -->
 
 <!-- fits: flow -->
 ```yaml
@@ -121,18 +121,18 @@ steps:
 
 ## What's the same in all of them
 
-**A step runs when what it needs is there.** It only waits for more if the church says so with `requires`. And what was put to someone and has no yes goes nowhere. Silence is never a yes. <!-- d68 d125 -->
+**A step runs when what it needs is there.** It only waits for more if the church says so with `requires`. If someone was asked to approve something, it isn't used until they say yes. No answer is never a yes. <!-- d68 d125 -->
 
 **Something is late, or nobody answers.** After the time in `help_after`, the admins get one message, and the flow stays open. What happens next is up to them and the agent. A yes that comes late still counts. For the first flow, Ada would get: <!-- d79 d133 d78 d103 -->
 
 > Hi Ada, this is the church's AI agent. Sunday's sermon is stuck. There's still no recording in the folder, and everything else is waiting for it. You can put it there, send it to me, or tell me to stop for this week. How do we proceed?
 <!-- d79 d133 -->
 
-**A place is down.** What's finished waits in the **outbox**, and the flow goes on. If YouTube is down, Ada hears that the sermon is ready and that YouTube is down. The agent looks at the outbox a few times a day. When YouTube is back, the video goes up, and Ada hears that too. <!-- d53 d156 d131 d81 -->
+**YouTube or another website is down.** What's finished waits in the **outbox**, and the flow goes on. If YouTube is down, Ada hears that the sermon is ready and that YouTube is down. The agent looks at the outbox a few times a day. When YouTube is back, the video goes up, and Ada hears that too. <!-- d53 d156 d131 d81 -->
 
-**Nobody can tell whether something went out.** The agent looks first. If it can't tell, it says what it doesn't know, and a person picks: post it again, or leave it. <!-- d160 -->
+**It isn't clear whether something was posted.** The agent looks first. If it can't tell, it says what it doesn't know, and a person picks: post it again, or leave it. <!-- d160 -->
 
-**The agent sees that something is wrong.** Say a transcript breaks off halfway. No rule tells it to look for that. It says so, and if it's bad enough, it runs `churchkit flow hold 7c31 --reason "The transcript stops after 12 minutes."` Until someone lets the flow go on, nothing of it goes out. <!-- d159 -->
+**The agent notices that something is wrong,** like a transcript that stops halfway. No rule tells it to look for that. It says so, and if it's bad enough, it runs `churchkit flow hold 7c31 --reason "The transcript stops after 12 minutes."` Until someone lets the flow go on, nothing of it goes out. <!-- d159 -->
 
 [Every field](fields.md) and [the lists](lists.md) have the details.
 <!-- example -->
