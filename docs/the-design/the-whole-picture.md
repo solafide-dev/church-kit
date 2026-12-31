@@ -4,57 +4,94 @@ ChurchKit is a toolkit that an AI agent uses to do things in a church. The agent
 
 What gets done is up to each church. It's written down in **flows**: lists of steps, each with a tool. ChurchKit comes with none of its own. Here are three examples, for three different churches. None of them is a default. <!-- d33 d67 d127 -->
 
-## Example 1: a filmed sermon goes on YouTube
+Each one is made from a flow of the ChurchKit before this one. A program has played them through: it goes from step to step, and checks that everything a step needs is there by then. It goes by what each tool says about itself, and it runs none of them. <!-- d60 needs: the maintainer asked for flows that really are how it is, and a reader has to know what was checked and what wasn't -->
 
-This church films its sermons and puts the file in a folder. One elder, John, approves the texts before they're used. <!-- example -->
+## Example 1: a sermon goes on YouTube, Spotify and Facebook
+
+This church records its sermons as sound, and puts the file in a folder in Google Drive. One elder, John, approves the texts, the title card and the posts before they're used. <!-- example -->
 
 <!-- fits: flow -->
 ```yaml
 works_on: sermon
 steps:
   - name: recording
-    tool: sundays-folder.ingest-recording
-    try_again_after: PT10M
-    help_after: PT3H
+    tool: drive.ingest-recording
+    try_again_after: 10m
+    help_after: 3h
+  - name: sound
+    tool: churchkit.level-audio
   - name: transcript
     tool: whisper.transcribe
   - name: texts
     tool: churchkit.write-summary
+    settings:
+      title_when_missing: write
     approval:
       who: [person.john-carter]
+  - name: card
+    tool: churchkit.make-title-card
+    approval:
+      who: [person.john-carter]
+  - name: subtitles
+    tool: churchkit.make-subtitles
   - name: video
     tool: churchkit.make-video
+    requires: [sermon.leveled]
+  - name: posts
+    tool: churchkit.write-posts
+    settings:
+      for: [youtube.post-video, spotify.post-audio, facebook.post-video]
+    approval:
+      who: [person.john-carter]
   - name: youtube
     tool: youtube.post-video
-    requires: [sermon.summary]
+    requires: [sermon.posts.youtube.post-video.words, sermon.subtitles]
+  - name: spotify
+    tool: spotify.post-audio
+    requires: [sermon.leveled, sermon.title_card]
+  - name: facebook
+    tool: facebook.post-video
+    requires: [sermon.posts.facebook.post-video.words, sermon.subtitles]
+  - name: page
+    tool: website.publish-website
+    requires: [step.youtube, step.spotify, step.facebook]
   - name: tell-ada
     tool: churchkit.notify
     settings:
       who: [person.ada-vale]
-    requires: [step.youtube]
+      words: "The sermon {sermon.title} is on YouTube: {sermon.posts.youtube.post-video.link}"
 ```
 
-**What the agent is told,** by its own schedule, Sundays at 1 PM: "Start the flow post-sermon for today's sermon, and see it through. If it isn't done by Wednesday, tell an admin." <!-- d87 d105 d78 -->
+**What the agent is told,** by its own schedule, Sundays at 1 PM: "Begin a sermon for today, start the flow post-sermon for it, and see it through." <!-- d87 d105 d76 -->
 
-**What it sees.** The recording and the transcript are code, so they've run in the background by themselves. Now `churchkit flow status 7c31` says: <!-- d155 d128 -->
+**What it sees.** The first steps are code, so they've run in the background by themselves. Now `churchkit flow status 7c31` says: <!-- d155 d128 -->
 
 <!-- fits: status -->
 ```json
 {"runs": [{
   "id": "7c31", "flow": "post-sermon", "state": "running",
   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-  "done": ["recording", "transcript"], "working": [{"step": "video"}],
-  "waiting": [{"step": "youtube", "for": "sermon.summary"},
-              {"step": "tell-ada", "for": "step.youtube"}],
-  "can_do": [{"step": "texts",
-              "command": "churchkit flow do 7c31 --step texts"}],
+  "done": ["recording", "sound", "transcript", "subtitles"],
+  "waiting": [
+    {"step": "card", "for": "sermon.title"},
+    {"step": "video", "for": "sermon.title_card"},
+    {"step": "posts", "for": "sermon.title"},
+    {"step": "youtube", "for": "sermon.video"},
+    {"step": "spotify", "for": "sermon.title_card"},
+    {"step": "facebook", "for": "sermon.video"},
+    {"step": "page", "for": "step.youtube"},
+    {"step": "tell-ada", "for": "sermon.posts.youtube.post-video.link"}],
   "watch": "data/runs/7c31.json"
-}]}
+}],
+"needs_you": {
+  "steps": [{"run": "7c31", "step": "texts",
+             "command": "churchkit flow do 7c31 --step texts"}]
+}}
 ```
 
-ChurchKit changes the file in `watch` whenever a step is done or someone's answer is handed in, so the agent knows when to look again. <!-- d128 -->
+`needs_you` has everything that the agent has to do now: steps, messages to send, and providers to sign in to again. ChurchKit changes the file in `watch` whenever a step is done or someone's answer is handed in, so the agent knows when to look again. <!-- d128 -->
 
-**What it does.** It runs the command in `can_do` and gets a task: read the transcript, write a summary, and fill in the title and the passage if they're there. It hands in its answer with `churchkit task finished 4f2a`. ChurchKit checks that everything is filled in, and gives it the message for John. The agent emails it to him: <!-- d61 d50 d132 -->
+**What it does.** It runs the command in `needs_you` and gets a task: read the transcript, write a summary and a title, and fill in the passage if there is one. It hands in its answer with `churchkit task finished 4f2a`. ChurchKit checks that the summary and the title are there. Then the message for John is in `needs_you`, and the agent emails it to him: <!-- d61 d50 d132 d128 -->
 
 > Hi John, this is the church's AI agent. Are these texts okay for Sunday's sermon?
 >
@@ -65,63 +102,73 @@ ChurchKit changes the file in `watch` whenever a step is done or someone's answe
 
 John answers: "2, it was John 10." His words are kept with that version, and the agent does the step again with them. The new message has the right passage. John answers "1", and that's his yes to exactly what he saw. <!-- d112 d45 -->
 
-The video goes to YouTube, and Ada hears: "Sunday's sermon, The Good Shepherd, is on YouTube: https://youtu.be/example" The flow is done. <!-- d111 -->
+Now the title is there, so the agent makes the title card and writes the posts. John gets a message for each of the two, because each step has its own `approval`. <!-- d71 d92 -->
 
-## Example 2: a page for each podcast episode
+After his yes to both, the video is made, and everything goes up. Ada hears: "The sermon The Good Shepherd is on YouTube: https://youtu.be/example" The flow is done. <!-- d111 d125 -->
+
+## Example 2: new podcast episodes get a page on the website
 
 This church already has a podcast. It wants a page on its website for each episode, and it doesn't want anyone to be asked. <!-- example -->
 
 <!-- fits: flow -->
 ```yaml
-works_on: sermon
+works_on: church
 steps:
+  - name: episodes
+    tool: podcast.ingest-recording
   - name: transcript
     tool: whisper.transcribe
-  - name: summary
+  - name: texts
     tool: churchkit.write-summary
+    settings:
+      title_when_missing: write
   - name: page
     tool: website.publish-website
-    requires: [sermon.summary]
 ```
 
-**What the agent is told,** every morning at 7: "Bring in new podcast episodes, and run the flow new-episode for each one." <!-- d87 d104 -->
+**What the agent is told,** every morning at 7: "Start the flow new-episodes for the church, and see it through." <!-- d87 d105 -->
 
-**What it does.** `churchkit tool use podcast.ingest-recording` begins a sermon for each new episode. The agent starts the flow for each of them and writes the summaries. No step has an `approval` line, so nobody gets a message, and the pages go online as soon as they can. <!-- d42 d104 d71 d125 -->
+**What it does.** The first step looks for new episodes, and begins a sermon for each one. The other steps do their work once for each of these sermons. The agent only writes the texts. If an episode has no title, it writes one. No step has an `approval` line, so nobody gets a message, and each page goes online as soon as it can. <!-- d77 d104 d71 d125 -->
 
-## Example 3: a reminder about a retreat
+## Example 3: a bulletin and slides for a service
 
-This one has nothing to do with a sermon. The church added a kind of record of its own, `retreat`, with fields like its date, its place and its cost. <!-- d9 d85 -->
+There's no sermon in this one. The church plans its services in ChurchTrac, and keeps its songs in ChurchKit's library. Services, songs, bulletins and slides are still in development. <!-- d150 d151 d164 -->
 
 <!-- fits: flow -->
 ```yaml
-works_on: retreat
+works_on: service
 steps:
-  - name: details
-    tool: churchkit.ask
-    settings:
-      who: [person.mark-jones]
-      fields: [retreat.place, retreat.cost]
-  - name: words
-    tool: churchkit.ask-agent
-    settings:
-      instructions: Remind people to sign up. Say when, where, and the cost.
-      fields: [retreat.reminder]
-    requires: [retreat.place, retreat.cost]
+  - name: order
+    tool: planner.read-service
+  - name: songs
+    tool: churchkit.find-songs
+  - name: readings
+    tool: churchkit.add-readings
+  - name: bulletin
+    tool: churchkit.make-bulletin
+    requires: [step.songs, step.readings]
     approval:
       who: [person.mark-jones]
-  - name: send
-    tool: churchkit.notify
+  - name: slides
+    tool: churchkit.make-slides
+    requires: [step.songs, step.readings]
+    approval:
+      who: [person.mark-jones]
+  - name: share-bulletin
+    tool: shared-folder.put-file
     settings:
-      who: [role.group-leader]
-      field: retreat.reminder
-    requires: [retreat.reminder]
+      field: service.bulletin
+  - name: share-slides
+    tool: shared-folder.put-file
+    settings:
+      field: service.slides
 ```
 
-**What the agent is told,** once, on May 1 at 9 AM: "Start the flow remind-leaders for the spring retreat." If someone changes the retreat's date, ChurchKit shows the agent its one-time tasks, and the agent moves this one. <!-- d88 -->
+**What the agent is told,** Thursdays at 9 AM: "Begin a service for this Sunday, start the flow prepare-service for it, and see it through." <!-- d87 d105 -->
 
-**What Mark gets first:** "Hi Mark, this is the church's AI agent. For the spring retreat, I still need the place and the cost. Can you send me that?" He writes back: "Cedar Lodge, $80." The agent saves it. Since Mark said it himself, nobody asks him whether it's right. <!-- d79 d44 d80 -->
+**What it does.** It reads the order of service in ChurchTrac, in its browser. ChurchKit finds the songs in the library, and fills in the words of the readings. A step can also find nothing, for example if a song isn't in the library. So the bulletin and the slides wait for these two steps, and not for what they find. <!-- d150 d151 d68 -->
 
-**Then the agent writes the reminder,** and Mark gets it with the same three answers as John. He says yes. Each group leader gets: "The spring retreat is May 29 to 31 at Cedar Lodge. It's $80. Please remind your group to sign up." <!-- d108 d82 d133 -->
+**Then Mark gets two messages,** one with the bulletin and one with the slides, each with the same three answers as John's. After his yes, each file goes into the shared folder, with the date in its name. <!-- d71 d82 d43 -->
 
 ## What's the same in all of them
 

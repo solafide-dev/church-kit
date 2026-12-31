@@ -205,6 +205,7 @@ youtube = [
 dev = [
     { name = "pypdfium2" },
     { name = "pytest" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
@@ -233,6 +234,7 @@ provides-extras = ["transcribe", "youtube", "services", "gpu"]
 dev = [
     { name = "pypdfium2", specifier = ">=4.30" },
     { name = "pytest", specifier = ">=8" },
+    { name = "pyyaml", specifier = ">=6" },
 ]
 
 [[package]]

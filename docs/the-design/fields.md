@@ -34,8 +34,8 @@ steps:
 | `steps.approval.who` * | Who is asked. A role is everyone who has it. | A list. Each one: a role or a person, like `role.elder` or `person.john-carter`. |
 | `steps.approval.yeses` | How many have to say yes. | A whole number. Without it: `1`. |
 | `steps.helper` | A configured provider that does the agent's part of this step. Without it, the agent does it. | A name in small letters, like `john-carter`. |
-| `steps.try_again_after` | If the tool finds nothing yet: how long until it looks again. | A length of time in ISO 8601, like `PT2H`. |
-| `steps.help_after` | How long the step can wait, for data or for an answer, before the admins are told that it's stuck. Without it, the agent decides when to tell them. | A length of time in ISO 8601, like `PT2H`. |
+| `steps.try_again_after` | If the tool finds nothing yet: how long until it looks again. | A length of time in days, hours and minutes, from large to small, like `10m`, `3h` or `5h30m`. |
+| `steps.help_after` | How long the step can wait, for data or for an answer, before the admins are told that it's stuck. Without it, the agent decides when to tell them. | A length of time in days, hours and minutes, from large to small, like `10m`, `3h` or `5h30m`. |
 
 ## The schedule
 
@@ -47,7 +47,7 @@ What the agent should have on its own schedule. ChurchKit starts none of it.
 tasks:
 - name: new-episodes
   cron: 0 7 * * *
-  prompt: Bring in new podcast episodes, and run the flow new-episode for each one.
+  prompt: Start the flow new-episodes for the church, and see it through.
 - name: retreat-reminder
   at: '2026-05-01T09:00:00-05:00'
   prompt: Start the flow remind-leaders for the spring retreat.
@@ -287,15 +287,18 @@ What the agent sees. It's the same form for one run and for everything that's op
           "for": "sermon.leveled"
         }
       ],
-      "can_do": [
-        {
-          "step": "texts",
-          "command": "churchkit flow do 7c31 --step texts"
-        }
-      ],
       "watch": "data/runs/7c31.json"
     }
-  ]
+  ],
+  "needs_you": {
+    "steps": [
+      {
+        "run": "7c31",
+        "step": "texts",
+        "command": "churchkit flow do 7c31 --step texts"
+      }
+    ]
+  }
 }
 ```
 
@@ -318,16 +321,26 @@ What the agent sees. It's the same form for one run and for everything that's op
           "since": "2026-03-08T17:02:00-05:00"
         }
       ],
-      "can_do": [
-        {
-          "step": "clip-texts",
-          "record": "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a",
-          "command": "churchkit flow do 9d04 --step clip-texts --record clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a"
-        }
-      ],
       "watch": "data/runs/9d04.json"
     }
-  ]
+  ],
+  "needs_you": {
+    "steps": [
+      {
+        "run": "9d04",
+        "step": "clip-texts",
+        "record": "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a",
+        "command": "churchkit flow do 9d04 --step clip-texts --record clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a"
+      }
+    ],
+    "sign_ins": [
+      {
+        "provider": "youtube",
+        "why": "YouTube shows its sign-in page.",
+        "command": "churchkit provider check youtube"
+      }
+    ]
+  }
 }
 ```
 
@@ -352,12 +365,18 @@ What the agent sees. It's the same form for one run and for everything that's op
 | `runs.failed.step` * | Which step. | A name in small letters, like `john-carter`. |
 | `runs.failed.record` | Which record, if the step works on several. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
 | `runs.failed.why` * | Why. | Text. |
-| `runs.can_do` * | What the agent can do now, each with its command. What comes first is up to the agent. | A list. |
-| `runs.can_do.step` * | Which step. | A name in small letters, like `john-carter`. |
-| `runs.can_do.record` | Which record, if the step works on several. Each has an entry of its own. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
-| `runs.can_do.command` * | The command, ready to run. | Text. |
 | `runs.watch` * | The file that ChurchKit changes whenever a step is done, has failed or was answered. An agent that can watch a file watches this one. Any other uses `churchkit flow wait`. | The path of a file in the church's folder. |
-| `send` | Messages that the agent has to send now. | A list. Each one: [A message](#a-message). |
+| `needs_you` * | What needs the agent now, in every run that's shown. What comes first is up to the agent. If it's empty, nothing does. | A table. |
+| `needs_you.steps` | Steps to do, each with its command. | A list. |
+| `needs_you.steps.run` * | Which run. | A short id that ChurchKit makes, like `7c31`. |
+| `needs_you.steps.step` * | Which step. | A name in small letters, like `john-carter`. |
+| `needs_you.steps.record` | Which record, if the step works on several. Each has an entry of its own. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
+| `needs_you.steps.command` * | The command, ready to run. | Text. |
+| `needs_you.messages` | Messages to send. | A list. Each one: [A message](#a-message). |
+| `needs_you.sign_ins` | Providers that the agent has to sign in to again. | A list. |
+| `needs_you.sign_ins.provider` * | Which configured provider. | A name in small letters, like `john-carter`. |
+| `needs_you.sign_ins.why` * | What it answered. | Text. |
+| `needs_you.sign_ins.command` * | The command that says whether it's connected again. | Text. |
 | `asked` | Messages whose answer is still open. Someone may have answered in another way. | A list. Each one: [A message](#a-message). |
 | `outbox` | What's waiting to go out. | A list. Each one: [Something in the outbox](#something-in-the-outbox). |
 
@@ -625,13 +644,18 @@ there_already: leave
 | Field | What it's for | What can be there |
 | --- | --- | --- |
 | `about` * | What it does. | Text. |
-| `needs` | The fields it can't work without. If they're of another kind than the flow's record, the step does its work once for each record of that kind that belongs to it. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
+| `needs` | The fields it can't work without. In a field's name, `this` stands for the step's own tool, and `for` for each tool in the setting `for`. If a field is of another kind than the flow's record, the step does its work once for each record of that kind that belongs to it. In a flow for the church, that's each one that this run began. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
+| `may_need` | Fields it can't work without in some cases. `about` says in which. A flow has to have them for certain, because nobody knows beforehand which case it will be. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
+| `needs_from` | Settings that name more fields it can't work without: a field, a list of them, or words with fields in braces. | A list. Each one: text. |
 | `uses` | Fields it uses if they're there. It doesn't wait for them. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `gives` | The fields it always makes. Two steps of a flow can't give the same one. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
+| `gives_from` | Settings that name the fields it makes. | A list. Each one: text. |
+| `gives_with` | Fields it always makes if a setting says so, each with that setting and its value. | A table. On the left: a field, with its kind first, like `sermon.passage`. On the right: a table. |
 | `may_give` | Fields it fills if it can and nobody has yet. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `begins` | The kind of record that it begins, one for each new thing it finds. If the step works on a record of another kind, the new ones belong to that one. | A name in small letters, like `john-carter`. |
 | `remade_with` | The fields whose change makes it run again. Without it, that's everything in `needs`. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `settings` | What it can be told, each as a JSON Schema. | A table. |
+| `must_set` | The settings it can't work without. A flow that leaves one out is refused. | A list. Each one: text. |
 | `sends` | Whether it sends something. If so, it goes through the outbox. | `true` or `false`. Without it: `false`. |
 | `late` | If the day it's about has passed. | One of `send`, `ask`. Without it: `send`. |
 | `there_already` | If it's there already. | One of `leave`, `replace`. Without it: `leave`. |

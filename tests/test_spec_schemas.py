@@ -55,6 +55,7 @@ def test_what_is_right_fits(name, value):
     with_("message", choices=[{"sermon.title_card": 1}]),  # one is nothing to choose from
     with_("run", steps={"clip-texts": {"state": "working", "since": SINCE, "records": {CLIP: "asked"}}}),
     with_("status", runs=[{k: v for k, v in SCHEMAS["status.schema.json"]["examples"][0]["runs"][0].items() if k != "watch"}]),  # it always names the file to watch
+    with_("status", needs_you={"steps": [{"run": "7c31", "step": "texts"}]}),  # what needs the agent comes with its command
     with_("person", may=["override"]),
     with_("person", owner=True),
     with_("sermon", picture="a.jpg"),
@@ -76,8 +77,9 @@ GOOD = "\n".join(["", "It's true. <!-- d110 -->", ""])
     ("\nOld. <!-- d1 -->\n", "d1 was replaced"),
     ("\nMade up. <!-- d9999 -->\n", "there's no decision d9999"),
     ("\nRun `churchkit go now`. <!-- d110 -->\n", "there's no command"),
-    ("\nRun `churchkit flow wait 7c31 --at-most PT10M`. <!-- d128 -->\n", ""),
+    ("\nRun `churchkit flow wait 7c31 --at-most 10m`. <!-- d128 -->\n", ""),
     ("\nRun `churchkit flow stop 7c31`. <!-- d110 -->\n", "lacks --reason"),
+    ("\n<!-- fits: flow -->\n```yaml\nworks_on: sermon\nsteps:\n  - {name: a, tool: podcast.ingest-recording, help_after: PT3H}\n```\n", "'PT3H' is not a 'duration'"),
     ("\n```yaml\na: 1\n```\n", "says neither which schema it fits"),
     ("\n<!-- fits: flow -->\n```yaml\nworks_on: sermon\nsteps:\n  - {name: a, tool: whisper.transcribe}\n  - {name: b, tool: whisper.transcribe}\n```\n", "both always make sermon.transcript"),
     ("\n<!-- fits: flow -->\n```yaml\nworks_on: sermon\nsteps:\n  - {name: a, tool: whisper.guess}\n```\n", "has no tool 'guess'"),

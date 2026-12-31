@@ -12,7 +12,7 @@ groups:
       - {use: "flow save FLOW --file PATH", permission: change-flows, does: "Adds a flow, or puts a new version in its place, after checking it", from: d113 d99}
       - {use: "flow remove FLOW", permission: change-flows, does: "Removes a flow", from: d113}
       - {use: "flow start FLOW --record RECORD", permission: change-flows, does: "Starts a flow on a record", from: d104 d120}
-      - {use: "flow status [RUN]", does: "Says where a run stands, what can be done now, and which file to watch. Without an id, it's everything that's open: runs, messages and the outbox", from: d120 d128}
+      - {use: "flow status [RUN]", does: "Says where a run stands, what needs the agent now, and which file to watch. Without an id, it's everything that's open: runs, messages and the outbox", from: d120 d128}
       - {use: "flow wait RUN --at-most DURATION", does: "Answers like `flow status`, as soon as the agent can do something or the run is over, and at the latest after that time. It's for an agent that can't watch a file", from: d128 d109}
       - {use: "flow do RUN --step STEP [--record RECORD]", does: "Does a step that can be done now. If it's the agent's part, the answer is the task. `--record` says which record, if the step works on several", from: d128}
       - {use: "flow hold RUN --reason WORDS", does: "Puts a run on hold. Nothing of it goes out until it's released", from: d159}

@@ -13,7 +13,8 @@ one step after another. A step runs only if everything that it takes is there fo
 earlier step, or asked for by a step that asks. What a tool only may find doesn't count.
 
 It refuses a flow if: a step lacks something; a setting is missing that the tool can't do without; a message has a
-value in it that comes from nowhere; a page shows another message than the flow sends; a step makes something that
+value in it that comes from nowhere; a page shows another message than the flow sends, or a
+status that this flow can't have; a step makes something that
 nobody uses; a step uses what another step makes and doesn't wait for it, so that the outcome depends on which one is
 faster; or both the flow and the words to the agent say when something is late.
 It can't know whether a tool does what its contract says. Only running it shows that.
@@ -31,6 +32,7 @@ SPEC = Path(__file__).resolve().parent
 PAGES = SPEC.parent / "docs" / "the-design"
 BRACES = re.compile(r"\{([^{}]*)\}")
 FLOW = re.compile(r"<!-- fits: flow -->\n+```[a-z]*\n(.*?)^```", re.S | re.M)
+STATUS = re.compile(r"<!-- fits: status -->\n+```[a-z]*\n(.*?)^```", re.S | re.M)
 LATE = re.compile(r"\b(isn't|is not|hasn't|not) (yet )?(done|finished|there|come)\b|\btell an? admin|\bby (mon|tues|wednes|thurs|fri|satur|sun)day\b", re.I)
 
 
@@ -159,12 +161,31 @@ def play(flow: dict, kit: dict, page: str = "") -> tuple[list[str], list[str]]:
                 said = BRACES.sub(lambda m: str(here.get("values", {}).get(m[1], m[0])), words)
                 if plain(said) not in plain(page):
                     wrong.append(f"{s.name}: the page doesn't show the message that this step sends: \"{plain(said)}\"")
+        for m in STATUS.finditer(page):
+            wrong += stands(json.loads(m[1]), steps, by_name, always_there(flow["works_on"], here))
         late = [s["name"] for s in flow["steps"] if "help_after" in s]
         if late and (m := re.search(r"\*\*What the agent is told,?\*\*(.*?)(?:\n\n|\Z)", page, re.S)):
             for said in re.findall(r'"([^"]+)"', m[1]):
                 if LATE.search(said):
                     wrong.append(f"two places say when something is late: `help_after` in {', '.join(late)}, and the words to the agent: \"{said}\"")
     return told, wrong
+
+
+def stands(status: dict, steps: list[Step], by_name: dict, start: set[str]) -> list[str]:
+    """Whether a status on the page could be this flow's: each step is there once, and what is under way or waits fits."""
+    run, wrong = status["runs"][0], []
+    mine = [x["step"] for x in status["needs_you"].get("steps", []) if x["run"] == run["id"]]
+    begun = [*run["done"], *(x["step"] for x in run.get("working", [])), *mine]
+    said = [*begun, *(x["step"] for x in run["waiting"]), *(x["step"] for x in run.get("failed", []))]
+    if sorted(said) != sorted(by_name):
+        wrong.append(f"the status doesn't have each step of the flow once: {', '.join(sorted(set(said) ^ set(by_name))) or 'one is there twice'}")
+    have = start | {f for n in run["done"] if n in by_name for f in by_name[n].gives}
+    open_for = lambda s: [w for w in (*s.takes, *s.requires) if (w[5:] not in run["done"] if w.startswith("step.") else w not in have)]
+    wrong += [f"the status has {n} as begun, and it still lacks {', '.join(open_for(by_name[n]))}" for n in begun if n in by_name and open_for(by_name[n])]
+    for x in run["waiting"]:
+        if x["step"] in by_name and re.fullmatch(r"[a-z-]+(\.[a-z0-9_-]+)+", x["for"]) and x["for"] not in open_for(by_name[x["step"]]):
+            wrong.append(f"the status says that {x['step']} waits for {x['for']}, and that isn't what it lacks")
+    return wrong
 
 
 def flows_of(path: Path):

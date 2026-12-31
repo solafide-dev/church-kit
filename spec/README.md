@@ -9,12 +9,14 @@
 | `pages.yaml` | Every page that there will be, and how many words the core may have |
 | `examples.yaml` | What is set up at the churches in the examples |
 | `decisions.yaml` | The numbers of the makers' decisions. `make.py` writes it |
+| `play.py` | Plays each flow on a page through by the contracts of its tools, and says what's wrong with it. It runs no tool. `make.py` uses it too |
 | `make.py` | Writes the pages "Every field" and "Lists", and checks the whole |
 | `before/` | How it was until it was written anew. It's only there to look things up, and nothing uses it |
 
 ```text
 uv run spec/make.py           write the two pages, then check
 uv run spec/make.py --check   check only
+uv run spec/play.py           show how each flow plays through, step by step
 ```
 
 ## Every rule says where it comes from

@@ -9,7 +9,7 @@
     uv run spec/make.py --check   check only; the pages have to be up to date
 
 It refuses: a rule without a mark, a mark with a decision that isn't there or was replaced, an example that
-doesn't fit its schema, a name or a command that leads nowhere, a flow that couldn't run, and more words than agreed.
+doesn't fit its schema, a name or a command that leads nowhere, a flow that play.py can't play through, and more words than agreed.
 It lists every rule that no decision says in so many words (`needs`), and the core's decisions that nothing points to.
 With CHURCHKIT_BOARD set to the makers' board, it first brings decisions.yaml up to date.
 """
@@ -27,6 +27,8 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
+from play import flows_of, play
+
 SPEC = Path(__file__).resolve().parent
 PAGES = SPEC.parent / "docs" / "the-design"
 MARK = re.compile(r"<!--\s*(.*?)\s*-->", re.S)
@@ -34,6 +36,7 @@ MADE = "<!-- Made by spec/make.py from the files in spec/. Change those, and not
 wrong: list[str] = []
 needs: list[str] = []
 pointed: set[str] = set()
+played: list[str] = []
 
 
 class Plain(yaml.SafeLoader):
@@ -167,30 +170,6 @@ def names(value, where: str) -> None:
             wrong.append(f"{where}: '{value}' leads nowhere")
 
 
-def flow_runs(flow: dict, where: str) -> None:
-    """Every name leads to a step or to the flow's own kind of record, and no two steps always make the same field."""
-    steps, made = {s["name"]: s for s in flow["steps"]}, {}
-    if len(steps) != len(flow["steps"]):
-        wrong.append(f"{where}: two steps have the same name")
-    contract = lambda s: TOOLS.get(s["tool"].partition(".")[2], {})
-    for s in flow["steps"]:
-        for f in contract(s).get("gives", []):
-            if f in made:
-                wrong.append(f"{where}: the steps {made[f]} and {s['name']} both always make {f}")
-            made[f] = s["name"]
-    for s in flow["steps"]:
-        for n in (*contract(s).get("needs", []), *s.get("requires", [])):
-            if n.startswith("step."):
-                if n[5:] not in steps:
-                    wrong.append(f"{where}: {s['name']} waits for {n}, which isn't in the flow")
-            elif n.partition(".")[0] not in {flow["works_on"], *(contract(x).get("begins") for x in flow["steps"])}:
-                wrong.append(f"{where}: {s['name']} needs {n}, and the flow works on {flow['works_on']}")
-        known = {**contract(s).get("settings", {}), "instructions": 1}
-        for k in s.get("settings", {}):
-            if k not in known:
-                wrong.append(f"{where}: {s['tool']} has no setting '{k}'")
-
-
 # Commands -------------------------------------------------------------------------------
 KNOWN = {}
 for group in COMMANDS["groups"]:
@@ -232,8 +211,9 @@ def page_rules(path: Path) -> int:
         value, where = yaml.load(m[3], Loader=Plain), f"{path.name}: the example for {m[1]}"
         fit(m[1], value, where)
         names(value, where)
-        if m[1] == "flow":
-            flow_runs(value, where)
+    for title, flow, part in flows_of(path):
+        played.append(f"{path.name}: {title}")
+        wrong.extend(f"{path.name}: {title}: {w}" for w in play(flow, {"tools": TOOLS, "here": HERE}, part)[1])
     for m in FENCE.finditer(text):
         if not re.search(r"<!-- (fits|example): ?[^>]*-->\s*$", text[:m.start()]):
             wrong.append(f"{path.name}: a block of code says neither which schema it fits nor that it's an example: {m[0][:50]!r}")
@@ -265,6 +245,7 @@ def page_rules(path: Path) -> int:
 
 # The two pages that are made -----------------------------------------------------------------
 cell = lambda text: re.sub(r"\s+", " ", str(text)).replace("|", "\\|")
+star = lambda t, k: " *" if k in t.get("must_set", []) else ""
 slug = lambda text: re.sub(r"[^a-z0-9-]", "", text.lower().replace(" ", "-"))
 
 
@@ -348,16 +329,22 @@ def lists_page() -> str:
     for p in PERMISSIONS["permissions"]:
         mark(f"permissions: {p['name']}", p.get("from"), p.get("needs"))
         out.append(f"| `{p['name']}` | {p['allows']}. |")
-    out += ["", "## Tools", "", "Every tool in which the agent has a part also takes `instructions`: words of the church's own that are added to its task.", "", "| Tool | What it does | Needs | Makes | Settings |", "| --- | --- | --- | --- | --- |"]
+    out += ["", "## Tools", "", "Every tool in which the agent has a part also takes `instructions`: words of the church's own that are added to its task. A setting with a star has to be given. In a field's name, `this` stands for the step's own tool, and `for` for each tool in the setting `for`.", "", "| Tool | What it does | Needs | Makes | Settings |", "| --- | --- | --- | --- | --- |"]
     for name, t in TOOLS.items():
         mark(f"tools: {name}", t.get("from"), t.get("needs_why"))
         fit("contract", {k: v for k, v in t.items() if k != "from"}, f"tools: {name}")
-        for f in [f for k in ("needs", "uses", "gives", "may_give", "remade_with") for f in t.get(k, [])]:
+        for f in [f for k in ("needs", "may_need", "uses", "gives", "gives_with", "may_give", "remade_with") for f in t.get(k, [])]:
             if not field_there(f):
                 wrong.append(f"tools: {name} names '{f}', which leads nowhere")
         made = code(t.get("gives", [])) + (f"{', and ' if t.get('gives') else ''}if it can {code(t['may_give'])}" if "may_give" in t else "")
+        made += "".join(f"{', and ' if made else ''}{code([f])} with {', '.join(f'`{k}: {v}`' for k, v in w.items())}" for f, w in t.get("gives_with", {}).items())
+        made += "".join(f"{', and ' if made else ''}what `{k}` names" for k in t.get("gives_from", []))
+        takes = code(t.get("needs", [])) + (f"{', and ' if t.get('needs') else ''}in some cases {code(t['may_need'])}" if "may_need" in t else "")
+        takes += "".join(f"{', and ' if takes else ''}what `{k}` names" for k in t.get("needs_from", []))
+        if loose := {k for n in ("must_set", "needs_from", "gives_from") for k in t.get(n, [])} - set(t.get("settings", {})):
+            wrong.append(f"tools: {name} names the settings {loose}, which it doesn't have")
         about = t["about"] + (f" If its day has passed: `{t.get('late', 'send')}`. If it's there already: `{t.get('there_already', 'leave')}`." if t.get("sends") else "")
-        out.append(f"| `{name}` | {cell(about)} | {code(t.get('needs', []))} | {made} | {' '.join(f'`{k}`: {v['description']}' for k, v in t.get('settings', {}).items())} |")
+        out.append(f"| `{name}` | {cell(about)} | {takes} | {made} | {' '.join(f'`{k}`{star(t, k)}: {v['description']}' for k, v in t.get('settings', {}).items())} |")
     out += ["", "## Providers", "", "| Provider | Its tools | What it costs and takes |", "| --- | --- | --- |"]
     for name, p in PROVIDERS.items():
         mark(f"providers: {name}", p.get("from"), p.get("needs"))
@@ -412,6 +399,7 @@ def main() -> int:
         for topic in dict.fromkeys(t for p in PLAN["core"] for t in p["topics"]):
             if left := [d for d in DECISIONS["accepted"][topic] if d not in pointed]:
                 print(f"  {topic}: {' '.join(left)}")
+        print(f"Played through by the contracts, with no tool run: {len(played)} flows")
         print(f"Still to be written: {', '.join(p for p in plan if p not in there)}")
         count = lambda s: sum(1 + count(v) for v in s.get("properties", {}).values()) + sum(count(s[k]) for k in ("items", "additionalProperties") if isinstance(s.get(k), dict))
         print(f"{len(SCHEMAS) - 1} schemas, {sum(count(s) for s in SCHEMAS.values())} fields, {len(KNOWN)} commands, {len(MESSAGES['messages'])} messages, {len(PERMISSIONS['permissions'])} permissions, "
