@@ -2,57 +2,41 @@
 
 # Open questions
 
-What isn't decided yet: 95 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 94 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**24 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**23 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [Which command takes an answer that someone gives in the chat?](#chat-answers)
-2. [Who publishes the website: the church's computer, or GitHub?](#website-who)
-3. [Where are the words and the link of each post kept?](#posts-shape)
-4. [Does the church have a record of its own?](#church-record)
-5. [What still happens after a flow is finished?](#flow-finished)
-6. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-7. [Which tools are there, and what are they called?](#tool-names)
-8. [Which providers should ChurchKit come with?](#helper-tools)
-9. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-10. [What is looked at before a flow starts?](#preflight)
-11. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-12. [What does a yes cover if a step made several things?](#yes-covers)
-13. [What happens after a no?](#settling)
-14. [What exactly does each message say?](#messages)
-15. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-16. [What can keep something from going out, besides a missing yes?](#other-stops)
-17. [What are the commands called?](#commands)
-18. [Which form does a line of the log have?](#log-shape)
-19. [Which skills are there, and what are they cut by?](#skills)
-20. [How does the flag about the creeds fit with a log of everything?](#creeds)
-21. [What's still missing about recordings and clips?](#recordings)
-22. [What's still missing about services, songs, bulletins and slides?](#services)
-23. [What's still missing about the look?](#look)
-24. [What's still missing about the website?](#website)
+1. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+2. [Where are the words and the link of each post kept?](#posts-shape)
+3. [Does the church have a record of its own?](#church-record)
+4. [What still happens after a flow is finished?](#flow-finished)
+5. [What should a flow be able to say that it can't yet?](#flow-cant-say)
+6. [Which tools are there, and what are they called?](#tool-names)
+7. [Which providers should ChurchKit come with?](#helper-tools)
+8. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+9. [What is looked at before a flow starts?](#preflight)
+10. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+11. [What does a yes cover if a step made several things?](#yes-covers)
+12. [What happens after a no?](#settling)
+13. [What exactly does each message say?](#messages)
+14. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+15. [What can keep something from going out, besides a missing yes?](#other-stops)
+16. [What are the commands called?](#commands)
+17. [Which form does a line of the log have?](#log-shape)
+18. [Which skills are there, and what are they cut by?](#skills)
+19. [How does the flag about the creeds fit with a log of everything?](#creeds)
+20. [What's still missing about recordings and clips?](#recordings)
+21. [What's still missing about services, songs, bulletins and slides?](#services)
+22. [What's still missing about the look?](#look)
+23. [What's still missing about the website?](#website)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
-
-<a id="chat-answers"></a>
-
-### Which command takes an answer that someone gives in the chat?
-
-John gets an email and answers it. That reply belongs to one question. But the owner just writes "Looks good" in the chat, maybe while two questions are open. Nothing says how that finds its question. `flow answer` is for agent tasks.
-
-- **A command of its own:** `churchkit question answer 91c0 --by person.ada-vale --means yes --words "Looks good"`. The agent looks up what's open for that person, and asks if it isn't clear which one they mean.
-- **Each question in the chat is an agent task,** and the reply is handed in with `flow answer`.
-
-**Proposed:** The first one. An answer in a chat can come at any time, and nobody should have to have a task for it.
-
-In the chat, `--by` can only be the owner. If the owner writes "John says it's fine", that's the owner's word, and not John's yes.
-
-*This one has to be talked over.* On [Approvals and questions](approvals.md).
 
 <a id="website-who"></a>
 

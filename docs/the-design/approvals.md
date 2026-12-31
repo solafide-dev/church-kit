@@ -15,6 +15,7 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - What comes from a source that the church trusts counts as approved.
 - A step that has waited too long asks a person for help. They can give what's missing, say that it's there now, or stop the flow for this time.
 - If a recording could belong to two sermons, ChurchKit asks.
+- An answer belongs to a question if the way it came says so, like a reply in an email thread, or if its words make it clear. Otherwise, the agent asks which one was meant.
 - What comes in without being asked is confirmed before anything is done: ChurchKit shows what it has for the sermon it would go to. A request for a change is answered with what it is now and what it would be.
 - There's no approval step in a flow, no message that gathers everything, and no table of who approves what.
 - `churchkit flow show` says who approves what each step makes, and "nobody" where nobody does. It stops nothing. In a chat, the agent shows a new version before it's saved.
@@ -180,10 +181,14 @@ Only a clear yes is a yes. The exact words are saved, along with who said them, 
 
 ## How an answer finds its question
 
+1. **By the way it came.** Each question by email is a thread of its own, so a reply belongs to that question.
+2. **By its words.** In a chat, several questions can be open at once, in Muse Network as well as with the agent. "The picture looks good" can only mean the picture.
+3. **Otherwise, the agent asks.** If the picture and the summary are both open and someone writes "Looks good", it asks: "The picture, the summary, or both?" If only one question is open for that person, that's the one.
+
 | How it was asked | How ChurchKit knows |
 | --- | --- |
 | By email | It's a reply to that message, from the address that's saved for that person |
-| By Muse Network | It comes over that person's connection, after that question. What counts is what the person wrote. If their Muse only says "Approved", or tells it in its own words, the agent asks once more |
+| By Muse Network | It comes over that person's connection. All the questions are in one chat there, so if more than one is open, the words have to make clear which one is meant. What counts is what the person wrote. If their Muse only says "Approved", or tells it in its own words, the agent asks once more |
 | In the agent's chat | It's the owner who's writing there. The agent looks up what's open for them, and hands in the one that they mean |
 
 Someone who signs as John from another address isn't John. The agent tells an admin that it came.
@@ -194,11 +199,9 @@ If a reply is waiting in the mailbox, the regular check reads it. Each mailbox i
 churchkit question answer 91c0 --by person.ada-vale --means yes --words "Looks good"
 ```
 
-If two questions are open and it isn't clear which one they mean, the agent asks. If an answer is only about one of several things, `--about 2` says which, and `--chose 3` says which picture they took. In the chat, `--by` can only be the owner. Everyone else's answer comes in with the message that it was in. It's the same with `churchkit set`, when someone gives something.
+If an answer is only about one of several things, `--about 2` says which, and `--chose 3` says which picture they took. In the chat, `--by` can only be the owner. Everyone else's answer comes in with the message that it was in. It's the same with `churchkit set`, when someone gives something.
 
 An answer to an old question still counts for what that person saw. If there's a newer version, they're told that it's coming.
-
-> **Open:** [Which command takes an answer that someone gives in the chat?](open-questions.md#chat-answers)
 
 ## When two people are asked, and one wants a change
 

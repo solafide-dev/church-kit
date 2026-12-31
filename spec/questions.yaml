@@ -20,16 +20,6 @@ groups:
 questions:
 
   # ------------------------------------------------------------------ the first ones
-  chat-answers:
-    group: first
-    talk: true
-    title: Which command takes an answer that someone gives in the chat?
-    why: "John gets an email and answers it. That reply belongs to one question. But the owner just writes \"Looks good\" in the chat, maybe while two questions are open. Nothing says how that finds its question. `flow answer` is for agent tasks."
-    choices:
-      - "**A command of its own:** `churchkit question answer 91c0 --by person.ada-vale --means yes --words \"Looks good\"`. The agent looks up what's open for that person, and asks if it isn't clear which one they mean."
-      - "**Each question in the chat is an agent task,** and the reply is handed in with `flow answer`."
-    proposed: "The first one. An answer in a chat can come at any time, and nobody should have to have a task for it."
-    also: "In the chat, `--by` can only be the owner. If the owner writes \"John says it's fine\", that's the owner's word, and not John's yes."
   website-who:
     group: first
     talk: true
