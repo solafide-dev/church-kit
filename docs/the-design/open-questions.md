@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 89 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 88 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**17 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**16 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -12,21 +12,20 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 
 1. [Which tools are there, and what are they called?](#tool-names)
 2. [Which providers should ChurchKit come with?](#helper-tools)
-3. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-4. [What does a yes cover if a step made several things?](#yes-covers)
-5. [What happens after a no?](#settling)
-6. [What exactly does each message say?](#messages)
-7. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-8. [What can keep something from going out, besides a missing yes?](#other-stops)
-9. [What are the commands called?](#commands)
-10. [Which form does a line of the log have?](#log-shape)
-11. [Which skills are there, and what are they cut by?](#skills)
-12. [How does the flag about the creeds fit with a log of everything?](#creeds)
-13. [What's still missing about recordings and clips?](#recordings)
-14. [What's still missing about services, songs, bulletins and slides?](#services)
-15. [What's still missing about the look?](#look)
-16. [What's still missing about the website?](#website)
-17. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+3. [What does a yes cover if a step made several things?](#yes-covers)
+4. [What happens after a no?](#settling)
+5. [What exactly does each message say?](#messages)
+6. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+7. [What can keep something from going out, besides a missing yes?](#other-stops)
+8. [What are the commands called?](#commands)
+9. [Which form does a line of the log have?](#log-shape)
+10. [Which skills are there, and what are they cut by?](#skills)
+11. [How does the flag about the creeds fit with a log of everything?](#creeds)
+12. [What's still missing about recordings and clips?](#recordings)
+13. [What's still missing about services, songs, bulletins and slides?](#services)
+14. [What's still missing about the look?](#look)
+15. [What's still missing about the website?](#website)
+16. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -395,23 +394,6 @@ Every name says what it belongs to. But a few tools work on several kinds, like 
 *A yes is enough.* On [Tools and providers](tools.md).
 
 ## People and approvals
-
-<a id="approval-on-send"></a>
-
-### What does an `approval` line mean on a step that sends?
-
-A step with an approval isn't done until someone says yes to what it made. A step that posts makes nothing. It sends what other steps made.
-
-**Decided before:** "There is no approval step, no message that gathers everything" (71).
-
-- **The yes comes before it's sent, and covers everything that goes out:** the title, the words, the picture and the video. It's for a church where someone wants one last look. That is a message that gathers everything, for one step.
-- **It isn't allowed there.** Each thing has its own approval where it's made.
-
-**Proposed:** The first one, because some churches will ask for it. The yes is kept with the entry in the outbox, for exactly the versions that it sends.
-
-A sermon's video is too big for most mailboxes. Proposed: over 20 MB, its first minute and three pictures from it go along, and the message says so.
-
-*This one has to be talked over.* On [Approvals and questions](approvals.md).
 
 <a id="yes-covers"></a>
 

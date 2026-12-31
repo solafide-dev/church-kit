@@ -6,6 +6,7 @@ Some things shouldn't go out until a person has seen them. A church decides what
 
 - An approval is one line on a step. What the step made is shown to people right away, in a message of its own.
 - The step isn't done until there's a yes, and nothing uses what it made before that.
+- A step that posts can have an `approval` line, too, for one last look at the whole post. It's only there if the church writes it.
 - A yes is kept with the field, with who said it and when, and only for the version that they saw.
 - Whoever may approve something approves it by giving it. That has to be their own words. What the agent improved needs a yes.
 - The owner, in the agent's chat, can approve everything, unless the church says otherwise.
@@ -271,9 +272,11 @@ The yes comes first there, since it's too late afterward:
   approval: title.admin
 ```
 
-The admin sees everything exactly as it will go out: the title, the words, the picture and the video. It's posted after the yes. This is for churches that want one last look, even if each field already has its own yes. This yes isn't kept with a field, but with [the entry in the outbox](outbox.md), for exactly the versions that it sends.
+The admin sees everything exactly as it will go out: the title, the words, the picture and the video. It's posted after the yes. This is for churches that want one last look, even if each field already has its own yes.
 
-> **Open:** [What does an `approval` line mean on a step that sends?](open-questions.md#approval-on-send)
+**The post waits for that yes in [the outbox](outbox.md),** and not in the flow. So the flow can finish, and the question stays open after that. The yes is kept with the entry, for exactly the versions that it sends. If something in the post changes before it goes out, they're asked again.
+
+If the video is too big for an email, over 20 MB, its first minute and three pictures from it go along, and the message says so.
 
 ## What can't be sent
 

@@ -309,8 +309,8 @@ The person can [send the file, say that it's there now, or cancel this week](app
 A run ends unfinished when its time is up, or when a newer one takes its place.
 
 - **What was made stays on the sermon.** What's being made at that moment is still finished and saved.
-- **The outbox goes on sending.** What's in there has every yes that it needs.
-- **Open questions are closed,** and everyone who was asked hears that they don't have to answer. Something that was shown to someone and has no yes [stays held](approvals.md#what-cant-be-sent).
+- **The outbox goes on sending.** A post that waits there for [a last look](approvals.md#on-a-step-that-sends) keeps waiting for it.
+- **The other open questions are closed,** and everyone who was asked hears that they don't have to answer. Something that was shown to someone and has no yes [stays held](approvals.md#what-cant-be-sent).
 - **Whoever `problems` names hears** what wasn't finished, and what it was waiting for.
 
 Nothing starts it again by itself. `churchkit flow start` with that sermon goes on where it ended.

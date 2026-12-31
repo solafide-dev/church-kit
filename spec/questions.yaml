@@ -231,17 +231,6 @@ questions:
     proposed: "It says so. If the owner says yes, it does it by hand once and writes it down with `churchkit note`. If it will come up again, it builds a tool for it."
 
   # ------------------------------------------------------------------ people and approvals
-  approval-on-send:
-    group: people
-    talk: true
-    title: What does an `approval` line mean on a step that sends?
-    why: "A step with an approval isn't done until someone says yes to what it made. A step that posts makes nothing. It sends what other steps made."
-    decided: "\"There is no approval step, no message that gathers everything\" (71)."
-    choices:
-      - "**The yes comes before it's sent, and covers everything that goes out:** the title, the words, the picture and the video. It's for a church where someone wants one last look. That is a message that gathers everything, for one step."
-      - "**It isn't allowed there.** Each thing has its own approval where it's made."
-    proposed: "The first one, because some churches will ask for it. The yes is kept with the entry in the outbox, for exactly the versions that it sends."
-    also: "A sermon's video is too big for most mailboxes. Proposed: over 20 MB, its first minute and three pictures from it go along, and the message says so."
   yes-covers:
     group: people
     talk: true
