@@ -294,11 +294,13 @@ A flow works on one record. But a sermon can have three clips, and each one has 
 
 [The flow for clips](clips.md#from-the-sermon-to-the-clip) is one: it works on a sermon, and its step with `churchkit.make-clip` makes every clip of that sermon.
 
-- **Each one goes its own way.** It has its own state, its own tries, its own yes, and its own list of what people wanted different. If an elder wants the second clip changed, only that one is made again.
+- **Each one goes its own way.** It has its own state, its own tries, its own question and yes, and its own list of what people wanted different. If an elder wants the second clip changed, only that one is made again.
 - **If a step requires another one that works on the clips too,** each clip waits only for its own.
 - **In [`do_now`](running.md#what-can-be-in-do_now), each one is an entry of its own.** Its command says which: `churchkit flow do 7c31 --step clip --record clip/0b7d`.
 - **The step is done when each one is done,** or was canceled. A canceled one is `skipped`. If the whole clip is canceled, that's so in every step that works on the clips.
 - **A clip that's added while the flow is running** gets its turn, too.
+
+It's the same for a step that begins several records, like `churchkit.find-clips`. If it has an `approval` line, each clip that it begins is asked about by itself.
 
 ## When a step takes judgment
 
@@ -350,7 +352,7 @@ Nothing starts it again by itself. `churchkit flow start` with that sermon goes 
 
 **If what was missing comes after that,** because someone answers late or sends the recording, it's saved with the sermon, and the agent starts the flow for it again. If a newer sermon is on that flow right now, the older one waits until there's room.
 
-**A yes that comes too late still counts** for what that person saw, and it's saved. If it was about which clips to make, those clips begin. The flow stays ended. The agent tells the owner: "John has said yes to the picture now. Should I go on with that sermon?"
+**A yes that comes too late still counts** for what that person saw, and it's saved. The flow stays ended. The agent tells the owner: "John has said yes to the picture now. Should I go on with that sermon?"
 
 `flow stop` is something else: someone doesn't want it anymore. Then [the outbox is emptied, too](#taking-a-sermon-off-a-flow).
 

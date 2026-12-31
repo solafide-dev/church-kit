@@ -48,7 +48,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `message show MESSAGE` | Hands over a message again: to whom it goes, by which way, and the exact words | None | New |
 | `message sent MESSAGE [--message-id ID]` | Says that the agent has sent a message. `--message-id` is the id that it has there, if there is one. | None | New |
 | `message failed MESSAGE --reason WORDS` | Says that a message couldn't be sent. ChurchKit takes the next way to reach that person. | None | New |
-| `message answered MESSAGE --meaning MEANING --their-words WORDS [--from PERSON] [--message-id ID] [--about LETTER] [--chose LETTER] [--FIELD VALUE] [--override]` | Hands in what someone answered, word for word. If they said different things about several, it's run once for each, with `--about`. Without `--about`, it's about everything that's still open in that question. `--meaning` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. Without `--from`, it's the person whom the message went to. If they were asked for something, like a title, each thing has a place of its own: `--title "The Good Shepherd"`. `--chose` says which one they took, and can be there several times. If someone says "Not quite" to a request, what's right goes in the same way: `--meaning change --passage "John 10:1-20"`. After a no, `--override` decides it. | `override`, and only with `--override` | `answer`, `pass` |
+| `message answered MESSAGE --meaning MEANING --their-words WORDS [--from PERSON] [--message-id ID] [--about FIELD] [--chose NUMBER] [--FIELD VALUE] [--override]` | Hands in what someone answered, word for word. Without `--about`, it's about all of it. If they said something different about one field, like the words for one page, it's run once for each, with `--about`. `--meaning` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. Without `--from`, it's the person whom the message went to. If they were asked for something, like a title, each thing has a place of its own: `--title "The Good Shepherd"`. `--chose` says which number they took, and can be there several times. If someone says "Not quite" to a request, what's right goes in the same way: `--meaning change --passage "John 10:1-20"`. After a no, `--override` decides it. | `override`, and only with `--override` | `answer`, `pass` |
 | `message new --to PERSON --words WORDS [--wants-answer]` | Sends someone a message, in the way they're reached. With `--wants-answer`, what they say is brought back. It's never a yes to anything. | None | `ask`, `tell` |
 | `worker show WORKER [--log]` | Shows something that's running in the background, and how far it is. With `--log`, what it printed. `worker list` shows all of them. | None | New |
 
@@ -316,7 +316,7 @@ These come with ChurchKit's program. A church's own flow is begun from the close
 
 The words of everything that ChurchKit writes to people. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox.
 
-**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Answers have numbers, and things have letters. If an answer isn't offered this time, the others are counted anew, so there's never a gap. [The question's file](work-files.md#question) keeps what each number meant in that message. Without an answer, nothing happens, apart from [reminders and the next person](approvals.md#when-nobody-answers). A message without a table only tells something.
+**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Every answer that's offered has a number. If one isn't offered this time, the others are counted anew, so there's never a gap. [The question's file](work-files.md#question) keeps what each number meant in that message. Without an answer, nothing happens, apart from [reminders and the next person](approvals.md#when-nobody-answers). A message without a table only tells something.
 
 ### approval
 
@@ -333,7 +333,7 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > Good to know: {notes}
 >
 > Reply with a number, or in your own words:
-> {if it shows several things: Each one has a letter, and each answer a number. So "A 1, B 2: shorter" is a yes to A, and B is made again.}
+> {if there are several to choose from, each one has a number, and the other answers are counted on from there}
 > 1 - Yes. It's then used for {what comes next}
 > 2 - No, try again. Tell me what should be different
 > 3 - No, {what a cancel would stop, like "don't post this sermon"}
@@ -344,9 +344,9 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| 1, or a clear yes. If there are several, "A 1" | `yes` | It's saved with the version that they saw. When there are enough, the step is done |
-| Only a number, and the message shows several things | `unclear` | Nothing counts yet. The agent asks which one is meant |
-| "A and C", if there are several to choose from, like parts of a sermon | `yes` | With `--chose A --chose C`: those are made. The others are passed over |
+| 1, or a clear yes | `yes` | It's saved with the version that they saw. When there are enough, the step is done |
+| The number of one of the choices, if the step made several, like three pictures | `yes` | With `--chose`: that one has its yes, and the others aren't used |
+| One thing about one part of it, like "The YouTube text is good, Facebook is too long" | `change` | It's handed in once for each part, with `--about`. The part that's good has its yes, and only the other one is done over |
 | 2, or what should be different | `change` | Their words are kept with that version, and the step does it over |
 | 3, or a clear cancel | `stop` | It's canceled, and so is what can't be done without it. They hear what was stopped |
 | Yes, with the exact words that should be there | `yes` | The words are put in, and that version has their yes |
@@ -396,18 +396,6 @@ It's the same question as in [`approval`](#approval), with the same answers.
 > **It's settled: {record}**
 >
 > {who} said yes to the {field} for {record}, so you don't have to answer anymore. Thanks!
-
-### still-open
-
-**When:** The message that they got was about several things, and only some of them are settled. It takes the place of `change-asked`, `changed-meanwhile`, `settled` and `not-needed-anymore`. **To:** everyone who still has something to answer.
-
-> **Part of it is settled: {record}**
->
-> About my last message on {record}:
->
-> {what is settled, each with its letter and why, like "B, the open gate: John Carter asked for a change. You'll get the new one when it's ready."}
->
-> {what is still open, like "A, the lost sheep, and C, the hired hand, still need your answer."}
 
 ### not-needed-anymore
 
@@ -532,10 +520,10 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > Just to be sure, {name}. What should I cancel for {record}?
 >
-> Reply with a letter, or in your own words:
-> A - Only {what it is}
-> B - Everything that hasn't gone out yet
-> C - Nothing. Go on as planned
+> Reply with a number, or in your own words:
+> 1 - Only {what it is}
+> 2 - Everything that hasn't gone out yet
+> 3 - Nothing. Go on as planned
 >
 > This is out already, and stays: {what's posted, and where}.
 
@@ -543,9 +531,9 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| A | `found` | With `--chose A`: only that one is dropped |
-| B | `found` | With `--chose B`: the flow is stopped, and everything of it that hasn't gone out is dropped |
-| C | `found` | With `--chose C`: nothing is canceled, and what they were asked before is still open |
+| 1 | `found` | With `--chose 1`: only that one is dropped |
+| 2 | `found` | With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is dropped |
+| 3 | `found` | With `--chose 3`: nothing is canceled, and what they were asked before is still open |
 
 ### nobody-answered
 
@@ -792,7 +780,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > Hi {name}! This is the AI agent that helps {church}. For {record}, there are two that could be right, and I don't want to guess:
 >
-> {the choices, each with a letter}
+> {the choices, each with a number}
 >
 > Which one is it?
 
@@ -994,18 +982,18 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. If it's deleted, nobody can bring it back. It takes up {size}. I won't delete it unless you say so.
 >
-> Reply with a letter, or in your own words:
-> A - Keep it
-> B - Send a copy to {a folder that's set up}, then delete it here
-> C - Delete it
+> Reply with a number, or in your own words:
+> 1 - Keep it
+> 2 - Send a copy to {a folder that's set up}, then delete it here
+> 3 - Delete it
 
 **Kind of question:** `choose`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| A | `found` | With `--chose A`: it's kept, and nobody asks again |
-| B | `found` | With `--chose B`: it's copied there. It's deleted here once ChurchKit has seen the copy |
-| C | `found` | With `--chose C`: it's deleted, and the log says who said so. Without this answer, it never is |
+| 1 | `found` | With `--chose 1`: it's kept, and nobody asks again |
+| 2 | `found` | With `--chose 2`: it's copied there. It's deleted here once ChurchKit has seen the copy |
+| 3 | `found` | With `--chose 3`: it's deleted, and the log says who said so. Without this answer, it never is |
 
 ### step-failed
 
@@ -1179,16 +1167,16 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > I haven't worked on anything since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 >
-> {a list with letters: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
+> {a list with numbers: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
 >
-> Reply with the letters that I should still do, or in your own words. I'll drop the rest.
+> Reply with the numbers that I should still do, or in your own words. I'll drop the rest.
 
 **Kind of question:** `held`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| The letters that still matter | `yes` | With `--about`, once for each: it goes on |
-| The rest | `no` | It's dropped |
+| The numbers that still matter, like "1 and 3" | `yes` | With `--chose 1 --chose 3`: those go on, and the rest is dropped |
+| None of it | `no` | All of it is dropped |
 
 ### key-got-out
 
@@ -1417,4 +1405,3 @@ These are used in many places. They're in `spec/schemas/common.schema.json`.
 | `tool` | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `command` | A command, word by word. What stands in capitals is filled in. | A list of words, like `["churchkit", "flow", "status"]` |
 | `by` | Who or what did it. | `person`: Somebody at the church<br>`agent`: The church's agent<br>`helper`: A helper<br>`tool`: Code, with no AI and no person<br>`hand`: Someone changed the file, and ChurchKit doesn't know who |
-| `letter` | The letter of one thing in a message that shows several. The first one is `A`. After `Z` comes `AA`. | A capital letter, like `A` |

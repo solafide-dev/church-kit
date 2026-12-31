@@ -126,8 +126,8 @@ one that counts.
 6. If someone in `asked` has `answer_comes_to: you`, only you can see the reply. Look in
    that connection each time `wait` comes back. When there's an answer, run
    `when_answered` with their exact words, and with the address and the id of the message
-   that they're in. If they said different things about several, run it once for each,
-   with `--about` and its letter. Only a number isn't clear if there are several things.
+   that they're in. If they said something different about one part, like
+   the words for one page, run it once for each part, with `--about`.
 7. If `wait` came back twice with nothing new, put a reminder on your schedule, with the
    time and the words in `come_back`. Tell the owner in one sentence what you're waiting
    for, and stop.
@@ -384,7 +384,7 @@ Say the agent was gone for two months. Eight Sundays didn't happen, videos are w
 - what should have started and didn't,
 - what doesn't work anymore, like a sign-in.
 
-**The list is kept in the file of that question,** with a line under `about` for each thing, like `run/7c31` or `outbox/c2d8`. In the message, each one has a letter. As long as its line is open, it's held.
+**The list is kept in the file of that question,** with a line under `about` for each thing, like `run/7c31` or `outbox/c2d8`. In the message, they're numbered in the same order. As long as its line is open, it's held.
 
 The owner says what still matters. That goes on, and the rest is dropped. What begins from now on isn't held: today's sermon goes its usual way.
 

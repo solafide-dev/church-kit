@@ -240,7 +240,7 @@ groups:
           - Each one is one stretch, and never two joined together.
           - Never choose a part to make the preacher say something else. Say in `misheard` what someone who didn't hear the sermon could take the wrong way.
         people_see_it: true
-        question: Should these clips be made?
+        question: Should this clip be made?
         was: [find-clips]
       - name: time-words
         title: Time a clip's words

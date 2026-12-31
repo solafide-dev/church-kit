@@ -136,9 +136,9 @@ def test_a_message_has_its_id_before_it_is_sent():
     assert not fits("question.schema.json", question)
 
 
-def test_each_thing_that_a_question_is_about_is_settled_by_itself():
+def test_each_field_that_a_question_is_about_is_settled_by_itself():
     question = copy.deepcopy(SCHEMAS["question.schema.json"]["examples"][0])
-    question["about"] = [{"thing": CLIP, "field": "video", "version": 1, "state": s} for s in ("answered", "withdrawn", "closed")]
+    question["about"] = [{"thing": CLIP, "field": f"posts.{p}.post-short.words", "version": 1, "state": s} for p, s in (("main-channel", "answered"), ("church-page", "withdrawn"))]
     question["state"] = "answered"
     assert fits("question.schema.json", question)
     del question["about"][1]["state"]
@@ -205,10 +205,10 @@ def test_who_serves_is_said_with_does():
 
 
 @pytest.mark.parametrize("says, right", [
-    ({"means": "yes", "about": "A"}, True), ({"means": "yes", "about": "AA"}, True), ({"means": "yes", "chose": ["A", "C"]}, True), ({"means": "yes"}, True),
-    ({"means": "yes", "about": 1}, False), ({"means": "yes", "about": "a"}, False), ({"means": "yes", "chose": [1, 3]}, False), ({"means": "yes", "chose": ["A", "A"]}, False),
+    ({"means": "yes"}, True), ({"means": "change", "about": "posts.church-page.post-short.words"}, True), ({"means": "yes", "chose": [1, 3]}, True),
+    ({"means": "yes", "about": 1}, False), ({"means": "yes", "about": "A"}, False), ({"means": "yes", "chose": ["A"]}, False), ({"means": "yes", "chose": [1, 1]}, False), ({"means": "yes", "chose": [0]}, False),
 ])
-def test_things_have_letters(says, right):
+def test_an_answer_names_a_field_or_the_number_of_a_choice(says, right):
     question = copy.deepcopy(SCHEMAS["question.schema.json"]["examples"][0])
     question["answers"][0]["says"] = [says]
     assert fits("question.schema.json", question) is right
@@ -216,6 +216,9 @@ def test_things_have_letters(says, right):
 
 def test_a_question_keeps_what_each_number_meant():
     question = SCHEMAS["question.schema.json"]["examples"][0]
+    pictures = [{"words": "This picture", "means": "yes", "chose": 1}, {"words": "This picture", "means": "yes", "chose": 2}, {"words": "None of them, try again", "means": "change"}]
+    assert fits("question.schema.json", {**question, "answers_offered": pictures})
+    assert not fits("question.schema.json", {**question, "answers_offered": [{**pictures[0], "chose": "A"}, pictures[2]]})
     offered = [{"words": "Yes", "means": "yes"}, {"words": "Yes, and let it go out without that yes", "means": "yes", "override": True}, {"words": "No", "means": "no"}]
     assert fits("question.schema.json", {**question, "answers_offered": offered})
     assert not fits("question.schema.json", {**question, "answers_offered": [{**offered[0], "override": "yes"}, offered[2]]})

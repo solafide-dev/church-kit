@@ -58,7 +58,7 @@
   },
   "begins": {
    "type": "array",
-   "description": "For a tool that begins records: one line for each. If the step has an `approval` line, they only begin after the yes, and only the ones that were chosen.",
+   "description": "For a tool that begins records: one line for each. If the step has an `approval` line, each one is asked about by itself, and no step works on it before its yes.",
    "items": {
     "type": "object",
     "description": "One new record.",

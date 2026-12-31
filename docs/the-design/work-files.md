@@ -358,7 +358,7 @@ If it ended unfinished.
 
 ## Question
 
-Something that ChurchKit asked people. The file stays until everything it's about has gone out, even if the flow is finished before that. So a late answer still counts.
+Something that ChurchKit asked people. An approval is about what one step made on one record. The file stays until everything it's about has gone out, even if the flow is finished before that. So a late answer still counts.
 
 **Where it is:** `data/questions/<code>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/question.schema.json`
 
@@ -412,12 +412,12 @@ Something that ChurchKit asked people. The file stays until everything it's abou
 | `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, or stop the flow<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off, like a clip of a sermon that was hidden, or nothing has run for a long time. The answer sends it, puts it right or drops it. After a long time, `about` is the list of everything that's held<br>`look`: Someone has to look at a website, because ChurchKit can't, like whether a post is there<br>`confirm`: Whether ChurchKit understood what someone asked for, or, if they may not do it, whether an admin allows it. Nothing is changed before the yes<br>`test`: Whether the first post of a provider looks right<br>`change`: Someone's yes to a changed flow, setting or person<br>`decision`: Something people decide together, in the church's own words<br>`do`: Something that a person does, like posting a clip by hand. The answer says that it's done<br>`plain`: What someone thinks. The answer is never a yes to anything |
 | `run` | Which run is waiting for it. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `step` | Which step is waiting for it. | Small letters, digits and hyphens, like `main-channel` |
-| `about` | What it's about, one line for each thing. In the message, the first one is `A`, the second one `B`. Each one is answered and settled by itself. | A list. [Each line has fields of its own](#question-about) |
+| `about` | What it's about: each field that the step made on this record, one line for each. One yes covers all of them, and an answer can also be about one. Only after a long time, it's the list of everything that's held. | A list. [Each line has fields of its own](#question-about) |
 | `words` * | Exactly what people were asked. | Text, up to 20,000 characters |
 | `notes` | What people should know before they answer. Tools leave these. | A list. Each one: text, up to 500 characters |
 | `files` | Files that were sent along, like a picture. | A list. Each one: text, up to 500 characters |
 | `answers_offered` | The answers that this message lists, in order: the first one is number 1. So ChurchKit knows what a number meant. Someone can always answer in their own words. | A list. [Each line has fields of its own](#question-answers-offered) |
-| `choose_from` | If there's something to choose from: the choices. In the message, the first one is `A`. Pictures are kept in `data/versions/` for as long as this file is there. | A list. Each one: text, up to 20,000 characters |
+| `choose_from` | If there's something to choose from: the choices. They're numbered in this order. Pictures are kept in `data/versions/` for as long as this file is there. | A list. Each one: text, up to 20,000 characters |
 | `would` | For `confirm`: what the yes would do. It's done exactly like this, or not at all. If someone says what's right instead, this changes, and it's shown again. | [Fields of its own](#question-would) |
 | `asked_by` | For `confirm`: the request it came from. It stays the same if someone says "Not quite" and what's right. Whoever asked always hears what came of it. | [Fields of its own](#question-asked-by) |
 | `asking` * | Who is asked, and what happens if they don't answer. | [Fields of its own](church-files.md#who-is-asked) |
@@ -454,6 +454,7 @@ One answer.
 | `words` * | What it says, like "No, try again". | Text, up to 200 characters |  |
 | `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting, a decision or something that was asked for<br>`found`: They gave what was missing, or found out who has it<br>`now`: It's there now, so ChurchKit looks again right away<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked |  |
 | `override` | Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to someone who has the permission `override`. | `true` or `false` | `false` |
+| `chose` | If this answer picks one of the choices: which one, counted from 1. | A whole number, 1 or more |  |
 
 <a id="question-would"></a>
 
@@ -531,10 +532,10 @@ One line.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `about` | Which line of `about`. Left out if the question is about one thing. | A capital letter, like `A` |
+| `about` | Which field, if it's only about one. Left out if it's about all of it. | The field without the kind of record, like `posts.youtube.post-video.words` |
 | `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting, a decision or something that was asked for<br>`found`: They gave what was missing, or found out who has it<br>`now`: It's there now, so ChurchKit looks again right away<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked<br>`unclear`: Not an answer yet<br>`overridden`: Someone who may override decided it |
 | `note` | What should be different, in their words. It's added to `wanted` on the record, and the tool finds it there. | Text, up to 5,000 characters |
-| `chose` | Which choices they took. | A list. Each one: a capital letter, like `A` |
+| `chose` | Which choices they took, counted from 1. After a long time, which lines of `about`. | A list. Each one: a whole number, 1 or more |
 
 <a id="question-next"></a>
 
@@ -934,7 +935,7 @@ What came out. It's written at the end, just before the status says how it ended
 | `worker` * | The worker's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `gives` | What it made. | A table: the field, and then whatever that field holds |
 | `choices` | If there's something to choose from, like three pictures. The record has none of them until someone has chosen. Until then, they're kept with the question, in `data/versions/`. | [Fields of its own](#worker-result-choices) |
-| `begins` | For a tool that begins records: one line for each. If the step has an `approval` line, they only begin after the yes, and only the ones that were chosen. | A list. [Each line has fields of its own](#worker-result-begins) |
+| `begins` | For a tool that begins records: one line for each. If the step has an `approval` line, each one is asked about by itself, and no step works on it before its yes. | A list. [Each line has fields of its own](#worker-result-begins) |
 | `returns` | What it hands back that isn't saved with a record. | What the contract has under `returns` |
 | `asks` | If it needs a person to choose. | [Fields of its own](#worker-result-asks) |
 | `not_found` | Fields it looked for and didn't find. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |

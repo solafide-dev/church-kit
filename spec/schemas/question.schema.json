@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "question.schema.json",
  "title": "Question",
- "description": "Something that ChurchKit asked people. The file stays until everything it's about has gone out, even if the flow is finished before that. So a late answer still counts.",
+ "description": "Something that ChurchKit asked people. An approval is about what one step made on one record. The file stays until everything it's about has gone out, even if the flow is finished before that. So a late answer still counts.",
  "x-status": "decided",
  "x-kept": "data/questions/<code>.json",
  "x-format": "json",
@@ -90,7 +90,7 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about, one line for each thing. In the message, the first one is `A`, the second one `B`. Each one is answered and settled by itself.",
+   "description": "What it's about: each field that the step made on this record, one line for each. One yes covers all of them, and an answer can also be about one. Only after a long time, it's the list of everything that's held.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -224,6 +224,11 @@
       "type": "boolean",
       "default": false,
       "description": "Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to someone who has the permission `override`."
+     },
+     "chose": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "If this answer picks one of the choices: which one, counted from 1."
      }
     }
    },
@@ -231,7 +236,7 @@
   },
   "choose_from": {
    "type": "array",
-   "description": "If there's something to choose from: the choices. In the message, the first one is `A`. Pictures are kept in `data/versions/` for as long as this file is there.",
+   "description": "If there's something to choose from: the choices. They're numbered in this order. Pictures are kept in `data/versions/` for as long as this file is there.",
    "items": {
     "type": "string",
     "minLength": 1,
@@ -550,8 +555,10 @@
        ],
        "properties": {
         "about": {
-         "$ref": "common.schema.json#/$defs/letter",
-         "description": "Which line of `about`. Left out if the question is about one thing."
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9_.-]*$",
+         "description": "Which field, if it's only about one. Left out if it's about all of it.",
+         "x-write": "The field without the kind of record, like `posts.youtube.post-video.words`"
         },
         "means": {
          "description": "What it counts as.",
@@ -599,9 +606,11 @@
         },
         "chose": {
          "type": "array",
-         "description": "Which choices they took.",
+         "description": "Which choices they took, counted from 1. After a long time, which lines of `about`.",
          "items": {
-          "$ref": "common.schema.json#/$defs/letter"
+          "type": "integer",
+          "minimum": 1,
+          "description": "One choice."
          },
          "minItems": 1,
          "uniqueItems": true

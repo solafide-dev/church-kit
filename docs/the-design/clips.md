@@ -2,7 +2,7 @@
 
 A clip is a short part of a sermon that goes out by itself, upright, with the words on the screen. It's a record of its own, because one sermon can have several, and each one has its own words and its own yes.
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: one flow makes all the clips of a sermon, they only begin after the yes, `make-clip` works from the film and from the sound, Instagram has a provider, and a corrected word is corrected in the clip.
+> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: one flow makes all the clips of a sermon, each one is approved by itself, `make-clip` works from the film and from the sound, Instagram has a provider, and a corrected word is corrected in the clip.
 >
 > **Open:** [What's still missing about recordings and clips?](open-questions.md#recordings)
 
@@ -10,8 +10,7 @@ A clip is a short part of a sermon that goes out by itself, upright, with the wo
 
 ```mermaid
 flowchart TD
-  find["<b>find-clips</b><br>picks up to 3 parts"]
-  yes1{"Should these<br>be made?"}
+  find["<b>find-clips</b><br>picks up to 3 parts,<br>and begins a clip for each"]
   time["<b>time-words</b><br>cuts the sound, and finds<br>when each word is said"]
   lines["<b>words-in-lines</b><br>puts them in short lines"]
   who["<b>find-preacher</b><br>finds who's preaching,<br>if the sermon was filmed"]
@@ -21,8 +20,7 @@ flowchart TD
   yes3{"Are these posts okay?"}
   out["<b>post-short</b>, <b>post-story</b>"]
 
-  find --> yes1
-  yes1 -->|yes| time
+  find --> time
   time --> lines
   lines --> make
   time --> who
@@ -48,8 +46,6 @@ steps:
     tool: churchkit.find-clips
     settings:
       how_many: 3
-    approval:
-      who: [role.elder]
 
   - name: times
     tool: whisper.time-words
@@ -87,7 +83,9 @@ These steps can also be part of Sunday's flow. `make-clip` works on clips, and t
 }
 ```
 
-**The clips begin after the yes,** and only the ones that were chosen. If an elder wants the first and the third, there are two clips. Those that are ready at the same time are shown in one message, and [the yeses are counted for each clip by itself](approvals.md#how-the-yeses-are-counted). The part that nobody wanted is remembered in `sermon.passed_over`, and isn't proposed again.
+**Each clip is asked about by itself.** With three clips, an elder gets three messages, one as soon as each clip is ready. One can have its yes while another one is made again. [One question is never about several clips](approvals.md#the-question).
+
+**A church can also ask before a clip is made,** with an `approval` line on the step `find`. Then people see the words of each part first, before a video is made, and say yes, ask for another part, or drop it. What was dropped is remembered in `sermon.passed_over`, and isn't proposed again.
 
 **If someone cancels the words for one page,** only that post is canceled. "Not on Facebook" doesn't stop the clip on YouTube. The whole clip is canceled if someone cancels its video, or all of its posts. Then no step works on it anymore, an open question about it is closed, and everyone who was asked hears that. The other clips go on. [It can be taken up again](approvals.md#after-a-no).
 

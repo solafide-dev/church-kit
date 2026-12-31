@@ -417,7 +417,7 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 | **Makes** | `new.sermon`, `new.title`, `new.stretch` |
 | **Makes if it can** | `new.why`, `new.misheard`, `record.passed_over` |
 | **Made again if one of these changes** | Never by itself |
-| **What people are asked** | "Should these clips be made?" The skill for flows asks who should approve it |
+| **What people are asked** | "Should this clip be made?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `find-clips` |
 

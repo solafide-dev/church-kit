@@ -222,12 +222,6 @@
      "description": "Someone changed the file, and ChurchKit doesn't know who"
     }
    ]
-  },
-  "letter": {
-   "type": "string",
-   "pattern": "^[A-Z]{1,2}$",
-   "description": "The letter of one thing in a message that shows several. The first one is `A`. After `Z` comes `AA`.",
-   "x-write": "A capital letter, like `A`"
   }
  }
 }

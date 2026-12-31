@@ -9,9 +9,9 @@ messages:
     when: A step has made something, and has an `approval` line
     kind: approval
     answers:
-      - {says: "1, or a clear yes. If there are several, \"A 1\"", meaning: yes, does: "It's saved with the version that they saw. When there are enough, the step is done"}
-      - {says: "Only a number, and the message shows several things", meaning: unclear, does: "Nothing counts yet. The agent asks which one is meant"}
-      - {says: "\"A and C\", if there are several to choose from, like parts of a sermon", meaning: yes, does: "With `--chose A --chose C`: those are made. The others are passed over"}
+      - {says: "1, or a clear yes", meaning: yes, does: "It's saved with the version that they saw. When there are enough, the step is done"}
+      - {says: "The number of one of the choices, if the step made several, like three pictures", meaning: yes, does: "With `--chose`: that one has its yes, and the others aren't used"}
+      - {says: "One thing about one part of it, like \"The YouTube text is good, Facebook is too long\"", meaning: change, does: "It's handed in once for each part, with `--about`. The part that's good has its yes, and only the other one is done over"}
       - {says: "2, or what should be different", meaning: change, does: "Their words are kept with that version, and the step does it over"}
       - {says: "3, or a clear cancel", meaning: stop, does: "It's canceled, and so is what can't be done without it. They hear what was stopped"}
       - {says: "Yes, with the exact words that should be there", meaning: yes, does: "The words are put in, and that version has their yes"}
@@ -25,7 +25,7 @@ messages:
       Good to know: {notes}
 
       Reply with a number, or in your own words:
-      {if it shows several things: Each one has a letter, and each answer a number. So "A 1, B 2: shorter" is a yes to A, and B is made again.}
+      {if there are several to choose from, each one has a number, and the other answers are counted on from there}
       1 - Yes. It's then used for {what comes next}
       2 - No, try again. Tell me what should be different
       3 - No, {what a cancel would stop, like "don't post this sermon"}
@@ -66,16 +66,6 @@ messages:
     when: There are enough yeses
     words: |
       {who} said yes to the {field} for {record}, so you don't have to answer anymore. Thanks!
-  - name: still-open
-    subject: "Part of it is settled: {record}"
-    to: Everyone who still has something to answer
-    when: The message that they got was about several things, and only some of them are settled. It takes the place of `change-asked`, `changed-meanwhile`, `settled` and `not-needed-anymore`
-    words: |
-      About my last message on {record}:
-
-      {what is settled, each with its letter and why, like "B, the open gate: John Carter asked for a change. You'll get the new one when it's ready."}
-
-      {what is still open, like "A, the lost sheep, and C, the hired hand, still need your answer."}
   - name: not-needed-anymore
     subject: "You don't have to answer: {record}"
     to: Everyone who was asked
@@ -165,16 +155,16 @@ messages:
     when: It sounds as if someone wants to cancel something, and it isn't clear whether they do, or how much
     kind: choose
     answers:
-      - {says: "A", meaning: found, does: "With `--chose A`: only that one is dropped"}
-      - {says: "B", meaning: found, does: "With `--chose B`: the flow is stopped, and everything of it that hasn't gone out is dropped"}
-      - {says: "C", meaning: found, does: "With `--chose C`: nothing is canceled, and what they were asked before is still open"}
+      - {says: "1", meaning: found, does: "With `--chose 1`: only that one is dropped"}
+      - {says: "2", meaning: found, does: "With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is dropped"}
+      - {says: "3", meaning: found, does: "With `--chose 3`: nothing is canceled, and what they were asked before is still open"}
     words: |
       Just to be sure, {name}. What should I cancel for {record}?
 
-      Reply with a letter, or in your own words:
-      A - Only {what it is}
-      B - Everything that hasn't gone out yet
-      C - Nothing. Go on as planned
+      Reply with a number, or in your own words:
+      1 - Only {what it is}
+      2 - Everything that hasn't gone out yet
+      3 - Nothing. Go on as planned
 
       This is out already, and stays: {what's posted, and where}.
   - name: nobody-answered
@@ -366,7 +356,7 @@ messages:
     words: |
       Hi {name}! This is the AI agent that helps {church}. For {record}, there are two that could be right, and I don't want to guess:
 
-      {the choices, each with a letter}
+      {the choices, each with a number}
 
       Which one is it?
   - name: opinion
@@ -515,16 +505,16 @@ messages:
     when: The time to clean up has come, and the recording isn't posted or saved anywhere else
     kind: choose
     answers:
-      - {says: "A", meaning: found, does: "With `--chose A`: it's kept, and nobody asks again"}
-      - {says: "B", meaning: found, does: "With `--chose B`: it's copied there. It's deleted here once ChurchKit has seen the copy"}
-      - {says: "C", meaning: found, does: "With `--chose C`: it's deleted, and the log says who said so. Without this answer, it never is"}
+      - {says: "1", meaning: found, does: "With `--chose 1`: it's kept, and nobody asks again"}
+      - {says: "2", meaning: found, does: "With `--chose 2`: it's copied there. It's deleted here once ChurchKit has seen the copy"}
+      - {says: "3", meaning: found, does: "With `--chose 3`: it's deleted, and the log says who said so. Without this answer, it never is"}
     words: |
       Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. If it's deleted, nobody can bring it back. It takes up {size}. I won't delete it unless you say so.
 
-      Reply with a letter, or in your own words:
-      A - Keep it
-      B - Send a copy to {a folder that's set up}, then delete it here
-      C - Delete it
+      Reply with a number, or in your own words:
+      1 - Keep it
+      2 - Send a copy to {a folder that's set up}, then delete it here
+      3 - Delete it
   - name: step-failed
     subject: "I couldn't finish: {record}"
     to: Whoever `problems` names
@@ -648,14 +638,14 @@ messages:
     when: Nothing has run for more than 7 days
     kind: held
     answers:
-      - {says: "The letters that still matter", meaning: yes, does: "With `--about`, once for each: it goes on"}
-      - {says: "The rest", meaning: no, does: "It's dropped"}
+      - {says: "The numbers that still matter, like \"1 and 3\"", meaning: yes, does: "With `--chose 1 --chose 3`: those go on, and the rest is dropped"}
+      - {says: "None of it", meaning: no, does: "All of it is dropped"}
     words: |
       I haven't worked on anything since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 
-      {a list with letters: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
+      {a list with numbers: what's waiting to go out and the day it's from, which flows were still open and what they were waiting for, and what should have started and didn't}
 
-      Reply with the letters that I should still do, or in your own words. I'll drop the rest.
+      Reply with the numbers that I should still do, or in your own words. I'll drop the rest.
   - name: key-got-out
     subject: "Please make a new key for {provider}"
     to: An admin
