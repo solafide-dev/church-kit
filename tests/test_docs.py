@@ -15,11 +15,10 @@ SETS = [KIT]
 # guides that were taken out for The Design, and are written anew with the code (task CK-225).
 PAGES = sorted([
     KIT / "README.md",
-    *(page for home in SETS for page in (home / "docs").rglob("*.md") if page.parent.name != "before"),
+    *(page for home in SETS for page in (home / "docs").rglob("*.md")),
     KIT / "tools" / "make-website" / "README.md",
 ])
-# docs/the-design/before/ is how The Design was until it was written anew. Nothing links to it.
-GUIDES = sorted(page for home in SETS for page in (home / "docs").rglob("*.md") if page.parent.name != "before")
+GUIDES = sorted(page for home in SETS for page in (home / "docs").rglob("*.md"))
 LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\s]+)\)")
 FENCE = re.compile(r"^```.*?^```", re.S | re.M)
 
@@ -58,7 +57,7 @@ def test_each_readme_lists_every_guide_beside_it_once():
     for home in SETS:
         rows = re.findall(r"^\| \[([^\]]+)\]\(docs/([a-z0-9/-]+)\.md\) \| (.+) \|$", (home / "README.md").read_text(encoding="utf-8"), re.M)
         listed = [name for _, name, _ in rows]
-        beside = sorted(p.relative_to(home / "docs").with_suffix("").as_posix() for p in (home / "docs").rglob("*.md") if p.parent.name != "before")
+        beside = sorted(p.relative_to(home / "docs").with_suffix("").as_posix() for p in (home / "docs").rglob("*.md"))
         assert sorted(listed) == beside, f"{name_of(home / 'README.md')}'s tables and its docs/ do not hold the same guides"
         assert len(set(listed)) == len(listed)
         assert all(about.strip() for _, _, about in rows)
