@@ -218,7 +218,7 @@ One card for the church's main website: the newest sermon that's on the sermon w
 | `summary` | The summary, or nothing. | Text, up to 5,000 characters |
 | `topics` | Its topics. | A list. Each one: text, up to 80 characters |
 | `url` * | Its page. | An address that starts with `https://` |
-| `plays` * | What can be played there. | One of `video`, `audio`, `` |
+| `plays` * | What can be played there. | One of `video`, `audio`, an empty text |
 | `action` * | The word for a button. | One of `Watch`, `Listen`, `Read` |
 | `count` * | How many sermons the website has. | A whole number, 0 or more |
 

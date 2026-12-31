@@ -140,7 +140,7 @@ No program finds a name that was misheard. A person does: "The transcript says C
 churchkit transcript correct sermon/2026-03-08 --wrong "Colossus" --right "Colossians"
 ```
 
-It changes that word wherever it stands. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.
+It changes that word wherever it stands, or with `--at` only in the sentence at that second. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.
 
 **A corrected word stays corrected.** The transcript keeps a list of them, in `corrected`. If the sermon is transcribed again, they're put in again.
 

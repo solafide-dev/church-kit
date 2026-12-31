@@ -6,7 +6,7 @@ groups:
     tools:
       - name: ingest-recording
         title: Bring in a recording
-        about: "Brings in recordings from one source, like a folder, Google Drive or a podcast. In a flow for sermons, it looks for the recording of the sermon that the flow is working on. By itself, or in a flow for the church as a whole, it takes everything that's new there: each recording goes to the sermon that it belongs to, or begins one. If ChurchKit can't tell, it asks. It's the same for every source. [Recordings](recordings.md#which-sermon-it-goes-to) has the rules."
+        about: "Brings in recordings from one source, like a folder, Google Drive or a podcast. In a flow for sermons, it looks for the recording of that sermon, or takes the oldest new one if the flow began with `--record new`. By itself, or in a flow for the church as a whole, it takes everything that's new there. If ChurchKit can't tell which sermon a recording belongs to, it asks. [Recordings](recordings.md#which-sermon-it-goes-to) has the rules, the same for every source."
         works_on: [sermon]
         begins: sermon
         reads: [sermons]
@@ -33,7 +33,7 @@ groups:
           speaker: {type: string, maxLength: 120, description: "The preacher, if nobody names one. Without it, the sermon has no speaker."}
           kinds: {type: array, items: {type: string, pattern: "^[a-z0-9]+$"}, default: [mp3, m4a, wav, aac, flac, ogg, wma, mp4, mov, m4v, mkv, avi, webm], description: Which kinds of file are recordings. Anything else is left alone.}
           want: {enum: [audio, video], default: audio, description: What to get if there's a choice. Sound is enough for a transcript.}
-          since: {type: string, format: date, description: Leave out everything from before this day. Without it, nothing is left out.}
+          since: {type: string, format: date, description: "Leave out everything from before this day. Without it, nothing is left out.", x-write: "A date, like `2026-01-01`"}
           limit: {type: integer, minimum: 1, description: "The most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. Without it, all of them."}
         returns:
           skipped: {type: array, items: {type: string}, description: "What wasn't brought in, each with the reason, like that it's here already or that it's still live."}
@@ -70,8 +70,8 @@ groups:
         gives: [record.leveled]
         settings:
           target: {type: number, minimum: -40, maximum: -5, default: -16, description: "How loud to make it, in LUFS. -16 is usual for speech, and YouTube plays at about -14."}
-          peak: {type: number, minimum: -9, maximum: 0, default: -1.5, description: The loudest moment, in dBTP.}
-          range: {type: number, minimum: 1, maximum: 20, default: 11, description: How much the volume can go up and down, in LU.}
+          peak: {type: number, minimum: -9, maximum: 0, default: -1.5, description: "The loudest moment, in dBTP."}
+          range: {type: number, minimum: 1, maximum: 20, default: 11, description: "How much the volume can go up and down, in LU."}
           bitrate: {type: string, pattern: "^[1-9][0-9]+k$", default: 160k, description: "The quality of the file."}
         was: [level-audio]
       - name: file-recording
@@ -615,7 +615,7 @@ groups:
         settings:
           of: {$ref: "common.schema.json#/$defs/tool", description: "Whose post: the tool that posted it."}
           copy: {type: string, description: "For a livestream, or anything else that ChurchKit didn't post: which one, by its id in `sermon.media`."}
-          action: {enum: [unlist, private, delete], default: unlist, description: "`unlist`: people with the link can still open it. `private`: only the church can. `delete`: it's gone."}
+          action: {enum: [unlist, private, delete], default: unlist, description: "`unlist`: people with the link can still open it. `private`: only the church can. `delete`: it's gone for good, and that's only done [on the owner's word](safe.md#whats-only-done-on-the-owners-word)."}
           last_one: {type: boolean, default: false, description: "Whether it may hide the last place where the sermon can be played."}
         sends: true
         late: send
@@ -631,7 +631,7 @@ groups:
         about: Makes the church's sermon website from everything that may be on it. It changes nothing online.
         works_on: [church]
         reads: [sermons, topics, look, church]
-        gives: [record.website]
+        gives: [record.sermon_website]
         remade_with: [sermons, topics, look, church, named]
         settings:
           title: {type: string, minLength: 1, maxLength: 120, description: "The website's name."}
@@ -682,7 +682,7 @@ groups:
     tools:
       - name: put-file
         title: Put a file somewhere
-        about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The date and what it's for are in the file's name.
+        about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`.
         works_on: [any]
         needs: ["{what}"]
         remade_with: ["{what}"]

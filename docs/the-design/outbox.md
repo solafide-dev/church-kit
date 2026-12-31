@@ -16,7 +16,7 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 - Each tool that sends says two things: what to do if it's late, and what to do if it's there already. A church can change the first one.
 - What's dropped is told to the admin.
 - A question for a yes doesn't go through it, and neither does saving to the church's own repository.
-- Every file that's sent to a folder has its date and what it's for in its name.
+- **The date is in every file name.** It comes first, and then what the file is of.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -194,7 +194,20 @@ Its time is over at the end of the day of its service. Something that isn't abou
 | `once`: never send it twice | A video, a post, a message |
 | `replace`: put the new one in its place. It's also sent again by itself when it's out of date | The website, a bulletin in a folder |
 
-**A file always has its date and what it's for in its name,** like `2026-03-08 Morning worship, bulletin.pdf`. So this week's never replaces last week's. If the same bulletin is made again, the new one takes its place. ChurchKit keeps a mark of each file that it put somewhere. If the one that's there has another mark, someone else changed it, and it's never replaced. ChurchKit says which one it is.
+If the same bulletin is made again, the new one takes its place. ChurchKit keeps a mark of each file that it put somewhere. If the one that's there has another mark, someone else changed it, and it's never replaced. ChurchKit says which one it is.
+
+### What a file is called
+
+**Every file that ChurchKit puts somewhere for people begins with the date, and says what it's of:** `2026-03-08-the-good-shepherd.mp4`, or `2026-03-08-bulletin.pdf`. That's so in a folder on this computer or in Google Drive, and for a file that goes along with a message. So this week's never replaces last week's, and a folder is in order by itself.
+
+- **The date** is the day of the sermon or the service, and not the day that the file was made. Something without a day, like a song, has the day on which it was first put there.
+- **What it's of** is a sermon's title, and otherwise what it is, like `bulletin`. It's in small letters, with hyphens.
+- **If two would have the same name,** what tells them apart comes at the end: `2026-03-08-bulletin-evening-service.pdf`.
+- **The name stays** if the same thing is put there again, even if the title was corrected in between. So a link that someone has still works, and nothing is there twice.
+
+A recording that a person put into the folder keeps the name that they gave it.
+
+### If it went out by email
 
 An email can't be replaced. If a bulletin that went out by email is corrected on Saturday, whoever approves the new one [also hears who has the old one](lists.md#send-again), and says whether they should get the new one. If nobody approves it, an admin is asked. After a yes, it goes to the same people.
 

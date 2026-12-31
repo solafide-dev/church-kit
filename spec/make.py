@@ -249,6 +249,8 @@ def cell(text: str) -> str:
 
 
 def said(value) -> str:
+    if value == "":
+        return "an empty text"
     return f"`{json.dumps(value, ensure_ascii=False) if isinstance(value, (bool, int, float, list, dict)) else value}`"
 
 
@@ -511,14 +513,24 @@ def works_with(p: dict) -> str:
     if w.get("agent_can"):
         parts.append("An agent with " + {1: "a browser", 2: "a browser that can upload files", 3: "a browser that can upload and download files"}[len(w["agent_can"])])
     if w.get("connected_to"):
-        parts.append("An agent that's connected to " + {o["const"]: o["description"][0].lower() + o["description"][1:] if o["const"] == "mail" else o["description"] for o in whole(SCHEMAS["provider"]["properties"]["works_with"]["properties"]["connected_to"])["oneOf"]}[w["connected_to"]])
+        parts.append("An agent that's connected to " + {o["const"]: o["description"][0].lower() + o["description"][1:] if o["const"] in ("mail", "gmail") else o["description"] for o in whole(SCHEMAS["provider"]["properties"]["works_with"]["properties"]["connected_to"])["oneOf"]}[w["connected_to"]])
     return ". ".join(parts) or "Anywhere"
+
+
+def long(duration: str) -> str:
+    """An ISO 8601 length of time, in words: `PT12H` is 12 hours."""
+    names = {"W": "week", "D": "day", "H": "hour", "M": "minute", "S": "second"}
+    return " and ".join(f"{n} {names[u]}{'' if n == '1' else 's'}" for n, u in re.findall(r"(\d+)([WDHMS])", duration))
+
+
+def listed(names: list) -> str:
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
 
 
 def limits(tool: dict) -> str:
     out = []
     for field, l in tool.get("limits", {}).items():
-        bits = [f"{l['characters']:,} characters" if "characters" in l else "", f"{l['long']} long" if "long" in l else "", l.get("big", ""), code(l["kinds"]) if "kinds" in l else ""]
+        bits = [f"{l['characters']:,} characters" if "characters" in l else "", f"{long(l['long'])} long at most" if "long" in l else "", l.get("big", ""), code(l["kinds"]) if "kinds" in l else ""]
         said_ = ", ".join(b for b in bits if b)
         out.append(f"`{field}`: {said_}{'. ' if said_ and 'note' in l else ''}{l.get('note', '')}")
     return "<br>".join(out)
@@ -547,13 +559,13 @@ def provider_page() -> str:
         if p.get("address"):
             out.append(f"| **A person's `at`** | {cell(p['address']['about'])} |")
         if p.get("reaches"):
-            out.append(f"| **What it has to reach** | {code(p['reaches'])} |")
+            out.append(f"| **What it has to reach** | {', '.join('the address in its setting `' + r[8:] + '`' if r.startswith('setting.') else 'the address that its key `' + r[4:] + '` holds' if r.startswith('key.') else f'`{r}`' for r in p['reaches'])} |")
         out.append(f"| **Before 0.12** | {', '.join('`' + w + '`' if '/' in w else w for w in p['was']) if p.get('was') else 'New'} |")
         out += ["", "| Tool | Who does it | What it can't take |", "| --- | --- | --- |"]
         for t, held in p["tools"].items():
             who = WHO[held["done_by"]] + (f", with {TAKES[held['takes']]}" if held.get("takes") else "") + (". No helper can do it" if held.get("agent_only") else "")
-            more = ([f"needs {' and '.join(i['name'] for i in held['installed'])}"] if held.get("installed") else []) + (["needs a home or office connection"] if held.get("computer") else []) + (["heavy"] if held.get("heavy") else []) + ([f"shows up within {held['shows_within']}"] if held.get("shows_within") else []) + (["its messages have an id" if held["message_ids"] else "its messages have no id"] if "message_ids" in held else [])
-            out.append(f"| [`{t}`](tool-list.md#{t}) | {who}{'. ' + '; '.join(more).capitalize().replace('Ffmpeg', 'ffmpeg') if more else ''} | {cell(limits(held))} |")
+            more = ([f"needs {listed([i['name'] for i in held['installed']])}"] if held.get("installed") else []) + (["needs a home or office connection"] if held.get("computer") else []) + (["heavy"] if held.get("heavy") else []) + ([f"shows up within {long(held['shows_within'])}"] if held.get("shows_within") else []) + (["its messages have an id" if held["message_ids"] else "its messages have no id"] if "message_ids" in held else [])
+            out.append(f"| [`{t}`](tool-list.md#{t}) | {who}{'. ' + '; '.join(more)[0].upper() + '; '.join(more)[1:] if more else ''} | {cell(limits(held))} |")
             for part in held.get("parts", []):
                 hands = "".join(f" It hands on `{n}`: {as_said(v['description'])}" for n, v in part.get("returns", {}).items())
                 out.append(f"| ↳ `{part['name']}` | {WHO[part['done_by']]}{', with ' + TAKES[part['takes']] if part.get('takes') else ''}{'. No helper can do it' if part.get('agent_only') else ''} | {cell(part['about'] + hands)} |")
@@ -1111,6 +1123,17 @@ def check_links() -> int:
     return count
 
 
+def check_cut_off() -> None:
+    """A comma without quotes cuts a text off in YAML, and what comes after it is a name with nothing behind it."""
+    def walk(value, where_: str) -> None:
+        for k, v in value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ():
+            if v is None and isinstance(value, dict):
+                wrong.append(f"{where_}: a text is cut off before '{k}'. It needs quotes")
+            walk(v, f"{where_}.{k}")
+    for p in sorted([*SPEC.glob("*.yaml"), *(SPEC / "providers").glob("*.yaml")]):
+        walk(load(p.read_text(encoding="utf-8")), p.name)
+
+
 def check_open() -> None:
     def walk(s, name):
         if isinstance(s, dict):
@@ -1193,6 +1216,7 @@ def main() -> int:
                 wrong.append(f"{name}.md isn't up to date: run uv run spec/make.py")
         else:
             path.write_text(text, encoding="utf-8")
+    check_cut_off()
     check_open()
     check_contracts()
     examples = check_examples()

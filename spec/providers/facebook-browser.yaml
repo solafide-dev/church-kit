@@ -2,7 +2,7 @@ name: facebook-browser
 title: Facebook by browser
 about: The agent posts to the church's page in Meta Business Suite, the way a person would.
 tools:
-  post-video: {done_by: agent, takes: use-a-browser, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {subtitles: {kinds: [srt], note: "The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way."}}}
+  post-video: {done_by: agent, takes: use-a-browser, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {subtitles: {kinds: [srt], note: "The language has to be in the file's name, like `2026-03-08-the-good-shepherd.en_US.srt`. ChurchKit names it that way."}}}
   post-message: {done_by: agent, takes: use-a-browser, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/([^/]+/posts/([^/]+/)?|permalink\\.php\\?story_fbid=|photo/?\\?fbid=)(?P<id>(pfbid)?[0-9A-Za-z]+)"}
   post-short: {done_by: agent, takes: use-a-browser, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {video: {note: It has to be upright.}}}
   post-story: {done_by: agent, takes: use-a-browser, limits: {video: {long: PT1M, note: "Facebook cuts a longer one into pieces."}}}

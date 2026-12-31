@@ -45,7 +45,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [The agent's own chat](#chat) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | Anywhere |
 | [Muse Network](#muse-network) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | Only Muse. An agent that's connected to Muse Network |
 | [Muse's own mailbox](#muse-mail) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | Only Muse. An agent that's connected to its own mailbox |
-| [Gmail through the agent's own connection](#gmail) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | An agent that's connected to A Gmail account |
+| [Gmail through the agent's own connection](#gmail) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | An agent that's connected to a Gmail account |
 | [A mail server](#mail-server) | [`send-message`](tool-list.md#send-message) | Code | Anywhere |
 
 **Where services and songs are planned**
@@ -320,9 +320,9 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT12H long. A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own.<br>`subtitles`: `srt`, `vtt` |
+| [`post-video`](tool-list.md#post-video) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 12 hours long at most. A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own.<br>`subtitles`: `srt`, `vtt` |
 | ↳ its own check | The agent | If a playlist is set: is it there, under that name? |
-| [`post-short`](tool-list.md#post-short) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT3M long. It has to be upright. That's what makes it a Short. |
+| [`post-short`](tool-list.md#post-short) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 3 minutes long at most. It has to be upright. That's what makes it a Short. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
 | [`change-post`](tool-list.md#change-post) | The agent, with a browser |  |
@@ -371,8 +371,8 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT12H long. A channel whose phone number isn't verified takes 15 minutes at most. |
-| [`post-short`](tool-list.md#post-short) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: PT3M long. It has to be upright. |
+| [`post-video`](tool-list.md#post-video) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 12 hours long at most. A channel whose phone number isn't verified takes 15 minutes at most. |
+| [`post-short`](tool-list.md#post-short) | The agent, with its own connection | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 3 minutes long at most. It has to be upright. |
 | [`find-post`](tool-list.md#find-post) | The agent, with its own connection |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with its own connection |  |
 
@@ -406,7 +406,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`ingest-recording`](tool-list.md#ingest-recording) | Code. Needs yt-dlp and deno and ffmpeg; needs a home or office connection |  |
+| [`ingest-recording`](tool-list.md#ingest-recording) | Code. Needs yt-dlp, deno and ffmpeg; needs a home or office connection |  |
 | [`find-post`](tool-list.md#find-post) | Code. Needs yt-dlp and deno |  |
 | [`read-post`](tool-list.md#read-post) | Code. Needs yt-dlp and deno; needs a home or office connection |  |
 
@@ -448,10 +448,10 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with a browser. Shows up within pt1h | `subtitles`: `srt`. The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way. |
-| [`post-message`](tool-list.md#post-message) | The agent, with a browser. Shows up within pt1h |  |
-| [`post-short`](tool-list.md#post-short) | The agent, with a browser. Shows up within pt1h | `video`: It has to be upright. |
-| [`post-story`](tool-list.md#post-story) | The agent, with a browser | `video`: PT1M long. Facebook cuts a longer one into pieces. |
+| [`post-video`](tool-list.md#post-video) | The agent, with a browser. Shows up within 1 hour | `subtitles`: `srt`. The language has to be in the file's name, like `2026-03-08-the-good-shepherd.en_US.srt`. ChurchKit names it that way. |
+| [`post-message`](tool-list.md#post-message) | The agent, with a browser. Shows up within 1 hour |  |
+| [`post-short`](tool-list.md#post-short) | The agent, with a browser. Shows up within 1 hour | `video`: It has to be upright. |
+| [`post-story`](tool-list.md#post-story) | The agent, with a browser | `video`: 1 minute long at most. Facebook cuts a longer one into pieces. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
 | [`change-post`](tool-list.md#change-post) | The agent, with a browser |  |
@@ -491,9 +491,9 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with its own connection. Shows up within pt1h |  |
-| [`post-short`](tool-list.md#post-short) | The agent, with its own connection. Shows up within pt1h | `video`: It has to be upright. |
-| [`post-story`](tool-list.md#post-story) | The agent, with its own connection | `video`: PT1M long |
+| [`post-video`](tool-list.md#post-video) | The agent, with its own connection. Shows up within 1 hour |  |
+| [`post-short`](tool-list.md#post-short) | The agent, with its own connection. Shows up within 1 hour | `video`: It has to be upright. |
+| [`post-story`](tool-list.md#post-story) | The agent, with its own connection | `video`: 1 minute long at most |
 | [`find-post`](tool-list.md#find-post) | The agent, with its own connection |  |
 
 | To set it up | What has to be true | How |
@@ -520,8 +520,8 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | Code. Shows up within pt1h | `subtitles`: `srt` |
-| [`post-short`](tool-list.md#post-short) | Code. Shows up within pt1h | `video`: `mp4`. From 3 to 90 seconds long, upright, 9 by 16, and at least 540 by 960 pixels. |
+| [`post-video`](tool-list.md#post-video) | Code. Shows up within 1 hour | `subtitles`: `srt` |
+| [`post-short`](tool-list.md#post-short) | Code. Shows up within 1 hour | `video`: `mp4`. From 3 to 90 seconds long, upright, 9 by 16, and at least 540 by 960 pixels. |
 | [`post-story`](tool-list.md#post-story) | Code | `video`: `mp4`. From 3 to 60 seconds long. If only the closing screen runs over, it's cut there. |
 | [`find-post`](tool-list.md#find-post) | Code |  |
 
@@ -566,7 +566,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within pt1h | `recording`: `mp3`, `m4a`, `wav`<br>`picture`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
+| [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within 1 hour | `recording`: `mp3`, `m4a`, `wav`<br>`picture`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
 | ↳ `prepare` | Code | Makes a square copy of the picture, 1400 by 1400. |
 | ↳ `post` | The agent, with a browser | Posts the episode. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
@@ -602,7 +602,7 @@ Only for `ingest-recording` with this provider:
 | **More than once** | Yes |
 | **What it costs** | Nothing. |
 | **Its `account`** | The podcast's name. It's the same as at the provider that posts there. |
-| **What it has to reach** | `setting.feed` |
+| **What it has to reach** | the address in its setting `feed` |
 | **Before 0.12** | `podcast/feed` |
 
 | Tool | Who does it | What it can't take |
@@ -872,7 +872,7 @@ Only for `ingest-recording` with this provider:
 
 | | |
 | --- | --- |
-| **Works with** | An agent that's connected to A Gmail account |
+| **Works with** | An agent that's connected to a Gmail account |
 | **More than once** | No |
 | **What it costs** | Nothing. |
 | **Its `account`** | What the church calls the mailbox, never its address. |
@@ -906,7 +906,7 @@ Only for `ingest-recording` with this provider:
 | **What it costs** | Nothing. |
 | **Its `account`** | What the church calls the mailbox, never its address. |
 | **A person's `at`** | Their email address. |
-| **What it has to reach** | `setting.server` |
+| **What it has to reach** | the address in its setting `server` |
 | **Before 0.12** | New |
 
 | Tool | Who does it | What it can't take |
@@ -1088,7 +1088,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within pt10m |  |
+| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within 10 minutes |  |
 
 **Programs:** `git`: Install it from git-scm.com.
 
@@ -1124,7 +1124,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within pt10m |  |
+| [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within 10 minutes |  |
 
 **Programs:** `git`: Install it from git-scm.com.
 
@@ -1155,7 +1155,7 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`publish-website`](tool-list.md#publish-website) | Code. Shows up within pt30m |  |
+| [`publish-website`](tool-list.md#publish-website) | Code. Shows up within 30 minutes |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -1219,7 +1219,7 @@ Only for `ingest-recording` with this provider:
 | **More than once** | Yes |
 | **What it costs** | Nothing. |
 | **Its `account`** | The main website's name. |
-| **What it has to reach** | `key.hook` |
+| **What it has to reach** | the address that its key `hook` holds |
 | **Before 0.12** | `church-website/hook` |
 
 | Tool | Who does it | What it can't take |

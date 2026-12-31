@@ -116,7 +116,7 @@ Every tool that comes with ChurchKit, 61 of them, each with its contract. A prov
 
 ### ingest-recording
 
-Brings in recordings from one source, like a folder, Google Drive or a podcast. In a flow for sermons, it looks for the recording of the sermon that the flow is working on. By itself, or in a flow for the church as a whole, it takes everything that's new there: each recording goes to the sermon that it belongs to, or begins one. If ChurchKit can't tell, it asks. It's the same for every source. [Recordings](recordings.md#which-sermon-it-goes-to) has the rules.
+Brings in recordings from one source, like a folder, Google Drive or a podcast. In a flow for sermons, it looks for the recording of that sermon, or takes the oldest new one if the flow began with `--record new`. By itself, or in a flow for the church as a whole, it takes everything that's new there. If ChurchKit can't tell which sermon a recording belongs to, it asks. [Recordings](recordings.md#which-sermon-it-goes-to) has the rules, the same for every source.
 
 | | |
 | --- | --- |
@@ -140,7 +140,7 @@ Brings in recordings from one source, like a folder, Google Drive or a podcast. 
 | `speaker` | The preacher, if nobody names one. Without it, the sermon has no speaker. | Text, up to 120 characters | Nothing |
 | `kinds` | Which kinds of file are recordings. Anything else is left alone. | A list. Each one: text | `["mp3", "m4a", "wav", "aac", "flac", "ogg", "wma", "mp4", "mov", "m4v", "mkv", "avi", "webm"]` |
 | `want` | What to get if there's a choice. Sound is enough for a transcript. | One of `audio`, `video` | `audio` |
-| `since` | Leave out everything from before this day. Without it | Text | Nothing |
+| `since` | Leave out everything from before this day. Without it, nothing is left out. | A date, like `2026-01-01` | Nothing |
 | `limit` | The most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. Without it, all of them. | A whole number, 1 or more | Nothing |
 
 | It hands back | What that is |
@@ -197,8 +197,8 @@ Makes a copy of the recording's sound with the volume evened out, at a set loudn
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `target` | How loud to make it, in LUFS. -16 is usual for speech, and YouTube plays at about -14. | A number from -40 to -5 | `-16` |
-| `peak` | The loudest moment | A number from -9 to 0 | `-1.5` |
-| `range` | How much the volume can go up and down | A number from 1 to 20 | `11` |
+| `peak` | The loudest moment, in dBTP. | A number from -9 to 0 | `-1.5` |
+| `range` | How much the volume can go up and down, in LU. | A number from 1 to 20 | `11` |
 | `bitrate` | The quality of the file. | Text like `160k` | `160k` |
 
 ### file-recording
@@ -978,7 +978,7 @@ Hides a post, or takes it down. One of `of` and `copy` says which one. Who can s
 | --- | --- | --- | --- |
 | `of` | Whose post: the tool that posted it. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | Nothing |
 | `copy` | For a livestream, or anything else that ChurchKit didn't post: which one, by its id in `sermon.media`. | Text | Nothing |
-| `action` | `unlist`: people with the link can still open it. `private`: only the church can. `delete`: it's gone. | One of `unlist`, `private`, `delete` | `unlist` |
+| `action` | `unlist`: people with the link can still open it. `private`: only the church can. `delete`: it's gone for good, and that's only done [on the owner's word](safe.md#whats-only-done-on-the-owners-word). | One of `unlist`, `private`, `delete` | `unlist` |
 | `last_one` | Whether it may hide the last place where the sermon can be played. | `true` or `false` | `false` |
 
 ## The website
@@ -990,7 +990,7 @@ Makes the church's sermon website from everything that may be on it. It changes 
 | | |
 | --- | --- |
 | **Works on** | `church` |
-| **Makes** | `record.website` |
+| **Makes** | `record.sermon_website` |
 | **Also reads** | every sermon, the church's list of topics, the church's look, the church's settings, like its name and its time zone |
 | **Made again if one of these changes** | every sermon, the church's list of topics, the church's look, the church's settings, like its name and its time zone, whatever its settings name |
 | **What people are asked** | "Is the website okay?" The skill for flows asks who should approve it |
@@ -1053,7 +1053,7 @@ Tells the program that makes the church's main website to run again, so that new
 
 ### put-file
 
-Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The date and what it's for are in the file's name.
+Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`.
 
 | | |
 | --- | --- |

@@ -25,7 +25,8 @@
   "id": {
    "$ref": "common.schema.json#/$defs/id",
    "description": "A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has.",
-   "x-given": "churchkit"
+   "x-given": "churchkit",
+   "x-write": "A UUID, like `6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. ChurchKit makes it"
   },
   "type": {
    "const": "clip",
@@ -189,7 +190,7 @@
   },
   "goes_out": {
    "$ref": "common.schema.json#/$defs/moment",
-   "description": "When its posts go out: from this moment on, on that day. The website doesn't wait for it."
+   "description": "When its posts go out: from this moment on, on that day. Without it, the next task on the schedule that posts a clip can take it."
   },
   "ahead": {
    "type": "boolean",
@@ -213,7 +214,7 @@
   },
   "posts": {
    "type": "object",
-   "description": "What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`.",
+   "description": "What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `clip.posts.main-channel.post-short.link`.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/id"
    },

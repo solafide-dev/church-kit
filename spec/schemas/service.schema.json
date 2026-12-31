@@ -27,7 +27,8 @@
   "id": {
    "$ref": "common.schema.json#/$defs/id",
    "description": "A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has.",
-   "x-given": "churchkit"
+   "x-given": "churchkit",
+   "x-write": "A UUID, like `6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. ChurchKit makes it"
   },
   "type": {
    "const": "service",

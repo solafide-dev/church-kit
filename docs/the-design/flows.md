@@ -449,7 +449,7 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 | It's being sent, or it was sent and ChurchKit still looks whether it's there | No, for as long as that provider says that something can take to show up |
 | Its provider is broken | Yes. When the provider works again, the flow stays finished, and the entry goes out with `churchkit outbox send` |
 | Its day hasn't come | Yes |
-| It needs the link of another post, or someone's yes | Yes |
+| It needs the link of another post, someone's yes, or a person who [posts it by hand](provider-list.md#by-hand) | Yes |
 | It waits for [the test](tools.md#the-test) of a new provider | Yes |
 | Nobody can tell whether it's there, and someone was asked to look | Yes |
 
