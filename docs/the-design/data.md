@@ -132,7 +132,7 @@ Next to its value, each field keeps where it came from. They're all under [`sour
 - **Its version.** It goes up by one each time the field changes.
 - **Who or what made it:** a person, the agent, a helper, or a tool. `hand` means that someone changed the file, and ChurchKit doesn't know who.
 - **What it was made from.** That's how ChurchKit knows [what's out of date](#whats-out-of-date).
-- **Where its yes stands,** if its step has an `approval` line. That's there from the moment the field is saved, so there's never a time when it looks as if nobody had to be asked. `yes` counts for that version and no other. `asked`, `change` and `no` mean that nothing can send it.
+- **Where its yes stands,** if its step has an `approval` line. That's there from the moment the field is saved, so there's never a time when it looks as if nobody had to be asked. `yes` counts for that version and no other. `asked`, `change` and `canceled` mean that nothing can send it.
 
 The title and the words of each post have a line of their own, like `posts.main-channel.post-video.words`. So one post can have its yes while another one is done over, and saving a link changes neither. Each copy in `sermon.media` has its own line, too.
 

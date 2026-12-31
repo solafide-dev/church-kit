@@ -142,7 +142,7 @@ requests:
 | `change_people` | A new person, a title, how someone is reached, or taking someone off | An admin |
 | `change_this` | This file | An admin |
 | `approve_look` | The church's look | An admin |
-| `settle` | Deciding when someone said no, or when nobody can answer | An admin |
+| `override` | Deciding when someone said no, or when nobody can answer | An admin |
 | `correct` | Giving or correcting something for a sermon, a service or a song, like a recording that someone emails. What's published is corrected with it | The owner, and everyone who has a title |
 | `requests` | Things that people can ask the agent for | Only the owner |
 

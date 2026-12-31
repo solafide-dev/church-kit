@@ -107,8 +107,8 @@
        "description": "Someone wants it to be different"
       },
       {
-       "const": "no",
-       "description": "Someone said no"
+       "const": "canceled",
+       "description": "Someone doesn't want it at all"
       }
      ]
     },

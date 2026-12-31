@@ -16,7 +16,12 @@ messages:
 
       Good to know: {notes}
 
-      If it's good, just say so. It's then used for {what comes next}. If something should be different, tell me what, and you'll get a new one. This {field} doesn't go out without a yes.
+      Reply with a number, or in your own words:
+      1 - Yes. It's then used for {what comes next}
+      2 - No, try again. Tell me what should be different
+      3 - No, {what a cancel would stop, like "don't post this sermon"}
+
+      This {field} doesn't go out without a yes.
   - name: approval-again
     subject: "The new {field} for {record}"
     to: Whoever the step names, and whoever wanted it different
@@ -107,14 +112,29 @@ messages:
     when: A yes and a no came in from the same person at about the same time
     words: |
       Hi {name}, I got a yes and a no from you about the {field} for {record}. Which one counts?
-  - name: said-no
-    subject: "On hold: {record}"
-    to: Whoever may settle it
-    when: Someone said no
+  - name: change-or-cancel
+    subject: "Change it, or don't send it? {record}"
+    to: Whoever answered
+    when: Someone said no to something that's about to go out, and didn't say what they mean
     words: |
-      {who} said no to the {field} for {record}: "{words}"
+      Thanks, {name}. What should I do with {what it is} for {record}?
 
-      It's on hold. Should it be made over, and how? Or should this not go out at all?
+      Reply with a number, or in your own words:
+      1 - Change something first. Tell me what
+      2 - Don't send it at all
+  - name: really-cancel
+    subject: "Should I cancel it? {record}"
+    to: Whoever wants to cancel
+    when: It sounds as if someone wants to cancel something, and it isn't clear whether they do, or how much
+    words: |
+      Just to be sure, {name}. What should I cancel for {record}?
+
+      Reply with a number, or in your own words:
+      1 - Only {what it is}
+      2 - Everything that hasn't gone out yet
+      3 - Nothing. Go on as planned
+
+      This is out already, and stays: {what's posted, and where}.
   - name: nobody-answered
     subject: "Nobody has answered: {record}"
     to: An admin
@@ -164,7 +184,10 @@ messages:
     words: |
       Hi {name}! This is the AI agent that helps {church}. I'm still waiting for the {field} for {record}. I've looked in {where} since {when}, and it isn't there.
 
-      You can send it to me or tell me which file it is. If you've just put it there, tell me and I'll look again. If there won't be one this time, tell me to cancel.
+      Reply with a number, or in your own words:
+      1 - Here it is. Attach it, or tell me which file it is
+      2 - It's there now. I'll look again
+      3 - There won't be one this time. Cancel it
   - name: not-needed-there
     subject: "I've got it: {record}"
     to: Whoever was asked for help
@@ -186,7 +209,12 @@ messages:
 
       {the record, with everything that's on it: its title, its day, its passage, its speaker, and what's still missing}
 
-      Is that the right one? I won't do anything with it until you say so.
+      Reply with a number, or in your own words:
+      1 - Yes, that's the one
+      2 - No, it's for another one. Tell me which
+      3 - Never mind
+
+      I won't do anything with it until you say so.
   - name: is-this-the-change
     subject: "Is this what you mean? {record}"
     to: Whoever asked for it
@@ -198,7 +226,12 @@ messages:
 
       This would be made again: {what}. This is posted already, and would be changed there too: {where}.
 
-      Is that right? I won't change anything until you say so.
+      Reply with a number, or in your own words:
+      1 - Yes, change it
+      2 - Not quite. Tell me what's different
+      3 - Never mind
+
+      I won't change anything until you say so.
   - name: which-one
     subject: "Which one is it? {record}"
     to: Whoever `missing` names

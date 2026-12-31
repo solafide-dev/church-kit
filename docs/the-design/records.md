@@ -1156,7 +1156,7 @@ Where its yes stands. If the step has an `approval` line, it's here from the mom
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `state` * | Where it stands. | `asked`: It needs a yes, and people are being asked<br>`yes`: It has every yes it needs<br>`change`: Someone wants it to be different<br>`no`: Someone said no |
+| `state` * | Where it stands. | `asked`: It needs a yes, and people are being asked<br>`yes`: It has every yes it needs<br>`change`: Someone wants it to be different<br>`canceled`: Someone doesn't want it at all |
 | `by` | Everyone whose yes counts for it. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `version` * | The version that they were shown. | A whole number from 1 |
 | `at` * | When this last changed. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |

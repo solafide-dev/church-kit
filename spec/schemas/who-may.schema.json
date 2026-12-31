@@ -46,9 +46,9 @@
    "description": "Who can say yes to the church's look.",
    "default": "title.admin"
   },
-  "settle": {
+  "override": {
    "$ref": "common.schema.json#/$defs/anyone",
-   "description": "Who can settle it when someone said no, or when nobody can answer.",
+   "description": "Who can decide when someone said no, or when nobody can answer.",
    "default": "title.admin"
   },
   "correct": {

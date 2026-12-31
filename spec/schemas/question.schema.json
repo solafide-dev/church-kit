@@ -150,6 +150,58 @@
    },
    "uniqueItems": true
   },
+  "answers_offered": {
+   "type": "array",
+   "description": "The answers that the message lists, in order. Someone can always answer in their own words.",
+   "items": {
+    "type": "object",
+    "description": "One answer.",
+    "additionalProperties": false,
+    "required": [
+     "words",
+     "means"
+    ],
+    "properties": {
+     "words": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "What it says, like \"No, try again\"."
+     },
+     "means": {
+      "description": "What it counts as.",
+      "oneOf": [
+       {
+        "const": "yes",
+        "description": "A clear yes"
+       },
+       {
+        "const": "change",
+        "description": "Try again. They want it to be different"
+       },
+       {
+        "const": "no",
+        "description": "A clear no, where nothing was made: a changed setting, a decision or something that was asked for"
+       },
+       {
+        "const": "found",
+        "description": "They gave what was missing, or found out who has it"
+       },
+       {
+        "const": "now",
+        "description": "It's there now, so ChurchKit looks again right away"
+       },
+       {
+        "const": "stop",
+        "description": "Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked"
+       }
+      ]
+     }
+    }
+   },
+   "minItems": 2
+  },
   "choose_from": {
    "type": "array",
    "description": "If there's something to choose from: the choices. Pictures are kept in `data/versions/` for as long as this file is there.",
@@ -398,11 +450,11 @@
           },
           {
            "const": "change",
-           "description": "They want something to be different"
+           "description": "Try again. They want it to be different"
           },
           {
            "const": "no",
-           "description": "A clear no"
+           "description": "A clear no, where nothing was made: a changed setting, a decision or something that was asked for"
           },
           {
            "const": "found",
@@ -414,15 +466,15 @@
           },
           {
            "const": "stop",
-           "description": "Not this time. The flow is stopped for this record"
+           "description": "Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked"
           },
           {
            "const": "unclear",
            "description": "Not an answer yet"
           },
           {
-           "const": "settled",
-           "description": "Someone who's allowed to settled it"
+           "const": "overridden",
+           "description": "Someone who may override decided it"
           }
          ]
         },

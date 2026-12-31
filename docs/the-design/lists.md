@@ -72,7 +72,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | `people find WORDS` | Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it | `people` |
 | `may ACTION --by PERSON [--from ADDRESS]` | Says whether someone may do or ask for something. For a request that came in a message, `--from` is the address it came from. | `may`, `requests` |
 | `question list [--for PERSON]` | Lists what's open, and who's asked | `asked` |
-| `question answer CODE --by PERSON --means yes --words WORDS` | Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--settle` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
+| `question answer CODE --by PERSON --means yes --words WORDS` | Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found`, `now`, `stop` and `unclear`. After a yes to something that was asked for, it's done. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--override` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
 | `question check` | Reads replies, reminds people, asks the next person, and goes on with whatever got its answer | New |
 | `ask WHO WORDS` | Asks someone what they think. It's never a yes to anything. | `ask` |
 | `tell WHO WORDS` | Sends someone a message, in the way they're reached | `tell` |
@@ -289,7 +289,12 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Good to know: {notes}
 >
-> If it's good, just say so. It's then used for {what comes next}. If something should be different, tell me what, and you'll get a new one. This {field} doesn't go out without a yes.
+> Reply with a number, or in your own words:
+> 1 - Yes. It's then used for {what comes next}
+> 2 - No, try again. Tell me what should be different
+> 3 - No, {what a cancel would stop, like "don't post this sermon"}
+>
+> This {field} doesn't go out without a yes.
 
 ### approval-again
 
@@ -407,15 +412,32 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Hi {name}, I got a yes and a no from you about the {field} for {record}. Which one counts?
 
-### said-no
+### change-or-cancel
 
-**When:** Someone said no. **To:** whoever may settle it.
+**When:** Someone said no to something that's about to go out, and didn't say what they mean. **To:** whoever answered.
 
-> **On hold: {record}**
+> **Change it, or don't send it? {record}**
 >
-> {who} said no to the {field} for {record}: "{words}"
+> Thanks, {name}. What should I do with {what it is} for {record}?
 >
-> It's on hold. Should it be made over, and how? Or should this not go out at all?
+> Reply with a number, or in your own words:
+> 1 - Change something first. Tell me what
+> 2 - Don't send it at all
+
+### really-cancel
+
+**When:** It sounds as if someone wants to cancel something, and it isn't clear whether they do, or how much. **To:** whoever wants to cancel.
+
+> **Should I cancel it? {record}**
+>
+> Just to be sure, {name}. What should I cancel for {record}?
+>
+> Reply with a number, or in your own words:
+> 1 - Only {what it is}
+> 2 - Everything that hasn't gone out yet
+> 3 - Nothing. Go on as planned
+>
+> This is out already, and stays: {what's posted, and where}.
 
 ### nobody-answered
 
@@ -477,7 +499,10 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Hi {name}! This is the AI agent that helps {church}. I'm still waiting for the {field} for {record}. I've looked in {where} since {when}, and it isn't there.
 >
-> You can send it to me or tell me which file it is. If you've just put it there, tell me and I'll look again. If there won't be one this time, tell me to cancel.
+> Reply with a number, or in your own words:
+> 1 - Here it is. Attach it, or tell me which file it is
+> 2 - It's there now. I'll look again
+> 3 - There won't be one this time. Cancel it
 
 ### not-needed-there
 
@@ -505,7 +530,12 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > {the record, with everything that's on it: its title, its day, its passage, its speaker, and what's still missing}
 >
-> Is that the right one? I won't do anything with it until you say so.
+> Reply with a number, or in your own words:
+> 1 - Yes, that's the one
+> 2 - No, it's for another one. Tell me which
+> 3 - Never mind
+>
+> I won't do anything with it until you say so.
 
 ### is-this-the-change
 
@@ -519,7 +549,12 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > This would be made again: {what}. This is posted already, and would be changed there too: {where}.
 >
-> Is that right? I won't change anything until you say so.
+> Reply with a number, or in your own words:
+> 1 - Yes, change it
+> 2 - Not quite. Tell me what's different
+> 3 - Never mind
+>
+> I won't change anything until you say so.
 
 ### which-one
 

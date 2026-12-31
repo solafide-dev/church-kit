@@ -11,7 +11,10 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - A yes is kept with the field, with who said it and when, and only for the version that they saw.
 - Whoever may approve something approves it by giving it. That has to be their own words. What the agent improved needs a yes.
 - The owner, in the agent's chat, can approve everything, unless the church says otherwise.
-- What was shown to someone and has no yes, or a no, is sent by nothing. What nobody was asked about goes out.
+- What was shown to someone and has no yes is sent by nothing. What nobody was asked about goes out.
+- A no to something that was made means "try again", with whatever they said about it. An admin can override.
+- **Every question lists its answers,** with numbers. People can always answer in their own words.
+- "No, cancel the post" is clear, and it's done. If someone only sounds as if they want to cancel, the agent asks first.
 - When someone wants a change, or something changes while people are being asked, everyone who was asked hears about it.
 - Anything but a plain yes isn't a yes. The agent brings back the exact words.
 - What comes from a source that the church trusts counts as approved.
@@ -41,14 +44,14 @@ flowchart TD
   answer{"What do they say?"}
   done(["The step is done.<br>Other steps can use the picture"])
   again["Make it again<br>with their note"]
-  stop["It waits, and nothing<br>uses the picture"]
+  stop["It's canceled, and the agent<br>says what was stopped"]
 
   make --> ask
   ask --> answer
   answer -->|yes| done
-  answer -->|a change| again
+  answer -->|"no, try again"| again
   again --> ask
-  answer -->|no| stop
+  answer -->|"no, cancel it"| stop
 ```
 
 **Until the yes, no other step gets the picture.** The video isn't made and the post isn't sent, because the picture that they need isn't there yet. The rest of the flow goes on.
@@ -97,10 +100,10 @@ The preacher is asked. After three hours, they're asked again, another way. A da
 - **Each person counts once.** Someone who's both an elder and an admin gives one of the two yeses, not both.
 - **It takes that many different people.** With `all`, it's everyone who had the title when the question was asked.
 - **What counts is the last clear answer of each person.**
-- **One no holds it,** however many yeses there are. So does one person who wants it different.
+- **One no holds it,** however many yeses there are.
 - **When there are enough, it's settled.** The others are told that they don't have to answer anymore.
 - **If there are several to choose from,** like three clips, the yeses are counted for each one by itself. "Looks good" is a yes to all of them, if all of them can be made. If only one can be used, like of three pictures, the agent asks which one.
-- **An admin can say yes without being asked,** and that settles it, unless someone said no. If a church wants only the people it named, it adds `only: true`.
+- **An admin can say yes without being asked,** and that settles it. If someone said no, it takes [an override](#after-a-no). If a church wants only the people it named, it adds `only: true`.
 - **If fewer people can be reached than yeses are needed,** ChurchKit doesn't wait for something that can't come. It asks the next ones right away, or tells an admin why.
 
 > **Open:** [Can an admin always say yes?](open-questions.md#admin-yes)
@@ -144,6 +147,20 @@ ChurchKit writes the message. It has to make sense to someone who hasn't seen an
 - **The thing itself goes along,** as an attached picture or file. It's never just a path or the name of a step. If a video is too big for an email, over 20 MB, its first minute and three pictures from it go along, and the message says so. Of the website, it's pictures of the first page, of one sermon and of a list.
 - **What the tool noticed is in it,** like "The recording is silent for 40 seconds near the start."
 - **If there are several to choose from,** like three pictures, the message shows all of them. The answer says which one, and that's the one that's approved.
+- **It lists the answers, with numbers.** That way, nobody has to guess what a "no" would do:
+
+```text
+Do you approve this picture for The Good Shepherd, March 8?
+
+Reply with a number, or in your own words:
+1 - Yes
+2 - No, try again. Tell me what should be different
+3 - No, don't post this sermon
+```
+
+The last answer always says exactly what would be canceled, so picking it is enough.
+
+Where a provider can show choices to press, it does. Everywhere else, it's the numbers. An answer in someone's own words is just as good.
 
 The agent sends the message exactly as written. It brings back the reply word for word, and says whether it's a yes, a no or a change. If it isn't sure, it says so, the question stays open, and that person is asked once more, about just that. If a program can send and read the messages, the agent doesn't carry them. But understanding the reply is always the agent's work. A helper never decides what someone meant.
 
@@ -155,10 +172,11 @@ The agent sends the message exactly as written. It brings back the reply word fo
 
 | They say | It counts as | What happens |
 | --- | --- | --- |
-| "Looks great, go ahead" | **Yes** | It's saved with the picture, and the step is done |
-| "Yes, but make the title larger" | **Change** | It isn't a yes yet. The step does it over, and they see the new one |
-| "The YouTube text is good, Facebook is too long" | **Yes** to one, **change** for the other | Only the Facebook text is done over |
-| "No, not this one" | **No** | The step waits, and whoever may settle it hears about it |
+| "1", or "Looks great, go ahead" | **Yes** | It's saved with the picture, and the step is done |
+| "Yes, but make the title larger" | **Try again** | It isn't a yes yet. The step does it over, and they see the new one |
+| "2", or "No, not this one" | **Try again** | The same, with whatever they said about it. If they said nothing, the new one is clearly different |
+| "The YouTube text is good, Facebook is too long" | **Yes** to one, **try again** for the other | Only the Facebook text is done over |
+| "3", or "Don't post this at all" | **Cancel** | [It's canceled](#after-a-no), and they hear what was stopped |
 | "Let me think about it" | **Not an answer yet** | The question stays open |
 | "John says it's fine" | **Not John's yes** | It's what this person said. John is still asked, or an admin decides |
 | "Sure, send me the picture" | **Not an answer yet** | A yes to seeing something isn't a yes to it |
@@ -167,17 +185,28 @@ Only a clear yes is a yes. The exact words are saved, along with who said them, 
 
 **A yes covers the version they saw.** If the picture changes afterward, that yes is gone, and they're asked about the new one. A yes to something else stays. Looking at something never changes what was asked, and never asks again.
 
-**As soon as one person wants a change, the step does it over,** whatever the others said. That's true even if Ruth has said yes, or someone said no.
+### After a no
 
-**After a no or a change, a new version needs that person's yes.** John said no to the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. Nobody can go over John's head by accident. Only someone who may [settle it](people.md#who-may-do-what) can decide it without John, and the log says that they did.
+**A no can mean "not like this" or "not at all."** What it means depends on where it's said:
 
-**A no, or a wish for a change, holds until it has gone out,** even if there were enough yeses before. It also holds what was made from that version, like the video with that picture in it. ChurchKit reads every reply until then. If someone changes their mind after it's posted, ChurchKit says where it is and asks what to do. It doesn't take anything down by itself.
+- **Something was made,** like a picture, a summary or clips: it means "not like this", and the step tries again. That's true even if someone else has said yes. If someone turns down clips a second time without saying why, the agent asks whether there should be any from this sermon.
+- **Something is about to go out,** like a post with [a last look](#on-a-step-that-sends) or a message to people: a plain "no" could be either one. So the agent asks once: "Should I change something, or not send it at all?"
+
+**A clear cancel is done right away.** "No, cancel the post" is its own confirmation, and so is picking that answer from the list. Nobody is asked again. The agent says what it stopped and what still goes out: "The YouTube video is canceled. The Facebook post still goes out at noon."
+
+**If it isn't clear, the agent asks first.** "Hmm, maybe not this one" could be a cancel or a wish for something else. A lot of work is behind a finished post, so it asks whether to cancel, and how much: only this post, or everything for this sermon.
+
+Then [the post is dropped](outbox.md#the-life-of-an-entry), or [the flow is stopped](flows.md#taking-a-sermon-off-a-flow). If it's going up at that moment, it can't be stopped halfway. It's taken down or hidden once it's there, after someone has said so.
+
+**The new version needs that person's yes.** John turned down the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. Nobody can go over John's head by accident.
+
+**An admin can override.** They have to say it on purpose, and the log says that they did. "Looks good" isn't enough for that. A church can give that to [someone else](people.md#who-may-do-what).
+
+**Until it's settled, nothing goes out,** even if there were enough yeses before. That also holds what was made from that version, like the video with that picture in it. ChurchKit reads every reply until then. If someone changes their mind after it's posted, ChurchKit says where it is and asks what to do. It doesn't take anything down by itself.
 
 **If they say yes one way and no another,** and both came in between two checks, the no holds until the agent has asked which one they meant. Otherwise, the later one counts.
 
 **If someone answers who wasn't asked,** it's kept, and it doesn't count. [An admin hears about it](lists.md#answered-unasked).
-
-> **Open:** [What happens after a no?](open-questions.md#settling)
 
 ## How an answer finds its question
 
@@ -281,7 +310,7 @@ If the video is too big for an email, over 20 MB, its first minute and three pic
 
 **If someone was asked about something and hasn't said yes, nothing can send it.** Not this flow, not another one, and not a request in a chat. The tool says whose yes is missing. It doesn't send anyone a message about it.
 
-**It stays held if the flow or the step is gone.** Taking a sermon off its flow isn't a yes. It takes someone who may settle it. If an admin agreed to take the `approval` line out of the flow, that settles it too.
+**It stays held if the flow or the step is gone.** Taking a sermon off its flow isn't a yes. It takes someone who may override. If an admin agreed to take the `approval` line out of the flow, that counts, too.
 
 If someone asks "Why isn't the sermon posted yet?", the agent looks and answers. A question isn't a request to post it.
 

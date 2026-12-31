@@ -571,7 +571,7 @@ Sometimes a sermon will never be finished: the recording is lost, or nobody want
 - What was done stays.
 - What still waits in the outbox is taken out. Only something that's being sent at that moment can't be stopped.
 - Open questions are closed, and everyone who was asked hears that they don't have to answer.
-- Something that someone said no to, or hasn't said yes to, [stays held](approvals.md#what-cant-be-sent).
+- Something that someone turned down, or hasn't said yes to, [stays held](approvals.md#what-cant-be-sent).
 
 The log says who stopped it.
 

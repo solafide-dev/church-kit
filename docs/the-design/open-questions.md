@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 87 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 86 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**15 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**14 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 72, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -12,19 +12,18 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 
 1. [Which tools are there, and what are they called?](#tool-names)
 2. [Which providers should ChurchKit come with?](#helper-tools)
-3. [What happens after a no?](#settling)
-4. [What exactly does each message say?](#messages)
-5. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-6. [What can keep something from going out, besides a missing yes?](#other-stops)
-7. [What are the commands called?](#commands)
-8. [Which form does a line of the log have?](#log-shape)
-9. [Which skills are there, and what are they cut by?](#skills)
-10. [How does the flag about the creeds fit with a log of everything?](#creeds)
-11. [What's still missing about recordings and clips?](#recordings)
-12. [What's still missing about services, songs, bulletins and slides?](#services)
-13. [What's still missing about the look?](#look)
-14. [What's still missing about the website?](#website)
-15. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+3. [What exactly does each message say?](#messages)
+4. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+5. [What can keep something from going out, besides a missing yes?](#other-stops)
+6. [What are the commands called?](#commands)
+7. [Which form does a line of the log have?](#log-shape)
+8. [Which skills are there, and what are they cut by?](#skills)
+9. [How does the flag about the creeds fit with a log of everything?](#creeds)
+10. [What's still missing about recordings and clips?](#recordings)
+11. [What's still missing about services, songs, bulletins and slides?](#services)
+12. [What's still missing about the look?](#look)
+13. [What's still missing about the website?](#website)
+14. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -393,18 +392,6 @@ Every name says what it belongs to. But a few tools work on several kinds, like 
 *A yes is enough.* On [Tools and providers](tools.md).
 
 ## People and approvals
-
-<a id="settling"></a>
-
-### What happens after a no?
-
-"The step waits" isn't an end. Someone has to change it, drop it, or decide.
-
-**Decided before:** Something that has "a no" "is sent by nothing" (71).
-
-**Proposed:** The same goes for someone who wants a change after others have said yes: it isn't sent before it was made over. After a no, whoever may settle it hears about it right away, with the words of the no. They can ask for a change, or take the sermon off the flow. They can also decide that it goes out anyway, and the log says that they did. That last one means that an admin can overrule an elder. It's that way today.
-
-*This one has to be talked over.* On [Approvals and questions](approvals.md).
 
 <a id="messages"></a>
 

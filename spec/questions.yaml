@@ -231,13 +231,6 @@ questions:
     proposed: "It says so. If the owner says yes, it does it by hand once and writes it down with `churchkit note`. If it will come up again, it builds a tool for it."
 
   # ------------------------------------------------------------------ people and approvals
-  settling:
-    group: people
-    talk: true
-    title: What happens after a no?
-    why: "\"The step waits\" isn't an end. Someone has to change it, drop it, or decide."
-    decided: "Something that has \"a no\" \"is sent by nothing\" (71)."
-    proposed: "The same goes for someone who wants a change after others have said yes: it isn't sent before it was made over. After a no, whoever may settle it hears about it right away, with the words of the no. They can ask for a change, or take the sermon off the flow. They can also decide that it goes out anyway, and the log says that they did. That last one means that an admin can overrule an elder. It's that way today."
   messages:
     group: people
     talk: true

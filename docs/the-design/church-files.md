@@ -260,7 +260,7 @@ requests:
 | `change_people` | Who can say yes to a new person, a title, or a change in how someone is reached. A person can also change their own address, from one that already worked. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
 | `change_this` | Who can say yes to a change in this file. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
 | `approve_look` | Who can say yes to the church's look. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
-| `settle` | Who can settle it when someone said no, or when nobody can answer. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `override` | Who can decide when someone said no, or when nobody can answer. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
 | `correct` | Who can give or correct something for a sermon, a service or a song. Without it, that's the owner, and everyone who has a title. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
 | `requests` | Things people can ask the agent for, in the church's own words. | A table: what they ask for, like "change the wording on the website", with [fields of its own](#who-may-do-what-requests) |  |
 
