@@ -5,6 +5,7 @@ ChurchKit asks people for a yes, for something that's missing, or for a decision
 **Decided on this page:**
 
 - People and how they're reached are kept in the church's private repository. Nothing about a person goes on the website, into a public repository or into a report.
+- Whoever ChurchKit has to contact has to be saved in it, by default in the private repository. It sends no mailing lists.
 - Who approves something goes by title. A church says who it is, step by step.
 - A flow says `title.elder`, `role.preacher` or `person.john-carter`.
 - If nobody answers, a church can say what happens then. One of the choices is a person who goes and asks.
@@ -41,9 +42,11 @@ Each person has a record, like `data/people/john-carter.json`:
 
 [Every field](records.md#person) is in the details.
 
-**A church can have a list of its whole congregation somewhere else.** `churchkit people import` brings a list in. If the church would rather not have a second one here, `look_up_in` in `config/people.yaml` names the list: a file, or a provider that has the tool `list-people`. `churchkit people find "lee"` then looks someone up there, and keeps nothing. To count someone's yes, they have to be written down here.
+**Whoever ChurchKit has to contact has to be saved here.** That's a requirement: it doesn't write to anyone that it doesn't have as a person. They're kept in the church's private repository, so that nobody is lost if a computer breaks. A church that doesn't want that can write `kept: computer` in `config/people.yaml`. Then they're only on the computer that sends, in `private/`, and backing that up is the church's own job. ChurchKit says so once.
 
-> **Open:** [Where are people kept, and what about a list that the church keeps somewhere else?](open-questions.md#people-kept)
+**A church can have a list of its whole congregation somewhere else.** ChurchKit doesn't need it, because it only contacts people who do something in its flows. If someone from that list has to be asked, `churchkit people find "lee"` looks them up there and keeps nothing, and `churchkit people add` saves that one person. `look_up_in` in `config/people.yaml` names the list: a file, or a provider that has the tool `list-people`. `churchkit people import` brings in several at once.
+
+**ChurchKit sends no mailing lists.** A reminder to those who serve on Sunday is something else: each of them is saved here, and does something that day.
 
 ## Titles
 

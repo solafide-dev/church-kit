@@ -214,10 +214,11 @@ titles:
       - elder
 ```
 
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `titles` * | Every title at this church. | A table: the title, as it's used in a flow after `title.`, with [fields of its own](#titles-titles) |
-| `look_up_in` | A list of people that the church keeps somewhere else. ChurchKit looks someone up there when it's asked, and keeps nothing of it. [Open](open-questions.md#people-kept) | A file like `work/directory.csv`, or the id of a configured provider that has the tool `list-people` |
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `titles` * | Every title at this church. | A table: the title, as it's used in a flow after `title.`, with [fields of its own](#titles-titles) |  |
+| `kept` | Where people are kept. | `repository`: In the church's private repository, in `data/people/`<br>`computer`: Only on the computer that sends, in `private/people/`. If it breaks, they're gone, unless the church has a copy | `repository` |
+| `look_up_in` | A list of people that the church keeps somewhere else. ChurchKit looks someone up there when it's asked, and keeps nothing of it. | A file like `work/directory.csv`, or the id of a configured provider that has the tool `list-people` |  |
 
 <a id="titles-titles"></a>
 

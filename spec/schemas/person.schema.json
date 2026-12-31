@@ -4,11 +4,11 @@
  "title": "Person",
  "description": "Someone at the church: what they're called, what they are there, and how they're reached.",
  "x-status": "today",
- "x-kept": "data/people/<id>.json",
+ "x-kept": "data/people/<id>.json, or private/people/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
-  "The repository is private. Otherwise nothing is saved.",
+  "In the repository, they're only saved if it's private.",
   "A way is listed once. For a second address, use the one they read.",
   "There's always at least one person with the title `admin`, and exactly one `owner`."
  ],

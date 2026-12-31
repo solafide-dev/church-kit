@@ -269,13 +269,6 @@ questions:
     title: Is the speaker a name or a person?
     why: "`role.preacher` has to become someone who can be asked. A sermon only has the name \"Pastor John\". Many preachers are guests that ChurchKit doesn't know."
     proposed: "A name, and ChurchKit looks for the person it fits. If nobody fits, that person isn't asked, and the next one is. A church can write down other names for someone, like \"Pastor John\"."
-  people-kept:
-    group: people
-    talk: true
-    title: Where are people kept, and what about a list that the church keeps somewhere else?
-    why: "A church can have a list of its whole congregation in another program. Today, ChurchKit can bring that list in, or look someone up in it and keep nothing. It can also keep people on one computer only."
-    decided: "Contact details are \"kept in the church's private repository\", with the rest of the person (37). About a list, brought in or only looked into, the maintainer said on December 27: \"We can support both.\""
-    proposed: "Both stay: `churchkit people import` brings a list in, and `churchkit people find` looks into the one that `look_up_in` names, and keeps nothing. Keeping people on one computer only goes away: the repository is private, or no person is saved."
   admin-yes:
     group: people
     title: Can an admin always say yes?

@@ -1009,7 +1009,7 @@ Someone at the church: what they're called, what they are there, and how they're
 
 > **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [What does ChurchKit know about a person, and how does it know that they can be reached?](open-questions.md#person-known)
 
-**Where it is:** `data/people/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/person.schema.json`
+**Where it is:** `data/people/<id>.json`, or `private/people/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/person.schema.json`
 
 ```json
 {
@@ -1054,7 +1054,7 @@ One way.
 
 **What else is checked:**
 
-- The repository is private. Otherwise nothing is saved.
+- In the repository, they're only saved if it's private.
 - A way is listed once. For a second address, use the one they read.
 - There's always at least one person with the title `admin`, and exactly one `owner`.
 
