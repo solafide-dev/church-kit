@@ -262,10 +262,7 @@
     ],
     "x-write": "A field like in `needs`, a word like in `reads`, or `named` for whatever its settings name, like the fields in a block of the bulletin"
    },
-   "uniqueItems": true,
-   "x-open": [
-    "out-of-date"
-   ]
+   "uniqueItems": true
   },
   "settings": {
    "type": "object",

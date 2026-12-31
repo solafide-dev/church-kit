@@ -15,6 +15,7 @@ Everything in ChurchKit happens to data. A flow works on a sermon, a tool reads 
 - A church can add kinds and fields of its own.
 - A sermon needs only an id and a date. It begins with whatever is known first.
 - The id of a sermon is a UUID. It isn't made from the date or the title, because both can change.
+- If something changes while a flow is running, only what shows it is made again. Each tool says which changes matter to it.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -180,6 +181,12 @@ To take a person's word off again, there's `churchkit unset`. After that, the to
 
 A result is out of date if something it was made from has changed since. The tool's contract says which changes count, in `remade_with`. The list is short on purpose: `write-posts` can use the whole transcript, but one corrected word in it is no reason to write every post again.
 
+A change can come in three ways while a flow is running:
+
+- **Someone tells the agent,** in its chat, by email or over Muse Network. The agent [shows what would change](approvals.md#what-comes-in-without-being-asked), and changes it after the yes.
+- **It's in the answer to a question.** Someone is shown the picture and writes "The passage is wrong, it's John 10:1-21." The agent corrects the passage, and the picture is made again because of that.
+- **It changed at its source,** like the order of service in the church's planning program, when a flow reads it again.
+
 | What changed | What's made again | What isn't |
 | --- | --- | --- |
 | The title | The picture, the words for posts, the video, the page on the website | The transcript, the summary |
@@ -193,8 +200,6 @@ A result is out of date if something it was made from has changed since. The too
 - **A post is never sent again by itself.** ChurchKit says that it shows the old version, and how to change it. The website isn't a post: it's [sent again by itself](outbox.md#when-its-late-and-when-its-there-already).
 - **What a person gave is never made again.** If it may no longer fit, ChurchKit says so.
 - **It only happens while a flow is running, or while something of it is still in the outbox.** [Flows](flows.md#when-a-flow-is-finished) explains what happens after that.
-
-> **Open:** [What is made again when something changes?](open-questions.md#out-of-date)
 
 ## A church's own kinds and fields
 

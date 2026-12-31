@@ -35,12 +35,6 @@ questions:
     title: What if a step changes a field that other steps use?
     why: "`cut-recording` cuts the recording down to the sermon, and moves every time in the transcript. If the subtitles are made at the same moment, they're wrong. A step runs when its data is there, and the transcript is there both before and after."
     proposed: "Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays."
-  out-of-date:
-    group: flows
-    title: What is made again when something changes?
-    why: "ChurchKit knows what each result was made from. If it went by that alone, a corrected title would transcribe an hour of sound again, and one corrected word would write every post again."
-    proposed: "Each contract has a short list, `remade_with`, that says which changes count. The transcript and the summary go by the recording as it arrived. The picture goes by the four things that are on it. The website goes by everything it shows, except the church's look: a new look goes online with a flow of its own, after someone has seen it. [The list of tools](tool-list.md) has it for each one."
-    also: "The number from today stays as a setting: if a sermon is transcribed again, 5 different words in 100 make what was written from it out of date."
   flow-changes:
     group: flows
     new: true

@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 78 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 77 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 66, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 40 are new, and say so.
+**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 65, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 40 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -50,18 +50,6 @@ The passage can come from the order of service, from the name of the file, or fr
 **Proposed:** Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays.
 
 *A yes is enough. It isn't how it works today.* On [Flows](flows.md), [What tools and providers say about themselves](tool-files.md).
-
-<a id="out-of-date"></a>
-
-### What is made again when something changes?
-
-ChurchKit knows what each result was made from. If it went by that alone, a corrected title would transcribe an hour of sound again, and one corrected word would write every post again.
-
-**Proposed:** Each contract has a short list, `remade_with`, that says which changes count. The transcript and the summary go by the recording as it arrived. The picture goes by the four things that are on it. The website goes by everything it shows, except the church's look: a new look goes online with a flow of its own, after someone has seen it. [The list of tools](tool-list.md) has it for each one.
-
-The number from today stays as a setting: if a sermon is transcribed again, 5 different words in 100 make what was written from it out of date.
-
-*A yes is enough.* On [What ChurchKit keeps](data.md), [What tools and providers say about themselves](tool-files.md), [The list of tools](tool-list.md).
 
 <a id="flow-changes"></a>
 
