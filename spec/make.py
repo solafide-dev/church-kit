@@ -100,7 +100,7 @@ class World:
     roles = {"preacher", "slides", "media", "music"}
     people = {"ada-vale", "john-carter", "ruth-hale"}
     set_up = {"churchkit": "churchkit", "whisper": "whisper", "youtube": "youtube-browser", "main-channel": "youtube-browser", "youth-channel": "youtube-browser", "youtube-public": "youtube-public",
-              "facebook": "facebook-browser", "church-page": "facebook-browser", "drive": "drive-browser", "github-pages": "github-pages", "gmail": "gmail", "muse-network": "muse-network", "gemini": "gemini",
+              "facebook": "facebook-browser", "church-page": "facebook-browser", "drive": "drive-browser", "github-pages": "github-pages-action", "gmail": "gmail", "muse-network": "muse-network", "gemini": "gemini",
               "podcast": "podcast-feed", "spotify": "spotify-browser", "github": "github", "chat": "chat", "churchtrac": "churchtrac-browser", "folder": "folder", "office-folder": "folder", "muse-mail": "muse-mail"}
 
 

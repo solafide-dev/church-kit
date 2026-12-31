@@ -15,20 +15,12 @@ groups:
   - {id: running, title: Running and sending}
   - {id: agent, title: "The agent, setup and updates"}
   - {id: church, title: A church's work}
+  - {id: later, title: Put off for now, about: "These have been talked about, and put off. Until they come up again, it stays as it is today."}
   - {id: never, title: Parts that nobody has gone over, about: "These pages say how it is today. Each one needs a talk of its own."}
 
 questions:
 
   # ------------------------------------------------------------------ the first ones
-  website-who:
-    group: first
-    talk: true
-    title: "Who publishes the website: the church's computer, or GitHub?"
-    why: "Today, GitHub makes the website by itself whenever something it shows is saved. It isn't a step, it isn't in the outbox or the log, and if it fails, only GitHub knows. In this design, `github-pages.publish-website` is a step like any other."
-    choices:
-      - "**The church's computer.** It's a step with a real result. The computer needs a key for the website's repository, or git that's signed in there."
-      - "**GitHub.** The step saves the work, GitHub does the rest, and ChurchKit looks at the website until the new one is up. No key is needed on the computer. A change that has nothing to do with the step can publish the website, too."
-    proposed: "The church's computer. Both are in the list of providers, so a church could still pick the other one."
   posts-shape:
     group: first
     talk: true
@@ -659,3 +651,12 @@ questions:
     talk: true
     title: What's still missing about the website?
     why: "Its settings, its search, its look, and the pages inside a church's own website are written down as they are today. None of it has been gone over."
+
+  # ------------------------------------------------------------------ put off
+  website-who:
+    group: later
+    talk: true
+    title: "Who publishes the website: the church's computer, or GitHub?"
+    why: "Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet."
+    decided: "\"Shelve this and let's leave it how it is for now but revisit it later.\" And: \"Website edits outside of the bot should be allowed\" (83)."
+    proposed: "GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters."

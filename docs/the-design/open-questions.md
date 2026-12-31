@@ -10,46 +10,33 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 
 **To be talked over:**
 
-1. [Who publishes the website: the church's computer, or GitHub?](#website-who)
-2. [Where are the words and the link of each post kept?](#posts-shape)
-3. [Does the church have a record of its own?](#church-record)
-4. [What still happens after a flow is finished?](#flow-finished)
-5. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-6. [Which tools are there, and what are they called?](#tool-names)
-7. [Which providers should ChurchKit come with?](#helper-tools)
-8. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-9. [What is looked at before a flow starts?](#preflight)
-10. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-11. [What does a yes cover if a step made several things?](#yes-covers)
-12. [What happens after a no?](#settling)
-13. [What exactly does each message say?](#messages)
-14. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-15. [What can keep something from going out, besides a missing yes?](#other-stops)
-16. [What are the commands called?](#commands)
-17. [Which form does a line of the log have?](#log-shape)
-18. [Which skills are there, and what are they cut by?](#skills)
-19. [How does the flag about the creeds fit with a log of everything?](#creeds)
-20. [What's still missing about recordings and clips?](#recordings)
-21. [What's still missing about services, songs, bulletins and slides?](#services)
-22. [What's still missing about the look?](#look)
-23. [What's still missing about the website?](#website)
+1. [Where are the words and the link of each post kept?](#posts-shape)
+2. [Does the church have a record of its own?](#church-record)
+3. [What still happens after a flow is finished?](#flow-finished)
+4. [What should a flow be able to say that it can't yet?](#flow-cant-say)
+5. [Which tools are there, and what are they called?](#tool-names)
+6. [Which providers should ChurchKit come with?](#helper-tools)
+7. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+8. [What is looked at before a flow starts?](#preflight)
+9. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+10. [What does a yes cover if a step made several things?](#yes-covers)
+11. [What happens after a no?](#settling)
+12. [What exactly does each message say?](#messages)
+13. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+14. [What can keep something from going out, besides a missing yes?](#other-stops)
+15. [What are the commands called?](#commands)
+16. [Which form does a line of the log have?](#log-shape)
+17. [Which skills are there, and what are they cut by?](#skills)
+18. [How does the flag about the creeds fit with a log of everything?](#creeds)
+19. [What's still missing about recordings and clips?](#recordings)
+20. [What's still missing about services, songs, bulletins and slides?](#services)
+21. [What's still missing about the look?](#look)
+22. [What's still missing about the website?](#website)
+23. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
-
-<a id="website-who"></a>
-
-### Who publishes the website: the church's computer, or GitHub?
-
-Today, GitHub makes the website by itself whenever something it shows is saved. It isn't a step, it isn't in the outbox or the log, and if it fails, only GitHub knows. In this design, `github-pages.publish-website` is a step like any other.
-
-- **The church's computer.** It's a step with a real result. The computer needs a key for the website's repository, or git that's signed in there.
-- **GitHub.** The step saves the work, GitHub does the rest, and ChurchKit looks at the website until the new one is up. No key is needed on the computer. A change that has nothing to do with the step can publish the website, too.
-
-**Proposed:** The church's computer. Both are in the list of providers, so a church could still pick the other one.
-
-*This one has to be talked over.* On [The website](website.md).
 
 <a id="posts-shape"></a>
 
@@ -1089,6 +1076,22 @@ A name that never should have been said, or someone in danger. Hiding the page i
 **Proposed:** The agent goes through every place with the owner, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. It's the only time that a line of the log is changed: the words are replaced with `[left out]`.
 
 *A yes is enough. It isn't how it works today.* On [What it never does, and what stays private](safe.md).
+
+## Put off for now
+
+These have been talked about, and put off. Until they come up again, it stays as it is today.
+
+<a id="website-who"></a>
+
+### Who publishes the website: the church's computer, or GitHub?
+
+Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet.
+
+**Decided before:** "Shelve this and let's leave it how it is for now but revisit it later." And: "Website edits outside of the bot should be allowed" (83).
+
+**Proposed:** GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters.
+
+*This one has to be talked over.* On [The website](website.md).
 
 ## Parts that nobody has gone over
 

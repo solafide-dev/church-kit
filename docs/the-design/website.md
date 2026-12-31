@@ -33,6 +33,8 @@ flowchart TD
   guard -->|no| stop
 ```
 
+**For now, GitHub does the publishing,** as it does today. The step saves the work, and that starts GitHub. Then ChurchKit looks at the website until the new version is up. The provider for that is [`github-pages-action`](provider-list.md#github-pages-action). The ones where the church's computer does it are on the list, and nothing on these pages picks them.
+
 > **Open:** [Who publishes the website: the church's computer, or GitHub?](open-questions.md#website-who)
 
 ## Which sermons are on it
