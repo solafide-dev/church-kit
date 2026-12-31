@@ -2,53 +2,40 @@
 
 # Open questions
 
-What isn't decided yet: 92 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 91 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**21 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
+**20 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 71, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 44 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [What still happens after a flow is finished?](#flow-finished)
-2. [What should a flow be able to say that it can't yet?](#flow-cant-say)
-3. [Which tools are there, and what are they called?](#tool-names)
-4. [Which providers should ChurchKit come with?](#helper-tools)
-5. [How does a church write down its providers: one list, or a file for each?](#provider-files)
-6. [What is looked at before a flow starts?](#preflight)
-7. [What does an `approval` line mean on a step that sends?](#approval-on-send)
-8. [What does a yes cover if a step made several things?](#yes-covers)
-9. [What happens after a no?](#settling)
-10. [What exactly does each message say?](#messages)
-11. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
-12. [What can keep something from going out, besides a missing yes?](#other-stops)
-13. [What are the commands called?](#commands)
-14. [Which form does a line of the log have?](#log-shape)
-15. [Which skills are there, and what are they cut by?](#skills)
-16. [How does the flag about the creeds fit with a log of everything?](#creeds)
-17. [What's still missing about recordings and clips?](#recordings)
-18. [What's still missing about services, songs, bulletins and slides?](#services)
-19. [What's still missing about the look?](#look)
-20. [What's still missing about the website?](#website)
-21. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+1. [What should a flow be able to say that it can't yet?](#flow-cant-say)
+2. [Which tools are there, and what are they called?](#tool-names)
+3. [Which providers should ChurchKit come with?](#helper-tools)
+4. [How does a church write down its providers: one list, or a file for each?](#provider-files)
+5. [What is looked at before a flow starts?](#preflight)
+6. [What does an `approval` line mean on a step that sends?](#approval-on-send)
+7. [What does a yes cover if a step made several things?](#yes-covers)
+8. [What happens after a no?](#settling)
+9. [What exactly does each message say?](#messages)
+10. [Where are people kept, and what about a list that the church keeps somewhere else?](#people-kept)
+11. [What can keep something from going out, besides a missing yes?](#other-stops)
+12. [What are the commands called?](#commands)
+13. [Which form does a line of the log have?](#log-shape)
+14. [Which skills are there, and what are they cut by?](#skills)
+15. [How does the flag about the creeds fit with a log of everything?](#creeds)
+16. [What's still missing about recordings and clips?](#recordings)
+17. [What's still missing about services, songs, bulletins and slides?](#services)
+18. [What's still missing about the look?](#look)
+19. [What's still missing about the website?](#website)
+20. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
 Other pages depend on these, so they come first.
 
 ## Flows
-
-<a id="flow-finished"></a>
-
-### What still happens after a flow is finished?
-
-Someone corrects the speaker of a sermon from last year. Should its picture and its video be made again, and people asked again?
-
-**Decided before:** "The flow can finish while an entry is open, and says so" (53). So it's finished when every step is done, skipped or in the outbox.
-
-**Proposed:** As long as something of it is still in the outbox, everything goes on as before: what changes is made again, and asked about again. After that, nothing happens by itself. ChurchKit says what still shows the old name, and someone can ask for it. The website is the exception: it always shows the last version, so it's published again right away. And a flow that ran out of time isn't started again by itself.
-
-*This one has to be talked over.* On [Flows](flows.md).
 
 <a id="flow-cant-say"></a>
 

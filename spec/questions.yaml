@@ -22,13 +22,6 @@ questions:
 
   # ------------------------------------------------------------------ the first ones
   # ------------------------------------------------------------------ flows
-  flow-finished:
-    group: flows
-    talk: true
-    title: What still happens after a flow is finished?
-    why: "Someone corrects the speaker of a sermon from last year. Should its picture and its video be made again, and people asked again?"
-    decided: "\"The flow can finish while an entry is open, and says so\" (53). So it's finished when every step is done, skipped or in the outbox."
-    proposed: "As long as something of it is still in the outbox, everything goes on as before: what changes is made again, and asked about again. After that, nothing happens by itself. ChurchKit says what still shows the old name, and someone can ask for it. The website is the exception: it always shows the last version, so it's published again right away. And a flow that ran out of time isn't started again by itself."
   flow-cant-say:
     group: flows
     talk: true

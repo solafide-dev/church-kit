@@ -16,6 +16,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - What a step needs and no step makes comes from a person.
 - What's broken only stops the steps that need it.
 - A flow can finish while something is still in the outbox.
+- If something is corrected after that, it's corrected on the sermon and on the website. ChurchKit lists what still shows the old version, and a person picks what else to change.
 - The commands are `churchkit flow start`, `flow continue` and `flow answer`. `flow show` has a column that says who approves what.
 - ChurchKit comes with [examples](lists.md#example-flows), and none of them is ever turned on by itself.
 
@@ -402,13 +403,11 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 
 **As long as something of it is in the outbox, what's in there is kept right.** If someone corrects the title while the video still waits for YouTube, the words and the video are made again, and whoever the steps name is asked again, just as if the flow weren't finished. Nothing goes out with the old title.
 
-**After that, finished stays finished.** If someone corrects the speaker of a sermon from last year, the name is corrected and nothing else happens by itself. ChurchKit says what still has the old name in it: the picture, the video, the post. Someone can then ask for each one to be made again.
+**After that, only what someone picks is done again.** Say the title is corrected on Wednesday, and everything went out on Sunday. The title is right from then on, and so is the sermon's page on the website. Then ChurchKit says what still shows the old one, and offers to change it: "The picture, the title on YouTube and the post on Facebook. Should I change those too?" It never changes a post by itself, because people have already seen it and shared it.
 
 **The website is the exception.** It always shows the last version. If something changes that a sermon's page shows, the website is [published again](website.md#when-its-published), whether a flow is running or not.
 
 **If something can still change, the flow starts more than once.** A bulletin's flow can start on Thursday and again on Saturday evening, both times for Sunday. The second time, it goes on with the same service: the order is read again, and only what has changed is made again and asked about again.
-
-> **Open:** [What still happens after a flow is finished?](open-questions.md#flow-finished)
 
 ## When something changes partway
 
