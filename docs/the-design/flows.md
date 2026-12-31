@@ -20,6 +20,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - The commands are `churchkit flow start`, `flow continue` and `flow answer`. `flow show` has a column that says who approves what.
 - ChurchKit comes with [examples](lists.md#example-flows), and none of them is ever turned on by itself.
 - `requires` is one plain list of fields and steps, like `[sermon.subtitles, step.songs]`. It only adds to what the tool needs.
+- If two steps both always make the same field, the flow is refused, and ChurchKit says which two.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -340,7 +341,7 @@ It also points out what may be a surprise, and starts anyway:
 - "An elder has up to 3 days to answer about the picture, and this flow gives up after 2."
 - "`put-away` moves the recording as soon as it's here, and waits for no post."
 
-> **Open:** [Can two steps make the same field?](open-questions.md#same-field-twice)
+> **Open:** [If several steps may find the same thing, which one counts?](open-questions.md#who-fills-it)
 
 Then it [checks what the work needs](trouble.md#before-a-flow-starts), as far as code can see it in seconds. If something is broken, only the steps that need it wait.
 

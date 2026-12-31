@@ -4,23 +4,24 @@
 
 What isn't decided yet: 80 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 69, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
+**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 68, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 42 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
 **To be talked over:**
 
-1. [Which tools are there, and what are they called?](#tool-names)
-2. [Which providers should ChurchKit come with?](#helper-tools)
-3. [How does an agent set up a provider, and show that it works?](#test-post)
-4. [What exactly does each message say?](#messages)
-5. [What are the commands called?](#commands)
-6. [Which skills are there exactly, and what does each one say?](#skills)
-7. [What's still missing about recordings and clips?](#recordings)
-8. [What's still missing about services, songs, bulletins and slides?](#services)
-9. [What's still missing about the look?](#look)
-10. [What's still missing about the website?](#website)
-11. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+1. [If several steps may find the same thing, which one counts?](#who-fills-it)
+2. [Which tools are there, and what are they called?](#tool-names)
+3. [Which providers should ChurchKit come with?](#helper-tools)
+4. [How does an agent set up a provider, and show that it works?](#test-post)
+5. [What exactly does each message say?](#messages)
+6. [What are the commands called?](#commands)
+7. [Which skills are there exactly, and what does each one say?](#skills)
+8. [What's still missing about recordings and clips?](#recordings)
+9. [What's still missing about services, songs, bulletins and slides?](#services)
+10. [What's still missing about the look?](#look)
+11. [What's still missing about the website?](#website)
+12. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -28,15 +29,17 @@ Other pages depend on these, so they come first.
 
 ## Flows
 
-<a id="same-field-twice"></a>
+<a id="who-fills-it"></a>
 
-### Can two steps make the same field?
+### If several steps may find the same thing, which one counts?
 
-Say a flow brings in a podcast episode with its picture, and another step makes the church's own picture. Both make `sermon.picture`. And in an ordinary Sunday flow, three steps could each find the passage.
+The passage can come from the order of service, from the name of the file, or from the transcript. Right now, the first one to find it fills it in. Nothing in a flow says that the order of service should come before the transcript, because no lines are drawn between the steps.
 
-**Proposed:** Not if both always make it: ChurchKit says so before the flow starts. What a tool only may give, like a passage that it found, can come from several. It fills a field that's empty, and never replaces what someone else gave. If a tool finds something else than what's there, ChurchKit points it out.
+**Decided before:** Two steps that both always make the same field are refused (99). For what a step only may find: "we could potentially have a priority for outputs in cases where it *may* carry data. This is the singular place where not having direct lines drawn between tasks might bite us. This should be a larger follow up discussion I imagine."
 
-*A yes is enough. It isn't how it works today.* On [Flows](flows.md).
+**Proposed:** Nothing yet. To bring to that talk: a priority on the step, or an order for each field in the church's settings. And the other case like it, a step that changes a field which others are using, [which is a question of its own](open-questions.md#changed-fields).
+
+*This one has to be talked over.* On [Flows](flows.md).
 
 <a id="changed-fields"></a>
 

@@ -22,12 +22,13 @@ questions:
 
   # ------------------------------------------------------------------ the first ones
   # ------------------------------------------------------------------ flows
-  same-field-twice:
+  who-fills-it:
     group: flows
-    new: true
-    title: Can two steps make the same field?
-    why: "Say a flow brings in a podcast episode with its picture, and another step makes the church's own picture. Both make `sermon.picture`. And in an ordinary Sunday flow, three steps could each find the passage."
-    proposed: "Not if both always make it: ChurchKit says so before the flow starts. What a tool only may give, like a passage that it found, can come from several. It fills a field that's empty, and never replaces what someone else gave. If a tool finds something else than what's there, ChurchKit points it out."
+    talk: true
+    title: If several steps may find the same thing, which one counts?
+    why: "The passage can come from the order of service, from the name of the file, or from the transcript. Right now, the first one to find it fills it in. Nothing in a flow says that the order of service should come before the transcript, because no lines are drawn between the steps."
+    decided: "Two steps that both always make the same field are refused (99). For what a step only may find: \"we could potentially have a priority for outputs in cases where it *may* carry data. This is the singular place where not having direct lines drawn between tasks might bite us. This should be a larger follow up discussion I imagine.\""
+    proposed: "Nothing yet. To bring to that talk: a priority on the step, or an order for each field in the church's settings. And the other case like it, a step that changes a field which others are using, [which is a question of its own](open-questions.md#changed-fields)."
   changed-fields:
     group: flows
     new: true
