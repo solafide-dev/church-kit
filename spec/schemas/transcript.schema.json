@@ -1,199 +1,58 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "transcript.schema.json",
- "title": "Transcript",
- "description": "What was said in one sermon, sentence by sentence. It's a file of its own, because it's long.",
- "x-status": "today",
- "x-kept": "data/transcripts/<id>.json",
- "x-format": "json",
- "x-writer": "ChurchKit",
- "x-also": [
-  "Each sentence starts after the one before it, and ends before the recording does.",
-  "One sentence is on each line, so that a small change is a small change in the repository."
- ],
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "model",
-  "duration",
-  "segments"
- ],
- "properties": {
-  "model": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 80,
-   "description": "The model that made it."
-  },
-  "duration": {
-   "$ref": "common.schema.json#/$defs/seconds",
-   "description": "How long the recording it was made from is."
-  },
-  "segments": {
-   "type": "array",
-   "minItems": 1,
-   "items": {
-    "type": "array",
-    "minItems": 3,
-    "maxItems": 3,
-    "prefixItems": [
-     {
-      "type": "number",
-      "minimum": 0
-     },
-     {
-      "type": "number",
-      "minimum": 0
-     },
-     {
-      "type": "string"
-     }
-    ]
-   },
-   "description": "The sentences, in order.",
-   "x-write": "A list. Each sentence is `[start, end, \"words\"]`, with the times in seconds, like `[6.77, 10.63, \"Good morning.\"]`"
-  },
-  "filled": {
-   "type": "array",
-   "items": {
-    "type": "array",
-    "minItems": 2,
-    "maxItems": 2,
-    "prefixItems": [
-     {
-      "type": "number",
-      "minimum": 0
-     },
-     {
-      "type": "number",
-      "minimum": 0
-     }
-    ]
-   },
-   "description": "Parts that had sound and no words after the first pass, and were heard again.",
-   "x-write": "A list. Each one is `[start, end]`, in seconds"
-  },
-  "refill": {
-   "type": "number",
-   "exclusiveMinimum": 0,
-   "description": "The shortest part like that that was looked for, in seconds."
-  },
-  "punctuated": {
-   "type": "integer",
-   "exclusiveMinimum": 0,
-   "description": "After how many words without a period a passage is heard again for its punctuation. It's there even if no passage needed it."
-  },
-  "invented": {
-   "type": "array",
-   "items": {
-    "type": "array",
-    "minItems": 3,
-    "maxItems": 3,
-    "prefixItems": [
-     {
-      "type": "number",
-      "minimum": 0
-     },
-     {
-      "type": "number",
-      "minimum": 0
-     },
-     {
-      "type": "string"
-     }
-    ]
-   },
-   "description": "Lines that were left out, because the transcriber made them up over music or silence, or said them over and over.",
-   "x-write": "A list. Each one is `[start, end, \"words\"]`"
-  },
-  "corrected": {
-   "type": "array",
-   "description": "Words that a person corrected. If the sermon is transcribed again, they're put in again.",
-   "items": {
-    "type": "object",
-    "description": "One correction.",
-    "additionalProperties": false,
-    "required": [
-     "from",
-     "to"
-    ],
-    "properties": {
-     "from": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 200,
-      "description": "What the transcriber wrote."
-     },
-     "to": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 200,
-      "description": "What was said."
-     },
-     "at": {
-      "$ref": "common.schema.json#/$defs/seconds",
-      "description": "Where, if it was only corrected in one place."
-     }
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "transcript.schema.json",
+  "title": "A transcript",
+  "description": "It has the id of its sermon.",
+  "x-from": "d74 d138",
+  "x-kept": "data/transcript/<id>.json",
+  "x-format": "json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sentences"
+  ],
+  "properties": {
+    "sentences": {
+      "description": "One line for each sentence, so that one wrong word can be put right.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end",
+          "words"
+        ],
+        "properties": {
+          "start": {
+            "description": "When it begins. Subtitles are made from it.",
+            "$ref": "common.schema.json#/$defs/seconds",
+            "x-from": "d102"
+          },
+          "end": {
+            "description": "When it ends.",
+            "$ref": "common.schema.json#/$defs/seconds",
+            "x-from": "d102"
+          },
+          "words": {
+            "description": "What was said.",
+            "$ref": "common.schema.json#/$defs/text",
+            "x-from": "d102"
+          }
+        }
+      },
+      "x-from": "d102"
     }
-   }
   },
-  "unheard": {
-   "type": "array",
-   "items": {
-    "type": "array",
-    "minItems": 3,
-    "maxItems": 3,
-    "prefixItems": [
-     {
-      "type": "number",
-      "minimum": 0
-     },
-     {
-      "type": "number",
-      "minimum": 0
-     },
-     {
-      "type": "number",
-      "minimum": 0
-     }
-    ]
-   },
-   "description": "Parts that have sound and still no words.",
-   "x-write": "A list. Each one is `[start, end, how many seconds have sound]`"
-  },
-  "measured": {
-   "type": "number",
-   "exclusiveMinimum": 0,
-   "description": "The shortest part that was looked for when an older transcript was checked later, in seconds."
-  }
- },
- "examples": [
-  {
-   "model": "large-v3-turbo",
-   "duration": 2412.4,
-   "segments": [
-    [
-     6.77,
-     10.63,
-     "Good morning. Please turn with me to John chapter ten."
-    ],
-    [
-     11.96,
-     18.22,
-     "This morning we come to one of the best known pictures in all of Scripture."
-    ]
-   ],
-   "filled": [
-    [
-     812.4,
-     846.9
-    ]
-   ],
-   "refill": 2.0,
-   "punctuated": 40
-  }
- ]
+  "examples": [
+    {
+      "sentences": [
+        {
+          "start": 0,
+          "end": 4.2,
+          "words": "Turn with me to John chapter ten."
+        }
+      ]
+    }
+  ]
 }

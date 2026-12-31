@@ -1,354 +1,112 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "run.schema.json",
- "title": "Run",
- "description": "One flow at work on one record.",
- "x-status": "decided",
- "x-kept": "data/runs/<run>.json",
- "x-format": "json",
- "x-writer": "ChurchKit",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "id",
-  "flow",
-  "flow_print",
-  "state",
-  "started",
-  "changed",
-  "steps"
- ],
- "properties": {
-  "id": {
-   "$ref": "common.schema.json#/$defs/code",
-   "description": "The run's id. It never changes, and every command about this run takes it."
-  },
-  "flow": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "Which flow."
-  },
-  "flow_print": {
-   "$ref": "common.schema.json#/$defs/fingerprint",
-   "description": "A mark of the flow as it was when the run last went on. That's how ChurchKit notices that the flow changed."
-  },
-  "record": {
-   "$ref": "common.schema.json#/$defs/record",
-   "description": "Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet."
-  },
-  "state": {
-   "description": "Where it stands.",
-   "oneOf": [
-    {
-     "const": "queued",
-     "description": "It waits until there's room, because `max_copies` of this flow are running. Or it was taken up again after a long time, and waits in line"
-    },
-    {
-     "const": "running",
-     "description": "Something is being done, or could be"
-    },
-    {
-     "const": "waiting",
-     "description": "Everything that's left waits for a person, a day, a file or a provider"
-    },
-    {
-     "const": "finished",
-     "description": "Every step is done or skipped, or what it sends is in the outbox and can't go out now"
-    },
-    {
-     "const": "stopped",
-     "description": "Someone took the record off the flow"
-    },
-    {
-     "const": "ended",
-     "description": "It wasn't finished, and its time was up or a newer one took its place"
-    }
-   ]
-  },
-  "started": {
-   "type": "object",
-   "description": "How it began.",
-   "additionalProperties": false,
-   "required": [
-    "at",
-    "by"
-   ],
-   "properties": {
-    "at": {
-     "$ref": "common.schema.json#/$defs/when",
-     "description": "When."
-    },
-    "by": {
-     "type": "string",
-     "pattern": "^(schedule|person)\\.[a-z0-9]+(-[a-z0-9]+)*$",
-     "description": "The task on the schedule that started it, or the person who asked for it.",
-     "x-write": "`schedule.` and the task's name, like `schedule.sunday`, or a person like `person.ada-vale`"
-    }
-   }
-  },
-  "changed": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows."
-  },
-  "steps": {
-   "type": "object",
-   "description": "Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out each time, and never saved.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "The step's name."
-   },
-   "additionalProperties": {
-    "type": "object",
-    "description": "One step.",
-    "additionalProperties": false,
-    "required": [
-     "state",
-     "since"
-    ],
-    "properties": {
-     "state": {
-      "description": "Where it stands.",
-      "oneOf": [
-       {
-        "const": "working",
-        "description": "A worker, a helper or the agent has it"
-       },
-       {
-        "const": "waiting",
-        "description": "It's waiting for someone's yes, an answer, or a provider, or for something that isn't there yet"
-       },
-       {
-        "const": "outbox",
-        "description": "What it sends is in the outbox, and may be waiting for its day"
-       },
-       {
-        "const": "done",
-        "description": "It's finished, and what it made is saved"
-       },
-       {
-        "const": "skipped",
-        "description": "It won't be done, and `why` says why"
-       },
-       {
-        "const": "failed",
-        "description": "It can't be done the way things are, and `why` says why"
-       }
-      ]
-     },
-     "since": {
-      "$ref": "common.schema.json#/$defs/when",
-      "description": "Since when."
-     },
-     "tries": {
-      "type": "integer",
-      "description": "How often it has been tried.",
-      "minimum": 0
-     },
-     "part": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run.schema.json",
+  "title": "A run",
+  "description": "One flow at work on one record. What it made is on the record, and what can go next is worked out from there.",
+  "x-from": "d120",
+  "x-kept": "data/runs/<id>.json",
+  "x-format": "json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "flow",
+    "record",
+    "state",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "description": "Names this run in every command.",
       "$ref": "common.schema.json#/$defs/id",
-      "description": "For a tool with several parts: the one it's at."
-     },
-     "codes": {
-      "type": "array",
-      "description": "The worker, the agent task, the question or the outbox entries that have it now. A message to five people is five entries.",
-      "items": {
-       "$ref": "common.schema.json#/$defs/code",
-       "description": "One code."
-      },
-      "uniqueItems": true
-     },
-     "computer": {
-      "$ref": "common.schema.json#/$defs/id",
-      "description": "The computer that has it, if a worker or the agent does. Another computer leaves it alone.",
-      "x-refers-to": [
-       "computer"
-      ]
-     },
-     "made": {
-      "type": "object",
-      "description": "What it made, and which version.",
-      "propertyNames": {
-       "$ref": "common.schema.json#/$defs/field"
-      },
-      "additionalProperties": {
-       "$ref": "common.schema.json#/$defs/version"
-      },
-      "x-key": "the field"
-     },
-     "looks_again": {
-      "$ref": "common.schema.json#/$defs/when",
-      "description": "If it's waiting for something that isn't there yet: when it looks the next time."
-     },
-     "why": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 500,
-      "description": "Why it's waiting, skipped or failed, in a sentence for a person."
-     },
-     "each": {
-      "type": "object",
-      "description": "For a step that works on several records, like the clips of a sermon: where each one stands. The step is done when each one is done or skipped.",
-      "propertyNames": {
-       "$ref": "common.schema.json#/$defs/record"
-      },
-      "x-key": "the record, like `clip/` and its id",
-      "additionalProperties": {
-       "type": "object",
-       "description": "One record, with the same fields that a step has.",
-       "additionalProperties": false,
-       "required": [
-        "state",
-        "since"
-       ],
-       "properties": {
-        "state": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/state"
-        },
-        "since": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/since"
-        },
-        "tries": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/tries"
-        },
-        "part": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/part"
-        },
-        "codes": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/codes"
-        },
-        "computer": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/computer"
-        },
-        "made": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/made"
-        },
-        "looks_again": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/looks_again"
-        },
-        "why": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/why"
-        }
-       }
-      }
-     }
-    }
-   },
-   "x-key": "the step's name"
-  },
-  "notes": {
-   "type": "array",
-   "description": "What tools and the agent noticed. Each one is shown with every question about something that was made from its field.",
-   "items": {
-    "type": "object",
-    "description": "One note.",
-    "additionalProperties": false,
-    "required": [
-     "words"
-    ],
-    "properties": {
-     "words": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 2000,
-      "description": "What a person should know."
-     },
-     "field": {
-      "$ref": "common.schema.json#/$defs/field",
-      "description": "Which field it's about."
-     },
-     "step": {
-      "$ref": "common.schema.json#/$defs/id",
-      "description": "Which step it came from."
-     }
-    }
-   }
-  },
-  "finished": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "When it was finished. It's taken off if its steps run again after a correction."
-  },
-  "ended": {
-   "type": "object",
-   "description": "If it ended unfinished.",
-   "additionalProperties": false,
-   "required": [
-    "at",
-    "why"
-   ],
-   "properties": {
-    "at": {
-     "$ref": "common.schema.json#/$defs/when",
-     "description": "When."
+      "x-from": "d120"
+    },
+    "flow": {
+      "description": "Which flow.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-from": "d120"
+    },
+    "record": {
+      "description": "What it works on.",
+      "$ref": "common.schema.json#/$defs/record",
+      "x-from": "d85"
+    },
+    "state": {
+      "description": "`held`: nothing of it goes out until someone lets it go. `stopped`: it's over, and nothing of it goes on.",
+      "enum": [
+        "running",
+        "held",
+        "done",
+        "stopped"
+      ],
+      "x-from": "d78 d159"
     },
     "why": {
-     "description": "Why.",
-     "oneOf": [
-      {
-       "const": "time",
-       "description": "Its `give_up_after` was over"
+      "description": "Why it's held or was stopped, in a sentence.",
+      "$ref": "common.schema.json#/$defs/text",
+      "x-from": "d159"
+    },
+    "steps": {
+      "description": "Each step that has begun. One that isn't here hasn't.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/name"
       },
-      {
-       "const": "replaced",
-       "description": "A newer one took its place"
-      }
-     ]
-    },
-    "by": {
-     "$ref": "common.schema.json#/$defs/code",
-     "description": "If it was replaced: the id of the newer run."
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "since"
+        ],
+        "properties": {
+          "state": {
+            "description": "Where it stands. `asked`: it's made, and waits for its yes.",
+            "enum": [
+              "working",
+              "asked",
+              "done",
+              "failed"
+            ],
+            "x-from": "d120 d128"
+          },
+          "since": {
+            "description": "Since when. That's what `help_after` counts from.",
+            "$ref": "common.schema.json#/$defs/when",
+            "x-from": "d79"
+          },
+          "has": {
+            "description": "The agent task or the background step that has it now. After a restart, that's where it goes on.",
+            "$ref": "common.schema.json#/$defs/id",
+            "x-from": "d46"
+          },
+          "why": {
+            "description": "If it failed: why, in a sentence.",
+            "$ref": "common.schema.json#/$defs/text",
+            "x-from": "d128"
+          }
+        }
+      },
+      "x-from": "d120"
     }
-   }
-  }
- },
- "examples": [
-  {
-   "id": "7c31",
-   "flow": "sunday",
-   "flow_print": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-   "state": "waiting",
-   "started": {
-    "at": "2026-03-08T20:00:04Z",
-    "by": "schedule.sunday"
-   },
-   "changed": "2026-03-08T22:20:05Z",
-   "steps": {
-    "transcript": {
-     "state": "done",
-     "since": "2026-03-08T21:44:10Z",
-     "tries": 1,
-     "made": {
-      "sermon.transcript": 1
-     }
-    },
-    "picture": {
-     "state": "waiting",
-     "since": "2026-03-08T21:06:31Z",
-     "codes": [
-      "91c0"
-     ],
-     "made": {
-      "sermon.picture": 1
-     },
-     "why": "Waiting for a yes from an elder"
-    },
-    "youtube": {
-     "state": "outbox",
-     "since": "2026-03-08T22:20:05Z",
-     "codes": [
-      "c2d8"
-     ],
-     "why": "YouTube is signed out"
-    }
-   },
-   "notes": [
+  },
+  "examples": [
     {
-     "words": "The recording is silent for 40 seconds near the start.",
-     "field": "sermon.recording",
-     "step": "transcript"
+      "id": "7c31",
+      "flow": "post-sermon",
+      "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "state": "running",
+      "steps": {
+        "recording": {
+          "state": "done",
+          "since": "2026-03-08T13:01:00-05:00"
+        },
+        "transcript": {
+          "state": "working",
+          "since": "2026-03-08T13:01:00-05:00",
+          "has": "b20e"
+        }
+      }
     }
-   ]
-  }
- ]
+  ]
 }

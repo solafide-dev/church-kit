@@ -1,41 +1,26 @@
-# The pages of The Design that are made from the schemas and the lists, and which schema is on which page.
+# The pages of The Design. `topics` are the board's, and say which rules a page has to hold.
+most_words: 15000   # all core pages that are written by hand, together (CK-237)
+core:
+  - {page: the-whole-picture, title: The whole picture, about: "Three flows that have little in common, and what holds for all of them", topics: [ChurchKit]}
+  - {page: records, title: Records, about: "What ChurchKit keeps, how it's named, and the log", topics: [Records]}
+  - {page: flows, title: Flows, about: "What a flow says, and what's refused", topics: [Flows]}
+  - {page: running, title: Running a flow, about: "What can be done now, what goes on in the background, and what happens if something changes", topics: [Flows]}
+  - {page: asking, title: Asking, about: "Approvals, questions, and what an answer means", topics: [Asking]}
+  - {page: people, title: People, about: "Roles, permissions, and how someone is reached", topics: [People]}
+  - {page: sending, title: Sending, about: "The outbox, being late, and corrections", topics: [Sending]}
+  - {page: tools, title: Tools and providers, about: "What a tool's name promises, and who does it", topics: [Tools]}
+  - {page: agent, title: The agent, about: "Its instructions, its skills, its tasks and its schedule", topics: [Agent, Schedule]}
+  - {page: files, title: Files and commands, about: "Where everything is, and how every command is formed", topics: [Files, Commands]}
+  - {page: safe, title: Limits, about: "The two rules about teaching, and keys and codes", topics: [Limits]}
+  - {page: recordings, title: Recordings, about: "How one comes in, and when it goes", topics: [Recordings]}
+in_development:
+  - {page: clips, title: Clips, about: "Short videos from a sermon", topics: [Clips]}
+  - {page: services, title: Services and songs, about: "The order of service, and the church's songs", topics: [Services]}
+  - {page: slides, title: Slides and bulletins, about: "What's made from an order of service", topics: [Services]}
+  - {page: look, title: The look, about: "The church's style, and the Sermon Title Card", topics: [Look]}
+  - {page: website, title: The website, about: "The church's sermons online", topics: [Website]}
+  - {page: setup, title: Setup, about: "How a church begins", topics: [Versions]}
+  - {page: versions, title: Versions and reports, about: "New versions, and telling the makers what's broken or missing", topics: [Versions]}
 made:
-  - page: records
-    title: Records, field by field
-    about: |
-      Every kind of record that ChurchKit keeps, with every field and what can be written in it. [What ChurchKit keeps](data.md) explains how they work together.
-
-      A person can give every field, unless it says that only ChurchKit writes it. A field is in the record's own file, unless it says that it's in another one. If its file is only on this computer, the field counts as there only if the file is.
-    schemas: [sermon, transcript, post, clip, service, line, saved-order, song, person, church, source, topics]
-  - page: church-files
-    title: What a church writes
-    about: |
-      The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. [A change counts after a yes](people.md#how-a-change-waits-for-its-yes).
-    schemas: [flow, asking, schedule, church-settings, people-settings, agent, configured-provider, own-kind, own-field, rule]
-  - page: work-files
-    title: What ChurchKit writes while it works
-    about: |
-      What a flow command answers comes first, because everything that an agent does begins with it. The rest are the files in `data/` and `work/` that ChurchKit writes by itself. Nobody edits them. They're here so that everyone who builds or fixes ChurchKit knows exactly what's in them.
-    schemas: [flow-answer, run, question, outbox-entry, log-line, provider-state, worker-step, worker-status, worker-result, agent-task, answer, agreed, schedule-state, computers, this-computer, version-state, fault, report]
-  - page: tool-files
-    title: What tools and providers say about themselves
-    about: |
-      A contract says what a tool's name stands for. A provider says which tools it offers, and what it needs. [Tools and providers](tools.md) explains both.
-    schemas: [contract, provider]
-  - page: made-files
-    title: Smaller files, field by field
-    about: |
-      What some tools take or make that's too long for a table of settings: the blocks of a bulletin, two settings of the website, two files on the website, and what was heard in a clip.
-    schemas: [bulletin-block, website-block, website-bible, website-latest, website-made, heard]
-
-# The order of the list of providers.
-provider_groups:
-  - {title: On this computer, providers: [churchkit, whisper, cohere, folder, openlp]}
-  - {title: Where sermons are posted, providers: [youtube-browser, youtube-agent, youtube-public, facebook-browser, facebook-agent, facebook-token, spotify-browser, podcast-feed, by-hand]}
-  - {title: Where files are, providers: [drive-browser, drive-agent, drive-script]}
-  - {title: How people are reached, providers: [chat, muse-network, muse-mail, gmail, mail-server]}
-  - {title: Where services and songs are planned, providers: [churchtrac-browser]}
-  - {title: Where the church's work is saved, providers: [github, github-token, github-agent]}
-  - {title: Where the website is, providers: [github-pages, github-pages-token, github-pages-action, church-website-key, church-website-hook]}
-  - {title: Helpers, providers: [gemini]}
-  - {title: The people who make ChurchKit, providers: [github-reports]}
+  - {page: fields, title: Every field}
+  - {page: lists, title: Lists}

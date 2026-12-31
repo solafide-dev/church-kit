@@ -1,216 +1,64 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "church-settings.schema.json",
- "title": "The church's settings",
- "description": "What ChurchKit has to know about a church as a whole.",
- "x-status": "proposed",
- "x-kept": "config/church.yaml",
- "x-format": "yaml",
- "x-writer": "The church",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "name",
-  "time_zone"
- ],
- "properties": {
-  "name": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 200,
-   "description": "The church's name. It's used in messages, posts and pictures."
-  },
-  "location": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 200,
-   "description": "Where it is, like \"Springfield, Ohio\"."
-  },
-  "website": {
-   "$ref": "common.schema.json#/$defs/address",
-   "description": "The church's own website."
-  },
-  "time_zone": {
-   "type": "string",
-   "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)+$",
-   "description": "The clock that every date and time goes by.",
-   "x-write": "A name from the list of time zones, like `America/Chicago`"
-  },
-  "contact": {
-   "type": "object",
-   "description": "The church's own address and number, as everyone can see them on its website. They don't count as private.",
-   "additionalProperties": false,
-   "properties": {
-    "email": {
-     "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 200,
-     "description": "Its email address."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "church-settings.schema.json",
+  "title": "The church's settings",
+  "description": "What the church decided about itself. A flow reads these as `church.` too.",
+  "x-from": "d85",
+  "x-kept": "config/church.yaml",
+  "x-format": "yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "time_zone"
+  ],
+  "properties": {
+    "name": {
+      "description": "The church's name.",
+      "$ref": "common.schema.json#/$defs/text",
+      "x-from": "d85"
     },
-    "phone": {
-     "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 60,
-     "description": "Its phone number, the way the church writes it."
+    "time_zone": {
+      "description": "The time zone of every date and time, like `America/Chicago`.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z_]+(/[A-Za-z_-]+)*$",
+      "x-from": "d105"
     },
-    "address": {
-     "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 300,
-     "description": "Where people find it."
+    "roles": {
+      "description": "The church's roles, each with its permissions. `admin` isn't on the list, since it always has all of them.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "may": {
+            "description": "What everyone with this role may do. Leave it out if it's nothing.",
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/permission"
+            },
+            "x-from": "d116"
+          }
+        }
+      },
+      "x-from": "d119 d116"
     }
-   }
   },
-  "quiet_hours": {
-   "type": "object",
-   "description": "When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over.",
-   "additionalProperties": false,
-   "properties": {
-    "from": {
-     "$ref": "common.schema.json#/$defs/clock",
-     "description": "When it begins.",
-     "default": "20:00"
-    },
-    "to": {
-     "$ref": "common.schema.json#/$defs/clock",
-     "description": "When it ends.",
-     "default": "08:00"
-    }
-   }
-  },
-  "bible": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 40,
-   "description": "The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own."
-  },
-  "language": {
-   "type": "string",
-   "pattern": "^[a-z]{2,3}$",
-   "default": "en",
-   "description": "The language of the services, and of what's written about them.",
-   "x-write": "A language code, like `en`"
-  },
-  "clean_up_after": {
-   "$ref": "common.schema.json#/$defs/duration",
-   "description": "How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video.",
-   "default": "P7D"
-  },
-  "missing": {
-   "$ref": "asking.schema.json",
-   "description": "Who is asked for something that's missing, like a title. Without it, an admin is."
-  },
-  "problems": {
-   "$ref": "common.schema.json#/$defs/anyone",
-   "description": "Who hears when something breaks.",
-   "default": [
-    "role.admin"
-   ]
-  },
-  "trusted": {
-   "type": "array",
-   "description": "Configured providers whose data counts as approved, like the church's planning program.",
-   "items": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "The id of a configured provider.",
-    "x-refers-to": [
-     "provider"
-    ]
-   },
-   "uniqueItems": true
-  },
-  "saves_with": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "Which configured provider saves the church's work.",
-   "x-refers-to": [
-    "provider"
-   ],
-   "default": "github"
-  },
-  "at_once": {
-   "type": "integer",
-   "description": "How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1.",
-   "minimum": 1,
-   "maximum": 16
-  },
-  "ccli_license": {
-   "type": "string",
-   "pattern": "^[0-9]+$",
-   "description": "The church's CCLI license number. It's shown with the words of songs that need a license.",
-   "x-write": "Digits, in quotes, like `\"1234567\"`"
-  },
-  "updates": {
-   "type": "object",
-   "description": "How this church gets new versions of ChurchKit.",
-   "additionalProperties": false,
-   "properties": {
-    "look": {
-     "type": "boolean",
-     "description": "Whether ChurchKit says when there's a new version. It looks at the public list once a day, and sends nothing about the church.",
-     "default": true
-    },
-    "stay_on": {
-     "type": "string",
-     "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
-     "description": "A version to stay on. Without it, the newest one is offered.",
-     "x-write": "A version, like `0.12.0`"
-    },
-    "from": {
-     "$ref": "common.schema.json#/$defs/address",
-     "description": "Where new versions come from.",
-     "default": "https://github.com/solafide-dev/church-kit.git"
-    }
-   }
-  },
-  "reports": {
-   "description": "Whether the agent can report problems to the people who make ChurchKit, in public.",
-   "oneOf": [
+  "examples": [
     {
-     "const": "ask",
-     "description": "The church hasn't been asked yet"
-    },
-    {
-     "const": "yes",
-     "description": "It can, without asking each time"
-    },
-    {
-     "const": "no",
-     "description": "It can't, and doesn't ask again"
+      "name": "Example Church",
+      "time_zone": "America/Chicago",
+      "roles": {
+        "elder": {},
+        "flow-manager": {
+          "may": [
+            "change-flows"
+          ]
+        }
+      }
     }
-   ],
-   "default": "ask"
-  }
- },
- "examples": [
-  {
-   "name": "Grace Church",
-   "location": "Springfield, Ohio",
-   "website": "https://example.org",
-   "time_zone": "America/Chicago",
-   "bible": "BSB",
-   "contact": {
-    "email": "office@example.org"
-   },
-   "missing": {
-    "who": [
-     "person.john-carter"
-    ],
-    "if_nobody_answers": [
-     {
-      "after": "PT3H",
-      "ask": [
-       "role.admin"
-      ]
-     }
-    ]
-   },
-   "reports": "yes"
-  }
- ]
+  ]
 }

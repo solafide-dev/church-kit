@@ -1,396 +1,95 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "outbox-entry.schema.json",
- "title": "Outbox entry",
- "description": "One thing on its way to one configured provider, or one message to one person.",
- "x-status": "partly",
- "x-explained": "outbox.md",
- "x-kept": "data/outbox/<code>.json",
- "x-format": "json",
- "x-writer": "ChurchKit",
- "x-also": [
-  "It has `sends` or `message`, or neither if the tool puts out nothing of a record, like one that hides a post.",
-  "No address or phone number is in it."
- ],
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "entry",
-  "tool",
-  "about",
-  "state",
-  "tries",
-  "added",
-  "late",
-  "there_already"
- ],
- "properties": {
-  "entry": {
-   "$ref": "common.schema.json#/$defs/code",
-   "description": "The entry's code. If it's a message to someone, that's the message's id, too."
-  },
-  "tool": {
-   "$ref": "common.schema.json#/$defs/tool",
-   "description": "The tool that sends it."
-  },
-  "settings": {
-   "type": "object",
-   "description": "The tool's settings, as they were when it was put in. A later change of the flow doesn't change what's on its way.",
-   "x-write": "The tool's settings"
-  },
-  "about": {
-   "$ref": "common.schema.json#/$defs/thing",
-   "description": "What it's about: a sermon, or anything else that ChurchKit keeps."
-  },
-  "run": {
-   "$ref": "common.schema.json#/$defs/code",
-   "description": "Which run it came from, if one did."
-  },
-  "step": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "Which step."
-  },
-  "sends": {
-   "type": "object",
-   "description": "The fields that go out, and which version of each.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field"
-   },
-   "additionalProperties": {
-    "$ref": "common.schema.json#/$defs/version"
-   },
-   "x-key": "the field"
-  },
-  "message": {
-   "type": "object",
-   "description": "If it's a message to someone. A question to someone isn't here, but in the question's file.",
-   "additionalProperties": false,
-   "required": [
-    "to",
-    "words"
-   ],
-   "properties": {
-    "to": {
-     "$ref": "common.schema.json#/$defs/person",
-     "description": "Who gets it. Their address isn't here. It's looked up when it's sent."
-    },
-    "words": {
-     "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 20000,
-     "description": "Exactly what it says."
-    },
-    "files": {
-     "type": "array",
-     "description": "Files that go with it.",
-     "items": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 500,
-      "description": "A path."
-     },
-     "uniqueItems": true
-    }
-   }
-  },
-  "state": {
-   "description": "Where it stands.",
-   "oneOf": [
-    {
-     "const": "waiting",
-     "description": "It hasn't been sent, the provider can't be reached, or it needs a link that isn't there yet"
-    },
-    {
-     "const": "sending",
-     "description": "A worker or the agent is doing it now"
-    },
-    {
-     "const": "sent",
-     "description": "The provider said it took it. ChurchKit hasn't seen all of it there yet"
-    },
-    {
-     "const": "there",
-     "description": "ChurchKit found it there, with everything on it"
-    },
-    {
-     "const": "unchecked",
-     "description": "The provider took it, and nobody can look whether it's there, like an email. It's finished"
-    },
-    {
-     "const": "not-sure",
-     "description": "The sending broke off, so it could have gone out or not"
-    },
-    {
-     "const": "failed",
-     "description": "It was refused, or they took it and never showed it"
-    },
-    {
-     "const": "dropped",
-     "description": "It was too late to be useful, or someone took it out"
-    }
-   ]
-  },
-  "why": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 1000,
-   "description": "Why it's waiting, not sure, failed or dropped, or what's wrong with it there."
-  },
-  "test": {
-   "type": "boolean",
-   "description": "Whether this is the first one of its kind, that the church looks at before any other goes out.",
-   "default": false
-  },
-  "tries": {
-   "type": "integer",
-   "description": "How often it was tried. Waiting for a provider isn't a try.",
-   "minimum": 0
-  },
-  "added": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "When it was put in."
-  },
-  "last_try": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "When it was last tried."
-  },
-  "handed_over": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "If the agent sends it: when it was handed over the last time. A message that isn't reported within 15 minutes is handed over again, with `look_first`."
-  },
-  "waits_for": {
-   "type": "array",
-   "description": "Links of other posts that it needs and that aren't there yet. It's sent once they are.",
-   "items": {
-    "$ref": "common.schema.json#/$defs/field",
-    "description": "One link."
-   },
-   "minItems": 1,
-   "uniqueItems": true
-  },
-  "not_before": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "If it has a day to go out: the first moment it may."
-  },
-  "over": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "When it's too late: the end of the day of its service. Left out if it's never too late."
-  },
-  "approval": {
-   "$ref": "source.schema.json#/properties/approval",
-   "description": "If the step that sends has an `approval` line: where that yes stands. It's for exactly the versions in `sends`."
-  },
-  "go_ahead": {
-   "type": "array",
-   "minItems": 1,
-   "description": "What a person has settled about it, like \"Send it anyway\". That check is skipped, only that one, and only as long as the entry sends exactly these versions.",
-   "items": {
-    "type": "object",
-    "description": "One check.",
-    "additionalProperties": false,
-    "required": [
-     "check",
-     "person",
-     "at",
-     "sends"
-    ],
-    "properties": {
-     "check": {
-      "description": "Which one.",
-      "oneOf": [
-       {
-        "const": "hidden",
-        "description": "Someone hid the sermon"
-       },
-       {
-        "const": "sermon-not-ready",
-        "description": "The clip's sermon still waits for a yes"
-       },
-       {
-        "const": "words-changed",
-        "description": "The clip's words changed in the transcript"
-       },
-       {
-        "const": "fewer-sermons",
-        "description": "The new website has far fewer sermons"
-       },
-       {
-        "const": "rule",
-        "description": "It breaks a rule of the church's own. `rule` says which"
-       },
-       {
-        "const": "there-already",
-        "description": "Nobody could tell whether it's there, and a person looked: it isn't. It's used up as soon as the sending begins"
-       }
-      ]
-     },
-     "rule": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "outbox-entry.schema.json",
+  "title": "Something in the outbox",
+  "description": "One finished thing on its way to one place.",
+  "x-from": "d53",
+  "x-kept": "data/outbox/<id>.json",
+  "x-format": "json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "tool",
+    "about",
+    "sends",
+    "state"
+  ],
+  "properties": {
+    "id": {
+      "description": "Names it in every command.",
       "$ref": "common.schema.json#/$defs/id",
-      "description": "For `rule`: its name."
-     },
-     "person": {
-      "$ref": "common.schema.json#/$defs/person",
-      "description": "Who said so."
-     },
-     "at": {
-      "$ref": "common.schema.json#/$defs/when",
-      "description": "When."
-     },
-     "sends": {
+      "x-from": "d53"
+    },
+    "tool": {
+      "description": "The tool that sends it.",
+      "$ref": "common.schema.json#/$defs/tool",
+      "x-from": "d53 d70"
+    },
+    "about": {
+      "description": "What it's from: a record.",
+      "$ref": "common.schema.json#/$defs/thing",
+      "x-from": "d47"
+    },
+    "run": {
+      "description": "The run it came from, if one did.",
+      "$ref": "common.schema.json#/$defs/id",
+      "x-from": "d120"
+    },
+    "step": {
+      "description": "Which step.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-from": "d120"
+    },
+    "sends": {
+      "description": "The fields that go out, each with its version.",
       "type": "object",
-      "description": "The versions that it counts for: `sends` as it was then.",
       "propertyNames": {
-       "$ref": "common.schema.json#/$defs/field"
+        "$ref": "common.schema.json#/$defs/field"
       },
       "additionalProperties": {
-       "$ref": "common.schema.json#/$defs/version"
+        "$ref": "common.schema.json#/$defs/version"
       },
-      "x-key": "the field"
-     }
+      "x-from": "d45 d125"
     },
-    "if": {
-     "properties": {
-      "check": {
-       "const": "rule"
-      }
-     },
-     "required": [
-      "check"
-     ]
+    "state": {
+      "description": "`sending` is saved before the first try, so a crash can't lead to a second post. `unsure`: it may be out, and nobody can tell. `held`: something looks off.",
+      "enum": [
+        "waiting",
+        "sending",
+        "unsure",
+        "held",
+        "sent",
+        "canceled"
+      ],
+      "x-from": "d53 d95 d160"
     },
-    "then": {
-     "required": [
-      "rule"
-     ]
+    "why": {
+      "description": "Why it's waiting, held, unsure or canceled.",
+      "$ref": "common.schema.json#/$defs/text",
+      "x-from": "d95 d135"
+    },
+    "go_ahead": {
+      "description": "Who said to send it although it was held or unsure.",
+      "$ref": "common.schema.json#/$defs/person",
+      "x-from": "d95 d160",
+      "x-needs": "without it, something that a person let go would be held again for the same reason"
     }
-   }
   },
-  "seen_by": {
-   "description": "For a post: who is meant to see it. If fewer people can see the one that's there, it isn't finished.",
-   "oneOf": [
+  "examples": [
     {
-     "const": "everyone",
-     "description": "Everyone"
-    },
-    {
-     "const": "people-with-the-link",
-     "description": "Only people who have the link, like a test"
-    },
-    {
-     "const": "only-the-church",
-     "description": "Only the church"
+      "id": "a91d",
+      "tool": "youtube.post-video",
+      "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "run": "7c31",
+      "step": "youtube",
+      "sends": {
+        "sermon.title": 1,
+        "sermon.summary": 1,
+        "sermon.video": 1
+      },
+      "state": "waiting",
+      "why": "YouTube doesn't answer."
     }
-   ],
-   "default": "everyone"
-  },
-  "late": {
-   "description": "What to do if it's late.",
-   "oneOf": [
-    {
-     "const": "send",
-     "description": "Send it anyway"
-    },
-    {
-     "const": "newest",
-     "description": "Send only the newest of its kind. The older ones are closed together with it"
-    },
-    {
-     "const": "drop",
-     "description": "Drop it once it's over"
-    }
-   ]
-  },
-  "there_already": {
-   "description": "What to do if it's there already.",
-   "oneOf": [
-    {
-     "const": "once",
-     "description": "Never send it twice"
-    },
-    {
-     "const": "replace",
-     "description": "Put the new one in its place"
-    }
-   ]
-  },
-  "begun": {
-   "type": "object",
-   "description": "What the website said when the sending began. It's saved before the last step, so that a post that broke off can be asked about and gone on with.",
-   "additionalProperties": false,
-   "required": [
-    "at"
-   ],
-   "properties": {
-    "at": {
-     "$ref": "common.schema.json#/$defs/when",
-     "description": "When."
-    },
-    "id_there": {
-     "type": "string",
-     "minLength": 1,
-     "pattern": "\\S",
-     "maxLength": 200,
-     "description": "The id that the website gave it."
-    },
-    "more": {
-     "type": "object",
-     "description": "Whatever else the tool needs to go on with the same post, like the number of the upload.",
-     "propertyNames": {
-      "$ref": "common.schema.json#/$defs/field-name"
-     },
-     "additionalProperties": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "\\S",
-      "maxLength": 500,
-      "description": "What it says."
-     },
-     "x-key": "a name"
-    }
-   }
-  },
-  "print": {
-   "$ref": "common.schema.json#/$defs/fingerprint",
-   "description": "For a file that was put somewhere: a mark of it. If the one that's there has another mark, someone else changed it, and it's never replaced."
-  },
-  "link": {
-   "$ref": "common.schema.json#/$defs/address",
-   "description": "Its address, once it's up."
-  },
-  "id_there": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 200,
-   "description": "The id that the website gave it."
-  }
- },
- "examples": [
-  {
-   "entry": "c2d8",
-   "tool": "main-channel.post-video",
-   "settings": {
-    "visibility": "public",
-    "playlist": "Sermons"
-   },
-   "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-   "run": "7c31",
-   "step": "youtube",
-   "sends": {
-    "sermon.posts.main-channel.post-video.title": 1,
-    "sermon.posts.main-channel.post-video.words": 1,
-    "sermon.video": 1,
-    "sermon.subtitles": 1
-   },
-   "state": "waiting",
-   "why": "YouTube is signed out",
-   "tries": 0,
-   "added": "2026-03-08T22:20:05Z",
-   "late": "send",
-   "there_already": "once"
-  }
- ]
+  ]
 }

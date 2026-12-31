@@ -1,244 +1,91 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "log-line.schema.json",
- "title": "Log line",
- "description": "One thing that happened. A line is never changed or removed.",
- "x-status": "partly",
- "x-explained": "log.md",
- "x-kept": "data/log/<year>-<month>/<computer>.jsonl",
- "x-format": "json",
- "x-writer": "ChurchKit",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "at",
-  "about",
-  "what",
-  "who",
-  "before"
- ],
- "properties": {
-  "at": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "When."
-  },
-  "about": {
-   "$ref": "common.schema.json#/$defs/thing",
-   "description": "What it's about: a record, a flow, a provider, a setting."
-  },
-  "field": {
-   "type": "string",
-   "pattern": "^[a-z][a-z0-9_.-]*$",
-   "description": "Which field of it, if it's about one.",
-   "x-write": "The field without the kind of record, like `picture` or `posts.main-channel.post-video.words`"
-  },
-  "version": {
-   "$ref": "common.schema.json#/$defs/version",
-   "description": "Which version of the field."
-  },
-  "what": {
-   "description": "What happened.",
-   "oneOf": [
-    {
-     "const": "given",
-     "description": "A person gave a field"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "log-line.schema.json",
+  "title": "A line of the log",
+  "description": "One thing that happened.",
+  "x-from": "d47",
+  "x-kept": "data/log/<year>-<month>.jsonl",
+  "x-format": "json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "at",
+    "what",
+    "about",
+    "who"
+  ],
+  "properties": {
+    "at": {
+      "description": "When.",
+      "$ref": "common.schema.json#/$defs/when",
+      "x-from": "d47"
     },
-    {
-     "const": "made",
-     "description": "A tool or an AI made a field"
+    "what": {
+      "description": "What happened.",
+      "enum": [
+        "asked",
+        "answered",
+        "given",
+        "made",
+        "approved",
+        "changed",
+        "sent",
+        "told",
+        "held",
+        "released",
+        "stopped",
+        "started",
+        "failed",
+        "removed"
+      ],
+      "x-from": "d47"
     },
-    {
-     "const": "corrected",
-     "description": "A person changed a field"
+    "about": {
+      "description": "What it's about.",
+      "$ref": "common.schema.json#/$defs/thing",
+      "x-from": "d47"
     },
-    {
-     "const": "taken-off",
-     "description": "A field was removed"
+    "field": {
+      "description": "Which field of it.",
+      "$ref": "common.schema.json#/$defs/field",
+      "x-from": "d47"
     },
-    {
-     "const": "asked",
-     "description": "A question was sent to someone"
+    "version": {
+      "description": "Which version of that field.",
+      "$ref": "common.schema.json#/$defs/version",
+      "x-from": "d45 d47"
     },
-    {
-     "const": "reminded",
-     "description": "Someone was asked again"
+    "who": {
+      "description": "Who did it: a person, a tool, or `agent`.",
+      "type": "string",
+      "x-from": "d47"
     },
-    {
-     "const": "answered",
-     "description": "Someone answered"
+    "to": {
+      "description": "Who was asked or told.",
+      "$ref": "common.schema.json#/$defs/person",
+      "x-from": "d47"
     },
-    {
-     "const": "approved",
-     "description": "A field has every yes it needs"
+    "by": {
+      "description": "The way it was sent or came in.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-from": "d47"
     },
-    {
-     "const": "withdrawn",
-     "description": "A question or a task was taken back"
-    },
-    {
-     "const": "closed",
-     "description": "A question doesn't need an answer anymore"
-    },
-    {
-     "const": "queued",
-     "description": "Something was put in the outbox"
-    },
-    {
-     "const": "sent",
-     "description": "It was sent"
-    },
-    {
-     "const": "seen",
-     "description": "ChurchKit saw that it's there"
-    },
-    {
-     "const": "refused",
-     "description": "The provider refused it"
-    },
-    {
-     "const": "dropped",
-     "description": "It was dropped from the outbox"
-    },
-    {
-     "const": "handed-over",
-     "description": "An agent task was handed over"
-    },
-    {
-     "const": "handed-in",
-     "description": "Its answer came in"
-    },
-    {
-     "const": "sent-back",
-     "description": "The answer didn't fit"
-    },
-    {
-     "const": "started",
-     "description": "A flow started"
-    },
-    {
-     "const": "finished",
-     "description": "A flow finished"
-    },
-    {
-     "const": "stopped",
-     "description": "A record was taken off a flow"
-    },
-    {
-     "const": "ended",
-     "description": "A flow ended unfinished"
-    },
-    {
-     "const": "step-failed",
-     "description": "A step can't be done"
-    },
-    {
-     "const": "set-up",
-     "description": "A provider was set up"
-    },
-    {
-     "const": "broke",
-     "description": "A provider stopped working"
-    },
-    {
-     "const": "works-again",
-     "description": "It works again"
-    },
-    {
-     "const": "changed",
-     "description": "A flow, a setting or a person changed, with a yes"
-    },
-    {
-     "const": "updated",
-     "description": "ChurchKit was updated"
-    },
-    {
-     "const": "emptied",
-     "description": "The words of another line were taken out for good. `line` says which one"
-    },
-    {
-     "const": "requested",
-     "description": "Someone asked the agent for something that takes a yes, or that it didn't do"
-    },
-    {
-     "const": "noted",
-     "description": "Someone added a note"
+    "words": {
+      "description": "Exactly what was said, or why it happened. Only keys and passwords are cut out.",
+      "$ref": "common.schema.json#/$defs/text",
+      "x-from": "d47"
     }
-   ]
   },
-  "who": {
-   "type": "string",
-   "description": "Who or what did it.",
-   "x-write": "A person like `person.john-carter`, a task on the schedule like `schedule.sunday`, `agent`, `churchkit`, the id of a helper, `makers` for the people who make ChurchKit, or `hand` if someone changed the file and nobody knows who",
-   "pattern": "^((person|schedule)\\.)?[a-z0-9]+(-[a-z0-9]+)*$"
-  },
-  "to": {
-   "$ref": "common.schema.json#/$defs/person",
-   "description": "For a question or a message: who it went to."
-  },
-  "tool": {
-   "$ref": "common.schema.json#/$defs/tool",
-   "description": "The tool that did it, if one did."
-  },
-  "by": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "For a question or an answer: which configured provider carried it.",
-   "x-refers-to": [
-    "provider"
-   ]
-  },
-  "words": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 20000,
-   "description": "Exactly what someone said, or why something happened. An address or a phone number in it is replaced with `[left out]`."
-  },
-  "handed_in_by": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 200,
-   "description": "How ChurchKit knows: like `agent task 91c0`, or `gmail 18e2f0`."
-  },
-  "code": {
-   "$ref": "common.schema.json#/$defs/code",
-   "description": "The question, message, agent task, worker or outbox entry it belongs to."
-  },
-  "run": {
-   "$ref": "common.schema.json#/$defs/code",
-   "description": "The run it was part of, if there was one."
-  },
-  "churchkit": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 20,
-   "description": "The version of ChurchKit that wrote the line."
-  },
-  "line": {
-   "$ref": "common.schema.json#/$defs/fingerprint",
-   "description": "For `emptied`: the mark that the other line had before. That's how ChurchKit knows this one break in the log from any other."
-  },
-  "before": {
-   "$ref": "common.schema.json#/$defs/fingerprint",
-   "description": "A mark of the line before this one. If someone edits the log by hand, ChurchKit notices."
-  }
- },
- "examples": [
-  {
-   "at": "2026-03-08T22:05:12Z",
-   "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-   "field": "picture",
-   "version": 2,
-   "what": "approved",
-   "who": "person.john-carter",
-   "by": "gmail",
-   "words": "Much better, thanks",
-   "handed_in_by": "agent task 5b07",
-   "code": "a3e1",
-   "run": "7c31",
-   "churchkit": "0.12.0",
-   "before": "sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
-  }
- ]
+  "examples": [
+    {
+      "at": "2026-03-08T15:12:00-05:00",
+      "what": "approved",
+      "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "field": "sermon.summary",
+      "version": 1,
+      "who": "person.john-carter",
+      "by": "gmail",
+      "words": "1"
+    }
+  ]
 }

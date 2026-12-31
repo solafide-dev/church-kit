@@ -1,114 +1,40 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "configured-provider.schema.json",
- "title": "Configured provider",
- "description": "A provider that this church has set up, with an id.",
- "x-status": "partly",
- "x-explained": "tools.md#a-configured-provider",
- "x-kept": "config/providers/<id>.yaml",
- "x-format": "yaml",
- "x-writer": "The church, with its agent",
- "x-also": [
-  "The name of the file is the `id`.",
-  "No key, password or code is in it.",
-  "`account` is there if the provider asks for one.",
-  "The provider in `looks_with` has the same `account`.",
-  "If the provider can be set up only once, there's only one."
- ],
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "id",
-  "provider"
- ],
- "properties": {
-  "id": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "What comes before the dot in a flow. You make it up, and it never changes, even if the provider does."
-  },
-  "provider": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "Which provider it is.",
-   "x-refers-to": [
-    "provider-kind"
-   ]
-  },
-  "account": {
-   "type": "string",
-   "minLength": 1,
-   "pattern": "\\S",
-   "maxLength": 200,
-   "description": "The channel, page, mailbox or folder it belongs to, by its name, like \"Grace Church\". Each provider says what that is. Two that see the same account say the same here. Never a private address."
-  },
-  "settings": {
-   "type": "object",
-   "description": "What this church always wants here. A step in a flow can still choose something else.",
-   "x-write": "The settings that the provider has, by name"
-  },
-  "tools": {
-   "type": "object",
-   "description": "Settings for one of its tools, for every flow.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "One of its tools."
-   },
-   "additionalProperties": {
-    "type": "object",
-    "x-write": "the settings that the tool has, by name"
-   },
-   "x-key": "The tool, like `write-posts`"
-  },
-  "keys": {
-   "type": "object",
-   "description": "If the provider needs a key: the name that this church keeps it under. Two providers of the same kind need two names.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "Which key, by its name in the provider's `set_up`."
-   },
-   "additionalProperties": {
-    "type": "string",
-    "pattern": "^([A-Z][A-Z0-9_]*|store:[a-z0-9_.-]+)$",
-    "x-write": "A name in capital letters like `YOUTH_PAGE_TOKEN`, or `store:` and the name it has in the agent's own safe storage, like `store:custom.facebook-page`"
-   },
-   "x-key": "The key, like `token`",
-   "x-open": [
-    "keys"
-   ]
-  },
-  "computers": {
-   "type": "object",
-   "description": "Settings that are different on one computer, like the path of a folder. They win over `settings`.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "A computer."
-   },
-   "additionalProperties": {
-    "type": "object",
-    "x-write": "the settings that are different there, by name"
-   },
-   "x-key": "The id of the computer, like `office`"
-  },
-  "looks_with": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "Another configured provider that sees the same account. ChurchKit uses it to check what was sent.",
-   "x-refers-to": [
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "configured-provider.schema.json",
+  "title": "A configured provider",
+  "description": "A provider as this church has set it up. The name of the file is its id, the part before the dot in a tool's name. If it needs a key, that's in `.env` under the same id, like `YOUTUBE_KEY`.",
+  "x-from": "d89",
+  "x-kept": "config/providers/<id>.yaml",
+  "x-format": "yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
     "provider"
-   ],
-   "x-open": [
-    "look-with"
-   ]
-  }
- },
- "examples": [
-  {
-   "id": "main-channel",
-   "provider": "youtube-browser",
-   "account": "Grace Church",
-   "settings": {
-    "visibility": "public",
-    "playlist": "Sermons"
-   },
-   "looks_with": "youtube-public"
-  }
- ]
+  ],
+  "properties": {
+    "provider": {
+      "description": "Which provider it is.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-from": "d89"
+    },
+    "settings": {
+      "description": "What this church always wants here. A step can still say something else.",
+      "type": "object",
+      "x-from": "d10"
+    },
+    "approved": {
+      "description": "Whether what comes from here counts as approved, like the church's planning program.",
+      "type": "boolean",
+      "default": false,
+      "x-from": "d44"
+    }
+  },
+  "examples": [
+    {
+      "provider": "youtube-browser",
+      "settings": {
+        "channel": "Example Church"
+      }
+    }
+  ]
 }

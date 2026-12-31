@@ -1,0 +1,4 @@
+# What has to run regularly for ChurchKit to work. It's the same for every church.
+# `prompt` is what the agent is told when it starts. It's in config/schedule.yaml from the start.
+required:
+  - {name: every-morning, cron: "0 9 * * *", prompt: "Look after everything that ChurchKit has open, until there's nothing left that you can do now. Use the skill churchkit-flows.", does: "Finds what got stuck or was forgotten: a flow that nobody went on with, a question without an answer, something in the outbox, a reply in the mailbox, a sign-in that has to be checked, a save that didn't work, a new version"}

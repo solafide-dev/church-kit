@@ -1,0 +1,483 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "contract.schema.json",
+ "title": "Contract",
+ "description": "What a tool's name stands for: what goes in, and what comes out.",
+ "x-status": "partly",
+ "x-explained": "tools.md#the-contract",
+ "x-kept": "in ChurchKit's list of tools",
+ "x-format": "yaml",
+ "x-writer": "ChurchKit, or a church for a tool of its own",
+ "x-also": [
+  "A field after `record.` exists on every kind of record in `works_on`.",
+  "A tool that sends has `late` and `there_already`.",
+  "Each name in `must_set` is one of its `settings`.",
+  "Without `works_on` and `begins`, it names no field of a record."
+ ],
+ "x-open": [
+  "tool-names"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "name",
+  "title",
+  "about"
+ ],
+ "properties": {
+  "name": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "What comes after the dot. The name means this contract, everywhere."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 80,
+   "description": "What it does, in a few words."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 500,
+   "description": "What it does, in a sentence or two."
+  },
+  "works_on": {
+   "type": "array",
+   "description": "The kinds of record it can work on. Left out if it isn't about one record.",
+   "items": {
+    "type": "string",
+    "description": "A kind of record.",
+    "x-refers-to": [
+     "kind",
+     "any"
+    ]
+   },
+   "minItems": 1,
+   "uniqueItems": true,
+   "x-write": "A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `[any]`: every kind that has the fields it needs, a church's own kinds too"
+  },
+  "needs": {
+   "type": "array",
+   "description": "Fields it can't work without. A step with this tool doesn't run until they're there.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true
+  },
+  "uses": {
+   "type": "array",
+   "description": "Fields it uses if they're there. A step doesn't wait for them, unless the church says so with `requires`.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true
+  },
+  "reads": {
+   "type": "array",
+   "description": "What else it reads, apart from the record.",
+   "items": {
+    "description": "One thing.",
+    "oneOf": [
+     {
+      "const": "sermons",
+      "description": "Every sermon"
+     },
+     {
+      "const": "services",
+      "description": "Every service"
+     },
+     {
+      "const": "songs",
+      "description": "The library of songs"
+     },
+     {
+      "const": "clips",
+      "description": "Every clip"
+     },
+     {
+      "const": "people",
+      "description": "Who's who"
+     },
+     {
+      "const": "topics",
+      "description": "The church's list of topics"
+     },
+     {
+      "const": "look",
+      "description": "The church's look"
+     },
+     {
+      "const": "church",
+      "description": "The church's settings, like its name and its time zone"
+     },
+     {
+      "const": "files",
+      "description": "The files that the church keeps for this provider, in `resources/`"
+     },
+     {
+      "const": "own",
+      "description": "Records of the church's own kinds"
+     }
+    ]
+   },
+   "uniqueItems": true
+  },
+  "gives": {
+   "type": "array",
+   "description": "Fields it makes. Each one is there when the tool is done.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true
+  },
+  "may_give": {
+   "type": "array",
+   "description": "Fields it makes if it can, like a passage it found in the transcript. It only fills one that's empty, or one that it filled before.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true
+  },
+  "only_with": {
+   "type": "object",
+   "description": "Fields in `may_give` that it only looks for with a certain setting.",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "The setting and its value.",
+    "x-write": "the setting and its value, like `{ title_when_missing: write }`, or `given` if any value will do"
+   },
+   "x-key": "the field"
+  },
+  "changes": {
+   "type": "array",
+   "description": "Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change. If the field isn't there yet, the tool makes it. What a tool changes itself never makes its own work out of date, and a yes that the field had stays.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true
+  },
+  "adds": {
+   "type": "array",
+   "description": "Lists that it adds a line to. Several tools can add to the same one. A line with the same id there, or the same address, is the same line.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true
+  },
+  "begins": {
+   "type": "string",
+   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole, and takes everything that's new.",
+   "x-refers-to": [
+    "kind"
+   ],
+   "x-write": "A kind of record"
+  },
+  "remade_with": {
+   "type": "array",
+   "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never. `record.recording.fingerprint` changes with a new recording, and not when it's cut.",
+   "items": {
+    "anyOf": [
+     {
+      "type": "string",
+      "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
+      "description": "A field of the record that the flow works on.",
+      "x-refers-to": [
+       "contract-field"
+      ],
+      "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
+     },
+     {
+      "enum": [
+       "sermons",
+       "services",
+       "songs",
+       "clips",
+       "people",
+       "topics",
+       "look",
+       "church",
+       "files",
+       "own",
+       "named"
+      ]
+     }
+    ],
+    "x-write": "A field like in `needs`, a word like in `reads`, or `named` for whatever its settings name, like the fields in a block of the bulletin"
+   },
+   "uniqueItems": true
+  },
+  "settings": {
+   "type": "object",
+   "description": "Settings that every provider of this tool has. What's left out when it's used is the `default`, or nothing.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "its name",
+   "x-is-schema": true
+  },
+  "must_set": {
+   "type": "array",
+   "description": "Settings that have to be given somewhere, because there's no default that could be right.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "uniqueItems": true
+  },
+  "rules": {
+   "type": "array",
+   "description": "What always holds for the one who does it. They're in every agent task that's written from this contract, whoever offers the tool.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 300,
+    "description": "One rule, in a sentence."
+   }
+  },
+  "returns": {
+   "type": "object",
+   "description": "What it hands back that isn't saved with a record, like a list of files.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "its name",
+   "x-is-schema": true
+  },
+  "sends": {
+   "type": "boolean",
+   "description": "Whether something goes out to people, or changes something outside. If so, it goes through the outbox.",
+   "default": false
+  },
+  "late": {
+   "description": "If it sends: what to do when it's late. A church can change this.",
+   "oneOf": [
+    {
+     "const": "send",
+     "description": "Send it anyway"
+    },
+    {
+     "const": "newest",
+     "description": "Send only the newest of its kind, and close the older ones with it"
+    },
+    {
+     "const": "drop",
+     "description": "Drop it once its time is over"
+    }
+   ]
+  },
+  "there_already": {
+   "description": "If it sends: what to do if it's there already.",
+   "oneOf": [
+    {
+     "const": "once",
+     "description": "Never send it twice"
+    },
+    {
+     "const": "replace",
+     "description": "Put the new one in its place. It's also sent again by itself when it's out of date"
+    }
+   ]
+  },
+  "people_see_it": {
+   "type": "boolean",
+   "description": "Whether people will see what it makes. The skill for flows asks about an approval for these.",
+   "default": false
+  },
+  "question": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200,
+   "description": "What people are asked if the step has an `approval` line."
+  },
+  "finds": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "If it sends: the tool that looks whether it's there."
+  },
+  "provider_does": {
+   "type": "object",
+   "description": "If ChurchKit does part of this tool the same way for every provider: the parts that are left for the provider, in order. Everything else in the contract is ChurchKit's.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One part.",
+    "additionalProperties": false,
+    "required": [
+     "about",
+     "returns"
+    ],
+    "properties": {
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 400,
+      "description": "What it does."
+     },
+     "gets": {
+      "type": "object",
+      "description": "What it's given.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "description": "Its shape, as a JSON Schema.",
+       "x-write": "A JSON Schema with a `description`"
+      },
+      "x-key": "its name",
+      "x-is-schema": true
+     },
+     "returns": {
+      "type": "object",
+      "description": "What it hands back.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "description": "Its shape, as a JSON Schema.",
+       "x-write": "A JSON Schema with a `description`"
+      },
+      "x-key": "its name",
+      "x-is-schema": true
+     }
+    }
+   },
+   "x-key": "the part"
+  },
+  "was": {
+   "type": "array",
+   "description": "What did this before 0.12.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 60,
+    "description": "A name."
+   },
+   "uniqueItems": true
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "sends": {
+      "const": true,
+      "description": "If it sends."
+     }
+    },
+    "required": [
+     "sends"
+    ]
+   },
+   "then": {
+    "required": [
+     "late",
+     "there_already"
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "name": "make-picture",
+   "title": "Make the sermon's picture",
+   "about": "Makes the sermon's picture from its details, in the church's look.",
+   "works_on": [
+    "sermon"
+   ],
+   "needs": [
+    "record.title"
+   ],
+   "uses": [
+    "record.passage",
+    "record.speaker",
+    "record.date"
+   ],
+   "reads": [
+    "look",
+    "church"
+   ],
+   "gives": [
+    "record.picture"
+   ],
+   "remade_with": [
+    "record.title",
+    "record.passage",
+    "record.speaker",
+    "record.date"
+   ],
+   "settings": {
+    "way": {
+     "enum": [
+      "new",
+      "template"
+     ],
+     "description": "Whether the agent makes a new one each time, or ChurchKit fills in one design that the church approved."
+    }
+   },
+   "people_see_it": true,
+   "question": "Is this picture okay?",
+   "was": [
+    "make-card"
+   ]
+  }
+ ]
+}

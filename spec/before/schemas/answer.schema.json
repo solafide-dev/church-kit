@@ -1,0 +1,135 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "answer.schema.json",
+ "title": "Agent task: answer",
+ "description": "What the agent or a helper fills in. ChurchKit makes the file with every field empty. A field that stays empty counts as left out.",
+ "x-status": "partly",
+ "x-explained": "agent-tasks.md",
+ "x-kept": "work/agent-tasks/<code>/answer.json",
+ "x-format": "json",
+ "x-writer": "The agent or a helper",
+ "x-also": [
+  "The tool's own fields fit the shape that the contract gives them.",
+  "A file is in the folder `files/` of the task, and the answer has its name."
+ ],
+ "type": "object",
+ "additionalProperties": {
+  "description": "The fields that the tool asks for, like `link`. There's one for each thing in the contract's `gives`, `may_give` and `returns`, or in what the part `returns`. What ChurchKit can work out by itself isn't asked for. If a field stands for several posts, it has its full name, like `posts.main-channel.post-video.words`."
+ },
+ "required": [
+  "task",
+  "result"
+ ],
+ "properties": {
+  "task": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The task's code. It's already filled in."
+  },
+  "result": {
+   "description": "How it came out. If it couldn't be done, the agent doesn't fill this in. It runs `churchkit task failed`.",
+   "oneOf": [
+    {
+     "const": "done",
+     "description": "It's finished"
+    },
+    {
+     "const": "not-yet",
+     "description": "What the task looks for isn't there yet, like a recording. That isn't a failure"
+    },
+    {
+     "const": "asks",
+     "description": "A person has to choose, like between two files that could both be right"
+    }
+   ]
+  },
+  "asks": {
+   "type": "object",
+   "description": "If a person has to choose.",
+   "additionalProperties": false,
+   "required": [
+    "words"
+   ],
+   "properties": {
+    "words": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 2000,
+     "description": "What to ask."
+    },
+    "choices": {
+     "type": "array",
+     "description": "What there is to choose from.",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "One choice."
+     },
+     "minItems": 2,
+     "uniqueItems": true
+    }
+   }
+  },
+  "begins": {
+   "type": "array",
+   "description": "For a tool that finds several, like songs: one line for each, in the same form as [a worker's result](#worker-result).",
+   "items": {
+    "type": "object",
+    "description": "One new record.",
+    "additionalProperties": false,
+    "required": [
+     "fields"
+    ],
+    "properties": {
+     "fields": {
+      "type": "object",
+      "description": "Its fields.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "description": "What it says.",
+       "x-write": "Whatever that field holds"
+      },
+      "x-key": "the field, like `title`"
+     },
+     "id_there": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "Its id where you found it."
+     }
+    }
+   }
+  },
+  "not_found": {
+   "type": "array",
+   "description": "What the task asked for and you couldn't find. Never guess.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 60,
+    "description": "The name of a field."
+   },
+   "uniqueItems": true
+  },
+  "noticed": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 2000,
+   "description": "Anything that looked wrong while you did it, like a different preacher than the one who's named. A person gets to see it. Don't correct it."
+  }
+ },
+ "examples": [
+  {
+   "task": "4f2a",
+   "result": "done",
+   "link": "https://www.youtube.com/watch?v=abc123XYZ_0"
+  }
+ ]
+}
