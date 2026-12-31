@@ -72,7 +72,7 @@
       "format": "date"
     },
     "duration": {
-      "description": "A length of time in ISO 8601, like `PT2H`",
+      "description": "A length of time in days, hours and minutes, from large to small, like `10m`, `3h` or `5h30m`",
       "type": "string",
       "format": "duration"
     },

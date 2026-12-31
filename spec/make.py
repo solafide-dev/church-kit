@@ -101,7 +101,7 @@ ORDER = ["flow", "schedule", "church-settings", "configured-provider", "record",
 
 @FORMATS.checks("duration")
 def _duration(v) -> bool:
-    return not isinstance(v, str) or bool(re.fullmatch(r"P(\d+W|\d+D|(\d+D)?T(?=\d)(\d+H)?(\d+M)?(\d+S)?)", v))
+    return not isinstance(v, str) or bool(re.fullmatch(r"(?=\d)(\d+d)?(\d+h)?(\d+m)?", v))
 
 
 @FORMATS.checks("cron")

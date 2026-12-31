@@ -9,7 +9,8 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "runs"
+    "runs",
+    "needs_you"
   ],
   "properties": {
     "runs": {
@@ -25,7 +26,6 @@
           "state",
           "done",
           "waiting",
-          "can_do",
           "watch"
         ],
         "properties": {
@@ -156,36 +156,6 @@
             },
             "x-from": "d128"
           },
-          "can_do": {
-            "description": "What the agent can do now, each with its command. What comes first is up to the agent.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "step",
-                "command"
-              ],
-              "properties": {
-                "step": {
-                  "description": "Which step.",
-                  "$ref": "common.schema.json#/$defs/name",
-                  "x-from": "d128"
-                },
-                "record": {
-                  "description": "Which record, if the step works on several. Each has an entry of its own.",
-                  "$ref": "common.schema.json#/$defs/record",
-                  "x-from": "d124 d139"
-                },
-                "command": {
-                  "description": "The command, ready to run.",
-                  "$ref": "common.schema.json#/$defs/text",
-                  "x-from": "d128"
-                }
-              }
-            },
-            "x-from": "d128"
-          },
           "watch": {
             "description": "The file that ChurchKit changes whenever a step is done, has failed or was answered. An agent that can watch a file watches this one. Any other uses `churchkit flow wait`.",
             "$ref": "common.schema.json#/$defs/path",
@@ -195,13 +165,88 @@
       },
       "x-from": "d128"
     },
-    "send": {
-      "description": "Messages that the agent has to send now.",
-      "type": "array",
-      "items": {
-        "$ref": "message.schema.json"
+    "needs_you": {
+      "description": "What needs the agent now, in every run that's shown. What comes first is up to the agent. If it's empty, nothing does.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "description": "Steps to do, each with its command.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "step",
+              "command"
+            ],
+            "properties": {
+              "run": {
+                "description": "Which run.",
+                "$ref": "common.schema.json#/$defs/id",
+                "x-from": "d128"
+              },
+              "step": {
+                "description": "Which step.",
+                "$ref": "common.schema.json#/$defs/name",
+                "x-from": "d128"
+              },
+              "record": {
+                "description": "Which record, if the step works on several. Each has an entry of its own.",
+                "$ref": "common.schema.json#/$defs/record",
+                "x-from": "d124 d139"
+              },
+              "command": {
+                "description": "The command, ready to run.",
+                "$ref": "common.schema.json#/$defs/text",
+                "x-from": "d128"
+              }
+            }
+          },
+          "x-from": "d128"
+        },
+        "messages": {
+          "description": "Messages to send.",
+          "type": "array",
+          "items": {
+            "$ref": "message.schema.json"
+          },
+          "x-from": "d128 d132"
+        },
+        "sign_ins": {
+          "description": "Providers that the agent has to sign in to again.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "why",
+              "command"
+            ],
+            "properties": {
+              "provider": {
+                "description": "Which configured provider.",
+                "$ref": "common.schema.json#/$defs/name",
+                "x-from": "d128 d50"
+              },
+              "why": {
+                "description": "What it answered.",
+                "$ref": "common.schema.json#/$defs/text",
+                "x-from": "d128 d50"
+              },
+              "command": {
+                "description": "The command that says whether it's connected again.",
+                "$ref": "common.schema.json#/$defs/text",
+                "x-from": "d128 d90"
+              }
+            }
+          },
+          "x-from": "d128"
+        }
       },
-      "x-from": "d132"
+      "x-from": "d128"
     },
     "asked": {
       "description": "Messages whose answer is still open. Someone may have answered in another way.",
@@ -243,15 +288,18 @@
               "for": "sermon.leveled"
             }
           ],
-          "can_do": [
-            {
-              "step": "texts",
-              "command": "churchkit flow do 7c31 --step texts"
-            }
-          ],
           "watch": "data/runs/7c31.json"
         }
-      ]
+      ],
+      "needs_you": {
+        "steps": [
+          {
+            "run": "7c31",
+            "step": "texts",
+            "command": "churchkit flow do 7c31 --step texts"
+          }
+        ]
+      }
     },
     {
       "runs": [
@@ -271,16 +319,26 @@
               "since": "2026-03-08T17:02:00-05:00"
             }
           ],
-          "can_do": [
-            {
-              "step": "clip-texts",
-              "record": "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a",
-              "command": "churchkit flow do 9d04 --step clip-texts --record clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a"
-            }
-          ],
           "watch": "data/runs/9d04.json"
         }
-      ]
+      ],
+      "needs_you": {
+        "steps": [
+          {
+            "run": "9d04",
+            "step": "clip-texts",
+            "record": "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a",
+            "command": "churchkit flow do 9d04 --step clip-texts --record clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a"
+          }
+        ],
+        "sign_ins": [
+          {
+            "provider": "youtube",
+            "why": "YouTube shows its sign-in page.",
+            "command": "churchkit provider check youtube"
+          }
+        ]
+      }
     }
   ]
 }

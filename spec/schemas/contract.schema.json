@@ -18,12 +18,29 @@
       "x-from": "d69"
     },
     "needs": {
-      "description": "The fields it can't work without. If they're of another kind than the flow's record, the step does its work once for each record of that kind that belongs to it.",
+      "description": "The fields it can't work without. In a field's name, `this` stands for the step's own tool, and `for` for each tool in the setting `for`. If a field is of another kind than the flow's record, the step does its work once for each record of that kind that belongs to it. In a flow for the church, that's each one that this run began.",
       "type": "array",
       "items": {
         "$ref": "common.schema.json#/$defs/field"
       },
-      "x-from": "d68"
+      "x-from": "d68 d84",
+      "x-needs": "every sermon belongs to the church, so without the last sentence each run of a flow for the church would take up every old sermon again"
+    },
+    "may_need": {
+      "description": "Fields it can't work without in some cases. `about` says in which. A flow has to have them for certain, because nobody knows beforehand which case it will be.",
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/field"
+      },
+      "x-from": "d68 d162"
+    },
+    "needs_from": {
+      "description": "Settings that name more fields it can't work without: a field, a list of them, or words with fields in braces.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-from": "d68 d10"
     },
     "uses": {
       "description": "Fields it uses if they're there. It doesn't wait for them.",
@@ -40,6 +57,25 @@
         "$ref": "common.schema.json#/$defs/field"
       },
       "x-from": "d69 d99"
+    },
+    "gives_from": {
+      "description": "Settings that name the fields it makes.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-from": "d108 d79"
+    },
+    "gives_with": {
+      "description": "Fields it always makes if a setting says so, each with that setting and its value.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/field"
+      },
+      "additionalProperties": {
+        "type": "object"
+      },
+      "x-from": "d99 d10"
     },
     "may_give": {
       "description": "Fields it fills if it can and nobody has yet.",
@@ -66,6 +102,14 @@
       "description": "What it can be told, each as a JSON Schema.",
       "type": "object",
       "x-from": "d10"
+    },
+    "must_set": {
+      "description": "The settings it can't work without. A flow that leaves one out is refused.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "x-from": "d10 d68"
     },
     "sends": {
       "description": "Whether it sends something. If so, it goes through the outbox.",
