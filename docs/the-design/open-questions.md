@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 82 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 81 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**12 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 70, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
+**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 70, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 43 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -16,12 +16,11 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 4. [What exactly does each message say?](#messages)
 5. [What are the commands called?](#commands)
 6. [Which skills are there, and what are they cut by?](#skills)
-7. [How does the flag about the creeds fit with a log of everything?](#creeds)
-8. [What's still missing about recordings and clips?](#recordings)
-9. [What's still missing about services, songs, bulletins and slides?](#services)
-10. [What's still missing about the look?](#look)
-11. [What's still missing about the website?](#website)
-12. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+7. [What's still missing about recordings and clips?](#recordings)
+8. [What's still missing about services, songs, bulletins and slides?](#services)
+9. [What's still missing about the look?](#look)
+10. [What's still missing about the website?](#website)
+11. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## The first ones
 
@@ -784,18 +783,6 @@ What goes into a report, and that the church is asked once, was settled before. 
 **Proposed:** Through the outbox, with a provider of their own that can also find a report and take it down, so that none is ever posted twice. If the agent can't sign in, a person gets a link that opens GitHub with everything filled in.
 
 *A yes is enough.* On [When something breaks](trouble.md), [What ChurchKit writes while it works](work-files.md).
-
-<a id="creeds"></a>
-
-### How does the flag about the creeds fit with a log of everything?
-
-Everything else in ChurchKit is written down. And a helper that reads the transcript never talks to people.
-
-**Decided before:** The rule itself, word for word: one person is told, and it isn't written down (18).
-
-**Proposed:** The words on the page are the approved ones, and two spots need the maintainer's yes. The first rule names `config/requests.toml`, and that's now `requests` in `config/who-may.yaml`. The last point of the second rule was approved as "Keep it private. Never write a flag in the repository, which is public". The repository has been private since 0.8, and since then `AGENTS.md` has said "Keep it between you. Never write a flag in the repository". Nobody asked about that change. About the flag itself: it stays the one thing that isn't written down. The agent tells the owner in its own chat, with no command. Only the agent does it, a helper isn't asked to, and it doesn't belong in `noticed`.
-
-*This one has to be talked over.* On [What it never does, and what stays private](safe.md).
 
 ## A church's work
 

@@ -114,7 +114,7 @@ Every agent task says what it takes, and every helper says what it can do:
 
 **Only one task at a time uses the browser.** Otherwise, the agent and its session could get in each other's way.
 
-**A task about what a person said is only for the agent that talks to people,** even if it's only words. Whether a reply was a yes is [never up to a helper](approvals.md#how-an-answer-finds-its-question). A session of the agent can send a message that ChurchKit has written, word for word. It never writes to anyone in words of its own.
+**A task about what a person said is only for the agent that talks to people,** even if it's only words. Whether a reply was a yes is [never up to a helper](approvals.md#how-an-answer-finds-its-question). A session of the agent can send a message that ChurchKit has written, word for word. The one thing that it writes in its own words is [a flag about the creeds](safe.md#the-two-rules-about-teaching), to the admins.
 
 ### Kinds of helpers
 

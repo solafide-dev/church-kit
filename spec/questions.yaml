@@ -452,14 +452,6 @@ questions:
     why: "What goes into a report, and that the church is asked once, was settled before. How it's posted wasn't."
     decided: "One question at setup, the church's own account, discussions for what's built and issues for what's broken (36)."
     proposed: "Through the outbox, with a provider of their own that can also find a report and take it down, so that none is ever posted twice. If the agent can't sign in, a person gets a link that opens GitHub with everything filled in."
-  creeds:
-    group: agent
-    talk: true
-    title: How does the flag about the creeds fit with a log of everything?
-    why: "Everything else in ChurchKit is written down. And a helper that reads the transcript never talks to people."
-    decided: "The rule itself, word for word: one person is told, and it isn't written down (18)."
-    proposed: "The words on the page are the approved ones, and two spots need the maintainer's yes. The first rule names `config/requests.toml`, and that's now `requests` in `config/who-may.yaml`. The last point of the second rule was approved as \"Keep it private. Never write a flag in the repository, which is public\". The repository has been private since 0.8, and since then `AGENTS.md` has said \"Keep it between you. Never write a flag in the repository\". Nobody asked about that change. About the flag itself: it stays the one thing that isn't written down. The agent tells the owner in its own chat, with no command. Only the agent does it, a helper isn't asked to, and it doesn't belong in `noticed`."
-
   # ------------------------------------------------------------------ a church's work
   cut-yes:
     group: church
