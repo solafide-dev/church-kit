@@ -3,6 +3,9 @@ providers: {churchkit: churchkit, whisper: whisper, sundays-folder: folder, podc
 people: [john-carter, ada-vale, mark-jones]
 roles: [admin, elder, flow-manager, group-leader]
 kinds:
+  clip:   # its own schema comes with the page about clips
+    title: {type: string, description: Its title.}
+    video: {type: string, description: The finished clip.}
   retreat:
     title: {type: string, description: What it's called.}
     starts: {type: string, format: date, description: The day it begins.}

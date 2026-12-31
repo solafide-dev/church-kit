@@ -68,12 +68,6 @@
       "description": "Why it's waiting, held, unsure or canceled.",
       "$ref": "common.schema.json#/$defs/text",
       "x-from": "d95 d135"
-    },
-    "go_ahead": {
-      "description": "Who said to send it although it was held or unsure.",
-      "$ref": "common.schema.json#/$defs/person",
-      "x-from": "d95 d160",
-      "x-needs": "without it, something that a person let go would be held again for the same reason"
     }
   },
   "examples": [

@@ -18,7 +18,7 @@
       "x-from": "d69"
     },
     "needs": {
-      "description": "The fields it can't work without.",
+      "description": "The fields it can't work without. If they're of another kind than the flow's record, the step does its work once for each record of that kind that belongs to it.",
       "type": "array",
       "items": {
         "$ref": "common.schema.json#/$defs/field"
@@ -50,7 +50,7 @@
       "x-from": "d99"
     },
     "begins": {
-      "description": "The kind of record that it begins, one for each new thing it finds, when it's used without a record.",
+      "description": "The kind of record that it begins, one for each new thing it finds. If the step works on a record of another kind, the new ones belong to that one.",
       "$ref": "common.schema.json#/$defs/name",
       "x-from": "d77 d104"
     },

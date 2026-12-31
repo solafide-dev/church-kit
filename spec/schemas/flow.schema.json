@@ -98,11 +98,9 @@
             "x-from": "d78"
           },
           "help_after": {
-            "description": "How long the step can wait, for data or for an answer, before the admins are told that it's stuck.",
+            "description": "How long the step can wait, for data or for an answer, before the admins are told that it's stuck. Without it, the agent decides when to tell them.",
             "$ref": "common.schema.json#/$defs/duration",
-            "default": "P1D",
-            "x-from": "d79 d133",
-            "x-needs": "the admins hear \"after a certain time period\", and a flow that doesn't say one still needs one"
+            "x-from": "d79 d133"
           }
         }
       },

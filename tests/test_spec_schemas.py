@@ -26,6 +26,8 @@ def fits(name: str, value) -> bool:
     return Draft202012Validator({"$ref": f"{name}.schema.json"}, registry=REGISTRY).is_valid(value)
 
 
+CLIP = "clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680"
+SINCE = "2026-03-08T17:00:00-05:00"
 STEP = {"name": "texts", "tool": "churchkit.write-summary"}
 
 
@@ -35,6 +37,9 @@ STEP = {"name": "texts", "tool": "churchkit.write-summary"}
     with_("run", state="held", why="The transcript stops after 12 minutes."),
     with_("person", roles=["elder", "group-leader"], may=["change-flows"]),
     with_("sermon", title="Changed"),
+    with_("message", choices=[{"sermon.title_card": 1}, {"sermon.title_card": 2}], answer={"from": "person.john-carter", "words": "2", "means": "yes", "chose": 2}),
+    with_("run", steps={"clip-texts": {"state": "working", "since": SINCE, "records": {CLIP: {"state": "asked", "since": SINCE}}}}),  # each record stands somewhere of its own
+    with_("answer", done=True, choices=[{"sermon.title": "The Good Shepherd"}, {"sermon.title": "I Know My Own"}]),
 ])
 def test_what_is_right_fits(name, value):
     assert fits(name, value)
@@ -47,6 +52,9 @@ def test_what_is_right_fits(name, value):
     with_("flow", steps=[{**STEP, "requires": ["summary"]}]),  # a name says its kind first
     with_("message", to="role.elder"),  # one message, one person
     with_("message", answer={"from": "person.john-carter", "means": "yes"}),  # no yes without the words
+    with_("message", choices=[{"sermon.title_card": 1}]),  # one is nothing to choose from
+    with_("run", steps={"clip-texts": {"state": "working", "since": SINCE, "records": {CLIP: "asked"}}}),
+    with_("status", runs=[{k: v for k, v in SCHEMAS["status.schema.json"]["examples"][0]["runs"][0].items() if k != "watch"}]),  # it always names the file to watch
     with_("person", may=["override"]),
     with_("person", owner=True),
     with_("sermon", picture="a.jpg"),
@@ -68,6 +76,7 @@ GOOD = "\n".join(["", "It's true. <!-- d110 -->", ""])
     ("\nOld. <!-- d1 -->\n", "d1 was replaced"),
     ("\nMade up. <!-- d9999 -->\n", "there's no decision d9999"),
     ("\nRun `churchkit go now`. <!-- d110 -->\n", "there's no command"),
+    ("\nRun `churchkit flow wait 7c31 --at-most PT10M`. <!-- d128 -->\n", ""),
     ("\nRun `churchkit flow stop 7c31`. <!-- d110 -->\n", "lacks --reason"),
     ("\n```yaml\na: 1\n```\n", "says neither which schema it fits"),
     ("\n<!-- fits: flow -->\n```yaml\nworks_on: sermon\nsteps:\n  - {name: a, tool: whisper.transcribe}\n  - {name: b, tool: whisper.transcribe}\n```\n", "both always make sermon.transcript"),

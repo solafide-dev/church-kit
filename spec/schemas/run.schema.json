@@ -84,6 +84,49 @@
             "description": "If it failed: why, in a sentence.",
             "$ref": "common.schema.json#/$defs/text",
             "x-from": "d128"
+          },
+          "records": {
+            "description": "If the step works on several records, like the clips of a sermon: where each one stands. Each has a question and a yes of its own. The step is `done` when all of them are, and a later step can go on with one of them before that.",
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/record"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "since"
+              ],
+              "properties": {
+                "state": {
+                  "description": "As for a step.",
+                  "enum": [
+                    "working",
+                    "asked",
+                    "done",
+                    "failed"
+                  ],
+                  "x-from": "d124 d139"
+                },
+                "since": {
+                  "description": "Since when.",
+                  "$ref": "common.schema.json#/$defs/when",
+                  "x-from": "d79"
+                },
+                "has": {
+                  "description": "The agent task or the background step that has this record now.",
+                  "$ref": "common.schema.json#/$defs/id",
+                  "x-from": "d46"
+                },
+                "why": {
+                  "description": "If it failed: why, in a sentence.",
+                  "$ref": "common.schema.json#/$defs/text",
+                  "x-from": "d128"
+                }
+              }
+            },
+            "x-from": "d124 d139"
           }
         }
       },
@@ -105,6 +148,28 @@
           "state": "working",
           "since": "2026-03-08T13:01:00-05:00",
           "has": "b20e"
+        }
+      }
+    },
+    {
+      "id": "9d04",
+      "flow": "make-clips",
+      "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "state": "running",
+      "steps": {
+        "clip-texts": {
+          "state": "working",
+          "since": "2026-03-08T17:00:00-05:00",
+          "records": {
+            "clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680": {
+              "state": "done",
+              "since": "2026-03-08T17:20:00-05:00"
+            },
+            "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a": {
+              "state": "asked",
+              "since": "2026-03-08T17:02:00-05:00"
+            }
+          }
         }
       }
     }

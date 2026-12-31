@@ -2,7 +2,7 @@
 # from: the decision behind it. needs: why it doesn't work without this, if no decision says it in so many words.
 # permission: what the person who asked has to have. Without the line, nobody has to have anything.
 everywhere:
-  - {flag: "--from PERSON", does: "Who asked for it or said it. Without it, that's the agent's main chat, which counts as an admin", from: d115 d47}
+  - {flag: "--from PERSON", does: "Who asked for it or said it. It's `agent` for what the agent decided by itself. Without it, that's the agent's main chat, which counts as an admin", from: d115 d47 d159}
   - {flag: "--brought-by PERSON", does: "Who passed it on, if someone else said it", from: d44}
 groups:
   - title: Flows
@@ -10,26 +10,27 @@ groups:
       - {use: "flow list", does: "Lists the church's flows", from: d113}
       - {use: "flow show FLOW", does: "Shows a flow's steps, what each one waits for, and who has to say yes. Where nobody has to, it says so", from: d113 d71}
       - {use: "flow save FLOW --file PATH", permission: change-flows, does: "Adds a flow, or puts a new version in its place, after checking it", from: d113 d99}
-      - {use: "flow remove FLOW", permission: change-flows, does: "Takes a flow away", from: d113}
-      - {use: "flow start FLOW --record RECORD", does: "Starts a flow on a record", from: d104 d120}
-      - {use: "flow status [RUN]", does: "Says where a run stands and what can be done now. Without an id, it's everything that's open: runs, messages and the outbox", from: d120 d128}
-      - {use: "flow do RUN --step STEP", does: "Does a step that can be done now. If it's the agent's part, it hands over the task", from: d128}
+      - {use: "flow remove FLOW", permission: change-flows, does: "Removes a flow", from: d113}
+      - {use: "flow start FLOW --record RECORD", permission: change-flows, does: "Starts a flow on a record", from: d104 d120}
+      - {use: "flow status [RUN]", does: "Says where a run stands, what can be done now, and which file to watch. Without an id, it's everything that's open: runs, messages and the outbox", from: d120 d128}
+      - {use: "flow wait RUN --at-most DURATION", does: "Answers like `flow status`, as soon as the agent can do something or the run is over, and at the latest after that time. It's for an agent that can't watch a file", from: d128 d109}
+      - {use: "flow do RUN --step STEP [--record RECORD]", does: "Does a step that can be done now. If it's the agent's part, the answer is the task. `--record` says which record, if the step works on several", from: d128}
       - {use: "flow hold RUN --reason WORDS", does: "Puts a run on hold. Nothing of it goes out until it's released", from: d159}
-      - {use: "flow release RUN", does: "Lets it go on", from: d159}
-      - {use: "flow stop RUN --reason WORDS", does: "Ends a run for good", from: d78 d79}
+      - {use: "flow release RUN --reason WORDS", permission: "change-flows, or none if the agent releases what it held itself", does: "Ends a hold, so that the run goes on. The agent can do that when what it held the run for is settled. The log says who released it and why", from: d159 d47}
+      - {use: "flow stop RUN --reason WORDS", permission: change-flows, does: "Ends a run for good", from: d78 d79}
       - {use: "task finished TASK", does: "Hands in the answer to an agent task. If something is missing or has the wrong form, it says what", from: d61}
   - title: Messages
     commands:
       - {use: "message new --to PERSON --words WORDS", does: "Makes a message in the agent's own words, for the way that person is reached", from: d132 d18}
-      - {use: "message sent MESSAGE [--thread ID]", does: "Says that the agent has sent it", from: d132, needs: "the agent sends messages itself, so ChurchKit only knows that one went out if it's told"}
+      - {use: "message sent MESSAGE", does: "Says that the agent has sent it", from: d132, needs: "the agent sends messages itself, so ChurchKit only knows that one went out if it's told"}
       - {use: "message failed MESSAGE --reason WORDS", does: "Says that it couldn't be sent. The answer has the next way to reach that person, and the admins hear what broke", from: d132}
-      - {use: "message answered MESSAGE --means MEANING --words WORDS [--field FIELD --value VALUE]", does: "Hands in what someone answered: `yes`, `change`, `cancel` or `given`, with their exact words. `--field` and `--value` can be there several times, for what they gave", from: d132 d93 d79}
+      - {use: "message answered MESSAGE --means MEANING --words WORDS [--chose NUMBER] [--field FIELD --value VALUE]", does: "Hands in what someone answered: `yes`, `change`, `cancel` or `given`, with their exact words. `--chose` is the number of the choice that they picked. `--field` and `--value` can be there several times, for what they gave", from: d132 d93 d79}
   - title: Records
     commands:
       - {use: "record new KIND [--field FIELD --value VALUE]", does: "Begins a record", from: d76 d113}
       - {use: "record find KIND [--field FIELD --value VALUE] [--missing FIELD]", does: "Finds records by what they have, or by what they lack", from: d104}
       - {use: "record show RECORD", does: "Shows a record, and for each field who gave it and who said yes to it", from: d113 d47}
-      - {use: "record set RECORD --field FIELD [--value VALUE] [--file PATH]", permission: "change-people, for a person", does: "Saves something that a person gave or put right. It answers with what will be made again, and with what's already out and still has the old version", from: d113 d102 d86}
+      - {use: "record set RECORD --field FIELD [--value VALUE] [--file PATH]", permission: "change-people, for a person", does: "Saves something that a person gave or put right. It answers with what will be made again, and with every post that still shows the old version. If it's a date, the answer also lists the one-time tasks on the schedule, and the agent decides whether one of them has to move", from: d113 d102 d86 d88}
       - {use: "record feedback RECORD --field FIELD --words WORDS", does: "Keeps what someone wants different, for the next version", from: d112}
       - {use: "record approve RECORD --field FIELD --words WORDS [--override]", does: "Saves the yes of someone who may approve it and has seen it, but wasn't asked. With `--override`, an admin goes over someone's no", from: d115 d44}
       - {use: "record remove RECORD", permission: "admin", does: "Deletes a record", from: d115}
@@ -41,19 +42,19 @@ groups:
       - {use: "provider list", does: "Lists the providers that are set up, and the others with what each one costs", from: d113 d14}
       - {use: "provider add ID --provider PROVIDER", permission: change-settings, does: "Sets one up, step by step, and proves that it works", from: d89 d143}
       - {use: "provider check [ID]", does: "Says whether it's still connected", from: d90 d50}
-      - {use: "provider remove ID", permission: change-settings, does: "Takes one away", from: d113}
+      - {use: "provider remove ID", permission: change-settings, does: "Removes one", from: d113}
   - title: The outbox
     commands:
-      - {use: "outbox send [ENTRY]", permission: "post, for one that's held or unsure", does: "Sends what can go out now. With an id, it's that one, also if it was held or unsure", from: d81 d95 d160}
-      - {use: "outbox cancel ENTRY --reason WORDS", permission: post, does: "Takes one out, so that it's never sent", from: d93 d160}
+      - {use: "outbox send [ENTRY]", permission: "post, for one that's held or unsure", does: "Sends what can go out now. With an id, it's that one, also if it was held or unsure. After that, it isn't held again for the same reason", from: d81 d95 d160}
+      - {use: "outbox cancel ENTRY --reason WORDS", permission: post, does: "Cancels one, so that it's never sent", from: d93 d160}
       - {use: "outbox send-from-here", permission: admin, does: "Says that this folder is the real one and not a copy", from: d163, needs: "a copy has every file of the real one, so something outside the folder has to say which one sends"}
   - title: Settings, the schedule and the rest
     commands:
       - {use: "setting list", does: "Lists every setting of the church and its providers, what it is and what it could be", from: d113}
       - {use: "setting set SETTING --value VALUE", permission: change-settings, does: "Changes one, like `church.time_zone` or `youtube.channel`", from: d113}
       - {use: "schedule show", does: "Lists what should be on the agent's schedule, and what should have started and didn't", from: d105}
-      - {use: "schedule set NAME [--cron CRON] [--at WHEN] [--about RECORD] --prompt WORDS", permission: change-flows, does: "Adds a task or changes it. The agent does the same on its own schedule", from: d105 d88}
-      - {use: "schedule remove NAME", permission: change-flows, does: "Takes a task off", from: d105}
+      - {use: "schedule set NAME [--cron CRON] [--at WHEN] --prompt WORDS", permission: change-flows, does: "Adds a task or changes it. The agent does the same on its own schedule", from: d105 d88}
+      - {use: "schedule remove NAME", permission: change-flows, does: "Removes a task", from: d105}
       - {use: "schedule started NAME", does: "Says that a task has started. That's how one that didn't is noticed", from: d105}
       - {use: "log show [--about THING]", does: "Shows what happened, all of it or about one thing", from: d47}
       - {use: "draw WHAT", does: "Makes a picture to show someone: `flow/NAME`, `run/ID`, `people`, or `asked` for who's asked what", from: d145}

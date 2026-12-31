@@ -10,7 +10,7 @@ A command is a thing and what to do with it, like `churchkit flow start`. At mos
 
 Every command also takes:
 
-- `--from PERSON`: Who asked for it or said it. Without it, that's the agent's main chat, which counts as an admin.
+- `--from PERSON`: Who asked for it or said it. It's `agent` for what the agent decided by itself. Without it, that's the agent's main chat, which counts as an admin.
 - `--brought-by PERSON`: Who passed it on, if someone else said it.
 
 ### Flows
@@ -20,13 +20,14 @@ Every command also takes:
 | `flow list` | Lists the church's flows. |  |
 | `flow show FLOW` | Shows a flow's steps, what each one waits for, and who has to say yes. Where nobody has to, it says so. |  |
 | `flow save FLOW --file PATH` | Adds a flow, or puts a new version in its place, after checking it. | change-flows |
-| `flow remove FLOW` | Takes a flow away. | change-flows |
-| `flow start FLOW --record RECORD` | Starts a flow on a record. |  |
-| `flow status [RUN]` | Says where a run stands and what can be done now. Without an id, it's everything that's open: runs, messages and the outbox. |  |
-| `flow do RUN --step STEP` | Does a step that can be done now. If it's the agent's part, it hands over the task. |  |
+| `flow remove FLOW` | Removes a flow. | change-flows |
+| `flow start FLOW --record RECORD` | Starts a flow on a record. | change-flows |
+| `flow status [RUN]` | Says where a run stands, what can be done now, and which file to watch. Without an id, it's everything that's open: runs, messages and the outbox. |  |
+| `flow wait RUN --at-most DURATION` | Answers like `flow status`, as soon as the agent can do something or the run is over, and at the latest after that time. It's for an agent that can't watch a file. |  |
+| `flow do RUN --step STEP [--record RECORD]` | Does a step that can be done now. If it's the agent's part, the answer is the task. `--record` says which record, if the step works on several. |  |
 | `flow hold RUN --reason WORDS` | Puts a run on hold. Nothing of it goes out until it's released. |  |
-| `flow release RUN` | Lets it go on. |  |
-| `flow stop RUN --reason WORDS` | Ends a run for good. |  |
+| `flow release RUN --reason WORDS` | Ends a hold, so that the run goes on. The agent can do that when what it held the run for is settled. The log says who released it and why. | change-flows, or none if the agent releases what it held itself |
+| `flow stop RUN --reason WORDS` | Ends a run for good. | change-flows |
 | `task finished TASK` | Hands in the answer to an agent task. If something is missing or has the wrong form, it says what. |  |
 
 ### Messages
@@ -34,9 +35,9 @@ Every command also takes:
 | Command | What it does | Permission |
 | --- | --- | --- |
 | `message new --to PERSON --words WORDS` | Makes a message in the agent's own words, for the way that person is reached. |  |
-| `message sent MESSAGE [--thread ID]` | Says that the agent has sent it. |  |
+| `message sent MESSAGE` | Says that the agent has sent it. |  |
 | `message failed MESSAGE --reason WORDS` | Says that it couldn't be sent. The answer has the next way to reach that person, and the admins hear what broke. |  |
-| `message answered MESSAGE --means MEANING --words WORDS [--field FIELD --value VALUE]` | Hands in what someone answered: `yes`, `change`, `cancel` or `given`, with their exact words. `--field` and `--value` can be there several times, for what they gave. |  |
+| `message answered MESSAGE --means MEANING --words WORDS [--chose NUMBER] [--field FIELD --value VALUE]` | Hands in what someone answered: `yes`, `change`, `cancel` or `given`, with their exact words. `--chose` is the number of the choice that they picked. `--field` and `--value` can be there several times, for what they gave. |  |
 
 ### Records
 
@@ -45,7 +46,7 @@ Every command also takes:
 | `record new KIND [--field FIELD --value VALUE]` | Begins a record. |  |
 | `record find KIND [--field FIELD --value VALUE] [--missing FIELD]` | Finds records by what they have, or by what they lack. |  |
 | `record show RECORD` | Shows a record, and for each field who gave it and who said yes to it. |  |
-| `record set RECORD --field FIELD [--value VALUE] [--file PATH]` | Saves something that a person gave or put right. It answers with what will be made again, and with what's already out and still has the old version. | change-people, for a person |
+| `record set RECORD --field FIELD [--value VALUE] [--file PATH]` | Saves something that a person gave or put right. It answers with what will be made again, and with every post that still shows the old version. If it's a date, the answer also lists the one-time tasks on the schedule, and the agent decides whether one of them has to move. | change-people, for a person |
 | `record feedback RECORD --field FIELD --words WORDS` | Keeps what someone wants different, for the next version. |  |
 | `record approve RECORD --field FIELD --words WORDS [--override]` | Saves the yes of someone who may approve it and has seen it, but wasn't asked. With `--override`, an admin goes over someone's no. |  |
 | `record remove RECORD` | Deletes a record. | admin |
@@ -60,14 +61,14 @@ Every command also takes:
 | `provider list` | Lists the providers that are set up, and the others with what each one costs. |  |
 | `provider add ID --provider PROVIDER` | Sets one up, step by step, and proves that it works. | change-settings |
 | `provider check [ID]` | Says whether it's still connected. |  |
-| `provider remove ID` | Takes one away. | change-settings |
+| `provider remove ID` | Removes one. | change-settings |
 
 ### The outbox
 
 | Command | What it does | Permission |
 | --- | --- | --- |
-| `outbox send [ENTRY]` | Sends what can go out now. With an id, it's that one, also if it was held or unsure. | post, for one that's held or unsure |
-| `outbox cancel ENTRY --reason WORDS` | Takes one out, so that it's never sent. | post |
+| `outbox send [ENTRY]` | Sends what can go out now. With an id, it's that one, also if it was held or unsure. After that, it isn't held again for the same reason. | post, for one that's held or unsure |
+| `outbox cancel ENTRY --reason WORDS` | Cancels one, so that it's never sent. | post |
 | `outbox send-from-here` | Says that this folder is the real one and not a copy. | admin |
 
 ### Settings, the schedule and the rest
@@ -77,8 +78,8 @@ Every command also takes:
 | `setting list` | Lists every setting of the church and its providers, what it is and what it could be. |  |
 | `setting set SETTING --value VALUE` | Changes one, like `church.time_zone` or `youtube.channel`. | change-settings |
 | `schedule show` | Lists what should be on the agent's schedule, and what should have started and didn't. |  |
-| `schedule set NAME [--cron CRON] [--at WHEN] [--about RECORD] --prompt WORDS` | Adds a task or changes it. The agent does the same on its own schedule. | change-flows |
-| `schedule remove NAME` | Takes a task off. | change-flows |
+| `schedule set NAME [--cron CRON] [--at WHEN] --prompt WORDS` | Adds a task or changes it. The agent does the same on its own schedule. | change-flows |
+| `schedule remove NAME` | Removes a task. | change-flows |
 | `schedule started NAME` | Says that a task has started. That's how one that didn't is noticed. |  |
 | `log show [--about THING]` | Shows what happened, all of it or about one thing. |  |
 | `draw WHAT` | Makes a picture to show someone: `flow/NAME`, `run/ID`, `people`, or `asked` for who's asked what. |  |
@@ -91,7 +92,7 @@ The agent can put these in its own words. Everything to approve has to be in the
 
 ### yes
 
-**When:** A step has made something, and has an `approval` line. **To:** Each person that the step names.
+**When:** A step has made something, and has an `approval` line. If the step works on several records, there's one message for each record. **To:** Each person that the step names.
 
 ```text
 Hi {name}, this is the church's AI agent. Is this okay for {what it's for}?
@@ -99,6 +100,12 @@ Hi {name}, this is the church's AI agent. Is this okay for {what it's for}?
 {everything that the step made}
 
 Reply with a number, or in your own words:
+{if there are several to choose from, each has a number, and picking one is the yes to that one:}
+1 - {the first one}
+2 - {the second one}
+3 - None of these. Tell me what should be different
+4 - No, and {what a cancel would stop}
+{if there's only one:}
 1 - Yes
 2 - No, change it. Tell me what should be different
 3 - No, and {what a cancel would stop}
@@ -114,7 +121,7 @@ Hi {name}, this is the church's AI agent. For {what it's for}, I still need {eve
 
 ### trouble
 
-**When:** Something broke, or a step has waited longer than its `help_after`. **To:** The admins.
+**When:** Something broke, or a step has waited longer than its `help_after`, or longer than the agent thinks is right. **To:** The admins.
 
 ```text
 Hi {name}, this is the church's AI agent. {What it's for} is stuck.
@@ -142,8 +149,8 @@ Hi {name}, {who} asked for a change to {what}: "{their words}" I'll send you the
 Hi {name}, this is the church's AI agent. {What looks off, and what I don't know.} I haven't done anything yet.
 
 Reply with a number, or in your own words:
-1 - {the one thing}
-2 - {the other}
+1 - {one thing I could do}
+2 - {another thing I could do}
 ```
 
 ### tell
@@ -151,7 +158,7 @@ Reply with a number, or in your own words:
 **When:** A step tells someone something. If a post is late, there's a second one when it's up. **To:** Whoever the step names.
 
 ```text
-{what's true right now}
+{what is true at this moment}
 ```
 
 ## Permissions
@@ -160,7 +167,7 @@ An admin has all of them. What's given to nobody else is the admins' alone.
 
 | Permission | What it allows |
 | --- | --- |
-| `change-flows` | Changing flows and the schedule. |
+| `change-flows` | Changing flows and the schedule, starting and stopping a flow, and releasing one that's held. |
 | `change-people` | Changing people, their roles and what they may do. |
 | `change-settings` | Changing settings and providers. |
 | `update` | Getting a new version of ChurchKit. |
@@ -210,7 +217,7 @@ There's one for each kind of command. None says anything that a flow decides.
 
 | Skill | When | The commands it teaches |
 | --- | --- | --- |
-| `running-flows` | A flow has to run, or one is still open | `flow start`, `flow status`, `flow do`, `flow hold`, `flow release`, `flow stop`, `task finished`, `tool use` |
+| `running-flows` | A flow has to run, or one is still open | `flow start`, `flow status`, `flow wait`, `flow do`, `flow hold`, `flow release`, `flow stop`, `task finished`, `tool use` |
 | `writing-flows` | Someone wants something done regularly, or done differently | `flow list`, `flow show`, `flow save`, `flow remove`, `tool list`, `tool show`, `draw` |
 | `correcting` | Someone says that something is wrong, or wants it different | `record new`, `record set`, `record feedback`, `record remove` |
 | `finding` | Someone asks what there is, or who did what | `record find`, `record show`, `log show` |
@@ -228,7 +235,7 @@ There's one for each kind of command. None says anything that a flow decides.
 
 | Task | What the agent is told | What it's for |
 | --- | --- | --- |
-| `look-after` | Run churchkit flow status and churchkit outbox send, look for answers to what was asked, and take care of whatever you can. | Finds whatever is still open. A church says at which times, a few times a day. If nothing is waiting, the agent takes it off, and puts it back when something is. |
+| `look-after` | Run churchkit flow status and churchkit outbox send, look for answers to what was asked, and do what you can. If something has waited too long, tell the admins once. | Finds whatever is still open. A church says at which times, a few times a day. If nothing is waiting, the agent takes it off, and puts it back when something is. |
 | `compare-schedule` | Run churchkit schedule show, and make your own schedule match it. | Once a week, and also at setup and after an update. |
 
 ## Files

@@ -25,7 +25,8 @@
           "state",
           "done",
           "waiting",
-          "can_do"
+          "can_do",
+          "watch"
         ],
         "properties": {
           "id": {
@@ -59,7 +60,7 @@
             "x-from": "d159"
           },
           "done": {
-            "description": "The steps that are done.",
+            "description": "The steps that are done. One that works on several records is here when all of them are done.",
             "type": "array",
             "items": {
               "$ref": "common.schema.json#/$defs/name"
@@ -67,32 +68,91 @@
             "x-from": "d61"
           },
           "working": {
-            "description": "The steps that are running in the background now.",
+            "description": "What is running in the background now.",
             "type": "array",
             "items": {
-              "$ref": "common.schema.json#/$defs/name"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step"
+              ],
+              "properties": {
+                "step": {
+                  "description": "Which step.",
+                  "$ref": "common.schema.json#/$defs/name",
+                  "x-from": "d155"
+                },
+                "record": {
+                  "description": "Which record, if the step works on several.",
+                  "$ref": "common.schema.json#/$defs/record",
+                  "x-from": "d124 d139"
+                }
+              }
             },
             "x-from": "d155"
           },
           "waiting": {
-            "description": "The steps that can't go on now, each with what it's waiting for.",
-            "type": "object",
-            "propertyNames": {
-              "$ref": "common.schema.json#/$defs/name"
-            },
-            "additionalProperties": {
-              "$ref": "common.schema.json#/$defs/text"
+            "description": "What can't go on now.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step",
+                "for"
+              ],
+              "properties": {
+                "step": {
+                  "description": "Which step.",
+                  "$ref": "common.schema.json#/$defs/name",
+                  "x-from": "d120"
+                },
+                "record": {
+                  "description": "Which record, if the step works on several.",
+                  "$ref": "common.schema.json#/$defs/record",
+                  "x-from": "d124 d139"
+                },
+                "for": {
+                  "description": "What it's waiting for: fields, steps, or a person's answer.",
+                  "$ref": "common.schema.json#/$defs/text",
+                  "x-from": "d120"
+                },
+                "since": {
+                  "description": "Since when, if it's waiting for an answer or for something from outside. The agent decides by this when to tell the admins.",
+                  "$ref": "common.schema.json#/$defs/when",
+                  "x-from": "d79 d128"
+                }
+              }
             },
             "x-from": "d120"
           },
           "failed": {
-            "description": "The steps that failed, each with why.",
-            "type": "object",
-            "propertyNames": {
-              "$ref": "common.schema.json#/$defs/name"
-            },
-            "additionalProperties": {
-              "$ref": "common.schema.json#/$defs/text"
+            "description": "What failed.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step",
+                "why"
+              ],
+              "properties": {
+                "step": {
+                  "description": "Which step.",
+                  "$ref": "common.schema.json#/$defs/name",
+                  "x-from": "d128"
+                },
+                "record": {
+                  "description": "Which record, if the step works on several.",
+                  "$ref": "common.schema.json#/$defs/record",
+                  "x-from": "d124 d139"
+                },
+                "why": {
+                  "description": "Why.",
+                  "$ref": "common.schema.json#/$defs/text",
+                  "x-from": "d128"
+                }
+              }
             },
             "x-from": "d128"
           },
@@ -112,6 +172,11 @@
                   "$ref": "common.schema.json#/$defs/name",
                   "x-from": "d128"
                 },
+                "record": {
+                  "description": "Which record, if the step works on several. Each has an entry of its own.",
+                  "$ref": "common.schema.json#/$defs/record",
+                  "x-from": "d124 d139"
+                },
                 "command": {
                   "description": "The command, ready to run.",
                   "$ref": "common.schema.json#/$defs/text",
@@ -120,6 +185,11 @@
               }
             },
             "x-from": "d128"
+          },
+          "watch": {
+            "description": "The file that ChurchKit changes whenever a step is done, has failed or was answered. An agent that can watch a file watches this one. Any other uses `churchkit flow wait`.",
+            "$ref": "common.schema.json#/$defs/path",
+            "x-from": "d128 d109"
           }
         }
       },
@@ -163,17 +233,52 @@
             "transcript"
           ],
           "working": [
-            "sound"
+            {
+              "step": "sound"
+            }
           ],
-          "waiting": {
-            "video": "sermon.leveled"
-          },
+          "waiting": [
+            {
+              "step": "video",
+              "for": "sermon.leveled"
+            }
+          ],
           "can_do": [
             {
               "step": "texts",
               "command": "churchkit flow do 7c31 --step texts"
             }
-          ]
+          ],
+          "watch": "data/runs/7c31.json"
+        }
+      ]
+    },
+    {
+      "runs": [
+        {
+          "id": "9d04",
+          "flow": "make-clips",
+          "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+          "state": "running",
+          "done": [
+            "find-clips"
+          ],
+          "waiting": [
+            {
+              "step": "clip-texts",
+              "record": "clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680",
+              "for": "John's answer",
+              "since": "2026-03-08T17:02:00-05:00"
+            }
+          ],
+          "can_do": [
+            {
+              "step": "clip-texts",
+              "record": "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a",
+              "command": "churchkit flow do 9d04 --step clip-texts --record clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a"
+            }
+          ],
+          "watch": "data/runs/9d04.json"
         }
       ]
     }

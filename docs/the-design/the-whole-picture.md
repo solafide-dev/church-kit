@@ -43,14 +43,18 @@ steps:
 {"runs": [{
   "id": "7c31", "flow": "post-sermon", "state": "running",
   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-  "done": ["recording", "transcript"], "working": ["video"],
-  "waiting": {"youtube": "sermon.summary", "tell-ada": "step.youtube"},
+  "done": ["recording", "transcript"], "working": [{"step": "video"}],
+  "waiting": [{"step": "youtube", "for": "sermon.summary"},
+              {"step": "tell-ada", "for": "step.youtube"}],
   "can_do": [{"step": "texts",
-              "command": "churchkit flow do 7c31 --step texts"}]
+              "command": "churchkit flow do 7c31 --step texts"}],
+  "watch": "data/runs/7c31.json"
 }]}
 ```
 
-**What it does.** It runs that command and gets a task: read the transcript, write a summary, and fill in the title and the passage if they're there. It hands in its answer with `churchkit task finished 4f2a`. ChurchKit checks that everything is filled in, and gives it the message for John. The agent emails it to him: <!-- d61 d50 d132 -->
+ChurchKit changes the file in `watch` whenever a step is done or someone's answer is handed in, so the agent knows when to look again. <!-- d128 -->
+
+**What it does.** It runs the command in `can_do` and gets a task: read the transcript, write a summary, and fill in the title and the passage if they're there. It hands in its answer with `churchkit task finished 4f2a`. ChurchKit checks that everything is filled in, and gives it the message for John. The agent emails it to him: <!-- d61 d50 d132 -->
 
 > Hi John, this is the church's AI agent. Are these texts okay for Sunday's sermon?
 >
@@ -113,7 +117,7 @@ steps:
     requires: [retreat.reminder]
 ```
 
-**What the agent is told,** once, on May 1 at 9 AM: "Start the flow remind-leaders for the spring retreat." If someone changes the retreat's date, ChurchKit tells the agent to look at this task too. <!-- d88 -->
+**What the agent is told,** once, on May 1 at 9 AM: "Start the flow remind-leaders for the spring retreat." If someone changes the retreat's date, ChurchKit shows the agent its one-time tasks, and the agent moves this one. <!-- d88 -->
 
 **What Mark gets first:** "Hi Mark, this is the church's AI agent. For the spring retreat, I still need the place and the cost. Can you send me that?" He writes back: "Cedar Lodge, $80." The agent saves it. Since Mark said it himself, nobody asks him whether it's right. <!-- d79 d44 d80 -->
 
@@ -123,7 +127,7 @@ steps:
 
 **A step runs when what it needs is there.** It only waits for more if the church says so with `requires`. If someone was asked to approve something, it isn't used until they say yes. No answer is never a yes. <!-- d68 d125 -->
 
-**Something is late, or nobody answers.** After the time in `help_after`, the admins get one message, and the flow stays open. What happens next is up to them and the agent. A yes that comes late still counts. For the first flow, Ada would get: <!-- d79 d133 d78 d103 -->
+**Something is late, or nobody answers.** After the time in `help_after`, or when the agent thinks it has been too long, the admins get one message, and the flow stays open. What happens next is up to them and the agent. A yes that comes late still counts. For the first flow, Ada would get: <!-- d79 d133 d78 d103 -->
 
 > Hi Ada, this is the church's AI agent. Sunday's sermon is stuck. There's still no recording in the folder, and everything else is waiting for it. You can put it there, send it to me, or tell me to stop for this week. How do we proceed?
 <!-- d79 d133 -->

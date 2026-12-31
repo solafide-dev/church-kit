@@ -1,6 +1,6 @@
 # One for each kind of command (decision-97). Every line has to stay true if a church throws out all of its flows.
 skills:
-  - {name: running-flows, when: "A flow has to run, or one is still open", commands: [flow start, flow status, flow do, flow hold, flow release, flow stop, task finished, tool use], from: d97 d128}
+  - {name: running-flows, when: "A flow has to run, or one is still open", commands: [flow start, flow status, flow wait, flow do, flow hold, flow release, flow stop, task finished, tool use], from: d97 d128}
   - {name: writing-flows, when: "Someone wants something done regularly, or done differently", commands: [flow list, flow show, flow save, flow remove, tool list, tool show, draw], from: d97 d71}
   - {name: correcting, when: "Someone says that something is wrong, or wants it different", commands: [record new, record set, record feedback, record remove], from: d97 d80}
   - {name: finding, when: "Someone asks what there is, or who did what", commands: [record find, record show, log show], from: d97}

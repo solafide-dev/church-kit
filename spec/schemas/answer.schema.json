@@ -31,6 +31,19 @@
       "additionalProperties": {},
       "x-from": "d61 d108"
     },
+    "choices": {
+      "description": "In the place of `fields`, if the task asks for several to choose from: the fields of each one. A task only asks for that if the step has an `approval` line, because someone has to pick.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "common.schema.json#/$defs/field"
+        },
+        "additionalProperties": {}
+      },
+      "minItems": 2,
+      "x-from": "d124"
+    },
     "notes": {
       "description": "What would help next time on this website. Nothing about what was posted.",
       "$ref": "common.schema.json#/$defs/text",

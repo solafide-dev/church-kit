@@ -35,7 +35,7 @@ steps:
 | `steps.approval.yeses` | How many have to say yes. | A whole number. Without it: `1`. |
 | `steps.helper` | A configured provider that does the agent's part of this step. Without it, the agent does it. | A name in small letters, like `john-carter`. |
 | `steps.try_again_after` | If the tool finds nothing yet: how long until it looks again. | A length of time in ISO 8601, like `PT2H`. |
-| `steps.help_after` | How long the step can wait, for data or for an answer, before the admins are told that it's stuck. | A length of time in ISO 8601, like `PT2H`. Without it: `P1D`. |
+| `steps.help_after` | How long the step can wait, for data or for an answer, before the admins are told that it's stuck. Without it, the agent decides when to tell them. | A length of time in ISO 8601, like `PT2H`. |
 
 ## The schedule
 
@@ -50,7 +50,6 @@ tasks:
   prompt: Bring in new podcast episodes, and run the flow new-episode for each one.
 - name: retreat-reminder
   at: '2026-05-01T09:00:00-05:00'
-  about: retreat/2d90b7a4-51fe-4c0b-8f3e-6a7c1e09d5b2
   prompt: Start the flow remind-leaders for the spring retreat.
 ```
 
@@ -60,7 +59,6 @@ tasks:
 | `tasks.name` * | Its name. | A name in small letters, like `john-carter`. |
 | `tasks.cron` | When, if it repeats. | Five fields of cron in the church's time zone, like `0 13 * * 0`. |
 | `tasks.at` | When, if it happens once. | A date and time with its offset, like `2026-03-08T13:00:00-05:00`. |
-| `tasks.about` | The record that it depends on. If that record changes, ChurchKit tells the agent to look whether the task has to move. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
 | `tasks.prompt` * | What the agent is told. | Text. |
 
 ## The church's settings
@@ -129,6 +127,7 @@ What every record has, whatever its kind.
 | Field | What it's for | What can be there |
 | --- | --- | --- |
 | `id` * | Names it everywhere. It's a UUID, apart from a person's, which is their name, and the church's, which is `church`. | A name in small letters, like `john-carter`. |
+| `belongs_to` | The record that it's part of, like the sermon that a clip is from. A step of the sermon's flow whose tool works on clips does its work once for each clip of that sermon. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
 | `sources` | For each field, where it came from. | A table. On the left: a field, with its kind first, like `sermon.passage`. |
 | `sources.by` * | Who gave it or which tool made it. | Text. |
 | `sources.version` * | Goes up by one with each change. | A whole number, counted from 1. |
@@ -278,17 +277,55 @@ What the agent sees. It's the same form for one run and for everything that's op
         "transcript"
       ],
       "working": [
-        "sound"
+        {
+          "step": "sound"
+        }
       ],
-      "waiting": {
-        "video": "sermon.leveled"
-      },
+      "waiting": [
+        {
+          "step": "video",
+          "for": "sermon.leveled"
+        }
+      ],
       "can_do": [
         {
           "step": "texts",
           "command": "churchkit flow do 7c31 --step texts"
         }
-      ]
+      ],
+      "watch": "data/runs/7c31.json"
+    }
+  ]
+}
+```
+
+```json
+{
+  "runs": [
+    {
+      "id": "9d04",
+      "flow": "make-clips",
+      "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+      "state": "running",
+      "done": [
+        "find-clips"
+      ],
+      "waiting": [
+        {
+          "step": "clip-texts",
+          "record": "clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680",
+          "for": "John's answer",
+          "since": "2026-03-08T17:02:00-05:00"
+        }
+      ],
+      "can_do": [
+        {
+          "step": "clip-texts",
+          "record": "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a",
+          "command": "churchkit flow do 9d04 --step clip-texts --record clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a"
+        }
+      ],
+      "watch": "data/runs/9d04.json"
     }
   ]
 }
@@ -302,13 +339,24 @@ What the agent sees. It's the same form for one run and for everything that's op
 | `runs.record` * | What it works on. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
 | `runs.state` * | As in [the run](#a-run). | One of `running`, `held`, `done`, `stopped`. |
 | `runs.why` | Why it's held or was stopped. | Text. |
-| `runs.done` * | The steps that are done. | A list. Each one: a name in small letters, like `john-carter`. |
-| `runs.working` | The steps that are running in the background now. | A list. Each one: a name in small letters, like `john-carter`. |
-| `runs.waiting` * | The steps that can't go on now, each with what it's waiting for. | A table. On the left: a name in small letters, like `john-carter`. On the right: text. |
-| `runs.failed` | The steps that failed, each with why. | A table. On the left: a name in small letters, like `john-carter`. On the right: text. |
+| `runs.done` * | The steps that are done. One that works on several records is here when all of them are done. | A list. Each one: a name in small letters, like `john-carter`. |
+| `runs.working` | What is running in the background now. | A list. |
+| `runs.working.step` * | Which step. | A name in small letters, like `john-carter`. |
+| `runs.working.record` | Which record, if the step works on several. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
+| `runs.waiting` * | What can't go on now. | A list. |
+| `runs.waiting.step` * | Which step. | A name in small letters, like `john-carter`. |
+| `runs.waiting.record` | Which record, if the step works on several. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
+| `runs.waiting.for` * | What it's waiting for: fields, steps, or a person's answer. | Text. |
+| `runs.waiting.since` | Since when, if it's waiting for an answer or for something from outside. The agent decides by this when to tell the admins. | A date and time with its offset, like `2026-03-08T13:00:00-05:00`. |
+| `runs.failed` | What failed. | A list. |
+| `runs.failed.step` * | Which step. | A name in small letters, like `john-carter`. |
+| `runs.failed.record` | Which record, if the step works on several. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
+| `runs.failed.why` * | Why. | Text. |
 | `runs.can_do` * | What the agent can do now, each with its command. What comes first is up to the agent. | A list. |
 | `runs.can_do.step` * | Which step. | A name in small letters, like `john-carter`. |
+| `runs.can_do.record` | Which record, if the step works on several. Each has an entry of its own. | A record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
 | `runs.can_do.command` * | The command, ready to run. | Text. |
+| `runs.watch` * | The file that ChurchKit changes whenever a step is done, has failed or was answered. An agent that can watch a file watches this one. Any other uses `churchkit flow wait`. | The path of a file in the church's folder. |
 | `send` | Messages that the agent has to send now. | A list. Each one: [A message](#a-message). |
 | `asked` | Messages whose answer is still open. Someone may have answered in another way. | A list. Each one: [A message](#a-message). |
 | `outbox` | What's waiting to go out. | A list. Each one: [Something in the outbox](#something-in-the-outbox). |
@@ -339,6 +387,31 @@ One flow at work on one record. What it made is on the record, and what can go n
 }
 ```
 
+```json
+{
+  "id": "9d04",
+  "flow": "make-clips",
+  "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+  "state": "running",
+  "steps": {
+    "clip-texts": {
+      "state": "working",
+      "since": "2026-03-08T17:00:00-05:00",
+      "records": {
+        "clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680": {
+          "state": "done",
+          "since": "2026-03-08T17:20:00-05:00"
+        },
+        "clip/c4e81f07-93bd-4d26-a1f8-5b60e2d7934a": {
+          "state": "asked",
+          "since": "2026-03-08T17:02:00-05:00"
+        }
+      }
+    }
+  }
+}
+```
+
 | Field | What it's for | What can be there |
 | --- | --- | --- |
 | `id` * | Names this run in every command. | A short id that ChurchKit makes, like `7c31`. |
@@ -351,6 +424,11 @@ One flow at work on one record. What it made is on the record, and what can go n
 | `steps.since` * | Since when. That's what `help_after` counts from. | A date and time with its offset, like `2026-03-08T13:00:00-05:00`. |
 | `steps.has` | The agent task or the background step that has it now. After a restart, that's where it goes on. | A short id that ChurchKit makes, like `7c31`. |
 | `steps.why` | If it failed: why, in a sentence. | Text. |
+| `steps.records` | If the step works on several records, like the clips of a sermon: where each one stands. Each has a question and a yes of its own. The step is `done` when all of them are, and a later step can go on with one of them before that. | A table. On the left: a record: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. |
+| `steps.records.state` * | As for a step. | One of `working`, `asked`, `done`, `failed`. |
+| `steps.records.since` * | Since when. | A date and time with its offset, like `2026-03-08T13:00:00-05:00`. |
+| `steps.records.has` | The agent task or the background step that has this record now. | A short id that ChurchKit makes, like `7c31`. |
+| `steps.records.why` | If it failed: why, in a sentence. | Text. |
 
 ## A message
 
@@ -372,12 +450,47 @@ One message to one person. A question to two people is two messages, and each ha
     "sermon.summary": 1
   },
   "words": "Hi John, this is the church's AI agent. Here are the texts for Sunday's sermon.",
-  "state": "sent",
-  "thread": "18e2f0",
+  "state": "answered",
   "answer": {
     "from": "person.john-carter",
     "words": "1",
     "means": "yes"
+  }
+}
+```
+
+```json
+{
+  "id": "5e2d",
+  "kind": "yes",
+  "to": "person.john-carter",
+  "by": "gmail",
+  "run": "7c31",
+  "step": "title-card",
+  "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+  "choices": [
+    {
+      "sermon.title_card": 1
+    },
+    {
+      "sermon.title_card": 2
+    },
+    {
+      "sermon.title_card": 3
+    }
+  ],
+  "words": "Hi John, this is the church's AI agent. Which title card should Sunday's sermon have?",
+  "files": [
+    "work/sermon/card-1.jpg",
+    "work/sermon/card-2.jpg",
+    "work/sermon/card-3.jpg"
+  ],
+  "state": "answered",
+  "answer": {
+    "from": "person.john-carter",
+    "words": "2",
+    "means": "yes",
+    "chose": 2
   }
 }
 ```
@@ -392,15 +505,16 @@ One message to one person. A question to two people is two messages, and each ha
 | `step` | The step it's for. | A name in small letters, like `john-carter`. |
 | `about` * | The one thing that it's about. | What it's about: its kind and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`, `flow/new-episode` or `outbox/a91d`. |
 | `shows` | The fields it shows, each with its version. A yes counts for these and no others. | A table. On the left: a field, with its kind first, like `sermon.passage`. On the right: a whole number, counted from 1. |
+| `choices` | If the step made several to choose from: the fields of each one, with their versions, in the order of their numbers in the message. It takes the place of `shows`. | A list. Each one: a table. On the left: a field, with its kind first, like `sermon.passage`. On the right: a whole number, counted from 1. |
 | `words` * | What it says. | Text. |
 | `files` | The files that go with it. | A list. Each one: the path of a file in the church's folder. |
 | `state` * | `closed`: no answer is needed anymore. | One of `to-send`, `sent`, `answered`, `closed`. |
-| `thread` | The id that the mailbox or chat gave it. | Text. |
 | `answer` | What came back. | A table. |
 | `answer.from` * | Whose answer it is. | A person, like `person.john-carter`. |
 | `answer.brought_by` | Who passed it on, if they didn't say it themselves. | A person, like `person.john-carter`. |
 | `answer.words` * | Exactly what they said. | Text. |
 | `answer.means` * | What the agent took it to mean. `given`: they gave what was missing. | One of `yes`, `change`, `cancel`, `given`. |
+| `answer.chose` | The number of the choice that they picked. It's their yes to that one and to no other. | A whole number. |
 
 ## Something in the outbox
 
@@ -435,7 +549,6 @@ One finished thing on its way to one place.
 | `sends` * | The fields that go out, each with its version. | A table. On the left: a field, with its kind first, like `sermon.passage`. On the right: a whole number, counted from 1. |
 | `state` * | `sending` is saved before the first try, so a crash can't lead to a second post. `unsure`: it may be out, and nobody can tell. `held`: something looks off. | One of `waiting`, `sending`, `unsure`, `held`, `sent`, `canceled`. |
 | `why` | Why it's waiting, held, unsure or canceled. | Text. |
-| `go_ahead` | Who said to send it although it was held or unsure. | A person, like `person.john-carter`. |
 
 ## A line of the log
 
@@ -488,6 +601,7 @@ It's there from the start, with a blank for everything that's asked. Next to it 
 | `done` * | Whether it could be done. | `true` or `false`. |
 | `why` | If not: at which point, and what was there. | Text. |
 | `fields` | What was asked for. The form of each is in the schema of its record. | A table. On the left: a field, with its kind first, like `sermon.passage`. |
+| `choices` | In the place of `fields`, if the task asks for several to choose from: the fields of each one. A task only asks for that if the step has an `approval` line, because someone has to pick. | A list. Each one: a table. On the left: a field, with its kind first, like `sermon.passage`. |
 | `notes` | What would help next time on this website. Nothing about what was posted. | Text. |
 
 ## A tool's contract
@@ -511,11 +625,11 @@ there_already: leave
 | Field | What it's for | What can be there |
 | --- | --- | --- |
 | `about` * | What it does. | Text. |
-| `needs` | The fields it can't work without. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
+| `needs` | The fields it can't work without. If they're of another kind than the flow's record, the step does its work once for each record of that kind that belongs to it. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `uses` | Fields it uses if they're there. It doesn't wait for them. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `gives` | The fields it always makes. Two steps of a flow can't give the same one. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `may_give` | Fields it fills if it can and nobody has yet. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
-| `begins` | The kind of record that it begins, one for each new thing it finds, when it's used without a record. | A name in small letters, like `john-carter`. |
+| `begins` | The kind of record that it begins, one for each new thing it finds. If the step works on a record of another kind, the new ones belong to that one. | A name in small letters, like `john-carter`. |
 | `remade_with` | The fields whose change makes it run again. Without it, that's everything in `needs`. | A list. Each one: a field, with its kind first, like `sermon.passage`. |
 | `settings` | What it can be told, each as a JSON Schema. | A table. |
 | `sends` | Whether it sends something. If so, it goes through the outbox. | `true` or `false`. Without it: `false`. |

@@ -1,4 +1,4 @@
 # What every agent needs on its schedule, whatever the church's flows are (decision-131).
 upkeep:
-  - {name: look-after, prompt: "Run churchkit flow status and churchkit outbox send, look for answers to what was asked, and take care of whatever you can.", does: "Finds whatever is still open. A church says at which times, a few times a day. If nothing is waiting, the agent takes it off, and puts it back when something is.", from: d131}
+  - {name: look-after, prompt: "Run churchkit flow status and churchkit outbox send, look for answers to what was asked, and do what you can. If something has waited too long, tell the admins once.", does: "Finds whatever is still open. A church says at which times, a few times a day. If nothing is waiting, the agent takes it off, and puts it back when something is.", from: d131 d133}
   - {name: compare-schedule, prompt: "Run churchkit schedule show, and make your own schedule match it.", does: "Once a week, and also at setup and after an update.", from: d105}

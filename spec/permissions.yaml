@@ -1,5 +1,5 @@
 permissions:
-  - {name: change-flows, allows: "Changing flows and the schedule", from: d116}
+  - {name: change-flows, allows: "Changing flows and the schedule, starting and stopping a flow, and releasing one that's held", from: d116}
   - {name: change-people, allows: "Changing people, their roles and what they may do", from: d116}
   - {name: change-settings, allows: "Changing settings and providers", from: d116}
   - {name: update, allows: "Getting a new version of ChurchKit", from: d116}

@@ -183,7 +183,7 @@ def flow_runs(flow: dict, where: str) -> None:
             if n.startswith("step."):
                 if n[5:] not in steps:
                     wrong.append(f"{where}: {s['name']} waits for {n}, which isn't in the flow")
-            elif n.partition(".")[0] != flow["works_on"]:
+            elif n.partition(".")[0] not in {flow["works_on"], *(contract(x).get("begins") for x in flow["steps"])}:
                 wrong.append(f"{where}: {s['name']} needs {n}, and the flow works on {flow['works_on']}")
         known = {**contract(s).get("settings", {}), "instructions": 1}
         for k in s.get("settings", {}):
@@ -315,8 +315,7 @@ def fields_page() -> str:
         for example in s["examples"]:
             fit(name, example, f"{s['title']}, its example")
             names(example, f"{s['title']}, its example")
-        example = s["examples"][0]
-        shown = json.dumps(example, indent=2, ensure_ascii=False) if s["x-format"] == "json" else yaml.safe_dump(example, sort_keys=False, allow_unicode=True, width=100).rstrip()
+        shown = "\n```\n\n```json\n".join(json.dumps(e, indent=2, ensure_ascii=False) for e in s["examples"]) if s["x-format"] == "json" else yaml.safe_dump(s["examples"][0], sort_keys=False, allow_unicode=True, width=100).rstrip()
         base = " It also has what [every record](#any-record) has." if "allOf" in s else ""
         where = s["x-kept"] if s["x-kept"].startswith("printed") else ", or ".join(f"`{k}`" for k in s["x-kept"].split(", or "))
         out += ["", f"## {s['title']}", "", f"{s['description']}{base}", "", f"**Where it is:** {where}", "", f"```{s['x-format']}", shown, "```", "",

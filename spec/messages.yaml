@@ -1,15 +1,21 @@
 # Every message that ChurchKit writes. The agent can put it in its own words, as long as everything to approve is in it, and what a person said stays exact (decision-132).
 messages:
   - name: "yes"
-    from: d71 d82 d92 d93
+    from: d71 d82 d92 d93 d124
     to: Each person that the step names
-    when: A step has made something, and has an `approval` line
+    when: A step has made something, and has an `approval` line. If the step works on several records, there's one message for each record
     words: |
       Hi {name}, this is the church's AI agent. Is this okay for {what it's for}?
 
       {everything that the step made}
 
       Reply with a number, or in your own words:
+      {if there are several to choose from, each has a number, and picking one is the yes to that one:}
+      1 - {the first one}
+      2 - {the second one}
+      3 - None of these. Tell me what should be different
+      4 - No, and {what a cancel would stop}
+      {if there's only one:}
       1 - Yes
       2 - No, change it. Tell me what should be different
       3 - No, and {what a cancel would stop}
@@ -22,7 +28,7 @@ messages:
   - name: trouble
     from: d79 d133 d132
     to: The admins
-    when: Something broke, or a step has waited longer than its `help_after`
+    when: Something broke, or a step has waited longer than its `help_after`, or longer than the agent thinks is right
     words: |
       Hi {name}, this is the church's AI agent. {What it's for} is stuck.
 
@@ -45,11 +51,11 @@ messages:
       Hi {name}, this is the church's AI agent. {What looks off, and what I don't know.} I haven't done anything yet.
 
       Reply with a number, or in your own words:
-      1 - {the one thing}
-      2 - {the other}
+      1 - {one thing I could do}
+      2 - {another thing I could do}
   - name: tell
     from: d111 d156
     to: Whoever the step names
     when: A step tells someone something. If a post is late, there's a second one when it's up
     words: |
-      {what's true right now}
+      {what is true at this moment}

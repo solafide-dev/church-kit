@@ -16,6 +16,12 @@
       "$ref": "common.schema.json#/$defs/name",
       "x-from": "d76"
     },
+    "belongs_to": {
+      "description": "The record that it's part of, like the sermon that a clip is from. A step of the sermon's flow whose tool works on clips does its work once for each clip of that sermon.",
+      "$ref": "common.schema.json#/$defs/record",
+      "x-from": "d139 d124",
+      "x-needs": "a flow works on one record, and ChurchKit finds the clips of a sermon by this"
+    },
     "sources": {
       "description": "For each field, where it came from.",
       "type": "object",
