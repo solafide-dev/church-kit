@@ -1,7 +1,7 @@
 // order.typ, version 1
 #import "/kit.typ": *
 
-// Each line of the order in the middle of the panel, with a small red letter for a rubric.
+// Each line of the order in the middle of the panel, with who speaks in small red letters.
 #let draw(service, settings, church) = {
   set align(center)
   for l in service.lines.filter(l => l.when == "") {
@@ -16,7 +16,8 @@
       if l.direction != "" { linebreak(); text(fill: colors.accent, style: "italic", size: 0.9 * size, l.direction) }
       for w in (..l.words, ..l.after) {
         block(above: 0.25 * size, width: 100%, if w.direction != "" { text(fill: colors.accent, style: "italic", size: 0.9 * size, w.direction) } else {
-          text(weight: if w.all { "bold" } else { "regular" }, (if w.all { "℟. " } else { "℣. " }) + w.text)
+          if w.who != "" { text(fill: colors.accent, style: "italic", size: 0.85 * size, w.who) + h(0.5em) }
+          text(weight: if w.all { "bold" } else { "regular" }, w.text)
         })
       }
     })
