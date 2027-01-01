@@ -381,13 +381,13 @@ Then [the post is dropped](outbox.md#the-life-of-an-entry), or [the flow is stop
 
 Someone who signs as John from another address isn't John, and the answer doesn't count.
 
-The agent watches for replies if it can, and otherwise decides when to look. [A few times a day](agent.md#the-look-each-morning), each mailbox is also read as a whole, so nothing gets lost. By email, only a reply to one of ChurchKit's own messages counts as an answer. [What someone writes without being asked](#what-comes-in-without-being-asked) is confirmed first. If someone just writes "Looks good" in the chat, the agent hands it in right away:
+The agent watches for replies if it can, and otherwise decides when to look. [A few times a day](agent.md#a-few-looks-a-day), each mailbox is also read as a whole, so nothing gets lost. By email, only a reply to one of ChurchKit's own messages counts as an answer. [What someone writes without being asked](#what-comes-in-without-being-asked) is confirmed first. If someone just writes "Looks good" in the chat, the agent hands it in right away:
 
 ```text
 churchkit message answered 5e1c --meaning yes --their-words "Looks good"
 ```
 
-If an answer is only about one part of what the step made, `--about` has the name of that field, like `--about posts.facebook.post-message.words`. If someone says something different about each part, the command is run once for each. `--chose 3` says which of three pictures they took. Without `--from`, the answer is from the person whom the message went to. If someone else answered, `--from` says who. If someone else brought that person's answer, `--brought-by` says who. For everything that wasn't said in the agent's main chat, [`--by`, `--address` and `--message-id`](lists.md#commands) say where it came from. It's the same in every other command that has `--from`, like `churchkit record set` or `churchkit person change`.
+If an answer is only about one part of what the step made, `--about` has the name of that field, like `--about posts.church-page.post-message.words`. If someone says something different about each part, the command is run once for each. `--chose 3` says which of three pictures they took. Without `--from`, the answer is from the person whom the message went to. If someone else answered, `--from` says who. If someone else brought that person's answer, `--brought-by` says who. For everything that wasn't said in the agent's main chat, [`--by`, `--address` and `--message-id`](lists.md#commands) say where it came from. It's the same in every other command that has `--from`, like `churchkit record set` or `churchkit person change`.
 
 An answer to an old question still counts for what that person saw. If there's a newer version, they're told that it's coming.
 
@@ -438,7 +438,7 @@ As long as the yeses that are needed aren't there, the step isn't done. If two a
 
 **A request goes out as soon as there's something to show,** at any hour.
 
-When something is due, like the message that it's stuck, it's in [`needs_you`](running.md#what-can-be-in-do_now), with the command that hands the message over. For an agent that can't watch for an answer, `come_back` has the words for a reminder of its own. If nobody has the flow anymore, [one of the day's looks](agent.md#the-look-each-morning) finds it.
+When something is due, like the message that it's stuck, it's in [`needs_you`](running.md#what-can-be-in-needs_you), with the command that hands the message over. For an agent that can't watch for an answer, `come_back` has the words for a reminder of its own. If nobody has the flow anymore, [one of the day's looks](agent.md#a-few-looks-a-day) finds it.
 
 ## When a person gives it
 
@@ -462,8 +462,8 @@ The yes comes first there, since it's too late afterward:
 
 ```yaml as=flow.steps
 - name: youtube
-  tool: youtube.post-video
-  requires: [sermon.posts.youtube.post-video.words]
+  tool: main-channel.post-video
+  requires: [sermon.posts.main-channel.post-video.words]
   approval:
     who: [role.admin]
 ```
