@@ -153,7 +153,7 @@ groups:
         about: Writes the words for each post, and a title for each one that has a title, all of them at one time. It says nothing that the preacher didn't say.
         works_on: [sermon]
         needs: [record.title]
-        uses: [record.summary, record.transcript, record.speaker, record.passage, record.sections, record.page]
+        uses: [record.summary, record.transcript, record.speaker, record.passage, record.sections]
         gives: ["record.posts.{for}.words"]
         may_give: ["record.posts.{for}.title"]
         remade_with: [record.title, record.passage, record.speaker, record.summary, record.recording.fingerprint]
@@ -169,7 +169,7 @@ groups:
           - What was taught is said as it was taught. Don't correct it, soften it or remark on it.
           - The passage is named and not quoted.
           - If nobody is named as the preacher, nobody is named.
-          - The address of the sermon's page on the website can be in the words if the step requires `step.website`. It's the whole address, and it's never made up.
+          - The address of the sermon's page on the website can be in the words as `{sermon.page}`, if the step that sends the post requires `step.website`. It's filled in as the whole address when the post is sent, and it's never made up.
         people_see_it: true
         question: Are these posts okay?
         was: [write-posts]

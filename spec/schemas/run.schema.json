@@ -52,7 +52,7 @@
     },
     {
      "const": "stopped",
-     "description": "Someone stopped it. It's over, and so is its hold, if it had one. What it made and what hasn't gone out doesn't go out. If the flow starts for this record again, that's a new run"
+     "description": "Someone stopped it. It's over, and so is its hold, if it had one. What it made and what hasn't gone out doesn't go out. Only a person has the flow started for this record again, and that's a new run"
     }
    ]
   },
@@ -87,7 +87,7 @@
   },
   "stopped": {
    "type": "object",
-   "description": "If someone stopped it: when, and who.",
+   "description": "If someone stopped it: when, and who. As long as this is the last run of its flow on this record, [neither the schedule nor the agent has it started again](flows.md#a-flow-that-was-stopped-stays-stopped), and whoever stopped it is asked.",
    "additionalProperties": false,
    "required": [
     "at",

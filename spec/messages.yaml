@@ -183,7 +183,7 @@ messages:
     when: Someone says no, or wants a change, after it went out. Or someone said not to post a sermon, and something of it is out already, like its page on the website
     kind: held
     answers:
-      - {says: "1, and what it should say", meaning: change, does: "`change-post` brings the new words. It takes someone who has the permission `post`"}
+      - {says: "1, and what it should say", meaning: change, does: "`change-post` brings the new words. It takes someone who has the permission `post`. If they had said not to post the sermon, this change isn't held because of that: [they've just picked it](outbox.md#before-anything-is-sent)"}
       - {says: "2", meaning: stop, does: "`hide-post` hides it. For a sermon's page on the website, it's `record set` with `--field public --value false`. Both take the same permission"}
       - {says: "3", meaning: no, does: "It stays the way it is"}
     words: |
@@ -319,6 +319,23 @@ messages:
       4 - No
 
       I won't do anything until you say so.
+  - name: start-it-again
+    subject: "Shall I start it again? {record}"
+    to: Whoever stopped it. If they can't be asked, an admin
+    when: "The schedule or the agent would start a flow on a record [for which someone stopped it](flows.md#a-flow-that-was-stopped-stays-stopped), like on Saturday again, or because a recording came in. `flow start` makes it. It goes out once for each time that something would start it, and isn't sent again at every look while nobody has answered"
+    kind: confirm
+    answers:
+      - {says: "1", meaning: yes, does: "The flow is started, as a new run. What's there from before can go out with it, and what someone said no to stays so"}
+      - {says: "2", meaning: no, does: "It stays stopped, and nothing of it goes out"}
+      - {says: "\"Later\"", meaning: later, does: "It stays stopped, and the question stays open"}
+    words: |
+      Hi {name}! {who, "You" if it was them} stopped {flow} for {record} on {day}. {why it would start now, like "Its recording has come in"}. Shall I start it again?
+
+      Reply with a number, or in your own words:
+      1 - Yes, start it again
+      2 - No, leave it stopped
+
+      Until you say so, nothing of it goes out.
   - name: request-done
     subject: "Done: {record}"
     to: Whoever asked for it
@@ -516,13 +533,13 @@ messages:
   - name: looks-off
     agent_decides: true
     subject: "Should this go out? {record}"
-    to: Whoever caused it, like the person who hid the sermon or said not to post it. Otherwise, an admin. If there are several reasons, and not all of them are the same person's to settle, an admin
+    to: Whoever caused it, like the person who hid the sermon or said not to post it. That's also so if there are other reasons on top of it. If one person hid it and another one said not to post it, both are asked, and it takes both. Otherwise, or if that person can't be asked, an admin
     when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. If several things hold it, one message names all of them. Each clip has a message of its own, for every page that it would go to, also after a gap, when several are waiting. Then `churchkit message new --kind what-still-matters` makes them, together with [the list](#what-still-matters)
     kind: held
     answers:
       - {says: "1", meaning: yes, does: "It's sent, a clip on every page that its flow names. Every reason that the message named is settled, and [that's kept](outbox.md#when-a-person-says-go-ahead)"}
       - {says: "2, and what to fix", meaning: change, does: "It's corrected, and gets every yes again that it needs"}
-      - {says: "3", meaning: stop, does: "It's canceled, and taken out of the outbox. A clip is canceled on every page. [It stays canceled](approvals.md#where-a-no-is-kept): nothing picks it up again, also if the reason goes away"}
+      - {says: "3", meaning: stop, does: "It's canceled, and taken out of the outbox. A clip is canceled on every page. [It stays canceled](approvals.md#where-a-no-is-kept): nothing picks it up again, also if the reason goes away. About a website with far fewer sermons, it's a no to that version only: no sermon is canceled, and the one that was on its way waits for the next version"}
     words: |
       Hi {name}! {what it is} for {record} is ready to go out, and I've held it: {why, with every reason if there are several, and for a clip, where it would go}.
 

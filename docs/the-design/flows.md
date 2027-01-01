@@ -36,7 +36,8 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
 - A flow isn't finished while it's on hold, or while something of it waits for a person's answer.
-- A finished flow that's started again on the same record goes on with the same id. One that was stopped begins anew.
+- A finished flow that's started again on the same record goes on with the same id. One that was stopped begins anew, and only if someone who may run flows, or an admin, says so. The schedule and the agent ask first.
+- If a flow is stopped and its sermon is still empty, the sermon stays, so that ChurchKit knows that this day was stopped. No list shows it as something that's waiting.
 - A finished flow can be put on hold, too. Then it isn't finished until it's let go.
 - Where only the agent can look whether something is there, it decides when it looks again.
 - If a flow is stopped, what it made and hasn't gone out doesn't go out, whatever it was stopped for, and its hold ends.
@@ -214,7 +215,7 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 **The agent starts a flow.** ChurchKit is a program that only does something when a command is run. So there are two ways:
 
 - **A task on the agent's own schedule,** like "every Sunday at three". It wakes the agent and says what it's responsible for now. The agent runs `churchkit flow start sunday --record sermon/today --from schedule.sunday`, and [is responsible for the flow until it's done](agent.md#how-it-drives-a-flow). It does what needs it, and comes back when there's more.
-- **A person who asks for it.** The agent does the same. Handing in a recording is enough for that: if no flow works on that sermon yet, [the agent starts it for them](approvals.md#whose-it-is-and-where-it-goes), and they need no permission.
+- **A person who asks for it.** The agent does the same. Handing in a recording is enough for that: if no flow works on that sermon yet, [the agent starts it for them](approvals.md#whose-it-is-and-where-it-goes), and they need no permission. Only if someone stopped that flow for this sermon, [the agent asks first](#a-flow-that-was-stopped-stays-stopped).
 
 **A flow doesn't say when it runs.** That's in [`config/schedule.yaml`](church-files.md#the-schedule), next to everything else that the agent should have on its schedule:
 
@@ -248,11 +249,11 @@ If a task on the schedule started it, the command has [`--from schedule.sunday`]
 - **If there's none for that day,** one begins, because a sermon needs only an id and a date. If someone gave its title on Tuesday, it's there already. It's the same for services. Of a church's own kind, none begins that way.
 - **`--record new`** begins a sermon with what's given next to it, like `--title "The Good Shepherd"`. It's also for a flow whose first step brings the sermon in, like one that looks for new podcast episodes. Then nothing is given, and the run has no record until that step has found something. As long as it's still looking, a second `churchkit flow start` with `--record new` and nothing given begins no other run, and answers with that one. If there's nothing new, the run is finished. That's different from a flow that works on a sermon that's known already: there, [the step waits and looks again](#when-something-isnt-there-yet).
 
-**If the sermon is on that flow already,** nothing is begun a second time, and the answer says where that run stands. There's only one run of a flow on a record at a time. (Only [the church as a whole](#other-flows) gets a new one with each start.) If that run was finished, the same one goes on from there, with the same id. What's done stays done, and a message that was sent isn't sent again. If someone [stopped it](#taking-a-sermon-off-a-flow), it's over, and this is a new one with an id of its own. What the sermon has already stays then, too, and can go out with the new run. What went out isn't sent again, and [what someone said no to](approvals.md#where-a-no-is-kept) stays so.
+**If the sermon is on that flow already,** nothing is begun a second time, and the answer says where that run stands. There's only one run of a flow on a record at a time. (Only [the church as a whole](#other-flows) gets a new one with each start.) If that run was finished, the same one goes on from there, with the same id. What's done stays done, and a message that was sent isn't sent again. If someone [stopped it](#taking-a-sermon-off-a-flow), it's over, and [only a person starts it again](#a-flow-that-was-stopped-stays-stopped). Then this is a new one with an id of its own. What the sermon has already stays then, too, and can go out with the new run. What went out isn't sent again, and [what someone said no to](approvals.md#where-a-no-is-kept) stays so.
 
 What a sermon already has isn't made again. If its summary is there but has no yes, and the flow asks for one, people are shown the summary that's there.
 
-If a flow is stopped and nothing was ever filled in on its sermon, that empty sermon is removed, unless another flow or an open question is about it.
+If a flow is stopped and nothing was ever filled in on its sermon, that empty sermon stays. Otherwise, a recording that comes in later would begin a new one, and nobody would know that the flow for that day was stopped. No list shows it as something that's waiting.
 
 ### Short flows that share a sermon
 
@@ -501,9 +502,10 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 | It's being sent, or it was sent and ChurchKit still looks whether it's there | No, for as long as that provider says that something can take to show up |
 | Its provider is broken | Yes. When the provider works again, the flow stays finished, and the entry goes out with `churchkit outbox send` |
 | Its day hasn't come | Yes |
-| It needs the link of another post, or it's a message about a post that's late, whether that post waits for its own provider or for the link of another one, and they've [heard that it's late](approvals.md#telling-someone) | Yes |
+| It needs the link of another post, or [the address of the sermon's page](approvals.md#telling-someone), or it's a message about a post that's late, whether that post waits for its own provider or for the link of another one, and they've [heard that it's late](approvals.md#telling-someone) | Yes |
 | Its flow is on hold | No |
 | It's held, because [something looks off](approvals.md#when-something-looks-off) or it's too late, and someone was asked | No, until they've answered |
+| It's a sermon's page, and someone said no to [a website with far fewer sermons](website.md#before-its-published), so it waits for the next version | Yes |
 | Nobody can tell whether it's there, and someone was asked [what to do](lists.md#not-sure) | No, until they've answered |
 | A person [posts it by hand](provider-list.md#by-hand) | No, until they say that it's up |
 
@@ -517,7 +519,7 @@ The same goes for a message that came up along the way, like that a new version 
 
 **The website is the exception.** It always shows the last version. If something changes that a sermon's page shows, the website is [published again](website.md#when-its-published), whether a flow is running or not.
 
-**If something can still change, the flow starts more than once.** A bulletin's flow can start on Thursday and again on Saturday evening, both times for Sunday. The second time, it goes on with the same service: the order is read again, and only what has changed is made again and asked about again.
+**If something can still change, the flow starts more than once.** A bulletin's flow can start on Thursday and again on Saturday evening, both times for Sunday. The second time, it goes on with the same service: the order is read again, and only what has changed is made again and asked about again. If someone stopped it in between, like because of snow, [they're asked first](#a-flow-that-was-stopped-stays-stopped).
 
 ## When something changes partway
 
@@ -562,7 +564,7 @@ Say an elder is looking at the Sermon Title Card, and someone takes the step `ti
 A link is data like anything else. Say YouTube can't be reached, and the video is in [the outbox](outbox.md). There's no link yet, so:
 
 - **A step that doesn't use the link goes on.** The Facebook post goes out.
-- **A step that needs it goes into the outbox, too, and waits there.** If the Facebook post should link to the video, it says so with the setting `links_to: main-channel.post-video`. Its entry is sent once the video is up. The flow doesn't wait for either one.
+- **A step that needs it goes into the outbox, too, and waits there.** If the Facebook post should link to the video, it says so with the setting `links_to: main-channel.post-video`. Its entry is sent once the video is up. The flow doesn't wait for either one. It's the same if the post names the address of the sermon's page: its step requires `step.website`, and the post waits in the outbox until the page is up.
 - **A step that could use it goes on without it.** The website shows the sermon without a player. When the video is up, the page gets it.
 
 If a church would rather hold the website until the video is up, it says so. Then this sermon's page waits in the outbox for the link, and [nothing else puts it online](website.md#which-sermons-are-on-it):
@@ -638,7 +640,7 @@ steps:
 
 There's one record for the church, and what the steps make is saved with it, like `church.sermon_website`. `make-website` also has to know the website's name and its address. The church has given those once, as [settings of the provider](tools.md#settings), so they aren't in the flow.
 
-Here, what was made the last time doesn't count as done: a sermon is made once, and what a church does as a whole comes around again. So each start is a new run with an id of its own. If an older one is still open, it stays open, and neither one holds up the other.
+Here, what was made the last time doesn't count as done: a sermon is made once, and what a church does as a whole comes around again. So each start is a new run with an id of its own. That's why stopping one stops only that one, and the next one starts as always. It's the same for a flow that looks for something new each time, with `--record new`. If an older one is still open, it stays open, and neither one holds up the other.
 
 > **Open:** [What else could a church ask a flow for?](open-questions.md#later-wishes)
 
@@ -667,17 +669,30 @@ churchkit record set sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field not_to_
 churchkit flow stop 7c31 --reason "Mark doesn't want this sermon posted" --from person.mark-jones
 ```
 
-If no flow is running on it anymore, the first one is enough. Whoever may stop a flow may say this. [Nothing of that sermon goes out](outbox.md#before-anything-is-sent) then, from any flow. Whoever said it, or an admin, takes it off again, with `--value false`.
+If its flow is finished, and something of it still waits in the outbox, like a video for YouTube, the second one is for that flow: what waits is taken out, and nobody is asked about it again. If nothing waits there anymore, the first one is enough. Whoever may stop a flow may say this. [Nothing of that sermon goes out](outbox.md#before-anything-is-sent) then, from any flow. Whoever said it, or an admin, takes it off again, with `--value false`.
 
 - What was done stays.
 - What still waits in the outbox, and no other flow needs, is taken out. Only something that's being sent at that moment can't be stopped. If the website's entry was still there, the sermon [isn't on the website](website.md#which-sermons-are-on-it), and no other sermon brings it there.
-- **What the flow made and what hasn't gone out doesn't go out anymore,** whatever the flow was stopped for. A clip that has its yes isn't [ready](clips.md#posting-them-on-their-days) then, and if someone asks for it, ChurchKit says that its flow was stopped, and why. Only what another flow that wasn't stopped puts in goes out.
+- **What the flow made and what hasn't gone out doesn't go out anymore,** whatever the flow was stopped for. A clip that has its yes isn't [ready](clips.md#posting-them-on-their-days) then, and if someone asks for it, ChurchKit says that its flow was stopped, and why. Only what another flow that wasn't stopped puts in goes out, or [one clip that an admin wants](#a-flow-that-was-stopped-stays-stopped).
 - If the flow was on hold, that's over.
 - Open questions are closed, and everyone who was asked hears [that they don't have to answer](lists.md#not-needed-anymore). A yes that still comes in counts for what that person saw, and starts nothing.
 - Something that someone turned down, or hasn't said yes to, [stays held](approvals.md#what-cant-be-sent).
 - What's out already stays out, and whoever stopped the flow hears where it is. If someone said not to post the sermon, they're also [asked whether it should be taken down](lists.md#changed-their-mind). If it was stopped for another reason, like a recording that never came, nobody is asked that.
 
-**Then that run is over.** The log says who stopped it. If someone starts the flow for that sermon again, [that's a new run](#which-record-it-works-on), and what's there from before can go out with it.
+**Then that run is over.** The run says who stopped it and when, and the log says why.
+
+### A flow that was stopped stays stopped
+
+**Neither the schedule nor the agent starts it again for that record.** That's so for a service, a sermon and any other record. Only someone who may run flows does, or an admin. Then [that's a new run](#which-record-it-works-on), and what's there from before can go out with it.
+
+If something would start it, like the schedule on Saturday or a recording that comes in on Tuesday, `churchkit flow start` starts nothing. It answers with a question to whoever stopped it, or to an admin if they can't be asked: "[You stopped this. Shall I start it again?](lists.md#start-it-again)" Until there's a yes, nothing of it goes out.
+
+- **It's asked once for each time that something would start it.** The looks in between don't ask again while nobody has answered.
+- **The yes of whoever is asked is enough,** also if they stopped it with an answer and may not run flows otherwise.
+- **After a no, it stays stopped.** A recording that came in is saved with its sermon.
+- **The next Sunday isn't stopped.** That's another sermon, or another service.
+
+**If an admin wants only one good clip of a stopped flow,** they say so, and that clip goes out. Nothing else of the flow does. The agent says first that the flow was stopped, and why, and posts the clip after they confirm, with `churchkit tool use` and `--from` that admin. It still goes through [every other check](outbox.md#before-anything-is-sent).
 
 ### If a sermon is on two flows
 

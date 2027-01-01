@@ -30,7 +30,7 @@ This page explains what an agent has to be able to do, how it drives a flow, wha
 
 - If the agent can't watch for an answer, it decides when to look again.
 - That a saved date has no task yet is only noticed for the church's own kinds of record, like a retreat.
-- If someone hands in a recording and no flow works on that sermon, the agent starts the flow, and nobody needs a permission for that.
+- If someone hands in a recording and no flow works on that sermon, the agent starts the flow, and nobody needs a permission for that. If someone stopped that flow for the sermon, the agent asks first.
 - After a change of agents, a question that's still open is asked again through the new one.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -145,7 +145,9 @@ To begin, run `churchkit flow start FLOW --record RECORD`. If a task on your sch
 you to, add `--from schedule.NAME`, with the name of that task. If it's for a recording that
 someone handed in, add `--from agent` and `--for` with that person. The answer has `run`, the
 id of this run. Every other command about it takes that id. If it's going already, run
-`churchkit flow status RUN`. Without an id, that shows everything that's open.
+`churchkit flow status RUN`. Without an id, that shows everything that's open. If someone
+stopped this flow for that record, nothing starts, and the answer has a question in `send`.
+Send it. Only a person has it started again.
 
 Every command answers with JSON: where the flow stands now. The newest answer is the only
 one that counts.
@@ -219,7 +221,12 @@ This goes in `--meaning`:
   shouldn't be posted, and it's no answer to a question, it takes two steps. First run
   `churchkit record set RECORD --field not_to_be_posted --value true --from PERSON`. Then
   run `churchkit flow stop RUN --reason WORDS --from PERSON` for the flow that's running on
-  it. In this order, nothing goes out in between.
+  it, or that's finished and still has something of it in the outbox. In this order, nothing
+  goes out in between. If they only mean one post or one clip, like "Not on Facebook this
+  week", it's one step, also if it isn't made yet:
+  `churchkit feedback add RECORD --field posts.PROVIDER.TOOL --meaning stop --their-words WORDS --from PERSON`.
+  For a whole clip, the field is `video`. If they change their mind, it's the same with
+  `--meaning yes`.
 - `unclear`: anything else.
 
 If something is about to go out, like a post, a plain no could mean two things. Ask once:
@@ -471,7 +478,7 @@ churchkit tool use church-page.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-
 churchkit tool use main-channel.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680 --from schedule.post-a-clip
 ```
 
-- **Only `churchkit flow start` and `churchkit tool use` take `--from schedule.NAME`.** Nothing is confirmed first, and no permission is needed.
+- **Only `churchkit flow start` and `churchkit tool use` take `--from schedule.NAME`.** Nothing is confirmed first, and no permission is needed. Only a flow that [someone stopped for that record](flows.md#a-flow-that-was-stopped-stays-stopped) isn't started: the answer has a question to send instead.
 - **It counts only if** the task is on the list in `config/schedule.yaml`, and `churchkit schedule started` was run for it within the last 24 hours. Otherwise, the command refuses.
 - **Everything else holds as always.** What has no yes that it needs isn't sent, and nothing goes out twice without an approval.
 - **ChurchKit doesn't read the prompt** to find out what the task may do.

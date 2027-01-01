@@ -60,7 +60,7 @@
     },
     {
      "const": "confirm",
-     "description": "Whether someone means what they asked for, before it's done. Or whether someone with the permission, and otherwise an admin, allows something that someone else asked for and may not do. Nothing is done before the yes"
+     "description": "Whether someone means what they asked for, before it's done. Or whether someone with the permission, and otherwise an admin, allows something that someone else asked for and may not do. Or whether a flow that someone stopped should start again. Nothing is done before the yes"
     },
     {
      "const": "change",

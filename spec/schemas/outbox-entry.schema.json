@@ -158,7 +158,7 @@
   },
   "waits_for": {
    "type": "array",
-   "description": "What it needs and what isn't there yet: links of other posts, or for a message the steps that its own step requires. It's sent once all of it is there. A step is there when everything that it sends is.",
+   "description": "What it needs and what isn't there yet: links of other posts, or for a message the steps that its own step requires. For a post with the address of the sermon's page, it's `step.website`. It's sent once all of it is there. A step is there when everything that it sends is.",
    "items": {
     "description": "A link or a step.",
     "anyOf": [
@@ -211,6 +211,10 @@
        {
         "const": "sermon-not-to-be-posted",
         "description": "Someone said not to post the sermon"
+       },
+       {
+        "const": "flow-stopped",
+        "description": "For a clip: its flow was stopped, and an admin wants this one clip to go out"
        },
        {
         "const": "words-changed",

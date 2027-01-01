@@ -44,7 +44,7 @@ flowchart TD
   send --> look
   guard -->|"it has far fewer sermons<br>than the one that's up"| fewer
   fewer -->|yes| send
-  fewer -->|no| stays
+  fewer -->|"no, not this version"| stays
   guard -->|"anything else, like files there<br>that ChurchKit didn't make"| stop
   stop --> stays
 ```
@@ -125,7 +125,7 @@ At most one with sound and one with video. The sound has to be a file with its o
 
 The website isn't put online if:
 
-- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. It's held, and [an admin is asked](approvals.md#when-something-looks-off) whether that's right. The very first time, a website with no sermons is fine: it says that they'll be here soon,
+- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. It's held, and [an admin is asked](approvals.md#when-something-looks-off) whether that's right. If they say no, that's [a no to this version](approvals.md#where-a-no-is-kept), and not to the sermon that was to go online with it. Say half of the sermons were missing because a folder wasn't there. When it's back, the website is made again with all of them, and that sermon is on it. The very first time, a website with no sermons is fine: it says that they'll be here soon,
 - what's in the website's repository isn't a website that ChurchKit made. It could be the church's own files, saved there by mistake, and the only copy,
 - the repository is the church's own private one,
 - it was made without its search, with `quick`, for a look on this computer.
