@@ -230,14 +230,15 @@ This goes in `--meaning`:
   send. If what they say sounds serious, put the flow on hold yourself, with `--from agent`.
 - **If someone doesn't want something posted, and they could also mean that it should be
   changed,** run `churchkit flow hold RUN --reason WORDS --from PERSON`, so that nothing of it
-  goes out, and ask which one. Once it's clear, do that. If that doesn't stop the flow, let it
-  go afterward, with `--from` and that person.
+  goes out, and ask which one. Once it's clear, do that. A hold that was only for asking is
+  over once they've answered. So run `churchkit flow let-go RUN --reason WORDS --from PERSON`
+  afterward, also if the flow is stopped by then.
 - **If it's clear that a sermon shouldn't be posted at all, in whatever words,** first run
   `churchkit record set RECORD --field not_to_be_posted --value true --from PERSON`. Then
   run `churchkit flow stop RUN --reason WORDS --from PERSON`, once for each flow that's
   running on it, or that's finished and still has something of it in the outbox. In this
   order, nothing goes out in between.
-- **"Cancel this week."** Run
+- **If someone cancels the whole week,** run
   `churchkit flow stop FLOW --record RECORD --reason WORDS --from PERSON`, once for each flow
   that the schedule starts for that day's sermon or service, also if it hasn't begun. If
   there's more than one, and their words don't say how much they mean, ask. If it was an
@@ -279,7 +280,9 @@ Look at the newest state first. Then answer from it in a sentence or two, in the
 and not in ChurchKit's. "Why isn't it posted yet?" is no yes. If they say "Post it", say
 first what's still waiting for a yes and who said no, and go on once they confirm. If they
 want something different that you didn't ask them about, hand it in with
-`churchkit feedback add`, in their words. Then go on with the loop. If the newest answer has
+`churchkit feedback add`, in their words. If someone asks for something that they may not do,
+tell them that they can't decide that, and offer to pass it on to someone who can. Only if
+they want that, ask that person. Then go on with the loop. If the newest answer has
 `another_has_it`, another chat of yours goes on with the flow, and you can stop.
 ```
 

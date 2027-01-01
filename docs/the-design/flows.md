@@ -43,7 +43,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - A finished flow can be stopped, too, also if all of what it made is out. What's out stays out, and the agent asks whether it should be taken away. A file in a folder it takes away itself, and that's a no to that file.
 - A finished flow can be put on hold, too. Then it isn't finished until it's let go.
 - Where only the agent can look whether something is there, it decides when it looks again.
-- If a flow is stopped, what it made and hasn't gone out doesn't go out, whatever it was stopped for. If it was on hold, it's on hold again once it goes on.
+- If a flow is stopped, what it made and hasn't gone out doesn't go out, whatever it was stopped for. If it was on hold, it's on hold again once it goes on, unless that hold was only for asking.
 - A step can say what it doesn't take from its tool, with `exclude`, like the title of a livestream.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -725,7 +725,7 @@ churchkit flow start sunday --record sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6
 ```
 
 - **It's the same run,** with the same id, and it goes on from where it was. What was made stays, and so does every yes to something that hasn't changed.
-- **If it was on hold when it was stopped, it's on hold again,** for the same reason, until someone lets it go.
+- **If it was on hold when it was stopped, it's on hold again,** for the same reason, until someone lets it go. That isn't so for [a hold that was only for asking](approvals.md#after-a-no): it's over once they've answered.
 - **What the stop took out of the outbox is put in again,** and goes through [every check](outbox.md#before-anything-is-sent). A question that it closed is asked again, if its answer is still missing.
 - **What someone said no to apart from that stays so,** like "Not on Facebook". Who takes that back is [the same as always](approvals.md#where-a-no-is-kept).
 - **The agent says what's out already, and what was taken down.** What's out isn't sent again, and what was taken down isn't put back by itself.
