@@ -1,8 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "this-computer.schema.json",
- "title": "This computer",
- "description": "Which computer this is. It's outside the church's folder, so that a copy of that folder doesn't take itself for the original.",
+ "title": "The church's computer",
+ "description": "Which church folder on this computer is the one in use. It's outside that folder, so that a copy of it doesn't take itself for the original.",
  "x-status": "decided",
  "x-kept": "~/.churchkit/computer.json",
  "x-format": "json",
@@ -14,23 +14,23 @@
  ],
  "properties": {
   "folders": {
-   "type": "object",
-   "description": "Each church folder on this computer that's in use, and the name this computer has there. A folder that isn't here is only a copy, and never sends anything.",
-   "propertyNames": {
-    "type": "string"
+   "type": "array",
+   "description": "The path of each church folder that's in use here. A folder that isn't on the list is only a copy, and never sends anything.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 500,
+    "description": "A path."
    },
-   "additionalProperties": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "The id of this computer, as it is in `data/computers.json`."
-   },
-   "x-key": "the path of the folder"
+   "uniqueItems": true
   }
  },
  "examples": [
   {
-   "folders": {
-    "/home/agent/church": "agent"
-   }
+   "folders": [
+    "/home/agent/church"
+   ]
   }
  ]
 }

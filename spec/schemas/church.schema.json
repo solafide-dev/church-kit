@@ -3,7 +3,7 @@
  "$id": "church.schema.json",
  "title": "The church as a record",
  "description": "The one record for what ChurchKit makes for the church as a whole. What the church tells ChurchKit is in its settings. A flow that works on the church keeps its data here.",
- "x-status": "proposed",
+ "x-status": "partly",
  "x-kept": "data/church.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
@@ -96,5 +96,6 @@
     "went_out": "2026-03-08T22:44:10Z"
    }
   }
- ]
+ ],
+ "x-explained": "data.md"
 }

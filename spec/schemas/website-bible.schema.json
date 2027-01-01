@@ -3,7 +3,7 @@
  "$id": "website-bible.schema.json",
  "title": "The Bible on the website",
  "description": "Which Bible is shown there, and which ones are used to notice Scripture that's read aloud.",
- "x-status": "today",
+ "x-status": "in-development",
  "x-kept": "in the setting `bible` of `make-website`",
  "x-format": "yaml",
  "x-writer": "The church",
@@ -16,37 +16,32 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 40,
-   "description": "Which translation is shown. `bsb`, `kjv` and `asv` come with ChurchKit. Any other one is a file that the church has the right to publish. It's never the ESV.",
-   "default": "bsb"
+   "description": "Which translation is shown. `bsb`, `kjv` and `asv` come with ChurchKit. Any other one is a file that the church has the right to publish. Without it, the agent asks which one."
   },
   "display_name": {
    "type": "string",
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 120,
-   "description": "Its name.",
-   "default": "Berean Standard Bible"
+   "description": "Its name. For the three that come with ChurchKit, this and the next three are known."
   },
   "display_abbreviation": {
    "type": "string",
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 20,
-   "description": "Its short name.",
-   "default": "BSB"
+   "description": "Its short name."
   },
   "display_url": {
    "$ref": "common.schema.json#/$defs/address",
-   "description": "Where it's from.",
-   "default": "https://berean.bible"
+   "description": "Where it's from."
   },
   "display_license": {
    "type": "string",
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 200,
-   "description": "Its license.",
-   "default": "public domain"
+   "description": "Its license."
   },
   "match": {
    "type": "array",
@@ -67,7 +62,7 @@
   },
   "link": {
    "type": "object",
-   "description": "A link to read the passage somewhere else, for a church that reads another translation. Never to YouVersion or bible.com.",
+   "description": "A link to read the passage somewhere else, for a church that reads another translation.",
    "additionalProperties": false,
    "properties": {
     "label": {

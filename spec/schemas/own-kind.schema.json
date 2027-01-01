@@ -41,7 +41,7 @@
   },
   "fields": {
    "type": "object",
-   "description": "Its fields. A field can point to one that ChurchKit has, like a sermon's `picture` or `posts`, or have a shape of its own. It can't be a recording or a transcript.",
+   "description": "Its fields. A field can point to one that ChurchKit has, like a sermon's `title_card` or `posts`, or have a shape of its own. It can't be a recording or a transcript.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field-name"
    },

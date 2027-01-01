@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 48 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 36 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**10 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 38, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. 23 are new, and say so.
+**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 25, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. 19 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -15,45 +15,14 @@ A number in parentheses, like (71), is the decision that a quote comes from. Whe
 3. [How does an agent set up a provider, and show that it works?](#test-post)
 4. [What exactly does each message say?](#messages)
 5. [Which skills are there exactly, and what does each one say?](#skills)
-6. [What's still missing about recordings and clips?](#recordings)
-7. [What's still missing about services, songs, bulletins and slides?](#services)
-8. [What's still missing about the look?](#look)
-9. [What's still missing about the website?](#website)
-10. [Who publishes the website: the church's computer, or GitHub?](#website-who)
+6. [What happens in which order at setup?](#setup-order)
+7. [What's still missing about recordings and clips?](#recordings)
+8. [What's still missing about services, songs, bulletins and slides?](#services)
+9. [What's still missing about the look?](#look)
+10. [What's still missing about the website?](#website)
+11. [Who publishes the website: the church's computer, or GitHub?](#website-who)
 
 ## Flows
-
-<a id="goes-out"></a>
-
-### What happens if the day to go out has passed?
-
-A clip should go out on Wednesday at noon, and the computer was off until Friday. The outbox says that a post is sent even if it's late.
-
-**Decided before:** Each tool says what to do when it's late, and a church can change that (53).
-
-**Proposed:** Something that was given a day isn't sent late by itself, no matter if the computer was off or the website was down. ChurchKit asks for a new day. A computer that slept for a week shouldn't post seven things at once when it wakes up. Without a day, being late is fine.
-
-*A yes is enough. It isn't how it works today.* On [Flows](flows.md).
-
-<a id="goes-to"></a>
-
-### Can one sermon go to fewer places than its flow says?
-
-"Don't put this one on Facebook." The family asked, or the picture doesn't fit there.
-
-**Proposed:** `sermon.goes_to` lists where it's posted, by provider or by tool, like `church-page.post-story`. The other steps that post are skipped for that sermon, and what's waiting in the outbox for another place is dropped. It's only about posts. The website has `public`.
-
-*A yes is enough.* On [Flows](flows.md), [Records, field by field](records.md).
-
-<a id="own-rules"></a>
-
-### What can a church's own rule say?
-
-If a sermon breaks a rule, only that sermon waits. Today, a rule can also only warn, leave old sermons alone, or notice what didn't happen, like a sermon that's on YouTube and not in the podcast.
-
-**Proposed:** All of that stays: what has to be there, what it has to look like, since when, and whether it holds the sermon or only tells the admin. With `within: 7 days`, it's about something that should have happened by then. If none of that can say it, a few lines of code can.
-
-*A yes is enough.* On [What a church writes](church-files.md), [Flows](flows.md).
 
 <a id="examples"></a>
 
@@ -71,9 +40,9 @@ There are eleven today, all in the old form. ChurchKit doesn't start a church of
 
 ### Where are old versions kept, and for how long?
 
-"Show me the picture that John approved" only works if that picture is still there. Today, each record has its history inside it.
+"Show me the card that John approved" only works if that card is still there. Today, each record has its history inside it.
 
-**Decided before:** "Every record keeps a history, and every part says which kit wrote it" (22). That stays true: the versions are here, and the log says who changed what and why.
+**Decided before:** "A meta field where we store stuff like the kit version that wrote it and the last updated time, and maybe a comment" (136). That stays true: the record has the last state of each field, with a place for a comment, the versions are here, and the log says who changed what and why.
 
 **Proposed:** In `data/versions/`, for words and pictures, for as long as the record is there. A transcript or an order of service keeps only what changed. Of a recording or a video, only the fingerprint is kept.
 
@@ -107,9 +76,9 @@ A church wants a link to the handout on every sermon. Its name could meet one th
 
 Today, agents write down decisions, problems with their solutions, and how each key was made, in five kinds of files. The log now has the decisions.
 
-**Decided before:** "A change we make in a church's repository is written in that church's `agent/decisions.md`" (12). Today, every command also shows it to the agent until it's read.
+**Decided before:** Each version tells the agent what changed and what to do, and no message has to (13). Today, every command also shows it to the agent until it's read.
 
-**Proposed:** Decisions go in the log. How each provider was set up is kept with the provider, and notes about a website are in `resources/`. What the makers change gets lines in the log as `makers`, and it's in `do_now` until the agent has seen it. Two pages stay: `agent/notes.md`, for what fits nowhere else, like accounts and whose they are, what was offered and turned down, and what to do when something is lost. And `agent/for-the-church.md`, which tells the people at the church how it all works here.
+**Proposed:** Decisions go in the log. How each provider was set up is kept with the provider, and notes about a website are in `resources/`. What the makers change gets lines in the log as `makers`, and it's in `needs_you` until the agent has seen it. Two pages stay: `agent/notes.md`, for what fits nowhere else, like accounts and whose they are, what was offered and turned down, and what to do when something is lost. And `agent/for-the-church.md`, which tells the people at the church how it all works here.
 
 *A yes is enough. It isn't how it works today.* On [The agent](agent.md), [What ChurchKit keeps](data.md).
 
@@ -117,11 +86,13 @@ Today, agents write down decisions, problems with their solutions, and how each 
 
 ### What stops a save, and what doesn't?
 
-Today, one mistake in any file stops the whole save. Now, ChurchKit counts on a save right after each post, so that another computer doesn't post it again.
+Today, one mistake in any file stops the whole save. Now, ChurchKit counts on a save right after each post.
 
-**Proposed:** Only the file with the mistake is held back. A key or a password holds back the file it's in, everywhere. An address or a phone number holds back a file too, but not what people will read anyway, like a sermon or this week's news: there, it's only pointed out. The church's own address and number don't count. No recording is ever saved, and nothing over 10 MB. A repository that anyone can read stops everything.
+**Decided before:** "Contact info is a private repo is perfectly fine." "Keys in logs bad. Names and Addresses in logs is fine." (47, and 6 of all projects)
 
-If both computers changed the same line, the agent gets a task that shows both. To find out whether the repository is private, ChurchKit looks at it without a key, the way a stranger would.
+**Proposed:** Only the file with the mistake is held back. A key or a password holds back the file it's in, everywhere. A name, an address, a phone number or a sign-in code doesn't. No recording is ever saved, and nothing over 10 MB. A repository that anyone can read stops everything.
+
+If someone else changed the same line at GitHub, the agent gets a task that shows both. To find out whether the repository is private, ChurchKit looks at it without a key, the way a stranger would.
 
 *A yes is enough. It isn't how it works today.* On [What ChurchKit keeps](data.md), [What it never does, and what stays private](safe.md).
 
@@ -145,7 +116,7 @@ Agents and people can open a record's file and type. Today, that counts as a per
 
 **Decided before:** Every tool is offered by a provider, and `whisper.transcribe` is how it's written (69, 70).
 
-**Proposed:** The list as it is, gone over once, group by group. Most of the tools are the ones of today. The new ones are marked. A few of today's have another name, like `make-picture`, which was `make-card`.
+**Proposed:** The list as it is, gone over once, group by group. Most of the tools are the ones of today. The new ones are marked. A few of today's have another name, like `make-title-card`, which was `make-card`.
 
 What's inside a tool is called a **part**, so that nobody mixes it up with a step of the flow. That word is new, too.
 
@@ -155,7 +126,7 @@ What's inside a tool is called a **part**, so that nobody mixes it up with a ste
 
 ### Which providers should ChurchKit come with?
 
-[The list](provider-list.md) has the ways that exist today, and four new ones: Cohere, a mail server, reports on GitHub, and a person who posts by hand. Nobody has built those. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook.
+[The list](provider-list.md) has the ways that exist today, and four new ones: Cohere, a mail server, reports on GitHub, and a person who posts a clip by hand, like on Instagram. Nobody has built those. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook.
 
 **Decided before:** Cohere "is added as a second transcriber", and whether it becomes the default "is settled after it has been used on real sermons" (41). A helper can be "an Orca worker, an AI on the command line, a model's API" (64). Only the last one is on the list.
 
@@ -181,7 +152,9 @@ The agent posts in a browser, and YouTube's public pages show whether it's there
 
 A key can end after a year. Today, the first sign is a step that fails on a Sunday. A church with two Facebook pages can only keep one key. And the agent's computer is often one that nobody at the church can reach.
 
-**Proposed:** In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down and tells the admin two weeks before.
+**Decided before:** Keys can be in a file on the machine, like `.env`, and never in a log (6 of all projects). "If it can't, just post the token on the chat to be copied."
+
+**Proposed:** In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down, and the agent decides when to bring it up. If the agent can't keep a key by itself, it can be posted in the chat to be copied. A password never.
 
 *A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [Tools and providers](tools.md), [What ChurchKit writes while it works](work-files.md).
 
@@ -189,27 +162,15 @@ A key can end after a year. Today, the first sign is a step that fails on a Sund
 
 ### How does an agent set up a provider, and show that it works?
 
-Setting up YouTube means signing in, picking the channel, and finding out whether posting really works. The pages have the first real sermon as a test, and the others wait behind it. That puts the special treatment in the flow.
+That setting one up ends with steps that show that it works is decided, and so is that a flow gives its first post no special treatment. How each provider describes its own steps isn't.
 
-**Decided before:** "We don't do special treatment on a flow, but I think a tool that 'configured a provider' should come with verification steps that it is setup. For YouTube this could be a short test video. Same for things like reels that could then be deleted after." It has to be talked over: "Agent driven provider configuration defined by each provider" (95).
+**Decided before:** "I'm thinking that we don't do special treatment on a flow, but I think a tool that 'configured a provider' should come with verification steps that it is setup. For YouTube this could be a short test video. Same for things like reels that could then be deleted after." It has to be talked over: "Agent driven provider configuration defined by each provider" (143).
 
-**Proposed:** Each provider brings its own steps for setting it up, and the last ones show that it works, with something short that's deleted afterward. A flow then uses it like any other. To talk over: what each provider has to show, who looks at the test, and what happens where nothing can be hidden or deleted.
+**Proposed:** Each provider brings its own steps, and the last ones post something short that's made for it and deleted afterward. To talk over: what each provider has to show, who looks at it, and what happens where nothing can be hidden or deleted.
 
 Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up.
 
-*This one has to be talked over.* *The proposal isn't on the pages yet.* On [Tools and providers](tools.md).
-
-<a id="second-way"></a>
-
-### Can a church have a second way for when the first one fails?
-
-YouTube's page changed, and the agent can't post there anymore. There's another provider that could.
-
-**Decided before:** A provider never tries a second way by itself. "A custom step in a flow could always do fallbacks anyway if a church really needs that" (57). The admin hears "when a fallback was used and why" (50).
-
-**Proposed:** As decided. The church can also change the provider under the same id. What's waiting then goes out the new way.
-
-*A yes is enough.* On [Tools and providers](tools.md).
+*This one has to be talked over.* On [Tools and providers](tools.md).
 
 <a id="tool-code"></a>
 
@@ -225,7 +186,7 @@ An agent that builds something for a church has to know what its code gets and w
 
 ### How is a runbook written?
 
-An agent task has exact steps, with whole paths. Nothing says yet how the title and the paths get into them, or what happens if a sermon has no picture.
+An agent task has exact steps, with whole paths. Nothing says yet how the title and the paths get into them, or what happens if a sermon has no Sermon Title Card.
 
 **Decided before:** What an AI is asked is shaped three ways, all kept: a setting, added instructions, and "a whole prompt of the church's own" (10).
 
@@ -237,23 +198,11 @@ An agent task has exact steps, with whole paths. Nothing says yet how the title 
 
 ### Should ChurchKit remember what people say when they approve something?
 
-The pastor asks for a lighter background. This picture is made again. Next week's is dark again.
+The pastor asks for a lighter background. This card is made again. Next week's is dark again.
 
 **Proposed:** The agent asks: "Should I remember this for the next ones?" After a yes, it's kept with the tool, in their own words, and goes along with every later task. Today, that exists only for the look.
 
 *A yes is enough. It isn't how it works today.* *The proposal isn't on the pages yet.* On [The church's look](look.md), [Tools and providers](tools.md).
-
-<a id="no-tool-fits"></a>
-
-### What does the agent do if no tool can do what someone asks?
-
-"Put the retreat flyer on Facebook."
-
-**Decided before:** "It should write a tool to do it that is reusable", and not do things "by hand" over and over (11).
-
-**Proposed:** It says so. If the owner says yes, it does it by hand once and writes it down with `churchkit log add`. If it will come up again, it builds a tool for it.
-
-*A yes is enough.* On [Tools and providers](tools.md).
 
 ## People and approvals
 
@@ -261,9 +210,9 @@ The pastor asks for a lighter background. This picture is made again. Next week'
 
 ### What exactly does each message say?
 
-The agent sends messages exactly as they're written. So every one has to be written. [The list](lists.md#messages) has a first draft of each one.
+The agent can put each message in its own words. What has to be in it still has to be written, and so do the numbered answers. [The list](lists.md#messages) has a first draft of each one.
 
-**Proposed:** Go through them once, one by one, since every person at a church sees them.
+**Proposed:** Go through them once, one by one, since every person at a church sees them. Some are new and have no words of the maintainer's, like the one that says that a post is late.
 
 *This one has to be talked over.* On [Approvals and questions](approvals.md), [Lists](lists.md).
 
@@ -281,41 +230,13 @@ A sermon only has the name "Pastor John", and many preachers are guests that Chu
 
 ### What happens to a change that nobody has said yes to?
 
-Someone changes a flow, and the admin never answers. Today, it waits forever, and nobody is told. It also isn't clear whether a change in `custom/`, which is code, takes a yes. Today, it doesn't.
+Someone who may not change flows asks for a change, and no admin answers. Today, it waits forever, and nobody is told.
 
-**Proposed:** It's asked like every other question, and the admin is reminded. Until the yes, the version that was agreed to is used. A change in `custom/` takes a yes, too, because that code can send things. ChurchKit keeps a copy of the version that was agreed to, and uses that one until then.
+**Decided before:** For a skill of the church's own, "a change takes an admin's yes" (108).
+
+**Proposed:** It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so does a provider that sends something. Everything else there runs as it is.
 
 *A yes is enough. It isn't how it works today.* On [People](people.md), [What ChurchKit writes while it works](work-files.md).
-
-<a id="no-admin"></a>
-
-### What if a church has no admin, or the only one is gone?
-
-Nearly every rule ends with "the admin hears". Today, a church can say that it doesn't want to write anyone down.
-
-**Proposed:** There's always one. Whoever sets it up is the first. If the only admin is gone, the agent can make someone else one, and everyone with a role hears about it.
-
-*A yes is enough. It isn't how it works today.* On [People](people.md).
-
-<a id="requests"></a>
-
-### Who can ask the agent for what?
-
-Anyone can write to the agent's mailbox.
-
-**Proposed:** The owner can ask for anything. Others can ask for what their permissions allow, and for everything else, an admin is asked. Nobody can ask by message for something private, for money to be spent, or for something to be deleted. What someone asked for and didn't get is in the log.
-
-*A yes is enough.* On [People](people.md).
-
-<a id="decisions"></a>
-
-### How does a church decide something with ChurchKit?
-
-Say every elder has to agree to a change in what the church believes. The pages said that a question is never a yes to anything, and in the next line that it works for a decision.
-
-**Proposed:** Two kinds of question. One asks what someone thinks. The other asks for a yes to exact words, and `decides` says whose yes it takes. After it's decided, the agent does nothing by itself. It tells the owner how it came out.
-
-*A yes is enough. It isn't how it works today.* On [Approvals and questions](approvals.md).
 
 ## Running and sending
 
@@ -329,16 +250,6 @@ Someone deletes the video on YouTube by hand. ChurchKit still thinks that it's t
 
 *A yes is enough.* On [The outbox](outbox.md).
 
-<a id="trouble-who"></a>
-
-### Who hears what when something breaks?
-
-Too many messages, and nobody reads them. Too few, and a sermon is missing for a week.
-
-**Proposed:** The table on the page: whoever `problems` names in the church's settings, one message for each problem and not for each sermon.
-
-*A yes is enough.* On [When something breaks](trouble.md).
-
 ## The agent, setup and updates
 
 <a id="skills"></a>
@@ -347,33 +258,11 @@ Too many messages, and nobody reads them. Too few, and a sermon is missing for a
 
 The idea is agreed: one skill for each kind of command. [The list](lists.md#skills) has a first draft of which ones there are. Only [the one for flows](agent.md#the-skill-for-flows) is written.
 
-**Decided before:** Skills are cut by what the commands do, and not by kinds of church work (97). A skill holds nothing that a flow would define (33).
+**Decided before:** Skills are cut by what the commands do, and not by kinds of church work (97). A skill holds nothing that a flow would define (97). There's none for the two rules about teaching: those are in the instructions that the agent always has (18).
 
 **Proposed:** The list as it is. The maintainer sees each skill before it's final. They're written once the commands have their names.
 
 *This one has to be talked over.* On [The agent](agent.md), [Lists](lists.md).
-
-<a id="find-churchkit"></a>
-
-### How does an agent find ChurchKit, its skills and its command?
-
-Each agent looks for skills in a folder of its own, and has a page of its own for instructions. Without them, it doesn't know that ChurchKit is there.
-
-**Proposed:** `churchkit setup run skills` can run at any time. It puts a link to each skill where this kind of agent looks, a line in the agent's own instructions, and the command `churchkit` where the computer finds it. `churchkit check` says if one of the three is missing.
-
-*A yes is enough.* On [The agent](agent.md).
-
-<a id="agent-fixes"></a>
-
-### What may an agent fix by itself?
-
-A website moved a button, and the instructions are wrong. The agent can see what's right. But it shouldn't change what ChurchKit does.
-
-**Decided before:** This "belongs in the spec" (60).
-
-**Proposed:** The two lists on the page: it can sign in again, correct its notes, do a step over, and correct the church's own tools, which takes a yes. It can't change ChurchKit's own files, skip a check, or post in another way without ChurchKit.
-
-*A yes is enough.* On [When something breaks](trouble.md).
 
 <a id="setup-order"></a>
 
@@ -381,9 +270,11 @@ A website moved a button, and the instructions are wrong. The agent can see what
 
 Some things have to come first. Nobody can approve a setting before there's an admin, no person can be saved before the repository is private, and nothing can be tried before ChurchKit is there.
 
-**Proposed:** The twelve steps on the page. The repository and ChurchKit come first, then what the agent can do. The church's list of topics begins with ChurchKit's own. ChurchKit knows how far it is, so it can stop at any point.
+**Decided before:** "This probably needs more talk, and that can sort of come layer. But I imagine its a discussion about connections, what you want to do, suggested flows, but also we will have some fixed things we must add to the agents soul" (154).
 
-*A yes is enough.* On [Setting up, and new versions](setup.md).
+**Proposed:** It's a talk about connections, wishes and suggested flows, plus what every agent has to get. The twelve steps on the page are how it could go. The repository and ChurchKit come first, then what the agent can do. ChurchKit knows how far it is, so it can stop at any point.
+
+*This one has to be talked over.* On [Setting up, and new versions](setup.md).
 
 <a id="updates"></a>
 
@@ -417,6 +308,8 @@ What goes into a report, and that the church is asked once, was settled before. 
 
 It's a yes to a decision, and not to something that people will see. The message has to show words, not times.
 
+**Decided before:** People are only asked if the flow's step has an `approval` line (71).
+
 **Proposed:** A step of its own, `find-sermon`, finds the start and the end, and has the `approval` line. The message shows the words at each end. If it starts too early, only that step is done over, and nobody writes the summary again.
 
 *A yes is enough. It isn't how it works today.* On [Recordings and transcripts](recordings.md).
@@ -427,7 +320,7 @@ It's a yes to a decision, and not to something that people will see. The message
 
 It's the most common correction, and today it means opening the file by hand.
 
-**Proposed:** `churchkit transcript correct`, with the wrong word and the right one. It's corrected in the sermon's clips, too. If the sermon is transcribed again, the corrections are put in again.
+**Proposed:** `churchkit transcript correct`, with the wrong word and the right one. It's corrected in the sermon's clips, too. A clip that has its yes is held, and someone is asked. What's posted isn't changed by itself. If the sermon is transcribed again, the corrections are put in again.
 
 *A yes is enough. It isn't how it works today.* On [Recordings and transcripts](recordings.md).
 
@@ -455,7 +348,7 @@ A step whose data is there is done. So a service that was read on Thursday would
 
 ### Which fields does `design.yaml` have?
 
-It's the one file that a church writes and that has no schema yet. Its guide was taken out with the others.
+It's the one file that a church writes and that has no schema yet. That every file has one is decided (74). What's in this one isn't.
 
 **Proposed:** The same as today's `design.toml`. Its schema gets written when the look is gone over.
 
@@ -469,19 +362,9 @@ The website is made from all sermons at once. When this Sunday's is published, e
 
 **Proposed:** Each sermon has `public`, and the step that publishes sets it. The page shows the last version of each field that has every yes it needs.
 
-The transcript of a whole service has prayers for people by name in it. Today, that part is folded away, and still on the page. It would be better to leave it out completely.
+Of a recording of a whole service, the page shows only the sermon. The prayers for people by name before and after it aren't on the page at all.
 
 *A yes is enough. It isn't how it works today.* On [Records, field by field](records.md), [What it never does, and what stays private](safe.md), [The website](website.md).
-
-<a id="ai-line"></a>
-
-### Who adds the line about AI?
-
-YouTube asks whether a recording was made with AI, and today a line is added while posting. But the words that go out have to be the words that someone approved.
-
-**Proposed:** `write-posts` and `write-clip-posts` add it, so it's there when people see the words. It's a setting, `ai_note`. A clip like that isn't posted as a story, because a story has no words.
-
-*A yes is enough. It isn't how it works today.* On [What it never does, and what stays private](safe.md).
 
 <a id="gone-for-good"></a>
 
@@ -489,7 +372,9 @@ YouTube asks whether a recording was made with AI, and today a line is added whi
 
 A name that never should have been said, or someone in danger. Hiding the page isn't enough. Old versions, work folders and the history of a repository keep it.
 
-**Proposed:** The agent goes through every place with the owner, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. It's the only time that a line of the log is changed: the words are replaced with `[left out]`.
+**Decided before:** "I don't think being in git history is a huge deal either way" (94). "Logs should have it all" (47).
+
+**Proposed:** The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. It's taken out of everything that's public. The private log stays as it is, apart from a key or a password that got in.
 
 *A yes is enough. It isn't how it works today.* On [What it never does, and what stays private](safe.md).
 
@@ -519,9 +404,9 @@ Two things that the old guides promised aren't in The Design: a list of events o
 
 *A yes is enough.* On [Flows](flows.md).
 
-## Parts that nobody has gone over
+## Parts that are in development
 
-These pages say how it is today. Each one needs a talk of its own.
+These aren't the core. Their pages say what each one is for, and how it is today. Each one is gone over when its turn comes, and needs a talk of its own.
 
 <a id="recordings"></a>
 
@@ -535,15 +420,19 @@ Where details come from, cutting, clips, and hundreds of old sermons.
 
 ### What's still missing about services, songs, bulletins and slides?
 
-Twelve tools and three kinds of records are written down as they are today, and nobody has looked at how they fit with flows that go by data.
+Eight tools and three kinds of records are written down as they are today, and nobody has looked at how they fit with flows that go by data.
 
-*This one has to be talked over.* On [Smaller files, field by field](made-files.md), [Services, songs, bulletins and slides](services.md).
+**Ideas for later.** These were rules until December 2026. They aren't any more, and they're listed so that they don't get lost: an order of service written down from a document, a photo or words in the chat (`write-down-service`). A saved order that others begin from (`begin-service`, and a command that saves one). Which service to read, by its day or its name (`read-service`). The sermon's title, passage and preacher taken from the service of that day, and a question if two services don't agree (`details-from-service`). What was really sung, and which songs haven't been sung for a while (`keep-what-was-sung`, and a way to look for them). A song that's here already is known again, and only certain songs are brought in, by title (`import-songs`). The bulletin's paper, hymn numbers and which hymnal, readings in full or only the reference, who leads, and when people stand, sit or kneel (`make-bulletin`). Notes for those who lead are never printed. Which arrangement of a song goes into the file for OpenLP (`make-openlp`).
+
+*This one has to be talked over.* On [Lists](lists.md), [Smaller files, field by field](made-files.md), [Services, songs, bulletins and slides](services.md), [The list of tools](tool-list.md).
 
 <a id="look"></a>
 
 ### What's still missing about the look?
 
 The design of pictures, slides, bulletins and clips is a large part of ChurchKit, with its own checks and its own approvals.
+
+Also open: whether the voice in the church's posts belongs to its look. "Maybe 'design language' [...] actually goes further to 'the voice' that the agent uses when writing posts and such too. Worth a look" (28). Until then, it's the setting `voice` of the tools that write.
 
 *This one has to be talked over.* On [The church's look](look.md).
 

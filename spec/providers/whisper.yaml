@@ -16,6 +16,6 @@ costs: {money: free, about: "An hour of sound takes a few minutes with a graphic
 notes:
   - A very quiet recording is made louder first, for the transcriber alone.
   - "It says so if the recording has long silences, is very quiet, has an empty channel, or has two channels that cancel each other out."
-  - "Whisper often skips a part, like a reading from Scripture. Those parts are found and transcribed again. The transcript's `filled` says which."
+  - "Whisper often skips a part, like a reading from Scripture. Those parts are found and transcribed again. The transcript's `heard_again` says which."
   - "Whisper makes up lines over silence. They're taken out. The transcript's `invented` says which."
 was: ["the tool `transcribe`"]

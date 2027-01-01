@@ -54,7 +54,7 @@
    "description": "The sentences, in order.",
    "x-write": "A list. Each sentence is `[start, end, \"words\"]`, with the times in seconds, like `[6.77, 10.63, \"Good morning.\"]`"
   },
-  "filled": {
+  "heard_again": {
    "type": "array",
    "items": {
     "type": "array",
@@ -186,7 +186,7 @@
      "This morning we come to one of the best known pictures in all of Scripture."
     ]
    ],
-   "filled": [
+   "heard_again": [
     [
      812.4,
      846.9

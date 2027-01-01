@@ -3,7 +3,7 @@
  "$id": "website-made.schema.json",
  "title": "What the website was made from",
  "description": "How ChurchKit knows which version of each page is up. It's written last, so a website that broke off doesn't have it.",
- "x-status": "today",
+ "x-status": "in-development",
  "x-kept": "on the website, `made.json`",
  "x-format": "json",
  "type": "object",

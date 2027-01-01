@@ -38,7 +38,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 200,
-   "description": "The channel, page, mailbox or folder it belongs to, by its name, like \"Grace Church\". Each provider says what that is. Two that see the same account say the same here. Never a private address."
+   "description": "The channel, page, mailbox or folder it belongs to, by its name or its address, like \"Grace Church\". Each provider says what that is. Two that see the same account say the same here."
   },
   "settings": {
    "type": "object",
@@ -74,19 +74,6 @@
    "x-open": [
     "keys"
    ]
-  },
-  "computers": {
-   "type": "object",
-   "description": "Settings that are different on one computer, like the path of a folder. They win over `settings`.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/id",
-    "description": "A computer."
-   },
-   "additionalProperties": {
-    "type": "object",
-    "x-write": "the settings that are different there, by name"
-   },
-   "x-key": "The id of the computer, like `office`"
   },
   "looks_with": {
    "$ref": "common.schema.json#/$defs/id",

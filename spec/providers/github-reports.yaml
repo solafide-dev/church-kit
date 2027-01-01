@@ -12,10 +12,10 @@ account: The church's name on GitHub. Everyone who reads a report can see it.
 set_up:
   - {name: agreed, kind: person, what: "The church has said yes to reports", how: "It's asked once, at setup, in the words on the page about reports."}
   - {name: signed-in, kind: sign-in, what: "The browser is signed in to GitHub as the church", how: "Open github.com. A person types the password."}
-check: {done_by: agent, asks: "Open github.com. Which account is signed in?", answers: {account: {about: The account's name., is: account}}}
+check: {done_by: agent, asks: "Open github.com. Are we still connected, and which account is signed in?", answers: {account: {about: The account's name., is: account}}}
 costs: {money: free}
 notes:
-  - "There are five a day at most, apart from a weakness, which goes to GitHub's private reports."
+  - "A weakness goes to GitHub's private reports."
   - "If nobody can sign in, the person gets a link that opens GitHub with the report filled in, and only presses the button."
-  - "The key that saves the church's work can't post there."
+  - "The agent uses whatever sign-in it has. Posting with the church's key is another way, and would be a provider of its own."
   - "Looking for a report needs no sign-in, except for a weakness. Only the ones who look after ChurchKit and the church itself see that one."

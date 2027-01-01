@@ -24,7 +24,7 @@
   },
   "run": {
    "$ref": "common.schema.json#/$defs/code",
-   "description": "Which run it's for. Left out when it's for no flow, like checking a provider."
+   "description": "Which run it's for. The instructions say which flow that is, what's done, and what's waiting. Left out when it's for no flow, like checking a provider."
   },
   "step": {
    "$ref": "common.schema.json#/$defs/id",
@@ -59,14 +59,9 @@
     },
     {
      "const": "use-a-connection",
-     "description": "A connection of the agent's own, like its mailbox. No outside helper has that"
+     "description": "A connection of the agent's own, like its mailbox. Whoever has that connection can do it"
     }
    ]
-  },
-  "agent_only": {
-   "type": "boolean",
-   "description": "Whether only the agent may do it, because it's about what a person said.",
-   "default": false
   },
   "state": {
    "description": "Where it stands.",
@@ -85,7 +80,7 @@
     },
     {
      "const": "failed",
-     "description": "It couldn't be done, or the answer didn't fit three times"
+     "description": "It couldn't be done. A task whose helper gave three answers that don't fit goes to the agent"
     },
     {
      "const": "withdrawn",
@@ -109,9 +104,8 @@
   },
   "tries": {
    "type": "integer",
-   "description": "How many answers didn't fit, or couldn't be used by the next part.",
-   "minimum": 0,
-   "maximum": 3
+   "description": "How many answers didn't fit, or couldn't be used by the next part. The agent sees what didn't fit, and decides. A helper gets three tries.",
+   "minimum": 0
   },
   "based_on": {
    "type": "object",

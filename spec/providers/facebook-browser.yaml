@@ -2,10 +2,10 @@ name: facebook-browser
 title: Facebook by browser
 about: The agent posts to the church's page in Meta Business Suite, the way a person would.
 tools:
-  post-video: {done_by: agent, takes: use-a-browser, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {subtitles: {kinds: [srt], note: "The language has to be in the file's name, like `2026-03-08-the-good-shepherd.en_US.srt`. ChurchKit names it that way."}}}
-  post-message: {done_by: agent, takes: use-a-browser, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/([^/]+/posts/([^/]+/)?|permalink\\.php\\?story_fbid=|photo/?\\?fbid=)(?P<id>(pfbid)?[0-9A-Za-z]+)"}
-  post-short: {done_by: agent, takes: use-a-browser, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {video: {note: It has to be upright.}}}
-  post-story: {done_by: agent, takes: use-a-browser, limits: {video: {long: PT1M, note: "Facebook cuts a longer one into pieces."}}}
+  post-video: {done_by: agent, takes: use-a-browser, shows_within: 1h, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {subtitles: {kinds: [srt], note: "The language has to be in the file's name, like `2026-03-08-the-good-shepherd.en_US.srt`. ChurchKit names it that way."}}}
+  post-message: {done_by: agent, takes: use-a-browser, shows_within: 1h, link_form: "^https://((www|m|web)\\.)?facebook\\.com/([^/]+/posts/([^/]+/)?|permalink\\.php\\?story_fbid=|photo/?\\?fbid=)(?P<id>(pfbid)?[0-9A-Za-z]+)"}
+  post-short: {done_by: agent, takes: use-a-browser, shows_within: 1h, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {video: {note: It has to be upright.}}}
+  post-story: {done_by: agent, takes: use-a-browser, limits: {video: {long: 1m, note: "Facebook cuts a longer one into pieces."}}}
   find-post: {done_by: agent, takes: use-a-browser}
   read-post: {done_by: agent, takes: use-a-browser}
   change-post: {done_by: agent, takes: use-a-browser}
@@ -14,13 +14,13 @@ works_with: {agent_can: [browser, browser-upload]}
 reaches: [business.facebook.com, facebook.com]
 account: The page's name, as Business Suite shows it at the top left.
 set_up:
-  - {name: signed-in, kind: sign-in, what: "The browser is signed in to an account that manages the church's page", how: "Open business.facebook.com. A person types the password. Facebook also asks the account's owner to approve a computer that it hasn't seen."}
-  - {name: test-post, kind: test, what: "The church has seen one sermon on its page", how: "Post a sermon that the church is glad to have there, since Facebook has no way to hide a test. Look at it while signed out.", for: [post-video]}
-  - {name: test-message, kind: test, what: "The church has seen one message on its page", how: "Post one that the church is glad to have there. Look at it while signed out.", for: [post-message]}
-  - {name: test-clip, kind: test, what: "The church has seen one clip on its page", how: "Post a clip that the church is glad to have there.", for: [post-short]}
-  - {name: test-story, kind: test, what: "The church has seen one story", how: "Post one and look at it on the same day while signed in. Facebook doesn't show stories to people who are signed out.", for: [post-story]}
+  - {name: signed-in, kind: sign-in, what: "The browser is signed in to an account that manages the church's page", how: "Open business.facebook.com. A person types the password. Facebook also asks the person whose account it is to approve a computer that it hasn't seen. If a code is asked for, the agent gets it itself if it can, best by email, or asks an admin for it."}
+  - {name: test-video, kind: test, what: "A short test video went up on the page, and was deleted", how: "Post a short video that's made for this. Look at it while signed out, and delete it right away, since Facebook has no way to hide it.", for: [post-video]}
+  - {name: test-message, kind: test, what: "A short test message went up on the page, and was deleted", how: "Post one that's made for this. Look at it while signed out, and delete it right away.", for: [post-message]}
+  - {name: test-clip, kind: test, what: "A short test clip went up on the page, and was deleted", how: "Post a short upright video that's made for this. Look at it while signed out, and delete it right away.", for: [post-short]}
+  - {name: test-story, kind: test, what: "A short test story went up, and was deleted", how: "Post one that's made for this. Look at it while signed in, because Facebook doesn't show stories to people who are signed out. Then delete it.", for: [post-story]}
   - {name: may-hide, kind: person, what: "The church has said that its livestreams may be hidden once the sermon is posted", how: "Ask the church. Some keep the whole service up on purpose.", for: [hide-post]}
-check: {done_by: agent, asks: "Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say?", answers: {page: {about: The page's name., is: account}, newest: {about: "The first words of its newest post, or that there's none."}}}
+check: {done_by: agent, asks: "Open business.facebook.com. Are we still connected, and which page is it, by the name at the top left?", answers: {page: {about: The page's name., is: account}}}
 costs: {money: free}
 notes:
   - "A sermon goes through Create post and Add video. Create reel cuts off the words."

@@ -14,5 +14,5 @@ must_set: [repository]
 check: {done_by: code, asks: "Does a workflow there listen for the tag, and could the tag be moved? Nothing is moved."}
 costs: {money: free}
 notes:
-  - "Whether that build went well isn't known here. ChurchKit looks at the main website afterward. If the new pages aren't there after an hour, the admin hears, and first of all if a sermon that was taken down is still up."
+  - "Whether that build went well isn't known here. ChurchKit looks at the main website afterward. If the new pages aren't there after an hour, the admins hear, and first of all if a sermon that was taken down is still up."
 was: [church-website/key]

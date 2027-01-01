@@ -41,8 +41,7 @@
   "try": {
    "type": "integer",
    "description": "Which try this is.",
-   "minimum": 1,
-   "maximum": 3
+   "minimum": 1
   },
   "state": {
    "description": "Where it stands.",
@@ -192,7 +191,7 @@
   },
   "again": {
    "type": "boolean",
-   "description": "Whether the tool says that trying again could help."
+   "description": "Whether the tool says that trying again could help. The agent sees it, and decides."
   }
  },
  "examples": [

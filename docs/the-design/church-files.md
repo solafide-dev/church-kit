@@ -2,7 +2,7 @@
 
 # What a church writes
 
-The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. [A change counts after a yes](people.md#how-a-change-waits-for-its-yes).
+The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. The agent shows each change and asks. If whoever asked for it may not change flows, people or settings, [it waits for the yes of someone who may](people.md#how-a-change-waits-for-its-yes).
 
 A field with a star has to be there. Where a field is open, it links to the question.
 
@@ -16,37 +16,60 @@ What a church wants done with one kind of record, as a list of steps.
 
 ```yaml
 title: Sunday's sermon
-about: From the recording to YouTube, Facebook and the website
+about: From the recording to YouTube
 works_on: sermon
-max_copies: 1
-when_full: replace
-give_up_after: P6D
 steps:
+  - name: details
+    tool: churchkit.ask
+    settings:
+      for:
+        - sermon.title
+        - sermon.passage
+      who:
+        - role.pastor
+      words: What's the title of today's sermon, and which passage is it?
   - name: recording
     tool: folder.ingest-recording
-    retry_every: PT5M
-    ask_after: PT2H
+    retry_every: 5m
+    help_after: 2h
+    ask:
+      who:
+        - role.office
   - name: transcript
     tool: whisper.transcribe
-  - name: picture
-    tool: churchkit.make-picture
+  - name: title-card
+    tool: churchkit.make-title-card
     requires:
       - sermon.passage
     approval:
       who:
         - role.elder
+  - name: video
+    tool: churchkit.make-video
+    requires:
+      - sermon.title_card
+  - name: posts
+    tool: churchkit.write-posts
+    settings:
+      for:
+        - youtube.post-video
+    requires:
+      - sermon.transcript
+    approval:
+      who:
+        - role.elder
+  - name: youtube
+    tool: youtube.post-video
+    requires:
+      - sermon.posts.youtube.post-video.words
 ```
 
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `title` * | What people call it. | Text, up to 120 characters |  |
-| `about` | What it's for, in a sentence. | Text, up to 300 characters |  |
-| `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |  |
-| `max_copies` * | How many copies of this flow can run at the same time. Each one works on another record. One that's finished doesn't count. | A whole number, 1 or more |  |
-| `when_full` * | What happens when it starts and that many are running already. | `replace`: The oldest one ends, and the new one starts. That's for a flow like Sunday's, where the last one shouldn't be in the way. If the new one is for an earlier day, it waits instead<br>`wait`: The new one waits until there's room. That's for a flow that works through many, like an archive |  |
-| `give_up_after` | How long one run can go on without being finished. Then it ends, and whoever `problems` names hears what's missing. Without it, a run goes on until it's finished, stopped or replaced. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
-| `ahead` | For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it. | `true` or `false` | `false` |
-| `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `title` * | What people call it. | Text, up to 120 characters |
+| `about` | What it's for, in a sentence. | Text, up to 300 characters |
+| `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |
+| `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |
 
 <a id="flow-steps"></a>
 
@@ -60,30 +83,43 @@ One step.
 | `tool` * | Who does it, and what. If the tool works on records that belong to this one, like a sermon's clips, the step does its work once for each of them. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
-| `retry_every` | If the tool finds nothing yet, like no recording: how long to wait before it looks again, as long as the flow is running. If code does the looking, it does so in the background. If the agent does, it's when the agent is told to look again. Without it, it's looked for again each time the agent comes back to the flow. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
-| `ask_after` | If it's still waiting after this time: a person is asked for help. It goes on looking. Without it, nobody is asked. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |
-| `ask` | Who is asked for help. Without it, it's whoever `missing` in the church's settings names. | [Fields of its own](church-files.md#who-is-asked) |
-| `approval` | Who has to say yes to what the step made before it's done. Without it, nobody is asked. | [Fields of its own](church-files.md#who-is-asked) |
+| `retry_every` | If the tool finds nothing yet, like no recording: how long ChurchKit waits before it looks again, in the background, as long as the flow is open. If only the agent can look, the agent decides when. Without it, it's looked for again each time the agent comes back to the flow. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
+| `help_after` | If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. Without it, the agent decides when to ask, and when to say that it's stuck. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
+| `ask` | Who is asked for help. Without it, the admins are. | [Fields of its own](church-files.md#who-is-asked) |
+| `approval` | Who has to say yes to what the step made before it's done. One yes covers all of it. Without it, nobody is asked. | [Fields of its own](#flow-steps-approval) |
+
+<a id="flow-steps-approval"></a>
+
+#### Flow: steps: `approval`
+
+Who has to say yes to what the step made before it's done. One yes covers all of it. Without it, nobody is asked.
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `who` * | Who is asked. If it's a role that several people have, all of them are asked at once. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` |  |
+| `rule` | How it's counted. | `how-many`: As many as `how_many` says<br>`all`: Everyone who is asked<br>`one-of-each`: One for each name in the list, and never the same person twice | `how-many` |
+| `how_many` | With the rule `how-many`: how many have to say yes. | A whole number, 1 or more | `1` |
+| `covers` | Fields that another step of this flow makes on the same record, and that this yes is for, too, like a clip's video together with its words. The message goes out when all of it is there, and shows all of it. Until the yes, nothing uses or sends any of it. The step that makes such a field has no `approval` of its own. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
 
 **What else is checked:**
 
 - Every tool belongs to a provider that's set up, and the settings fit that tool.
 - Every field in `requires` is a field of the record that the step works on, or of the one that the flow works on.
 - Every step in `requires` is in the same flow, and no two steps wait for each other.
-- What a tool needs and no step makes is something that a person can give.
+- What a tool needs is made by a step, is on the record already, or is asked for by a step with `churchkit.ask`. If ChurchKit sees none of these, `churchkit flow show` says so. The flow can still start. It gets stuck there, and the admins hear it.
 - No two steps always make the same field.
-- A step with `ask` has `ask_after`, and `ask_after` isn't longer than `give_up_after`.
+- A step with `ask` has `help_after`.
 - Everyone in `approval` and `ask` exists: a role from the church's list, or a person.
+- Every field in `covers` is made by another step of the same flow, for the same kind of record, and that step has no `approval`.
 
 ## Who is asked
 
-Who is asked for a yes or an answer, and what happens if none comes.
+Who is asked for a yes or an answer, and how many yeses it takes. If nobody answers, the admins get one message: that the flow is stuck, why, and how to go on.
 
 ```json
 {
   "who": ["role.elder"],
-  "how_many": 2,
-  "if_nobody_answers": [{"after": "P1D", "ask": ["role.admin"]}]
+  "how_many": 2
 }
 ```
 
@@ -92,26 +128,10 @@ Who is asked for a yes or an answer, and what happens if none comes.
 | `who` * | Who is asked. If it's a role that several people have, all of them are asked at once. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` |  |
 | `rule` | How it's counted. | `how-many`: As many as `how_many` says<br>`all`: Everyone who is asked<br>`one-of-each`: One for each name in the list, and never the same person twice | `how-many` |
 | `how_many` | With the rule `how-many`: how many have to say yes. | A whole number, 1 or more | `1` |
-| `in_turn` | Ask one person at a time, and wait this long before asking the next. Without it, everyone is asked at once. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
-| `if_nobody_answers` | What happens as long as the yeses that are needed aren't there. Each line starts counting when the one before it was asked. After the last one, whoever it asked has a day, and then an admin hears about it. | A list. [Each line has fields of its own](#who-is-asked-if-nobody-answers) |  |
-
-<a id="who-is-asked-if-nobody-answers"></a>
-
-### Who is asked: `if_nobody_answers`
-
-One line.
-
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `after` * | How long to wait. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
-| `ask` | Who is asked next. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` |  |
-| `another_way` | Ask the same people again, by the next way they can be reached, instead of asking someone else. | `true` or `false` | `false` |
-| `can_approve` | Whether their yes counts. If not, they're asked to go and find out, and what they bring back is shown to those who can approve. | `true` or `false` | `true` |
 
 **What else is checked:**
 
 - Everyone who's named can be reached by a provider that also brings replies back.
-- A line in `if_nobody_answers` has `ask` or `another_way`, and not both.
 - There are at least as many people as yeses that are needed. If not, ChurchKit says so when the flow is checked.
 
 ## The schedule
@@ -124,13 +144,14 @@ Every task that the agent should have on its own schedule. It's a reference: the
 
 ```yaml
 tasks:
-  - name: every-morning
-    cron: 0 9 * * *
-    prompt: Look after everything that ChurchKit has open, until there's nothing left that you can do now. Use the
-      skill churchkit-flows.
+  - name: what-is-open
+    cron: 0 8,12,17 * * *
+    prompt: Look at whatever ChurchKit has open, and do what needs you now. If there's nothing, say nothing. Use
+      the skill churchkit-flows.
   - name: sunday
     cron: 0 15 * * 0
-    prompt: Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over. Use the skill churchkit-flows.
+    prompt: You're responsible for ChurchKit's flow sunday for today's sermon. Start it, do what needs you, and
+      come back to it until it's done. Use the skill churchkit-flows.
   - name: clips-from-an-older-sermon
     cron: 0 9 * * 1
     prompt: It's time for clips from an older sermon. Use the skill clips-from-an-older-sermon.
@@ -160,7 +181,7 @@ One task.
 
 - Each task has `cron` or `at`, and not both.
 - Each name is there once.
-- The task that every church needs is there: `every-morning`.
+- The task that every church needs is there: `what-is-open`.
 
 ## The church's settings
 
@@ -178,13 +199,6 @@ time_zone: America/Chicago
 bible: BSB
 contact:
   email: office@example.org
-missing:
-  who:
-    - person.john-carter
-  if_nobody_answers:
-    - after: PT3H
-      ask:
-        - role.admin
 reports: "yes"
 ```
 
@@ -195,12 +209,9 @@ reports: "yes"
 | `website` | The church's own website. | An address that starts with `https://` |  |
 | `time_zone` * | The clock that every date and time goes by. | A name from the list of time zones, like `America/Chicago` |  |
 | `contact` | The church's own address and number, as everyone can see them on its website. They don't count as private. | [Fields of its own](#the-churchs-settings-contact) |  |
-| `quiet_hours` | When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over. | [Fields of its own](#the-churchs-settings-quiet-hours) |  |
 | `bible` | The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own. | Text, up to 40 characters |  |
 | `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
-| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `P7D` |
-| `missing` | Who is asked for something that's missing, like a title. Without it, an admin is. | [Fields of its own](church-files.md#who-is-asked) |  |
-| `problems` | Who hears when something breaks. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | `["role.admin"]` |
+| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` | `7d` |
 | `trusted` | Configured providers whose data counts as approved, like the church's planning program. | A list. Each one: the id of a configured provider, like `main-channel` |  |
 | `saves_with` | Which configured provider saves the church's work. | The id of a configured provider, like `main-channel` | `github` |
 | `at_once` | How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1. | A whole number from 1 to 16 |  |
@@ -219,17 +230,6 @@ The church's own address and number, as everyone can see them on its website. Th
 | `email` | Its email address. | Text, up to 200 characters |
 | `phone` | Its phone number, the way the church writes it. | Text, up to 60 characters |
 | `address` | Where people find it. | Text, up to 300 characters |
-
-<a id="the-churchs-settings-quiet-hours"></a>
-
-### The church's settings: `quiet_hours`
-
-When ChurchKit writes to nobody, by the church's clock. What comes up then waits until it's over.
-
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `from` | When it begins. | A time on a 24-hour clock, like `10:30` | `20:00` |
-| `to` | When it ends. | A time on a 24-hour clock, like `10:30` | `08:00` |
 
 <a id="the-churchs-settings-updates"></a>
 
@@ -255,8 +255,6 @@ The church's roles, what each one may do, and where its people are kept.
 roles:
   elder:
     called: Elder
-    may:
-      - change-sermon
   pastor:
     called: Pastor
   flow-manager:
@@ -269,7 +267,7 @@ roles:
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `roles` * | Every role at this church, apart from `admin`. | A table: the role, as it's used in a flow after `role.`, with [fields of its own](#roles-roles) |  |
-| `kept` | Where people are kept. | `repository`: In the church's private repository, in `data/people/`<br>`computer`: Only on the computer that sends, in `private/people/`. If it breaks, they're gone, unless the church has a copy | `repository` |
+| `kept` | Where people are kept. | `repository`: In the church's private repository, in `data/people/`<br>`computer`: Only on this computer, in `private/people/`. If it breaks, they're gone, unless the church has a copy | `repository` |
 | `look_up_in` | A list of people that the church keeps somewhere else. ChurchKit looks someone up there when it's asked, and keeps nothing of it. | A file like `work/directory.csv`, or the id of a configured provider that has the tool `list-people` |  |
 
 <a id="roles-roles"></a>
@@ -281,13 +279,12 @@ One role.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `called` * | How the church writes it, like "Elder". | Text, up to 80 characters |
-| `may` | What everyone with this role may do. Without it, the role only says who's asked. | A list. Each one: a [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon` |
+| `may` | What everyone with this role may do. Without it, the role only says who's asked. | A list. Each one: one of `change-flow`, `run-flow`, `change-person`, `change-setting` and `post`. [Permissions](people.md#permissions) says what each one allows |
 
 **What else is checked:**
 
 - `admin` isn't written here. It's always there, and has every permission.
 - A role that a flow, a setting or a person names, and that isn't on this list, is a mistake.
-- A permission like `change-retreat` is for a kind of record that's there.
 
 ## The agent
 
@@ -302,7 +299,7 @@ can:
   - browser-upload
   - browser-download
   - start-by-itself
-  - reach-owner
+  - reach-admin
   - keep-going
   - background
 connected_to:
@@ -310,7 +307,7 @@ connected_to:
   muse-network: {}
   github:
     asks_each_time: true
-waits: PT10M
+waits: 10m
 helpers:
   - use: gemini
     tools:
@@ -319,12 +316,12 @@ helpers:
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `kind` * | Which agent it is. | `muse`: Muse, by Meta<br>`grokbot`: GrokBot, by xAI<br>`claude`: Claude Code<br>`codex`: Codex<br>`other`: Any other agent |  |
-| `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer<br>`browser-copy`: Copy text out of a website, which it takes to make a key<br>`start-by-itself`: Start on a schedule, with nobody in the chat<br>`reach-owner`: Write to the owner in its own chat when they aren't there, so that they notice<br>`keep-going`: Go on without someone pressing "approve" each time<br>`background`: Leave a program running after the command that started it has ended<br>`safe-storage`: Keep a key in storage of its own, and use it without showing it |  |
+| `kind` * | Which agent it is. | `muse`: Muse, by Meta<br>`grokbot`: GrokBot, by xAI<br>`dot`: DOT<br>`grok`: Grok<br>`claude`: Claude Code<br>`codex`: Codex<br>`other`: Any other agent |  |
+| `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer<br>`browser-copy`: Copy text out of a website, which it takes to make a key<br>`start-by-itself`: Start on a schedule, with nobody in the chat<br>`reach-admin`: Write to an admin in its main chat when nobody is there, so that they notice<br>`keep-going`: Go on without someone pressing "approve" each time<br>`background`: Leave a program running after the command that started it has ended<br>`safe-storage`: Keep a key in storage of its own, and use it without showing it |  |
 | `connected_to` | Services it has a connection of its own to. | A table: one of `mail` (its own mailbox), `gmail`, `drive`, `github`, `youtube`, `facebook` and `muse-network`, with [fields of its own](#the-agent-connected-to) |  |
 | `keys_from` | If it has safe storage of its own: the command that puts a key on a request. [Open](open-questions.md#keys) | Text, up to 300 characters |  |
-| `waits` | How long it can wait for one command. `churchkit flow wait` never takes longer than that. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days | `PT10M` |
-| `helpers` | Who does agent tasks instead of the agent. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it. | A list. [Each line has fields of its own](#the-agent-helpers) |  |
+| `waits` | How long it can wait for one command. `churchkit flow wait` never takes longer than that. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` | `10m` |
+| `helpers` | Who does agent tasks instead of the agent: a new session of it, or another AI. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it. What a helper can't do goes back to the agent. | A list. [Each line has fields of its own](#the-agent-helpers) |  |
 
 <a id="the-agent-connected-to"></a>
 
@@ -345,13 +342,12 @@ One helper.
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `use` * | The configured provider that does it, like `gemini`. | The id of a configured provider, like `main-channel` |  |
-| `everything` | Whether it gets every task that it can do. Only for a session of the agent itself. | `true` or `false` | `false` |
-| `tools` | Which tools' tasks it gets. | A list. Each one: the id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |  |
+| `everything` | Whether it gets every task that it can do. | `true` or `false` | `false` |
+| `tools` | Which tools' tasks it gets. It can be any tool whose work it can do. | A list. Each one: the id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |  |
 
 **What else is checked:**
 
 - Each thing in `can` was tried once at setup, and isn't only claimed.
-- `everything` is only for a helper that's a session of the agent itself. An outside one names its tools, and none of them sends.
 
 ## Configured provider
 
@@ -375,11 +371,10 @@ looks_with: youtube-public
 | --- | --- | --- |
 | `id` * | What comes before the dot in a flow. You make it up, and it never changes, even if the provider does. | Small letters, digits and hyphens, like `main-channel` |
 | `provider` * | Which provider it is. | The name of a provider, like `youtube-browser` |
-| `account` | The channel, page, mailbox or folder it belongs to, by its name, like "Grace Church". Each provider says what that is. Two that see the same account say the same here. Never a private address. | Text, up to 200 characters |
+| `account` | The channel, page, mailbox or folder it belongs to, by its name or its address, like "Grace Church". Each provider says what that is. Two that see the same account say the same here. | Text, up to 200 characters |
 | `settings` | What this church always wants here. A step in a flow can still choose something else. | The settings that the provider has, by name |
 | `tools` | Settings for one of its tools, for every flow. | A table: the tool, like `write-posts`, and then the settings that the tool has, by name |
 | `keys` | If the provider needs a key: the name that this church keeps it under. Two providers of the same kind need two names. [Open](open-questions.md#keys) | A table: the key, like `token`, and then a name in capital letters like `YOUTH_PAGE_TOKEN`, or `store:` and the name it has in the agent's own safe storage, like `store:custom.facebook-page` |
-| `computers` | Settings that are different on one computer, like the path of a folder. They win over `settings`. | A table: the id of the computer, like `office`, and then the settings that are different there, by name |
 | `looks_with` | Another configured provider that sees the same account. ChurchKit uses it to check what was sent. [Open](open-questions.md#look-with) | The id of a configured provider, like `main-channel` |
 
 **What else is checked:**
@@ -426,7 +421,7 @@ told_apart_by:
 | `name` * | Its name. In a flow, it's what `works_on` says and what comes before the dot. | Small letters, digits and hyphens, like `main-channel` |  |
 | `title` * | What people call one. | Text, up to 80 characters |  |
 | `about` * | What it is, in a sentence. | Text, up to 300 characters |  |
-| `fields` * | Its fields. A field can point to one that ChurchKit has, like a sermon's `picture` or `posts`, or have a shape of its own. It can't be a recording or a transcript. | A table: the field, and then a JSON Schema with a `description` |  |
+| `fields` * | Its fields. A field can point to one that ChurchKit has, like a sermon's `title_card` or `posts`, or have a shape of its own. It can't be a recording or a transcript. | A table: the field, and then a JSON Schema with a `description` |  |
 | `needs` * | Fields that every one has. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `told_apart_by` * | Fields that tell one from another. ChurchKit shows them next to the id, and points out two that are the same. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log have no words | `repository` |
@@ -459,9 +454,9 @@ shape:
 
 ## A rule of the church's own
 
-Something that has to be true before a record goes out.
+Something that has to be true before a record goes out. What breaks it is held, and an admin is asked whether it should go out anyway.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [What can a church's own rule say?](open-questions.md#own-rules)
+> **Partly decided.** [This page](flows.md) says which parts are.
 
 **Where it is:** `custom/rules/<name>.yaml`. **Who writes it:** A church, with its agent. **Its schema:** `spec/schemas/rule.schema.json`
 
@@ -471,21 +466,14 @@ title: Every sermon has a passage
 for: sermon
 needs:
   - sermon.passage
-breaks: held
 ```
 
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |  |
-| `title` * | What it says, in a few words. | Text, up to 120 characters |  |
-| `about` | Why, in a sentence. | Text, up to 300 characters |  |
-| `for` * | The kind of record it's about. | A kind of record |  |
-| `needs` | Fields that have to be there. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
-| `shapes` | Fields that have to fit a shape of the church's own. | A table: the field, like `sermon.title`, and then a JSON Schema with a `description` |  |
-| `since` | Leave out records from before this day, so that old ones aren't held to a new rule. | A date, like `2026-03-08` |  |
-| `within` | How long after the record's day it has to be true, for something that should have happened by then, like a post on every website. After that, the admin hears about it. Without it, the rule is looked at before something goes out. | An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days |  |
-| `breaks` | What happens to a record that breaks it. | `held`: It's held, and an admin is asked whether it should go out anyway<br>`told`: It goes out, and the admin hears about it | `held` |
-
-**What else is checked:**
-
-- If none of this can say it, a file `<name>.py` next to it has a function `check(record)`. It returns what's wrong, one sentence for each thing.
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
+| `title` * | What it says, in a few words. | Text, up to 120 characters |
+| `about` | Why, in a sentence. | Text, up to 300 characters |
+| `for` * | The kind of record it's about. | A kind of record |
+| `needs` | Fields that have to be there. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |
+| `shapes` | Fields that have to fit a shape of the church's own. | A table: the field, like `sermon.title`, and then a JSON Schema with a `description` |
+| `since` | Leave out records from before this day, so that old ones aren't held to a new rule. | A date, like `2026-03-08` |

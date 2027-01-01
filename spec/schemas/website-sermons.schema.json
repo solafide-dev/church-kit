@@ -1,0 +1,191 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "website-sermons.schema.json",
+ "title": "The pages without a frame: each sermon",
+ "description": "`sermons.json`, a line for every sermon, the newest first.",
+ "x-status": "in-development",
+ "x-kept": "in the folder `inside/` of the website, `sermons.json`",
+ "x-format": "json",
+ "type": "array",
+ "items": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "id",
+   "href",
+   "title",
+   "date",
+   "date_text",
+   "speaker",
+   "passage",
+   "passage_href",
+   "summary",
+   "topics",
+   "picture",
+   "minutes",
+   "plays",
+   "action",
+   "players"
+  ],
+  "properties": {
+   "id": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The sermon's id."
+   },
+   "href": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "Its page."
+   },
+   "title": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "The title."
+   },
+   "date": {
+    "$ref": "common.schema.json#/$defs/date",
+    "description": "The day."
+   },
+   "date_text": {
+    "type": "string",
+    "maxLength": 40,
+    "description": "The day, written out."
+   },
+   "speaker": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "Who preached, or an empty text."
+   },
+   "passage": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "The passage, or an empty text."
+   },
+   "passage_href": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "Its place in the list of passages, or an empty text."
+   },
+   "summary": {
+    "type": "string",
+    "maxLength": 5000,
+    "description": "The summary, or an empty text."
+   },
+   "topics": {
+    "type": "array",
+    "description": "Its topics.",
+    "items": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "One topic."
+    }
+   },
+   "picture": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "The Sermon Title Card, or an empty text if there's none. The key is called `picture` because programs outside ChurchKit read it under that name."
+   },
+   "minutes": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0,
+    "description": "How long it is, or `null`.",
+    "x-write": "A whole number, or `null`"
+   },
+   "plays": {
+    "enum": [
+     "video",
+     "audio",
+     ""
+    ],
+    "description": "What can be played there."
+   },
+   "action": {
+    "enum": [
+     "Watch",
+     "Listen",
+     "Read"
+    ],
+    "description": "The word for a button."
+   },
+   "players": {
+    "type": "array",
+    "description": "How it can be played, the church's first choice first.",
+    "items": {
+     "type": "object",
+     "description": "One of them.",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "url",
+      "id",
+      "offset",
+      "label"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "audio",
+        "youtube"
+       ],
+       "description": "With what."
+      },
+      "url": {
+       "type": "string",
+       "maxLength": 300,
+       "description": "The address."
+      },
+      "id": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "YouTube's id, or an empty text."
+      },
+      "offset": {
+       "type": "number",
+       "description": "Seconds to add to the times."
+      },
+      "label": {
+       "type": "string",
+       "maxLength": 80,
+       "description": "What it says."
+      }
+     }
+    }
+   }
+  },
+  "description": "One of them."
+ },
+ "examples": [
+  [
+   {
+    "id": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+    "href": "/sermons/sermon/2026-03-08-the-good-shepherd/",
+    "title": "The Good Shepherd",
+    "date": "2026-03-08",
+    "date_text": "March 8, 2026",
+    "speaker": "John Carter",
+    "passage": "John 10:1-18",
+    "passage_href": "/sermons/scripture/john/",
+    "summary": "",
+    "topics": [
+     "Who Jesus Is"
+    ],
+    "picture": "",
+    "minutes": 40,
+    "plays": "video",
+    "action": "Watch",
+    "players": [
+     {
+      "kind": "youtube",
+      "url": "https://www.youtube.com/watch?v=abc123XYZ_0",
+      "id": "abc123XYZ_0",
+      "offset": 0,
+      "label": "YouTube"
+     }
+    ]
+   }
+  ]
+ ]
+}

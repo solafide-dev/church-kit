@@ -2,7 +2,7 @@
 
 # Smaller files, field by field
 
-What some tools take or make that's too long for a table of settings: the blocks of a bulletin, two settings of the website, two files on the website, and what was heard in a clip.
+What some tools take or make that's too long for a table of settings: the blocks of a bulletin, two settings of the website, the files on the website that other programs read, and what was heard in a clip.
 
 A field with a star has to be there. Where a field is open, it links to the question.
 
@@ -10,7 +10,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 One thing that's printed on the bulletin. They're printed in the order they're listed.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today. Open: [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
 
 **Where it is:** in the setting `blocks` of `make-bulletin`. **Who writes it:** The church. **Its schema:** `spec/schemas/bulletin-block.schema.json`
 
@@ -36,7 +36,7 @@ text:
 | `notes` | Only for `notes`. | [Fields of its own](#a-block-of-the-bulletin-notes) |  |
 | `field` | Only for `field`. | [Fields of its own](#a-block-of-the-bulletin-field) |  |
 | `records` | Only for `records`. | [Fields of its own](#a-block-of-the-bulletin-records) |  |
-| `own` | Only for one of the church's own blocks: whatever that one takes. It gets this, and the service. | Its settings, by name |  |
+| `own` | Only for one of the church's own blocks: what that one takes. A schema next to the block says what can be written here. It gets this, and the service. | Its settings, by name |  |
 
 <a id="a-block-of-the-bulletin-cover"></a>
 
@@ -61,8 +61,7 @@ Only for `order`.
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `songs` | How songs are printed in this block, if not like the tool's setting `songs`. | One of `title`, `number`, `first-line`, `words` |  |
-| `readings` | The same for readings. | One of `reference`, `words` |  |
+| `songs` | How songs are printed in this block, if not like the tool's setting `songs`. | One of `title`, `first-line`, `words` |  |
 | `before` | The heading over the lines that come before the service. | Text | `Before the service` |
 | `after` | The heading over the lines that come after it. | Text | `After the service` |
 | `outside` | Whether what comes before and after the service is printed. | `true` or `false` | `true` |
@@ -125,7 +124,7 @@ Only for `records`.
 
 A section of the church's own on the website. A sermon that doesn't have the field has no such section.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
 **Where it is:** in the setting `blocks` of `make-website`. **Who writes it:** The church. **Its schema:** `spec/schemas/website-block.schema.json`
 
@@ -145,7 +144,7 @@ after: summary
 
 Which Bible is shown there, and which ones are used to notice Scripture that's read aloud.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
 **Where it is:** in the setting `bible` of `make-website`. **Who writes it:** The church. **Its schema:** `spec/schemas/website-bible.schema.json`
 
@@ -162,19 +161,19 @@ link:
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `display` | Which translation is shown. `bsb`, `kjv` and `asv` come with ChurchKit. Any other one is a file that the church has the right to publish. It's never the ESV. | Text, up to 40 characters | `bsb` |
-| `display_name` | Its name. | Text, up to 120 characters | `Berean Standard Bible` |
-| `display_abbreviation` | Its short name. | Text, up to 20 characters | `BSB` |
-| `display_url` | Where it's from. | An address that starts with `https://` | `https://berean.bible` |
-| `display_license` | Its license. | Text, up to 200 characters | `public domain` |
+| `display` | Which translation is shown. `bsb`, `kjv` and `asv` come with ChurchKit. Any other one is a file that the church has the right to publish. Without it, the agent asks which one. | Text, up to 40 characters |  |
+| `display_name` | Its name. For the three that come with ChurchKit, this and the next three are known. | Text, up to 120 characters |  |
+| `display_abbreviation` | Its short name. | Text, up to 20 characters |  |
+| `display_url` | Where it's from. | An address that starts with `https://` |  |
+| `display_license` | Its license. | Text, up to 200 characters |  |
 | `match` | Translations that are compared with the transcript. They aren't shown. | A list. Each one: one of `bsb`, `kjv`, `asv` | `["bsb", "kjv", "asv"]` |
-| `link` | A link to read the passage somewhere else, for a church that reads another translation. Never to YouVersion or bible.com. | [Fields of its own](#the-bible-on-the-website-link) |  |
+| `link` | A link to read the passage somewhere else, for a church that reads another translation. | [Fields of its own](#the-bible-on-the-website-link) |  |
 
 <a id="the-bible-on-the-website-link"></a>
 
 ### The Bible on the website: `link`
 
-A link to read the passage somewhere else, for a church that reads another translation. Never to YouVersion or bible.com.
+A link to read the passage somewhere else, for a church that reads another translation.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -186,7 +185,7 @@ A link to read the passage somewhere else, for a church that reads another trans
 
 One card for the church's main website: the newest sermon that's on the sermon website. Another program reads this, so its fields only change together with a version.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
 **Where it is:** on the website, `latest.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-latest.schema.json`
 
@@ -226,7 +225,7 @@ One card for the church's main website: the newest sermon that's on the sermon w
 
 How ChurchKit knows which version of each page is up. It's written last, so a website that broke off doesn't have it.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
 **Where it is:** on the website, `made.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-made.schema.json`
 
@@ -260,11 +259,220 @@ One sermon.
 | `as` * | A mark of everything that its page shows. | Text, up to 80 characters |
 | `since` | Since when the page has been there like that. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
+## The pages without a frame: all of them
+
+`site.json`, the facts about all of the sermon pages that go inside a church's main website. Another program reads it. [The pages without a frame](website-form.md) says what that program does with it.
+
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+
+**Where it is:** `in the folder `inside/` of the website, `site.json``. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-site.schema.json`
+
+```json
+{
+  "form": 1,
+  "kit": "0.12.0",
+  "url": "https://example.org/sermons",
+  "base": "/sermons/",
+  "title": "Sermons",
+  "church": "Grace Church",
+  "language": "en",
+  "count": 212,
+  "styles": ["/sermons/assets/ck-pages.css"],
+  "sections": [{"kind": "all", "label": "All sermons", "href": "/sermons/all/"}],
+  "listen": null,
+  "must_show": [],
+  "topics": [
+    {
+      "name": "Who Jesus Is",
+      "group": "Knowing God",
+      "about": "",
+      "href": "/sermons/topics/who-jesus-is/",
+      "sermons": 14,
+      "sections": 9
+    }
+  ]
+}
+```
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `form` * | The number of this form. | `1` |
+| `kit` * | The version of ChurchKit that made it. | Text, up to 20 characters |
+| `url` * | The full address of the sermon pages. | An address that starts with `https://` |
+| `base` * | Its path, with a slash at both ends. | Text, up to 300 characters |
+| `title` * | The name of the sermon pages. | Text, up to 300 characters |
+| `church` * | The church's name. | Text, up to 300 characters |
+| `language` * | The language of ChurchKit's own words. | Text, up to 3 characters |
+| `count` * | How many sermons there are. | A whole number, 0 or more |
+| `styles` * | The stylesheets, as addresses. | A list. Each one: text, up to 300 characters |
+| `sections` * | The ways around the sermons, in order. | A list. [Each line has fields of its own](#the-pages-without-a-frame-all-of-them-sections) |
+| `listen` * | Where people follow the sermons, or `null`. | Anything |
+| `must_show` * | The lines that have to be on the page. | A list. [Each line has fields of its own](#the-pages-without-a-frame-all-of-them-must-show) |
+| `topics` * | Every topic that was preached on. | A list. [Each line has fields of its own](#the-pages-without-a-frame-all-of-them-topics) |
+
+<a id="the-pages-without-a-frame-all-of-them-sections"></a>
+
+### The pages without a frame: all of them: `sections`
+
+One of them.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `kind` * | Which one. | Text, up to 40 characters |
+| `label` * | What it says. | Text, up to 80 characters |
+| `href` * | Its address on the website. | Text, up to 300 characters |
+
+<a id="the-pages-without-a-frame-all-of-them-listen"></a>
+
+### The pages without a frame: all of them: `listen`
+
+Where people follow the sermons, or `null`.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `label` * | What it says. | Text, up to 80 characters |
+| `href` * | The address. | An address that starts with `https://` |
+
+<a id="the-pages-without-a-frame-all-of-them-must-show"></a>
+
+### The pages without a frame: all of them: `must_show`
+
+One of them.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `about` * | What it's about. | One of `bible`, `transcripts`, `credit` |
+| `html` * | The line, as HTML. | Text, up to 2,000 characters |
+| `text` * | The same line, as plain text. | Text, up to 2,000 characters |
+
+<a id="the-pages-without-a-frame-all-of-them-topics"></a>
+
+### The pages without a frame: all of them: `topics`
+
+One of them.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `name` * | Its name. | Text, up to 80 characters |
+| `group` * | Its group. | Text, up to 80 characters |
+| `about` * | What it means. | Text, up to 300 characters |
+| `href` * | Its address on the website. | Text, up to 300 characters |
+| `sermons` * | How many sermons are about it. | A whole number, 0 or more |
+| `sections` * | How many parts of other sermons are. | A whole number, 0 or more |
+
+## The pages without a frame: each page
+
+`pages.json`, a line for every page.
+
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+
+**Where it is:** `in the folder `inside/` of the website, `pages.json``. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-pages.schema.json`
+
+```json
+[
+  {
+    "path": "sermon/2026-03-08-the-good-shepherd/",
+    "href": "/sermons/sermon/2026-03-08-the-good-shepherd/",
+    "canonical": "https://example.org/sermons/sermon/2026-03-08-the-good-shepherd/",
+    "kind": "sermon",
+    "section": "all",
+    "sermon": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+    "title": "The Good Shepherd",
+    "description": "John shows how Jesus knows, leads and lays down his life for his sheep.",
+    "picture": "",
+    "scripts": []
+  }
+]
+```
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `path` * | Its folder in `pages/`. Empty for the first one. | Text, up to 300 characters |
+| `href` * | Its address on the website. | Text, up to 300 characters |
+| `canonical` * | The full address for search engines. | Text, up to 300 characters |
+| `kind` * | What kind of page it is. | One of `search`, `all`, `sermon`, `topics`, `topic`, `scripture`, `book`, `speakers` |
+| `section` | The `kind` of the section that it belongs to. | Text, up to 40 characters |
+| `sermon` | For a sermon's page: its id. | Text, up to 130 characters |
+| `title` * | The title, without the website's name. | Text, up to 300 characters |
+| `description` * | For the head of the page. | Text, up to 1,000 characters |
+| `picture` * | The Sermon Title Card, or an empty text if there's none. The key is called `picture` because programs outside ChurchKit read it under that name. | Text, up to 300 characters |
+| `scripts` * | What makes the player or the search work. | A list. Each one: text, up to 300 characters |
+
+## The pages without a frame: each sermon
+
+`sermons.json`, a line for every sermon, the newest first.
+
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+
+**Where it is:** `in the folder `inside/` of the website, `sermons.json``. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-sermons.schema.json`
+
+```json
+[
+  {
+    "id": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+    "href": "/sermons/sermon/2026-03-08-the-good-shepherd/",
+    "title": "The Good Shepherd",
+    "date": "2026-03-08",
+    "date_text": "March 8, 2026",
+    "speaker": "John Carter",
+    "passage": "John 10:1-18",
+    "passage_href": "/sermons/scripture/john/",
+    "summary": "",
+    "topics": ["Who Jesus Is"],
+    "picture": "",
+    "minutes": 40,
+    "plays": "video",
+    "action": "Watch",
+    "players": [
+      {
+        "kind": "youtube",
+        "url": "https://www.youtube.com/watch?v=abc123XYZ_0",
+        "id": "abc123XYZ_0",
+        "offset": 0,
+        "label": "YouTube"
+      }
+    ]
+  }
+]
+```
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `id` * | The sermon's id. | Small letters, digits and hyphens, like `main-channel` |
+| `href` * | Its page. | Text, up to 300 characters |
+| `title` * | The title. | Text, up to 300 characters |
+| `date` * | The day. | A date, like `2026-03-08` |
+| `date_text` * | The day, written out. | Text, up to 40 characters |
+| `speaker` * | Who preached, or an empty text. | Text, up to 300 characters |
+| `passage` * | The passage, or an empty text. | Text, up to 300 characters |
+| `passage_href` * | Its place in the list of passages, or an empty text. | Text, up to 300 characters |
+| `summary` * | The summary, or an empty text. | Text, up to 5,000 characters |
+| `topics` * | Its topics. | A list. Each one: text, up to 80 characters |
+| `picture` * | The Sermon Title Card, or an empty text if there's none. The key is called `picture` because programs outside ChurchKit read it under that name. | Text, up to 300 characters |
+| `minutes` * | How long it is, or `null`. | A whole number, or `null` |
+| `plays` * | What can be played there. | One of `video`, `audio`, an empty text |
+| `action` * | The word for a button. | One of `Watch`, `Listen`, `Read` |
+| `players` * | How it can be played, the church's first choice first. | A list. [Each line has fields of its own](#the-pages-without-a-frame-each-sermon-players) |
+
+<a id="the-pages-without-a-frame-each-sermon-players"></a>
+
+### The pages without a frame: each sermon: `players`
+
+One of them.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `kind` * | With what. | One of `audio`, `youtube` |
+| `url` * | The address. | Text, up to 300 characters |
+| `id` * | YouTube's id, or an empty text. | Text, up to 40 characters |
+| `offset` * | Seconds to add to the times. | A number |
+| `label` * | What it says. | Text, up to 80 characters |
+
 ## What was heard in a clip
 
 What a transcriber hears when it listens to a clip by itself. One tool writes it, and another one reads it.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
 **Where it is:** `work/clip/<id>/heard.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/heard.schema.json`
 

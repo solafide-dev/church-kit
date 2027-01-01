@@ -11,8 +11,7 @@
  "x-also": [
   "In the repository, they're only saved if it's private.",
   "A way is listed once. For a second address, use the one they read.",
-  "There's always at least one person with the role `admin`, and exactly one `owner`.",
-  "Every role is on the church's list, and a permission like `change-retreat` is for a kind of record that's there."
+  "Every role is on the church's list."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -95,23 +94,14 @@
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 300,
-      "description": "Their address or name there. The provider says what it has to look like. Left out for the agent's own chat."
-     },
-     "answered": {
-      "$ref": "common.schema.json#/$defs/when",
-      "description": "When an answer first came back this way. Until then, ChurchKit says that it hasn't been tried. It's taken off when the church changes its agent or its mailbox."
+      "description": "Their address or name there. The provider says what it has to look like. Left out for the agent's main chat."
      }
     }
    }
   },
   "every_way": {
    "type": "boolean",
-   "description": "Whether to ask by every way at the same time. It's still one question. When it's settled, the other ways are told.",
-   "default": false
-  },
-  "owner": {
-   "type": "boolean",
-   "description": "Whether this is the person who writes in the agent's own chat. Exactly one person is.",
+   "description": "Whether to ask by every way at the same time. It's still one question.",
    "default": false
   }
  },
@@ -130,8 +120,7 @@
    "reach": [
     {
      "by": "muse-network",
-     "at": "John Carter",
-     "answered": "2026-01-14T16:02:11Z"
+     "at": "John Carter"
     },
     {
      "by": "gmail",
@@ -148,7 +137,7 @@
     "flow-manager"
    ],
    "may": [
-    "change-song"
+    "post"
    ]
   }
  ]

@@ -3,7 +3,7 @@
  "$id": "post.schema.json",
  "title": "Post",
  "description": "One post of a sermon or a clip, from the moment its words are written until it's up.",
- "x-status": "proposed",
+ "x-status": "partly",
  "x-kept": "in a sermon or a clip, under `posts`",
  "type": "object",
  "additionalProperties": false,
@@ -52,5 +52,6 @@
    "went_out": "2026-03-08T22:22:41Z",
    "media": "main-channel"
   }
- ]
+ ],
+ "x-explained": "data.md"
 }

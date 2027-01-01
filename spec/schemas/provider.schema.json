@@ -126,14 +126,9 @@
           },
           {
            "const": "use-a-connection",
-           "description": "A connection of the agent's own, like its mailbox. No outside helper has that"
+           "description": "A connection of the agent's own, like its mailbox. Whoever has that connection can do it"
           }
          ]
-        },
-        "agent_only": {
-         "type": "boolean",
-         "description": "Whether only the agent may do it and no helper, because it's about what a person said.",
-         "default": false
         },
         "returns": {
          "type": "object",
@@ -251,14 +246,9 @@
        },
        {
         "const": "use-a-connection",
-        "description": "A connection of the agent's own, like its mailbox. No outside helper has that"
+        "description": "A connection of the agent's own, like its mailbox. Whoever has that connection can do it"
        }
       ]
-     },
-     "agent_only": {
-      "type": "boolean",
-      "description": "Whether only the agent may do it and no helper, because it's about what a person said.",
-      "default": false
      },
      "computer": {
       "type": "array",
@@ -316,7 +306,7 @@
      "time_limit": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For an agent task: how long the agent has before the task is withdrawn.",
-      "default": "PT1H"
+      "default": "1h"
      },
      "installed": {
       "type": "array",
@@ -362,7 +352,7 @@
      "shows_within": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For a tool that sends: how long it can take until something that was sent shows up there. Until then, \"it isn't there\" isn't believed.",
-      "default": "PT10M"
+      "default": "10m"
      },
      "message_ids": {
       "type": "boolean",
@@ -371,7 +361,7 @@
      "quiet_for": {
       "$ref": "common.schema.json#/$defs/duration",
       "description": "For code: how long it can go without any progress before it counts as stuck. Looking again whether a website is done counts as progress.",
-      "default": "PT10M"
+      "default": "10m"
      },
      "heavy": {
       "type": "boolean",
@@ -380,7 +370,7 @@
      },
      "try_again": {
       "type": "array",
-      "description": "Which problems are worth another try. For a tool that sends, that's only until the last request. After that, it isn't clear whether it went out.",
+      "description": "Which problems are worth another try. The agent sees them, and decides. For a tool that sends, it's only until the last request. After that, it isn't clear whether it went out.",
       "items": {
        "description": "One problem.",
        "oneOf": [
@@ -426,6 +416,14 @@
        {
         "const": "grokbot",
         "description": "GrokBot"
+       },
+       {
+        "const": "dot",
+        "description": "DOT"
+       },
+       {
+        "const": "grok",
+        "description": "Grok"
        },
        {
         "const": "claude",
@@ -517,7 +515,7 @@
     },
     {
      "const": "outside",
-     "description": "Another AI. It only gets the tools that the church names, and never sends"
+     "description": "Another AI. It does what the church gives it, as far as it can"
     }
    ]
   },
@@ -560,7 +558,7 @@
   },
   "set_up": {
    "type": "array",
-   "description": "What it takes to set it up, in order. Each one has to be done before the provider counts. One with `for` only holds those tools. What's longer than `how` is in `set-up.md` next to this file.",
+   "description": "What it takes to set it up, in order. The last steps show that it works. Each one has to be done before the provider counts. One with `for` only holds those tools. What's longer than `how` is in `set-up.md` next to this file.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -597,7 +595,7 @@
        },
        {
         "const": "test",
-        "description": "Something is tried once, and the church sees it"
+        "description": "Something short is tried once, to show that it works, and taken away again"
        }
       ]
      },
@@ -698,7 +696,7 @@
       },
       {
        "const": "agent",
-       "description": "The agent, with an agent task that takes a real look"
+       "description": "The agent is asked"
       }
      ]
     },
@@ -707,7 +705,7 @@
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 500,
-     "description": "What is looked at, or what the agent is asked. A yes or no isn't enough."
+     "description": "What is looked at, or what the agent is asked. A plain question like \"Are we still connected?\" will do."
     },
     "answers": {
      "type": "object",
@@ -733,7 +731,7 @@
        "is": {
         "type": "string",
         "pattern": "^(account|setting\\.[a-z_]+)$",
-        "description": "What it has to match. Without it, any real answer will do: it only shows that someone looked.",
+        "description": "What it has to match, like the name of the account, so that a wrong one is noticed. Without it, the answer only has to be filled in.",
         "x-write": "`account`, or `setting.` and the name of a setting"
        }
       }
@@ -816,7 +814,7 @@
     "post-video": {
      "done_by": "agent",
      "takes": "use-a-browser",
-     "time_limit": "PT1H",
+     "time_limit": "1h",
      "limits": {
       "title": {
        "characters": 100
@@ -846,10 +844,10 @@
      "how": "Open studio.youtube.com and sign in. Leave the browser open at the step that needs a person."
     },
     {
-     "name": "test-post",
+     "name": "test-video",
      "kind": "test",
-     "what": "The church has seen one test video",
-     "how": "Post one sermon so that only people with the link can see it, and show the church.",
+     "what": "A short test video went up, and was deleted",
+     "how": "Post a short video that's made for this, so that only people with the link can see it. Look whether it's there with its title, and delete it.",
      "for": [
       "post-video"
      ]
@@ -868,14 +866,11 @@
    },
    "check": {
     "done_by": "agent",
-    "asks": "Open the channel. Which one is it, and what's the title of the newest video?",
+    "asks": "Open studio.youtube.com. Are we still connected, and which channel is it?",
     "answers": {
      "channel": {
       "about": "The channel's name.",
       "is": "account"
-     },
-     "newest": {
-      "about": "The title of the newest video."
      }
     }
    },

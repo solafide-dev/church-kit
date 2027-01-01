@@ -2,18 +2,18 @@ name: facebook-agent
 title: Facebook through the agent's own connection
 about: The agent posts with the connection to Facebook that its own app has. Some of them turn every video into a short reel and cut the words.
 tools:
-  post-video: {done_by: agent, takes: use-a-connection, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)"}
-  post-short: {done_by: agent, takes: use-a-connection, shows_within: PT1H, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {video: {note: It has to be upright.}}}
-  post-story: {done_by: agent, takes: use-a-connection, limits: {video: {long: PT1M}}}
+  post-video: {done_by: agent, takes: use-a-connection, shows_within: 1h, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)"}
+  post-short: {done_by: agent, takes: use-a-connection, shows_within: 1h, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {video: {note: It has to be upright.}}}
+  post-story: {done_by: agent, takes: use-a-connection, limits: {video: {long: 1m}}}
   find-post: {done_by: agent, takes: use-a-connection}
 works_with: {connected_to: facebook}
 account: The page's name.
 several: false
 set_up:
   - {name: connected, kind: sign-in, what: "The connected account has full control of the page", how: "Give it that control in Meta's business settings. Managing the page in a browser isn't enough."}
-  - {name: test-post, kind: test, what: "The church has seen one sermon on its page, at its full length and with all its words", how: "Post a sermon that the church is glad to have there. Look at it while signed out.", for: [post-video]}
-  - {name: test-clip, kind: test, what: "The church has seen one clip on its page", how: "Post a clip that the church is glad to have there.", for: [post-short]}
-  - {name: test-story, kind: test, what: "The church has seen one story", how: "Post one and look at it on the same day while signed in.", for: [post-story]}
-check: {done_by: agent, asks: "What's the page's name, and what do its five newest posts say?", answers: {page: {about: The page's name., is: account}, newest: {about: Their first words.}}}
+  - {name: test-video, kind: test, what: "A short test video went up on the page, and was deleted", how: "Post a short video that's made for this. Look at it while signed out, and delete it right away, since Facebook has no way to hide it.", for: [post-video]}
+  - {name: test-clip, kind: test, what: "A short test clip went up on the page, and was deleted", how: "Post a short upright video that's made for this. Look at it while signed out, and delete it right away.", for: [post-short]}
+  - {name: test-story, kind: test, what: "A short test story went up, and was deleted", how: "Post one that's made for this. Look at it while signed in, because Facebook doesn't show stories to people who are signed out. Then delete it.", for: [post-story]}
+check: {done_by: agent, asks: "Are we still connected, and what's the page's name?", answers: {page: {about: The page's name., is: account}}}
 costs: {money: free}
 was: [facebook/built-in]

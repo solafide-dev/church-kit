@@ -9,8 +9,7 @@
  "x-writer": "The church",
  "x-also": [
   "`admin` isn't written here. It's always there, and has every permission.",
-  "A role that a flow, a setting or a person names, and that isn't on this list, is a mistake.",
-  "A permission like `change-retreat` is for a kind of record that's there."
+  "A role that a flow, a setting or a person names, and that isn't on this list, is a mistake."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -63,7 +62,7 @@
     },
     {
      "const": "computer",
-     "description": "Only on the computer that sends, in `private/people/`. If it breaks, they're gone, unless the church has a copy"
+     "description": "Only on this computer, in `private/people/`. If it breaks, they're gone, unless the church has a copy"
     }
    ],
    "default": "repository"
@@ -81,10 +80,7 @@
   {
    "roles": {
     "elder": {
-     "called": "Elder",
-     "may": [
-      "change-sermon"
-     ]
+     "called": "Elder"
     },
     "pastor": {
      "called": "Pastor"

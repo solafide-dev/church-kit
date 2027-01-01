@@ -3,8 +3,8 @@
  "$id": "line.schema.json",
  "title": "A line of a service",
  "description": "One thing that happens in a service. What isn't known is left out.",
- "x-status": "today",
- "x-kept": "in a service or a saved order, under `lines`",
+ "x-status": "in-development",
+ "x-kept": "in a service, under `lines`",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -64,14 +64,6 @@
    "exclusiveMinimum": 0,
    "description": "How long it is planned to take, in minutes."
   },
-  "posture": {
-   "enum": [
-    "stand",
-    "sit",
-    "kneel"
-   ],
-   "description": "What the people are asked to do."
-  },
   "direction": {
    "type": "string",
    "minLength": 1,
@@ -89,7 +81,7 @@
    "type": "string",
    "minLength": 1,
    "maxLength": 2000,
-   "description": "Notes for those who lead and serve. Never printed or shown."
+   "description": "Notes for those who lead and serve."
   },
   "words": {
    "type": "array",
@@ -328,8 +320,7 @@
    "kind": "scripture",
    "passage": "Psalm 23",
    "version": "BSB",
-   "led_by": "Mia Lund",
-   "posture": "stand"
+   "led_by": "Mia Lund"
   }
  ]
 }

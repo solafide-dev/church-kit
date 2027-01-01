@@ -40,7 +40,11 @@
     },
     {
      "const": "help",
-     "description": "A step has waited too long, like for a recording. The answer can give it, say that it's there now, or stop the flow"
+     "description": "A step has waited too long, like for a recording. The answer can give it, say that it's there now, put it off or stop the flow"
+    },
+    {
+     "const": "stuck",
+     "description": "A flow can't go on, because nobody has answered or something doesn't come. The admins hear it once, and say how to go on: fix it, later, or cancel"
     },
     {
      "const": "choose",
@@ -48,35 +52,23 @@
     },
     {
      "const": "held",
-     "description": "Something looked off, like a clip of a sermon that was hidden, or nothing has run for a long time. The answer sends it, puts it right or drops it. After a long time, `about` is the list of everything that's held"
+     "description": "Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. If nothing has run for a while, `about` is the list of everything that's held"
     },
     {
      "const": "look",
-     "description": "Someone has to look at a website, because ChurchKit can't, like whether a post is there"
+     "description": "The agent can't tell something, like whether a post is there. It says what it tried and what it doesn't know, and the person picks what to do"
     },
     {
      "const": "confirm",
-     "description": "Whether ChurchKit understood what someone asked for, or, if they may not do it, whether an admin allows it. Nothing is changed before the yes"
-    },
-    {
-     "const": "test",
-     "description": "Whether the first post of a provider looks right"
+     "description": "Whether an admin allows something that someone asked for and may not do. Nothing is done before the yes"
     },
     {
      "const": "change",
      "description": "Someone's yes to a changed flow, setting or person"
     },
     {
-     "const": "decision",
-     "description": "Something people decide together, in the church's own words"
-    },
-    {
      "const": "do",
-     "description": "Something that a person does, like posting a clip by hand. The answer says that it's done"
-    },
-    {
-     "const": "plain",
-     "description": "What someone thinks. The answer is never a yes to anything"
+     "description": "Something that a person does, like posting a clip on Instagram. The answer says that it's done"
     }
    ]
   },
@@ -90,7 +82,7 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about: each field that the step made on this record, one line for each. One yes covers all of them, and an answer can also be about one. Only after a long time, it's the list of everything that's held.",
+   "description": "What it's about: each field that the step made on this record, and each one that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. If nothing has run for a while, it's the list of everything that's held.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -108,7 +100,7 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9_.-]*$",
       "description": "Which field of it, if it's about one.",
-      "x-write": "The field without the kind of record, like `picture`"
+      "x-write": "The field without the kind of record, like `title_card`"
      },
      "version": {
       "$ref": "common.schema.json#/$defs/version",
@@ -147,7 +139,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 20000,
-   "description": "Exactly what people were asked."
+   "description": "What people were asked, as ChurchKit wrote it. If the agent sent it in words of its own, those are with the message."
   },
   "notes": {
    "type": "array",
@@ -204,15 +196,19 @@
        },
        {
         "const": "no",
-        "description": "A clear no, where nothing was made: a changed setting, a decision or something that was asked for"
+        "description": "A clear no, where nothing was made: a changed setting or something that was asked for"
        },
        {
         "const": "found",
-        "description": "They gave what was missing, or found out who has it"
+        "description": "They gave what was missing"
        },
        {
         "const": "now",
         "description": "It's there now, so ChurchKit looks again right away"
+       },
+       {
+        "const": "later",
+        "description": "Not now. Nothing changes, and the agent decides when to bring it up again"
        },
        {
         "const": "stop",
@@ -223,7 +219,7 @@
      "override": {
       "type": "boolean",
       "default": false,
-      "description": "Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to someone who has the permission `override`."
+      "description": "Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to an admin."
      },
      "chose": {
       "type": "integer",
@@ -298,7 +294,7 @@
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 200,
-      "description": "A field or a post, like `picture`."
+      "description": "A field or a post, like `title_card`."
      },
      "uniqueItems": true
     }
@@ -329,25 +325,17 @@
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 300,
-     "description": "The id that their message has there. Left out for the owner, in the agent's chat."
+     "description": "The id that their message has there. Left out if it was said in the agent's main chat."
     }
    }
   },
   "asking": {
    "$ref": "asking.schema.json",
-   "description": "Who is asked, and what happens if they don't answer."
+   "description": "Who is asked, and how many yeses it takes."
   },
   "people": {
    "type": "array",
-   "description": "Everyone who the rule named when the question was asked. With the rule `all`, these are all of them.",
-   "items": {
-    "$ref": "common.schema.json#/$defs/person"
-   },
-   "uniqueItems": true
-  },
-  "has_to_say_yes": {
-   "type": "array",
-   "description": "Everyone who turned down a version since the last yes. Theirs is needed for this one too.",
+   "description": "Everyone whom the rule named when the question was asked. With the rule `all`, these are all of them. If the rule or a role changes meanwhile, a yes from whoever can approve now is enough.",
    "items": {
     "$ref": "common.schema.json#/$defs/person"
    },
@@ -381,6 +369,13 @@
       "x-refers-to": [
        "provider"
       ]
+     },
+     "words": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 20000,
+      "description": "If the agent put it in words of its own: exactly what it sent. Their answer counts for that."
      },
      "state": {
       "description": "Where the message stands.",
@@ -426,20 +421,12 @@
         "description": "They're the ones that the rule names"
        },
        {
-        "const": "next",
-        "description": "Nobody else answered"
-       },
-       {
-        "const": "find-out",
-        "description": "They should go and find out"
-       },
-       {
-        "const": "reminder",
-        "description": "They hadn't answered"
-       },
-       {
         "const": "again",
         "description": "They said what's right, and this shows it to them"
+       },
+       {
+        "const": "brought-up-again",
+        "description": "The agent brought it up again"
        }
       ]
      },
@@ -525,6 +512,10 @@
       "$ref": "common.schema.json#/$defs/person",
       "description": "Who."
      },
+     "brought_by": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "If someone else brought their answer: who. It counts."
+     },
      "by": {
       "$ref": "common.schema.json#/$defs/id",
       "description": "Which configured provider brought it.",
@@ -541,7 +532,7 @@
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 20000,
-      "description": "Exactly what they said. An address or a phone number in it is replaced with `[left out]`."
+      "description": "Exactly what they said. Only a key or a password in it is replaced with `[left out]`."
      },
      "says": {
       "type": "array",
@@ -573,15 +564,19 @@
           },
           {
            "const": "no",
-           "description": "A clear no, where nothing was made: a changed setting, a decision or something that was asked for"
+           "description": "A clear no, where nothing was made: a changed setting or something that was asked for"
           },
           {
            "const": "found",
-           "description": "They gave what was missing, or found out who has it"
+           "description": "They gave what was missing"
           },
           {
            "const": "now",
            "description": "It's there now, so ChurchKit looks again right away"
+          },
+          {
+           "const": "later",
+           "description": "Not now. Nothing changes, and the agent decides when to bring it up again"
           },
           {
            "const": "stop",
@@ -593,7 +588,7 @@
           },
           {
            "const": "overridden",
-           "description": "Someone who may override decided it"
+           "description": "An admin decided it over someone's no"
           }
          ]
         },
@@ -643,41 +638,9 @@
     }
    ]
   },
-  "next": {
-   "type": "object",
-   "description": "What happens next if the answers don't come.",
-   "additionalProperties": false,
-   "required": [
-    "at",
-    "does"
-   ],
-   "properties": {
-    "at": {
-     "$ref": "common.schema.json#/$defs/when",
-     "description": "When."
-    },
-    "does": {
-     "description": "What.",
-     "oneOf": [
-      {
-       "const": "remind",
-       "description": "Remind those who haven't answered"
-      },
-      {
-       "const": "ask-next",
-       "description": "Ask the next people"
-      },
-      {
-       "const": "another-way",
-       "description": "Ask the same people another way"
-      },
-      {
-       "const": "tell-admin",
-       "description": "Tell an admin that nobody answered, and once a week after that"
-      }
-     ]
-    }
-   }
+  "told_admins": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When the admins were told that it's stuck because nobody answered. That's one message. When to bring it up again is up to the agent."
   },
   "made": {
    "$ref": "common.schema.json#/$defs/when",
@@ -689,19 +652,33 @@
    "question": "91c0",
    "kind": "approval",
    "run": "7c31",
-   "step": "picture",
+   "step": "title-card",
    "about": [
     {
      "thing": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-     "field": "picture",
+     "field": "title_card",
      "version": 1,
      "print": "sha256:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
      "state": "withdrawn"
     }
    ],
-   "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
+   "words": "Is this Sermon Title Card okay? It's for Sunday's sermon, \"The Good Shepherd\".\n\nReply with a number, or in your own words:\n1 - Yes. It's then used for the video and the posts\n2 - No, try again. Tell me what should be different\n3 - No, don't post this sermon",
    "files": [
-    "data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
+    "data/title-cards/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
+   ],
+   "answers_offered": [
+    {
+     "words": "Yes",
+     "means": "yes"
+    },
+    {
+     "words": "No, try again",
+     "means": "change"
+    },
+    {
+     "words": "No, don't post this sermon",
+     "means": "stop"
+    }
    ],
    "asking": {
     "who": [
@@ -721,6 +698,24 @@
      "state": "sent",
      "at": "2026-03-08T21:06:31Z",
      "message_id": "18e2f0",
+     "why": "first"
+    },
+    {
+     "message": "5e1d",
+     "person": "person.mark-jones",
+     "by": "gmail",
+     "state": "sent",
+     "at": "2026-03-08T21:06:40Z",
+     "message_id": "18e2f4",
+     "why": "first"
+    },
+    {
+     "message": "5e1e",
+     "person": "person.paul-reed",
+     "by": "gmail",
+     "state": "sent",
+     "at": "2026-03-08T21:06:49Z",
+     "message_id": "18e2f9",
      "why": "first"
     }
    ],

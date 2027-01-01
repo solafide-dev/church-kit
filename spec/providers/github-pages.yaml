@@ -2,7 +2,7 @@ name: github-pages
 title: GitHub Pages
 about: Puts the website online for free, from this computer, where git is signed in.
 tools:
-  publish-website: {done_by: code, uses_tools: [make-website], installed: [{name: git, how: "Install it from git-scm.com."}], shows_within: PT10M, try_again: [no-connection]}
+  publish-website: {done_by: code, uses_tools: [make-website], installed: [{name: git, how: "Install it from git-scm.com."}], shows_within: 10m, try_again: [no-connection]}
 reaches: [github.com, api.github.com]
 account: The website's name.
 set_up:

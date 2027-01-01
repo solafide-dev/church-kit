@@ -20,6 +20,6 @@ settings:
   repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", x-write: "The owner, a slash and the name, like `grace-church/sermons`", description: "The church's repository, as owner and name."}
   branch: {type: string, default: main, description: "Which branch the church's files are on."}
   paths: {type: array, items: {type: string}, default: [data, flows, config, custom, resources, design, agent, .github/workflows], description: "Which of the church's folders are saved."}
-check: {done_by: agent, asks: "What was the last change in the repository, and when was it saved? Open its page where nobody is signed in: what do you see?", answers: {last: {about: "The note of the last change."}, seen: {about: "What a stranger sees. \"Not found\" means that it's private."}}}
+check: {done_by: agent, asks: "Are we still connected to the church's repository? Open its page where nobody is signed in: what do you see?", answers: {seen: {about: "What a stranger sees. \"Not found\" means that it's private."}}}
 costs: {money: free}
 was: [github/built-in]

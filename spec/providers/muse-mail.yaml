@@ -3,16 +3,16 @@ title: Muse's own mailbox
 about: Email from the mailbox that Muse has. It's only for Muse.
 tools:
   send-message: {done_by: agent, takes: use-a-connection, message_ids: true}
-  read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
+  read-replies: {done_by: agent, takes: use-a-connection}
 works_with: {agents: [muse], connected_to: mail}
 several: false
 address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}
 set_up:
   - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat.", for: [send-message, read-replies]}
 settings:
-  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them."}
-check: {done_by: agent, asks: "What's the subject of the newest message in the mailbox, and when did it come?", answers: {newest: {about: "The subject of the newest message, and when it came."}}}
+  subject: {type: string, maxLength: 60, description: "How the subject of each message starts, if the church wants that, so that people find them."}
+check: {done_by: agent, asks: "Are we still connected to the mailbox?", answers: {connected: {about: "Yes, or what's wrong."}}}
 costs: {money: free}
 notes:
-  - "Muse has a list of its own of verified senders. Whoever is on it can order anything that the owner can, whatever the church's settings say. So only the owner's own address should be on it."
+  - "Muse has a list of its own of verified senders. Whoever is on it can order anything in that Muse, whatever the church's settings say. So only an admin's address should be on it."
 was: [email/built-in]

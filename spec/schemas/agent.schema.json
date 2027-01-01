@@ -8,8 +8,7 @@
  "x-format": "yaml",
  "x-writer": "The church, at setup",
  "x-also": [
-  "Each thing in `can` was tried once at setup, and isn't only claimed.",
-  "`everything` is only for a helper that's a session of the agent itself. An outside one names its tools, and none of them sends."
+  "Each thing in `can` was tried once at setup, and isn't only claimed."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -27,6 +26,14 @@
     {
      "const": "grokbot",
      "description": "GrokBot, by xAI"
+    },
+    {
+     "const": "dot",
+     "description": "DOT"
+    },
+    {
+     "const": "grok",
+     "description": "Grok"
     },
     {
      "const": "claude",
@@ -69,8 +76,8 @@
       "description": "Start on a schedule, with nobody in the chat"
      },
      {
-      "const": "reach-owner",
-      "description": "Write to the owner in its own chat when they aren't there, so that they notice"
+      "const": "reach-admin",
+      "description": "Write to an admin in its main chat when nobody is there, so that they notice"
      },
      {
       "const": "keep-going",
@@ -129,11 +136,11 @@
   "waits": {
    "$ref": "common.schema.json#/$defs/duration",
    "description": "How long it can wait for one command. `churchkit flow wait` never takes longer than that.",
-   "default": "PT10M"
+   "default": "10m"
   },
   "helpers": {
    "type": "array",
-   "description": "Who does agent tasks instead of the agent. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it.",
+   "description": "Who does agent tasks instead of the agent: a new session of it, or another AI. ChurchKit goes down the list and takes the first one that can do the task. If there's none, the agent does it. What a helper can't do goes back to the agent.",
    "items": {
     "type": "object",
     "description": "One helper.",
@@ -151,12 +158,12 @@
      },
      "everything": {
       "type": "boolean",
-      "description": "Whether it gets every task that it can do. Only for a session of the agent itself.",
+      "description": "Whether it gets every task that it can do.",
       "default": false
      },
      "tools": {
       "type": "array",
-      "description": "Which tools' tasks it gets.",
+      "description": "Which tools' tasks it gets. It can be any tool whose work it can do.",
       "items": {
        "$ref": "common.schema.json#/$defs/tool",
        "description": "One tool."
@@ -189,7 +196,7 @@
     "browser-upload",
     "browser-download",
     "start-by-itself",
-    "reach-owner",
+    "reach-admin",
     "keep-going",
     "background"
    ],
@@ -200,7 +207,7 @@
      "asks_each_time": true
     }
    },
-   "waits": "PT10M",
+   "waits": "10m",
    "helpers": [
     {
      "use": "gemini",

@@ -5,15 +5,15 @@ tools:
   send-message: {done_by: code, try_again: [no-connection, busy], message_ids: true}
 reaches: [setting.server]
 address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}
-account: What the church calls the mailbox, never its address.
+account: What the church calls the mailbox, or its address.
 set_up:
-  - {name: address, kind: key, key: MAIL_ADDRESS, key_is: password, what: "The address that it sends from is on this computer", how: "It isn't a secret, but no email address is saved in the repository. Keep it in `.env`."}
   - {name: password, kind: key, key: MAIL_PASSWORD, key_is: password, what: "The password for that address is on this computer", how: "Most mail companies make a separate password for a program. Keep it in `.env`."}
   - {name: test-message, kind: test, what: "Someone at the church got a test message", how: "Send one, and ask them in the chat.", for: [send-message]}
 settings:
+  address: {type: string, maxLength: 200, description: "The address that it sends from, like `office@example.org`."}
   server: {type: string, maxLength: 200, description: "The server's name, like `smtp.example.org`."}
   port: {type: integer, minimum: 1, maximum: 65535, default: 587, description: The server's port.}
-  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts."}
-must_set: [server]
+  subject: {type: string, maxLength: 60, description: "How the subject of each message starts, if the church wants that, so that people find them."}
+must_set: [address, server]
 check: {done_by: code, asks: "Does the server take the address and the password? Nothing is sent."}
 costs: {money: free}

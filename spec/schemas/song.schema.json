@@ -3,12 +3,12 @@
  "$id": "song.schema.json",
  "title": "Song",
  "description": "One song in the church's library: who wrote it, its words, and the ways it's sung.",
- "x-status": "today",
+ "x-status": "in-development",
  "x-kept": "data/songs/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
-  "A song that was read from somewhere is found again by its id there, even if its title changed. No two songs have the same id at the same place.",
+  "No two songs have the same id at the same place.",
   "The parts and the arrangements each have their id once, and an order names only parts that are there.",
   "`chords` has as many lines as `lines`."
  ],
@@ -289,7 +289,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 2000,
-      "description": "For those who lead it. Never printed or shown."
+      "description": "For those who lead it."
      },
      "pace": {
       "description": "How fast it is, if nobody has counted the beats.",
@@ -374,7 +374,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 5000,
-   "description": "Notes for those who lead it. They're never printed or shown."
+   "description": "Notes for those who lead it."
   },
   "copies": {
    "type": "array",
@@ -410,7 +410,7 @@
      }
     }
    },
-   "description": "Where it was read from, so that reading again finds the same song."
+   "description": "Where it was read from."
   },
   "apart": {
    "type": "array",

@@ -4,7 +4,7 @@ about: Reads what anyone can see on YouTube, with no account. It can bring in se
 tools:
   ingest-recording:
     done_by: code
-    brings: [record.title, record.date, record.description, record.picture]
+    brings: [record.title, record.date, record.description, record.title_card]
     settings:
       video: {type: string, pattern: "^https://", description: "One certain video, by its address. Without it, it looks at `import_from`."}
       height: {type: integer, minimum: 240, default: 1080, description: "For a video: the most lines."}

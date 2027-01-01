@@ -1,0 +1,105 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "website-pages.schema.json",
+ "title": "The pages without a frame: each page",
+ "description": "`pages.json`, a line for every page.",
+ "x-status": "in-development",
+ "x-kept": "in the folder `inside/` of the website, `pages.json`",
+ "x-format": "json",
+ "type": "array",
+ "items": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "path",
+   "href",
+   "canonical",
+   "kind",
+   "title",
+   "description",
+   "picture",
+   "scripts"
+  ],
+  "properties": {
+   "path": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "Its folder in `pages/`. Empty for the first one."
+   },
+   "href": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "Its address on the website."
+   },
+   "canonical": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "The full address for search engines."
+   },
+   "kind": {
+    "enum": [
+     "search",
+     "all",
+     "sermon",
+     "topics",
+     "topic",
+     "scripture",
+     "book",
+     "speakers"
+    ],
+    "description": "What kind of page it is."
+   },
+   "section": {
+    "type": "string",
+    "maxLength": 40,
+    "description": "The `kind` of the section that it belongs to."
+   },
+   "sermon": {
+    "type": "string",
+    "maxLength": 130,
+    "description": "For a sermon's page: its id."
+   },
+   "title": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "The title, without the website's name."
+   },
+   "description": {
+    "type": "string",
+    "maxLength": 1000,
+    "description": "For the head of the page."
+   },
+   "picture": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "The Sermon Title Card, or an empty text if there's none. The key is called `picture` because programs outside ChurchKit read it under that name."
+   },
+   "scripts": {
+    "type": "array",
+    "description": "What makes the player or the search work.",
+    "items": {
+     "type": "string",
+     "maxLength": 300,
+     "description": "One address."
+    }
+   }
+  },
+  "description": "One of them."
+ },
+ "examples": [
+  [
+   {
+    "path": "sermon/2026-03-08-the-good-shepherd/",
+    "href": "/sermons/sermon/2026-03-08-the-good-shepherd/",
+    "canonical": "https://example.org/sermons/sermon/2026-03-08-the-good-shepherd/",
+    "kind": "sermon",
+    "section": "all",
+    "sermon": "6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
+    "title": "The Good Shepherd",
+    "description": "John shows how Jesus knows, leads and lays down his life for his sheep.",
+    "picture": "",
+    "scripts": []
+   }
+  ]
+ ]
+}

@@ -12,5 +12,5 @@ settings:
 check: {done_by: code, asks: "Does Google know the key and the model? Nothing is sent to be worked on."}
 costs: {money: depends, sends_to: Google, about: "Google's free allowance is enough for a normal week. The whole transcript of a sermon goes to Google."}
 notes:
-  - "429, 500 and 503 mean that it's busy: it's tried four times, with 20, 40 and 60 seconds in between. 400 means that the key can be wrong. 403 means that the key was taken back. 404 means that there's no such model."
+  - "429, 500 and 503 mean that it's busy. The agent sees that, and decides whether to try again or to do it itself. 400 means that the key can be wrong. 403 means that the key was taken back. 404 means that there's no such model."
 was: [gemini/key]

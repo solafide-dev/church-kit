@@ -2,9 +2,9 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "provider-state.schema.json",
  "title": "How a provider is doing",
- "description": "What ChurchKit knows about one configured provider on one computer. A program or a sign-in can be there on one computer and missing on another. A test that the church has seen counts for all of them.",
+ "description": "What ChurchKit knows about one configured provider.",
  "x-status": "proposed",
- "x-kept": "data/providers/<computer>/<id>.json",
+ "x-kept": "data/providers/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "type": "object",
@@ -75,14 +75,7 @@
   },
   "told": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "When the admin was told that it's broken. That's how one problem makes one message."
-  },
-  "computer": {
-   "$ref": "common.schema.json#/$defs/id",
-   "description": "Which computer this is about.",
-   "x-refers-to": [
-    "computer"
-   ]
+   "description": "When the admins were told that it's broken. When to bring it up again is up to the agent."
   },
   "set_up": {
    "type": "object",
@@ -120,11 +113,11 @@
     "$ref": "common.schema.json#/$defs/when",
     "description": "When."
    },
-   "x-key": "the provider and the thing, like `youtube-browser/test-post`. A new way under the same id needs new ones"
+   "x-key": "the provider and the thing, like `youtube-browser/test-video`. A new way under the same id needs new ones"
   },
   "keys_end": {
    "type": "object",
-   "description": "When a key ends, if it does. The admin hears two weeks before.",
+   "description": "When a key ends, if it does. The agent decides when to bring it up.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/id",
     "description": "The key."
@@ -144,15 +137,14 @@
    "state": "works",
    "last_worked": "2026-03-08T22:41:02Z",
    "last_check": "2026-03-08T21:00:05Z",
-   "computer": "agent",
    "set_up": {
     "at": "2026-01-14T15:30:00Z",
     "by": "person.ada-vale",
-    "how": "The church's own Google account. The second person who gets the code is Paul Reed."
+    "how": "The church's own Google account. Its codes come by email, to the agent's own mailbox."
    },
    "proofs": {
     "youtube-browser/signed-in": "2026-01-14T15:21:00Z",
-    "youtube-browser/test-post": "2026-01-14T15:30:00Z"
+    "youtube-browser/test-video": "2026-01-14T15:30:00Z"
    }
   }
  ]

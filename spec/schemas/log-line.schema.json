@@ -2,10 +2,10 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "log-line.schema.json",
  "title": "Log line",
- "description": "One thing that happened. A line is never changed or removed.",
+ "description": "One thing that happened. A line is never changed or removed. The one exception is a key or a password that got in.",
  "x-status": "partly",
  "x-explained": "log.md",
- "x-kept": "data/log/<year>-<month>/<computer>.jsonl",
+ "x-kept": "data/log/<year>-<month>.jsonl",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "type": "object",
@@ -30,7 +30,7 @@
    "type": "string",
    "pattern": "^[a-z][a-z0-9_.-]*$",
    "description": "Which field of it, if it's about one.",
-   "x-write": "The field without the kind of record, like `picture` or `posts.main-channel.post-video.words`"
+   "x-write": "The field without the kind of record, like `title_card` or `posts.main-channel.post-video.words`"
   },
   "version": {
    "$ref": "common.schema.json#/$defs/version",
@@ -61,7 +61,7 @@
     },
     {
      "const": "reminded",
-     "description": "Someone was asked again"
+     "description": "The agent brought something up again"
     },
     {
      "const": "answered",
@@ -96,8 +96,12 @@
      "description": "The provider refused it"
     },
     {
+     "const": "held",
+     "description": "It was held in the outbox, because something looked off or it was too late"
+    },
+    {
      "const": "dropped",
-     "description": "It was dropped from the outbox"
+     "description": "Someone took it out of the outbox"
     },
     {
      "const": "handed-over",
@@ -121,11 +125,15 @@
     },
     {
      "const": "stopped",
-     "description": "A record was taken off a flow"
+     "description": "Someone stopped a flow"
     },
     {
-     "const": "ended",
-     "description": "A flow ended unfinished"
+     "const": "on-hold",
+     "description": "A flow was put on hold. `words` says why"
+    },
+    {
+     "const": "let-go",
+     "description": "A flow that was on hold goes on"
     },
     {
      "const": "step-failed",
@@ -145,7 +153,7 @@
     },
     {
      "const": "changed",
-     "description": "A flow, a setting or a person changed, with a yes"
+     "description": "A flow, a setting or a person changed"
     },
     {
      "const": "updated",
@@ -153,7 +161,7 @@
     },
     {
      "const": "emptied",
-     "description": "The words of another line were taken out for good. `line` says which one"
+     "description": "A key or a password was taken out of another line. `line` says which one"
     },
     {
      "const": "requested",
@@ -191,7 +199,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 20000,
-   "description": "Exactly what someone said, or why something happened. An address or a phone number in it is replaced with `[left out]`."
+   "description": "Exactly what someone said, or why something happened. Only a key or a password in it is replaced with `[left out]`."
   },
   "handed_in_by": {
    "type": "string",
@@ -199,6 +207,10 @@
    "pattern": "\\S",
    "maxLength": 200,
    "description": "How ChurchKit knows: like `agent task 91c0`, or `gmail 18e2f0`."
+  },
+  "brought_by": {
+   "$ref": "common.schema.json#/$defs/person",
+   "description": "If someone else brought what they said: who."
   },
   "code": {
    "$ref": "common.schema.json#/$defs/code",
@@ -228,7 +240,7 @@
   {
    "at": "2026-03-08T22:05:12Z",
    "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-   "field": "picture",
+   "field": "title_card",
    "version": 2,
    "what": "approved",
    "who": "person.john-carter",

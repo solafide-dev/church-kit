@@ -31,7 +31,7 @@
   },
   "read_up_to": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "How far the agent has read what others changed: other people, another computer, the makers of ChurchKit. What's newer is shown the next time."
+   "description": "How far the agent has read what others changed: people, or the makers of ChurchKit. What's newer is shown the next time."
   }
  },
  "examples": [

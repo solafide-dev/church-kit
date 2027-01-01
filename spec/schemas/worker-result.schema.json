@@ -134,7 +134,7 @@
   },
   "notes": {
    "type": "array",
-   "description": "What a person should know before they say yes.",
+   "description": "What the tool noticed. The agent gets it, and brings up what looks wrong.",
    "items": {
     "type": "object",
     "description": "One note.",

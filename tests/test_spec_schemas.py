@@ -16,9 +16,9 @@ from kit import KIT
 SCHEMAS = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (KIT / "spec" / "schemas").glob("*.schema.json")}
 REGISTRY = Registry().with_resources([(s["$id"], Resource.from_contents(s)) for s in SCHEMAS.values()])
 
-ROLES = {"roles": {"elder": {"called": "Elder", "may": ["change-sermon"]}, "pastor": {"called": "Pastor"},
+ROLES = {"roles": {"elder": {"called": "Elder"}, "pastor": {"called": "Pastor"},
                    "flow-manager": {"called": "Flow manager", "may": ["change-flow", "run-flow"]}}}
-MARK = {"id": "mark-jones", "type": "person", "name": "Mark Jones", "roles": ["elder", "flow-manager"], "may": ["change-song"]}
+MARK = {"id": "mark-jones", "type": "person", "name": "Mark Jones", "roles": ["elder", "flow-manager"], "may": ["post"]}
 CLIP = "clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680"
 
 
@@ -37,8 +37,7 @@ def run(**more) -> dict:
 @pytest.mark.parametrize("value", [
     ROLES,
     roles(deacon={"called": "Deacon", "may": []}),
-    roles(retreats={"called": "Retreats", "may": ["change-retreat"]}),  # a kind that the church added
-    roles(helper={"called": "Helper", "may": ["post", "change-setting", "change-person", "change-look", "override"]}),
+    roles(helper={"called": "Helper", "may": ["post", "change-setting", "change-person"]}),
 ])
 def test_a_list_of_roles_fits(value):
     assert fits("people-settings.schema.json", value)
@@ -54,7 +53,8 @@ def test_a_list_of_roles_fits(value):
     roles(deacon={"called": "Deacon", "may": "post"}),
     roles(deacon={"called": "Deacon", "may": True}),
     roles(deacon={"called": "Deacon", "may": ["everything"]}),
-    roles(deacon={"called": "Deacon", "may": ["change-"]}),
+    roles(deacon={"called": "Deacon", "may": ["change-sermon"]}),  # a record takes none
+    roles(deacon={"called": "Deacon", "may": ["override"]}),  # only an admin goes over a no
     roles(deacon={"called": "Deacon", "may": ["post", "post"]}),
 ])
 def test_a_list_of_roles_that_is_wrong_is_refused(value):
@@ -76,8 +76,9 @@ def test_a_person_fits(value):
     {**MARK, "roles": "elder"},
     {**MARK, "roles": ["role.elder"]},
     {**MARK, "roles": ["elder", "elder"]},
-    {**MARK, "may": "change-song"},
+    {**MARK, "may": "post"},
     {**MARK, "may": ["sing"]},
+    {**MARK, "owner": True},
 ])
 def test_a_person_that_is_wrong_is_refused(value):
     assert not fits("person.schema.json", value)
@@ -118,10 +119,47 @@ def test_a_run_and_its_answer_can_wait_for_a_record():
     assert not fits("flow-answer.schema.json", {k: v for k, v in answer.items() if k != "name"})  # a record has a name
 
 
-def test_a_clip_can_say_that_it_goes_out_ahead_of_its_sermon():
+def test_no_clip_goes_out_ahead_of_its_sermon_by_itself():
     clip = SCHEMAS["clip.schema.json"]["examples"][0]
-    assert fits("clip.schema.json", {**clip, "ahead": True})
-    assert not fits("clip.schema.json", {**clip, "ahead": "Sunday"})
+    assert fits("clip.schema.json", clip)
+    assert not fits("clip.schema.json", {**clip, "ahead": True})
+
+
+@pytest.mark.parametrize("value, right", [("5m", True), ("3h", True), ("5h30m", True), ("2d", True), ("2d12h", True), ("PT5M", False), ("", False), ("m", False), ("30m5h", False), ("5 m", False), ("10M", False)])
+def test_a_length_of_time_is_a_number_and_a_letter(value, right):
+    assert fits("common.schema.json#/$defs/duration", value) is right
+
+
+def test_a_flow_has_no_end_of_its_own():
+    flow = SCHEMAS["flow.schema.json"]["examples"][0]
+    assert fits("flow.schema.json", flow)
+    for gone in ({"max_copies": 1}, {"when_full": "replace"}, {"give_up_after": "6d"}, {"ahead": True}):
+        assert not fits("flow.schema.json", {**flow, **gone})
+
+
+def test_one_yes_can_cover_what_another_step_made():
+    flow = SCHEMAS["flow.schema.json"]["examples"][0]
+    step = {"name": "posts", "tool": "churchkit.write-clip-posts", "approval": {"who": ["role.elder"], "covers": ["clip.video"]}}
+    assert fits("flow.schema.json", {**flow, "steps": [step]})
+    assert not fits("flow.schema.json", {**flow, "steps": [{**step, "approval": {"covers": ["clip.video"]}}]})
+    assert not fits("asking.schema.json", {"who": ["role.elder"], "covers": ["clip.video"]})  # only a yes covers something
+
+
+def test_a_run_can_be_on_hold_and_says_who_held_it():
+    held = {"since": "2026-03-08T21:10:00Z", "by": "agent", "why": "The name in the transcript is wrong"}
+    assert fits("run.schema.json", run(on_hold=held)) and fits("run.schema.json", run(on_hold={**held, "by": "person.ada-vale"}))
+    for wrong in ({**held, "by": "role.admin"}, {k: v for k, v in held.items() if k != "why"}):
+        assert not fits("run.schema.json", run(on_hold=wrong))
+    for state in ("queued", "ended"):
+        assert not fits("run.schema.json", run(state=state))
+
+
+def test_each_copy_says_where_the_sermon_is_in_it():
+    sermon = SCHEMAS["sermon.schema.json"]["examples"][0]
+    copy_ = sermon["media"][0]
+    assert fits("sermon.schema.json", {**sermon, "media": [{**copy_, "sermon_bounds": {"start": 0}}]})  # nobody knows yet how long it is
+    assert not fits("sermon.schema.json", {**sermon, "media": [{k: v for k, v in copy_.items() if k != "sermon_bounds"}]})
+    assert not fits("sermon.schema.json", {**sermon, "sermon_bounds": {"start": 0, "end": 10}})
 
 
 def test_a_message_has_its_id_before_it_is_sent():
@@ -174,7 +212,7 @@ def test_an_answer_can_hand_a_task_back_and_can_be_about_a_question_alone():
     task = {"code": "4f2a", "read": "/a/task.md", "write": "/a/answer.json", "then": ["churchkit", "task", "finished", "4f2a"], "until": "2026-03-08T18:20:05-05:00"}
     assert fits("flow-answer.schema.json", {**answer, "task": {**task, "why": "The title runs off the edge."}})
     assert not fits("flow-answer.schema.json", {**answer, "task": {**task, "why": ""}})
-    alone = {"do_now": [], "asked": answer["asked"], "wait": ["churchkit", "flow", "wait"], "come_back": answer["come_back"]}
+    alone = {"needs_you": [], "asked": answer["asked"], "wait": ["churchkit", "flow", "wait"], "come_back": answer["come_back"]}
     assert fits("flow-answer.schema.json", alone)
     assert not fits("flow-answer.schema.json", {k: v for k, v in alone.items() if k != "asked"})
 

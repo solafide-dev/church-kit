@@ -1,0 +1,246 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "website-site.schema.json",
+ "title": "The pages without a frame: all of them",
+ "description": "`site.json`, the facts about all of the sermon pages that go inside a church's main website. Another program reads it. [The pages without a frame](website-form.md) says what that program does with it.",
+ "x-status": "in-development",
+ "x-kept": "in the folder `inside/` of the website, `site.json`",
+ "x-format": "json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "form",
+  "kit",
+  "url",
+  "base",
+  "title",
+  "church",
+  "language",
+  "count",
+  "styles",
+  "sections",
+  "listen",
+  "must_show",
+  "topics"
+ ],
+ "properties": {
+  "form": {
+   "const": 1,
+   "description": "The number of this form."
+  },
+  "kit": {
+   "type": "string",
+   "maxLength": 20,
+   "description": "The version of ChurchKit that made it."
+  },
+  "url": {
+   "$ref": "common.schema.json#/$defs/address",
+   "description": "The full address of the sermon pages."
+  },
+  "base": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "Its path, with a slash at both ends."
+  },
+  "title": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "The name of the sermon pages."
+  },
+  "church": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "The church's name."
+  },
+  "language": {
+   "type": "string",
+   "maxLength": 3,
+   "description": "The language of ChurchKit's own words."
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many sermons there are."
+  },
+  "styles": {
+   "type": "array",
+   "description": "The stylesheets, as addresses.",
+   "items": {
+    "type": "string",
+    "maxLength": 300,
+    "description": "One address."
+   }
+  },
+  "sections": {
+   "type": "array",
+   "description": "The ways around the sermons, in order.",
+   "items": {
+    "type": "object",
+    "description": "One of them.",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "label",
+     "href"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Which one."
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "What it says."
+     },
+     "href": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Its address on the website."
+     }
+    }
+   }
+  },
+  "listen": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "Where people follow the sermons, or `null`.",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "href"
+   ],
+   "properties": {
+    "label": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "What it says."
+    },
+    "href": {
+     "$ref": "common.schema.json#/$defs/address",
+     "description": "The address."
+    }
+   }
+  },
+  "must_show": {
+   "type": "array",
+   "description": "The lines that have to be on the page.",
+   "items": {
+    "type": "object",
+    "description": "One of them.",
+    "additionalProperties": false,
+    "required": [
+     "about",
+     "html",
+     "text"
+    ],
+    "properties": {
+     "about": {
+      "enum": [
+       "bible",
+       "transcripts",
+       "credit"
+      ],
+      "description": "What it's about."
+     },
+     "html": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The line, as HTML."
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The same line, as plain text."
+     }
+    }
+   }
+  },
+  "topics": {
+   "type": "array",
+   "description": "Every topic that was preached on.",
+   "items": {
+    "type": "object",
+    "description": "One of them.",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "group",
+     "about",
+     "href",
+     "sermons",
+     "sections"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Its name."
+     },
+     "group": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Its group."
+     },
+     "about": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "What it means."
+     },
+     "href": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Its address on the website."
+     },
+     "sermons": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many sermons are about it."
+     },
+     "sections": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many parts of other sermons are."
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "form": 1,
+   "kit": "0.12.0",
+   "url": "https://example.org/sermons",
+   "base": "/sermons/",
+   "title": "Sermons",
+   "church": "Grace Church",
+   "language": "en",
+   "count": 212,
+   "styles": [
+    "/sermons/assets/ck-pages.css"
+   ],
+   "sections": [
+    {
+     "kind": "all",
+     "label": "All sermons",
+     "href": "/sermons/all/"
+    }
+   ],
+   "listen": null,
+   "must_show": [],
+   "topics": [
+    {
+     "name": "Who Jesus Is",
+     "group": "Knowing God",
+     "about": "",
+     "href": "/sermons/topics/who-jesus-is/",
+     "sermons": 14,
+     "sections": 9
+    }
+   ]
+  }
+ ]
+}

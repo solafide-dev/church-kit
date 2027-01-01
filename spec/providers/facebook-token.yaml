@@ -6,14 +6,14 @@ tools:
     done_by: code
     link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)"
     limits: {subtitles: {kinds: [srt]}}
-    shows_within: PT1H
-    quiet_for: PT10M
+    shows_within: 1h
+    quiet_for: 10m
     try_again: [no-connection, busy]
   post-short:
     done_by: code
     link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)"
     limits: {video: {kinds: [mp4], note: "From 3 to 90 seconds long, upright, 9 by 16, and at least 540 by 960 pixels."}}
-    shows_within: PT1H
+    shows_within: 1h
     try_again: [no-connection, busy]
   post-story:
     done_by: code
@@ -24,10 +24,10 @@ reaches: [graph.facebook.com, rupload.facebook.com]
 account: The page's name. The check compares it with the page that the key opens.
 set_up:
   - {name: token, kind: key, key: FACEBOOK_PAGE_TOKEN, what: "The page's own token is on this computer, and it doesn't end", how: "Make a system user in Meta's business settings, with `pages_manage_posts`, `pages_read_engagement` and `pages_show_list`. With that user's token, ask once for the page's own: `PAGE_ID?fields=access_token`. One made from a person's profile ends within hours, or when that person changes the password. All the steps are in `set-up.md`."}
-  - {name: published, kind: person, what: "The church's app at Meta is published, and its privacy page can be opened by anyone", how: "If it isn't published, only the people who made it can see its posts, and the test looks fine to them. The privacy page can't be in the church's own repository, because that's private. A small public one with just that page will do."}
-  - {name: test-post, kind: test, what: "The church has seen one sermon on its page while signed out", how: "Post a sermon that the church is glad to have there.", for: [post-video]}
-  - {name: test-clip, kind: test, what: "The church has seen one clip on its page while signed out", how: "Post a clip that the church is glad to have there.", for: [post-short]}
-  - {name: test-story, kind: test, what: "The church has seen one story", how: "Post one and look at it on the same day while signed in.", for: [post-story]}
+  - {name: published, kind: person, what: "The church's app at Meta is published, and its privacy page can be opened by anyone", how: "If it isn't published, only the people who made it can see its posts, and a test looks fine to them. The privacy page can't be in the church's own repository, because that's private. A small public one with just that page will do."}
+  - {name: test-video, kind: test, what: "A short test video went up on the page, and was deleted", how: "Post a short video that's made for this. Look at it while signed out, and delete it right away, since Facebook has no way to hide it.", for: [post-video]}
+  - {name: test-clip, kind: test, what: "A short test clip went up on the page, and was deleted", how: "Post a short upright video that's made for this. Look at it while signed out, and delete it right away.", for: [post-short]}
+  - {name: test-story, kind: test, what: "A short test story went up, and was deleted", how: "Post one that's made for this. Look at it while signed in, because Facebook doesn't show stories to people who are signed out. Then delete it.", for: [post-story]}
 settings:
   page_id: {type: string, pattern: "^[0-9]+$", x-write: "Digits, in quotes", description: "The page's number, from Meta's business settings under Pages. It can be another one than in the page's address."}
   captions_locale: {type: string, pattern: "^[a-z]{2}_[A-Z]{2}$", default: en_US, description: "The language of the subtitles, the way Facebook writes it."}
@@ -36,11 +36,11 @@ check: {done_by: code, asks: "Which page does the key open, and what are its fiv
 costs: {money: free}
 notes:
   - "Facebook gives a video its id before the last request, the one that puts it out. ChurchKit saves that id first, so that a post that broke off can be asked about."
-  - "Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. They're tried again each morning."
+  - "Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. They're tried again at the agent's next look."
   - "If the last request never arrived, only that one is made again, for the same upload. For that, the program keeps the number of the upload with the entry."
   - "A post can take an hour to show up in the page's list. Until then, \"it isn't there\" doesn't count."
   - "To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. If the list doesn't reach back to the sermon's date, the answer is that it couldn't look far enough. A clip is found by its words alone, since Facebook gives back no title for a reel."
   - "No connection, a number in the 500s, 408, 400 with subcode 33, Facebook's codes 1 and 2, and whatever Facebook itself calls passing mean \"not clear\". 401 and code 190 mean that the key has ended. 403 means that it isn't allowed to do this. Anything else in the 400s is a no."
-  - "The label for AI is put on right after the post is up. Nobody can check whether people see it, so the words have to say it too."
+  - "The label for AI is put on right after the post is up. Nobody can check whether people see it."
   - "A program can change only what the same app posted."
 was: [facebook/token]

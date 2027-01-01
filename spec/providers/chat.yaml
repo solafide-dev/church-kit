@@ -1,12 +1,12 @@
 name: chat
-title: The agent's own chat
-about: The chat that the owner writes to the agent in. It's how the owner is reached, and nobody else.
+title: The agent's main chat
+about: The chat that people write to the agent in. Whoever writes there counts as an admin.
 tools:
   send-message: {done_by: agent, takes: use-a-connection, message_ids: false}
-  read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
+  read-replies: {done_by: agent, takes: use-a-connection}
 several: false
 check: {done_by: code, asks: "Nothing has to be checked. The chat is there whenever the agent is."}
 costs: {money: free}
 notes:
-  - "Some agents can't tell the owner that something new is in the chat. `reach-owner` in `config/agent.yaml` says what came out at setup. Without it, a question goes the next way that the owner can be reached, unless they're writing with the agent right now."
+  - "Some agents can't show an admin that something new is in the chat. `reach-admin` in `config/agent.yaml` says what came out at setup. Without it, a question goes the next way that the admin can be reached, unless they're writing with the agent right now."
 was: [chat/chat]

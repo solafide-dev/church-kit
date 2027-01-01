@@ -138,9 +138,9 @@
    },
    "description": "Stretches of the sermon that teach on a topic, with their times."
   },
-  "picture": {
+  "title_card": {
    "type": "object",
-   "description": "The sermon's picture. It has either `file` or `link`.",
+   "description": "The Sermon Title Card. Each church says what it shows, and not every church has one. It has either `file` or `link`.",
    "additionalProperties": false,
    "properties": {
     "file": {
@@ -148,11 +148,11 @@
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 300,
-     "description": "A copy in `data/pictures/`, made smaller so that it fits in the repository."
+     "description": "A copy in `data/title-cards/`, made smaller so that it fits in the repository."
     },
     "link": {
      "$ref": "common.schema.json#/$defs/address",
-     "description": "Where the picture is, if ChurchKit has no copy."
+     "description": "Where it is, if ChurchKit has no copy."
     },
     "from": {
      "description": "Where it's from.",
@@ -184,7 +184,7 @@
   },
   "ai_content": {
    "type": "boolean",
-   "description": "Whether the recording itself was made or changed with AI, like a test sermon with an AI voice. Posts then say so.",
+   "description": "Whether the recording itself was made or changed with AI, like a test sermon with an AI voice. It's said where a website asks for it.",
    "default": false
   },
   "service": {
@@ -218,22 +218,7 @@
   },
   "goes_out": {
    "$ref": "common.schema.json#/$defs/moment",
-   "description": "When its posts go out: from this moment on, on that day. The website doesn't wait for it."
-  },
-  "goes_to": {
-   "type": "array",
-   "description": "Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped.",
-   "items": {
-    "type": "string",
-    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)?$",
-    "description": "Where.",
-    "x-write": "The id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story`"
-   },
-   "minItems": 1,
-   "uniqueItems": true,
-   "x-open": [
-    "goes-to"
-   ]
+   "description": "When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed."
   },
   "media": {
    "type": "array",
@@ -241,7 +226,8 @@
    "items": {
     "type": "object",
     "required": [
-     "at"
+     "at",
+     "sermon_bounds"
     ],
     "additionalProperties": false,
     "properties": {
@@ -281,15 +267,14 @@
      },
      "duration": {
       "$ref": "common.schema.json#/$defs/seconds",
-      "description": "How long the whole file is."
+      "description": "How long the whole file is. Left out until someone knows."
      },
      "sermon_bounds": {
       "type": "object",
-      "description": "Where the sermon is in this copy, in its own seconds.",
+      "description": "Where the sermon is in this copy, in its own seconds. It's always there: 0 and the last second if nothing is cut. Until someone knows how long the copy is, there's no `end`.",
       "additionalProperties": false,
       "required": [
-       "start",
-       "end"
+       "start"
       ],
       "properties": {
        "start": {
@@ -313,7 +298,7 @@
      }
     }
    },
-   "description": "Everywhere the recording exists: a livestream, an episode, the original in a folder."
+   "description": "Everywhere the recording exists: a livestream, an episode, the original in a folder, the one that the work is done with."
   },
   "transcript": {
    "type": "object",
@@ -343,29 +328,10 @@
     },
     "timed_on": {
      "$ref": "common.schema.json#/$defs/id",
-     "description": "Which copy in `media` its times count on. Without it, it's the recording that the work is done with."
+     "description": "Which copy in `media` its times count on. Without it, it's the one that `recording.copy_of` names."
     }
    },
    "x-kept": "own file"
-  },
-  "sermon_bounds": {
-   "type": "object",
-   "description": "Where the sermon starts and stops in the recording that the transcript was made from.",
-   "additionalProperties": false,
-   "required": [
-    "start",
-    "end"
-   ],
-   "properties": {
-    "start": {
-     "$ref": "common.schema.json#/$defs/seconds",
-     "description": "Where it starts."
-    },
-    "end": {
-     "$ref": "common.schema.json#/$defs/seconds",
-     "description": "Where it ends."
-    }
-   }
   },
   "posts": {
    "type": "object",
@@ -424,7 +390,7 @@
     },
     "copy_of": {
      "$ref": "common.schema.json#/$defs/id",
-     "description": "Which copy in `media` it was fetched from, if it was."
+     "description": "Which copy in `media` it is, or was fetched from."
     },
     "cut": {
      "type": "object",
@@ -526,7 +492,7 @@
      "description": "The name of the file, in the record's own folder in `work/`."
     }
    },
-   "description": "The video that goes out. `make-video` makes it, from the film or from the sermon's picture, with the evened-out sound.",
+   "description": "The video that goes out. `make-video` makes it, from the film or from the Sermon Title Card, with the evened-out sound.",
    "x-kept": "this computer"
   },
   "subtitles": {
@@ -624,8 +590,8 @@
      "note": "The shepherd lays down his life"
     }
    ],
-   "picture": {
-    "file": "pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
+   "title_card": {
+    "file": "title-cards/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
    },
    "public": true,
    "media": [
@@ -666,17 +632,16 @@
      "who": "person.john-carter",
      "at": "2026-03-05T14:02:00Z"
     },
-    "picture": {
+    "title_card": {
      "version": 2,
      "by": "agent",
-     "tool": "churchkit.make-picture",
+     "tool": "churchkit.make-title-card",
      "churchkit": "0.12.0",
      "at": "2026-03-08T17:52:00Z",
      "made_from": {
       "sermon.title": 1,
       "sermon.passage": 1,
-      "sermon.speaker": 1,
-      "sermon.date": 1
+      "sermon.speaker": 1
      },
      "approval": {
       "state": "yes",

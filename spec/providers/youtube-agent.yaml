@@ -6,12 +6,12 @@ tools:
     done_by: agent
     takes: use-a-connection
     link_form: "^https://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)(?P<id>[A-Za-z0-9_-]{11})"
-    limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: PT12H, bytes: 256000000000, note: "A channel whose phone number isn't verified takes 15 minutes at most."}}
+    limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: 12h, bytes: 256000000000, note: "A channel whose phone number isn't verified takes 15 minutes at most."}}
   post-short:
     done_by: agent
     takes: use-a-connection
     link_form: "^https://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)(?P<id>[A-Za-z0-9_-]{11})"
-    limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: PT3M, note: It has to be upright.}}
+    limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: 3m, note: It has to be upright.}}
   find-post: {done_by: agent, takes: use-a-connection}
   read-post: {done_by: agent, takes: use-a-connection}
 works_with: {connected_to: youtube}
@@ -19,13 +19,13 @@ account: The channel's name.
 several: false
 set_up:
   - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own channel", how: "Connect it in the agent's app, signed in as the church."}
-  - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. Someone types in the code that YouTube sends to a phone.", for: [post-video]}
-  - {name: test-post, kind: test, what: "The church has seen one whole sermon on its channel, with its picture, words and subtitles", how: "Post one that only people with the link can see, and show the church.", for: [post-video]}
-  - {name: test-clip, kind: test, what: "The church has seen one clip on its channel", how: "Post one that only people with the link can see, and show the church.", for: [post-short]}
+  - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. YouTube sends a code to a phone. The agent asks an admin for it, and it can be given in the chat or by email.", for: [post-video]}
+  - {name: test-video, kind: test, what: "A short test video went up, and was deleted", how: "Post a short video that's made for this, so that only people with the link can see it. Look whether it's there with its title, words and subtitles. Then it's deleted, by a person if the connection can't.", for: [post-video]}
+  - {name: test-clip, kind: test, what: "A short upright test video went up, and was deleted", how: "The same way as the video.", for: [post-short]}
 settings:
   visibility: {enum: [public, unlisted, private], default: public, description: "Who can see a new video."}
   playlist: {type: string, maxLength: 300, description: "A playlist to add each new sermon to."}
   made_for_kids: {type: boolean, default: false, description: "What to answer when YouTube asks whether the video is made for kids."}
-check: {done_by: agent, asks: "Which channel does the connection act for, and what are the titles of its five newest videos?", answers: {channel: {about: The channel's name., is: account}, newest: {about: The titles.}}}
+check: {done_by: agent, asks: "Are we still connected, and which channel does the connection act for?", answers: {channel: {about: The channel's name., is: account}}}
 costs: {money: free}
 was: [youtube/built-in]

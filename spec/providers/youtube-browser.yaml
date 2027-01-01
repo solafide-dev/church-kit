@@ -10,7 +10,7 @@ tools:
     limits:
       title: {characters: 100}
       words: {characters: 5000}
-      video: {long: PT12H, bytes: 256000000000, note: "A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own."}
+      video: {long: 12h, bytes: 256000000000, note: "A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own."}
       subtitles: {kinds: [srt, vtt]}
   post-short:
     done_by: agent
@@ -19,7 +19,7 @@ tools:
     limits:
       title: {characters: 100}
       words: {characters: 5000}
-      video: {long: PT3M, note: "It has to be upright. That's what makes it a Short."}
+      video: {long: 3m, note: "It has to be upright. That's what makes it a Short."}
   find-post: {done_by: agent, takes: use-a-browser}
   read-post: {done_by: agent, takes: use-a-browser}
   change-post: {done_by: agent, takes: use-a-browser}
@@ -28,10 +28,10 @@ works_with: {agent_can: [browser, browser-upload]}
 reaches: [studio.youtube.com, youtube.com, accounts.google.com]
 account: The channel's name, as Studio shows it at the top right.
 set_up:
-  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's own channel", how: "Open studio.youtube.com. A person types the password, and approves it on their phone."}
-  - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. Someone types in the code that YouTube sends to a phone.", for: [post-video]}
-  - {name: test-post, kind: test, what: "The church has seen one whole sermon on its channel, posted by this provider", how: "It's posted so that only people with the link can see it. When the church has seen it, it's made public or taken down.", for: [post-video]}
-  - {name: test-clip, kind: test, what: "The church has seen one clip on its channel, posted by this provider", how: "The same way as the sermon.", for: [post-short]}
+  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's own channel", how: "Open studio.youtube.com. A person types the password, and approves it on their phone if Google wants that. If a code is asked for, the agent gets it itself if it can, best by email, or asks an admin for it."}
+  - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. YouTube sends a code to a phone. The agent asks an admin for it, and it can be given in the chat or by email.", for: [post-video]}
+  - {name: test-video, kind: test, what: "A short test video went up, and was deleted", how: "Post a short video that's made for this, so that only people with the link can see it. Look whether it's there with its title, words and subtitles, and delete it.", for: [post-video]}
+  - {name: test-clip, kind: test, what: "A short upright test video went up, and was deleted", how: "The same way as the video.", for: [post-short]}
   - {name: may-hide, kind: person, what: "The church has said that its livestreams may be hidden once the sermon is posted", how: "Ask the church. Some keep the whole service up on purpose.", for: [hide-post]}
 settings:
   visibility: {enum: [public, unlisted, private], default: public, description: "Who can see a new video. With `unlisted`, it's people who have the link."}
@@ -39,10 +39,9 @@ settings:
   made_for_kids: {type: boolean, default: false, description: "What to answer when YouTube asks whether the video is made for kids."}
 check:
   done_by: agent
-  asks: "Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video?"
+  asks: "Open studio.youtube.com. Are we still connected, and which channel is it, by the name at the top right?"
   answers:
     channel: {about: The channel's name., is: account}
-    newest: {about: "The title of the newest video, or that there's none."}
 costs: {money: free}
 notes:
   - "YouTube asks two things about every video: whether it's made for kids, and whether it was altered or made with AI. The second answer is `sermon.ai_content`."
@@ -54,5 +53,5 @@ notes:
   - "Studio can open as someone who has no channel, and then offers to make one. The agent never does."
   - "A video that nobody knows is left alone. It can be made private if the church says so. It's never deleted."
   - "Links in the words of a Short don't open. The one link that works is \"Related video\", if the channel has it: the whole sermon goes there."
-  - "A post that's there already and has no subtitles gets them."
+  - "Subtitles can be added to a video that's up. That's done if a flow has a step for it, or if someone asks."
 was: [youtube/website]

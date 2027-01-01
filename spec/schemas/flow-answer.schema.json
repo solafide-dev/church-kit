@@ -7,14 +7,14 @@
  "x-explained": "running.md#what-a-command-answers",
  "x-also": [
   "Every path is written out in full, and every time is by the church's clock.",
-  "It has `task`, `send` or `refused` only when the command that was run opened a task, handed over messages or did nothing. Whatever is still to do is in `do_now` the next time, too, so nothing is lost if the agent stops.",
+  "It has `task`, `send` or `refused` only when the command that was run opened a task, handed over messages or did nothing. Whatever is still to do is in `needs_you` the next time, too, so nothing is lost if the agent stops.",
   "It has `wait` and `come_back` as long as the flow isn't over, or a question is open.",
   "Each `command`, `then`, `if_it_fails` and `when_answered` is one that ChurchKit has."
  ],
  "type": "object",
  "additionalProperties": false,
  "required": [
-  "do_now"
+  "needs_you"
  ],
  "properties": {
   "run": {
@@ -44,10 +44,6 @@
    "description": "Where it stands.",
    "oneOf": [
     {
-     "const": "queued",
-     "description": "It waits until there's room, because `max_copies` of this flow are running"
-    },
-    {
      "const": "running",
      "description": "Something is being done, or could be"
     },
@@ -57,30 +53,47 @@
     },
     {
      "const": "finished",
-     "description": "Every step is done or skipped, or what it sends is in the outbox and can't go out now"
+     "description": "Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A step that waits for someone's yes isn't done"
     },
     {
      "const": "stopped",
-     "description": "Someone took the record off the flow"
-    },
-    {
-     "const": "ended",
-     "description": "It wasn't finished, and its time was up or a newer one took its place"
+     "description": "Someone stopped it. It's over: if the flow starts for this record again, that's a new run"
     }
    ]
   },
-  "do_now": {
+  "on_hold": {
+   "$ref": "run.schema.json#/properties/on_hold"
+  },
+  "needs_you": {
    "type": "array",
-   "description": "Everything that the agent can do now, the most useful first. It's empty if there's nothing.",
+   "description": "What needs the agent now: steps to do, messages to send, and sign-ins. The agent decides what it does first. It's empty if there's nothing.",
    "items": {
     "type": "object",
     "description": "One thing to do.",
     "additionalProperties": false,
     "required": [
+     "what",
      "instructions",
      "command"
     ],
     "properties": {
+     "what": {
+      "description": "What kind of thing it is.",
+      "oneOf": [
+       {
+        "const": "step",
+        "description": "A step to do, or something else that takes the agent, like a new version"
+       },
+       {
+        "const": "message",
+        "description": "Messages to send, or an answer that came in"
+       },
+       {
+        "const": "sign-in",
+        "description": "A provider where the agent has to sign in again, or get a code"
+       }
+      ]
+     },
      "step": {
       "$ref": "common.schema.json#/$defs/id",
       "description": "Which step it's for. Left out if it's for none, like checking a provider. If the step works on several records, there's an entry for each one, and its command has `--record`."
@@ -195,7 +208,7 @@
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 300,
-      "description": "Where it goes, if that provider needs to know: their address or their name there. It's only here, and never in a file that's saved."
+      "description": "Where it goes, if that provider needs to know: their address or their name there. It's looked up when the message is handed over."
      },
      "subject": {
       "type": "string",
@@ -209,7 +222,7 @@
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 20000,
-      "description": "The message, word for word."
+      "description": "What the message has to say. The agent can put it in its own words, as long as everything to approve is in it. The numbered answers keep their numbers, and what a preacher, a hymn or a person said stays exact."
      },
      "attach": {
       "type": "array",
@@ -230,7 +243,7 @@
      },
      "then": {
       "$ref": "common.schema.json#/$defs/command",
-      "description": "What to run once it's sent."
+      "description": "What to run once it's sent. If the agent used its own words, it hands them in with `--words`."
      },
      "if_it_fails": {
       "$ref": "common.schema.json#/$defs/command",
@@ -311,7 +324,7 @@
        },
        {
         "const": "churchkit",
-        "description": "ChurchKit reads it by itself. Then it's in `do_now`, and the agent says what it means"
+        "description": "ChurchKit reads it by itself. Then it's in `needs_you`, and the agent says what it means"
        }
       ]
      },
@@ -410,7 +423,7 @@
          "$ref": "common.schema.json#/$defs/field"
         }
        ],
-       "x-write": "A field like `sermon.picture`, or a step like `step.songs`"
+       "x-write": "A field like `sermon.title_card`, or a step like `step.songs`"
       },
       "minItems": 1,
       "uniqueItems": true
@@ -466,10 +479,6 @@
       "description": "Where it stands.",
       "oneOf": [
        {
-        "const": "queued",
-        "description": "It waits until there's room, because `max_copies` of this flow are running"
-       },
-       {
         "const": "running",
         "description": "Something is being done, or could be"
        },
@@ -478,6 +487,9 @@
         "description": "Everything that's left waits for a person, a day, a file or a provider"
        }
       ]
+     },
+     "on_hold": {
+      "$ref": "run.schema.json#/properties/on_hold"
      },
      "why": {
       "type": "string",
@@ -510,7 +522,7 @@
   },
   "come_back": {
    "type": "object",
-   "description": "When to look again if the agent stops waiting: the next moment that takes the agent. What a worker does by itself isn't one. It's what goes into a reminder on the agent's own schedule.",
+   "description": "When something could be there next, with the words for a reminder on the agent's own schedule. It's for an agent that can't watch a file. When it really looks again is up to the agent. What a worker does by itself isn't one.",
    "additionalProperties": false,
    "required": [
     "at",
@@ -519,7 +531,7 @@
    "properties": {
     "at": {
      "$ref": "common.schema.json#/$defs/moment",
-     "description": "When."
+     "description": "When something could be there."
     },
     "prompt": {
      "type": "string",
@@ -535,7 +547,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 500,
-   "description": "A file, or a folder, that changes whenever something about it changes. It's for an agent that can be told when a file changes. No agent needs it."
+   "description": "A file, or a folder, that changes whenever something about it changes. An agent that can be told about that watches it. One that can't goes by `come_back`."
   }
  },
  "anyOf": [
@@ -592,8 +604,9 @@
    "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
    "name": "The Good Shepherd, March 8",
    "state": "running",
-   "do_now": [
+   "needs_you": [
     {
+     "what": "step",
      "step": "summary",
      "instructions": "Write the summary. The transcript is there.",
      "command": [
@@ -609,7 +622,7 @@
    "asked": [
     {
      "message": "5e1c",
-     "about": "the picture for The Good Shepherd",
+     "about": "the Sermon Title Card for The Good Shepherd",
      "person": "person.john-carter",
      "name": "John Carter",
      "by": "muse-network",
@@ -629,11 +642,67 @@
       "--address",
       "ADDRESS"
      ]
+    },
+    {
+     "message": "5e1d",
+     "about": "the Sermon Title Card for The Good Shepherd",
+     "person": "person.mark-jones",
+     "name": "Mark Jones",
+     "by": "gmail",
+     "at": "2026-03-08T16:06:40-05:00",
+     "answer_comes_to": "you",
+     "when_answered": [
+      "churchkit",
+      "message",
+      "answered",
+      "5e1d",
+      "--meaning",
+      "MEANING",
+      "--their-words",
+      "WORDS",
+      "--by",
+      "gmail",
+      "--address",
+      "ADDRESS"
+     ]
+    },
+    {
+     "message": "5e1e",
+     "about": "the Sermon Title Card for The Good Shepherd",
+     "person": "person.paul-reed",
+     "name": "Paul Reed",
+     "by": "gmail",
+     "at": "2026-03-08T16:06:49-05:00",
+     "answer_comes_to": "you",
+     "when_answered": [
+      "churchkit",
+      "message",
+      "answered",
+      "5e1e",
+      "--meaning",
+      "MEANING",
+      "--their-words",
+      "WORDS",
+      "--by",
+      "gmail",
+      "--address",
+      "ADDRESS"
+     ]
     }
    ],
    "steps": [
     {
+     "name": "details",
+     "who": "person",
+     "state": "done"
+    },
+    {
      "name": "recording",
+     "who": "code",
+     "state": "done"
+    },
+    {
+     "name": "level",
      "who": "code",
      "state": "done"
     },
@@ -654,7 +723,7 @@
      "state": "ready"
     },
     {
-     "name": "picture",
+     "name": "title-card",
      "who": "person",
      "state": "waiting",
      "why": "It needs a yes from an elder"
@@ -664,7 +733,34 @@
      "who": "code",
      "state": "not-yet",
      "needs": [
-      "sermon.picture"
+      "sermon.title_card"
+     ]
+    },
+    {
+     "name": "posts",
+     "who": "agent",
+     "state": "not-yet",
+     "needs": [
+      "sermon.summary"
+     ]
+    },
+    {
+     "name": "youtube",
+     "who": "agent",
+     "state": "not-yet",
+     "needs": [
+      "sermon.video",
+      "sermon.subtitles",
+      "sermon.posts.youtube.post-video.words"
+     ]
+    },
+    {
+     "name": "facebook",
+     "who": "agent",
+     "state": "not-yet",
+     "needs": [
+      "sermon.title_card",
+      "sermon.posts.facebook.post-message.words"
      ]
     },
     {
@@ -683,8 +779,8 @@
     "7c31"
    ],
    "come_back": {
-    "at": "2026-03-08T16:21:31-05:00",
-    "prompt": "Go on with ChurchKit's flow sunday for The Good Shepherd, March 8, until it's over. Its run is 7c31. Use the skill churchkit-flows."
+    "at": "2026-03-08T17:45:00-05:00",
+    "prompt": "You're responsible for ChurchKit's flow sunday for The Good Shepherd, March 8. Its run is 7c31. See what needs you now, and do it. Use the skill churchkit-flows."
    },
    "watch": "/home/agent/church/data/runs/7c31.json"
   }

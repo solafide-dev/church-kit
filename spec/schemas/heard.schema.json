@@ -3,7 +3,7 @@
  "$id": "heard.schema.json",
  "title": "What was heard in a clip",
  "description": "What a transcriber hears when it listens to a clip by itself. One tool writes it, and another one reads it.",
- "x-status": "today",
+ "x-status": "in-development",
  "x-kept": "work/clip/<id>/heard.json",
  "x-format": "json",
  "type": "object",

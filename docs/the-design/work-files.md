@@ -19,8 +19,9 @@ Every command about a flow answers with this, so the agent always has the newest
   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "name": "The Good Shepherd, March 8",
   "state": "running",
-  "do_now": [
+  "needs_you": [
     {
+      "what": "step",
       "step": "summary",
       "instructions": "Write the summary. The transcript is there.",
       "command": ["churchkit", "flow", "do", "7c31", "--step", "summary"]
@@ -29,7 +30,7 @@ Every command about a flow answers with this, so the agent always has the newest
   "asked": [
     {
       "message": "5e1c",
-      "about": "the picture for The Good Shepherd",
+      "about": "the Sermon Title Card for The Good Shepherd",
       "person": "person.john-carter",
       "name": "John Carter",
       "by": "muse-network",
@@ -49,10 +50,58 @@ Every command about a flow answers with this, so the agent always has the newest
         "--address",
         "ADDRESS"
       ]
+    },
+    {
+      "message": "5e1d",
+      "about": "the Sermon Title Card for The Good Shepherd",
+      "person": "person.mark-jones",
+      "name": "Mark Jones",
+      "by": "gmail",
+      "at": "2026-03-08T16:06:40-05:00",
+      "answer_comes_to": "you",
+      "when_answered": [
+        "churchkit",
+        "message",
+        "answered",
+        "5e1d",
+        "--meaning",
+        "MEANING",
+        "--their-words",
+        "WORDS",
+        "--by",
+        "gmail",
+        "--address",
+        "ADDRESS"
+      ]
+    },
+    {
+      "message": "5e1e",
+      "about": "the Sermon Title Card for The Good Shepherd",
+      "person": "person.paul-reed",
+      "name": "Paul Reed",
+      "by": "gmail",
+      "at": "2026-03-08T16:06:49-05:00",
+      "answer_comes_to": "you",
+      "when_answered": [
+        "churchkit",
+        "message",
+        "answered",
+        "5e1e",
+        "--meaning",
+        "MEANING",
+        "--their-words",
+        "WORDS",
+        "--by",
+        "gmail",
+        "--address",
+        "ADDRESS"
+      ]
     }
   ],
   "steps": [
+    {"name": "details", "who": "person", "state": "done"},
     {"name": "recording", "who": "code", "state": "done"},
+    {"name": "level", "who": "code", "state": "done"},
     {"name": "transcript", "who": "code", "state": "done"},
     {
       "name": "subtitles",
@@ -62,7 +111,7 @@ Every command about a flow answers with this, so the agent always has the newest
     },
     {"name": "summary", "who": "agent", "state": "ready"},
     {
-      "name": "picture",
+      "name": "title-card",
       "who": "person",
       "state": "waiting",
       "why": "It needs a yes from an elder"
@@ -71,7 +120,29 @@ Every command about a flow answers with this, so the agent always has the newest
       "name": "video",
       "who": "code",
       "state": "not-yet",
-      "needs": ["sermon.picture"]
+      "needs": ["sermon.title_card"]
+    },
+    {
+      "name": "posts",
+      "who": "agent",
+      "state": "not-yet",
+      "needs": ["sermon.summary"]
+    },
+    {
+      "name": "youtube",
+      "who": "agent",
+      "state": "not-yet",
+      "needs": [
+        "sermon.video",
+        "sermon.subtitles",
+        "sermon.posts.youtube.post-video.words"
+      ]
+    },
+    {
+      "name": "facebook",
+      "who": "agent",
+      "state": "not-yet",
+      "needs": ["sermon.title_card", "sermon.posts.facebook.post-message.words"]
     },
     {
       "name": "website",
@@ -82,8 +153,8 @@ Every command about a flow answers with this, so the agent always has the newest
   ],
   "wait": ["churchkit", "flow", "wait", "7c31"],
   "come_back": {
-    "at": "2026-03-08T16:21:31-05:00",
-    "prompt": "Go on with ChurchKit's flow sunday for The Good Shepherd, March 8, until it's over. Its run is 7c31. Use the skill churchkit-flows."
+    "at": "2026-03-08T17:45:00-05:00",
+    "prompt": "You're responsible for ChurchKit's flow sunday for The Good Shepherd, March 8. Its run is 7c31. See what needs you now, and do it. Use the skill churchkit-flows."
   },
   "watch": "/home/agent/church/data/runs/7c31.json"
 }
@@ -96,8 +167,9 @@ Every command about a flow answers with this, so the agent always has the newest
 | `tool` | If someone used a tool by itself, and not a flow: which one. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |  |
 | `record` | Which record it's about. Left out as long as the flow has none, because its first step still has to bring one. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |  |
 | `name` | What to call it when talking to people. Never its id. Left out as long as there's no record. | Text, up to 300 characters |  |
-| `state` | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and can't go out now<br>`stopped`: Someone took the record off the flow<br>`ended`: It wasn't finished, and its time was up or a newer one took its place |  |
-| `do_now` * | Everything that the agent can do now, the most useful first. It's empty if there's nothing. | A list. [Each line has fields of its own](#what-a-flow-command-answers-do-now) |  |
+| `state` | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A step that waits for someone's yes isn't done<br>`stopped`: Someone stopped it. It's over: if the flow starts for this record again, that's a new run |  |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made. | [Fields of its own](#what-a-flow-command-answers-on-hold) |  |
+| `needs_you` * | What needs the agent now: steps to do, messages to send, and sign-ins. The agent decides what it does first. It's empty if there's nothing. | A list. [Each line has fields of its own](#what-a-flow-command-answers-needs-you) |  |
 | `task` | The agent task that the command just opened. | [Fields of its own](#what-a-flow-command-answers-task) |  |
 | `send` | Messages that the agent has to send now. Each one goes to one person. | A list. [Each line has fields of its own](#what-a-flow-command-answers-send) |  |
 | `refused` | Why the command did nothing, and what would help. | Text, up to 2,000 characters |  |
@@ -107,17 +179,30 @@ Every command about a flow answers with this, so the agent always has the newest
 | `another_has_it` | Whether another chat of the agent is waiting for this flow at this moment. That one goes on with it, and this one can stop. | `true` or `false` | `false` |
 | `nothing_new` | After `flow wait`: its time was up, and there's still nothing for the agent. | `true` or `false` | `false` |
 | `wait` | What to run when there's nothing to do now. Left out when it's over and no question is open. | A list of words, like `["churchkit", "flow", "status"]` |  |
-| `come_back` | When to look again if the agent stops waiting: the next moment that takes the agent. What a worker does by itself isn't one. It's what goes into a reminder on the agent's own schedule. | [Fields of its own](#what-a-flow-command-answers-come-back) |  |
-| `watch` | A file, or a folder, that changes whenever something about it changes. It's for an agent that can be told when a file changes. No agent needs it. | Text, up to 500 characters |  |
+| `come_back` | When something could be there next, with the words for a reminder on the agent's own schedule. It's for an agent that can't watch a file. When it really looks again is up to the agent. What a worker does by itself isn't one. | [Fields of its own](#what-a-flow-command-answers-come-back) |  |
+| `watch` | A file, or a folder, that changes whenever something about it changes. An agent that can be told about that watches it. One that can't goes by `come_back`. | Text, up to 500 characters |  |
 
-<a id="what-a-flow-command-answers-do-now"></a>
+<a id="what-a-flow-command-answers-on-hold"></a>
 
-### What a flow command answers: `do_now`
+### What a flow command answers: `on_hold`
+
+If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `since` * | Since when. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. | `agent`, or a person like `person.ada-vale` |
+| `why` * | Why, in a sentence for a person. | Text, up to 1,000 characters |
+
+<a id="what-a-flow-command-answers-needs-you"></a>
+
+### What a flow command answers: `needs_you`
 
 One thing to do.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
+| `what` * | What kind of thing it is. | `step`: A step to do, or something else that takes the agent, like a new version<br>`message`: Messages to send, or an answer that came in<br>`sign-in`: A provider where the agent has to sign in again, or get a code |
 | `step` | Which step it's for. Left out if it's for none, like checking a provider. If the step works on several records, there's an entry for each one, and its command has `--record`. | Small letters, digits and hyphens, like `main-channel` |
 | `instructions` * | What it is, in a sentence or two that make sense by themselves. | Text, up to 1,000 characters |
 | `begun` | If it was begun and isn't handed in yet: since when. The command gives the same task again, and any chat of the agent can go on with it. A task that sends something isn't here until its time is up. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
@@ -150,12 +235,12 @@ One message.
 | `person` * | Who gets it. | `person.` and their id, like `person.john-carter` |  |
 | `name` * | Their name. | Text, up to 200 characters |  |
 | `by` * | Which configured provider carries it: the agent's connection to use. | The id of a configured provider, like `main-channel` |  |
-| `address` | Where it goes, if that provider needs to know: their address or their name there. It's only here, and never in a file that's saved. | Text, up to 300 characters |  |
+| `address` | Where it goes, if that provider needs to know: their address or their name there. It's looked up when the message is handed over. | Text, up to 300 characters |  |
 | `subject` | The subject, if it goes to a mailbox. | Text, up to 200 characters |  |
-| `text` * | The message, word for word. | Text, up to 20,000 characters |  |
+| `text` * | What the message has to say. The agent can put it in its own words, as long as everything to approve is in it. The numbered answers keep their numbers, and what a preacher, a hymn or a person said stays exact. | Text, up to 20,000 characters |  |
 | `attach` * | The paths of files that go with it. It's empty if there are none. | A list. Each one: text, up to 500 characters |  |
 | `look_first` | Whether someone began to send it before and never said that it's done. Then the agent looks in that connection first. If it's there, nothing is sent, and `then` is run. | `true` or `false` | `false` |
-| `then` * | What to run once it's sent. | A list of words, like `["churchkit", "flow", "status"]` |  |
+| `then` * | What to run once it's sent. If the agent used its own words, it hands them in with `--words`. | A list of words, like `["churchkit", "flow", "status"]` |  |
 | `if_it_fails` * | What to run if it can't be sent. | A list of words, like `["churchkit", "flow", "status"]` |  |
 | `when_answered` | What to run with their answer. Left out if nobody has to answer. | A list of words, like `["churchkit", "flow", "status"]` |  |
 
@@ -173,7 +258,7 @@ One person who was asked.
 | `name` * | Their name. | Text, up to 200 characters |
 | `by` * | Which configured provider carried the question. That's the way by which the answer comes, unless they use another one of theirs. | The id of a configured provider, like `main-channel` |
 | `at` * | When they were asked the last time. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
-| `answer_comes_to` * | Who sees their answer. | `you`: Only the agent, because it lands in the agent's own mailbox or app. So the agent has to look there<br>`churchkit`: ChurchKit reads it by itself. Then it's in `do_now`, and the agent says what it means |
+| `answer_comes_to` * | Who sees their answer. | `you`: Only the agent, because it lands in the agent's own mailbox or app. So the agent has to look there<br>`churchkit`: ChurchKit reads it by itself. Then it's in `needs_you`, and the agent says what it means |
 | `when_answered` * | What to run with their answer. | A list of words, like `["churchkit", "flow", "status"]` |
 
 <a id="what-a-flow-command-answers-steps"></a>
@@ -187,7 +272,7 @@ One step.
 | `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
 | `who` * | Who does it, or the part that it's at. | `code`: ChurchKit does it by itself, in the background<br>`helper`: The same, with a helper<br>`agent`: The agent<br>`person`: Somebody at the church has to answer |
 | `state` * | Where it stands. | `not-yet`: Something it needs isn't there<br>`ready`: It can start now<br>`working`: A worker, a helper or the agent has it<br>`waiting`: It's waiting for someone's yes, an answer, or a provider, or for something that isn't there yet<br>`outbox`: What it sends is in the outbox<br>`done`: It's finished, and what it made is saved<br>`skipped`: It won't be done<br>`failed`: It can't be done the way things are |
-| `needs` | If it's `not-yet`: what's missing. | A list. Each one: a field like `sermon.picture`, or a step like `step.songs` |
+| `needs` | If it's `not-yet`: what's missing. | A list. Each one: a field like `sermon.title_card`, or a step like `step.songs` |
 | `expected` | If it's `working` or `waiting`: when it should be done, or when ChurchKit looks again, if it can tell. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
 | `why` | Why it's waiting, skipped or failed, in a sentence for a person. | Text, up to 500 characters |
 
@@ -203,24 +288,37 @@ One flow at work.
 | `flow` * | Which flow. | Small letters, digits and hyphens, like `main-channel` |
 | `record` | Which record it works on. Left out as long as there's none. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `name` | What to call it when talking to people. Left out as long as there's no record. | Text, up to 300 characters |
-| `state` * | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider |
+| `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made. | [Fields of its own](#what-a-flow-command-answers-open-on-hold) |
 | `why` | What it's waiting for, in a sentence. | Text, up to 500 characters |
+
+<a id="what-a-flow-command-answers-open-on-hold"></a>
+
+#### What a flow command answers: open: `on_hold`
+
+If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `since` * | Since when. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. | `agent`, or a person like `person.ada-vale` |
+| `why` * | Why, in a sentence for a person. | Text, up to 1,000 characters |
 
 <a id="what-a-flow-command-answers-come-back"></a>
 
 ### What a flow command answers: `come_back`
 
-When to look again if the agent stops waiting: the next moment that takes the agent. What a worker does by itself isn't one. It's what goes into a reminder on the agent's own schedule.
+When something could be there next, with the words for a reminder on the agent's own schedule. It's for an agent that can't watch a file. When it really looks again is up to the agent. What a worker does by itself isn't one.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `at` * | When. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `at` * | When something could be there. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
 | `prompt` * | The words for the reminder, so that whoever wakes up knows what to do. They name the run. | Text, up to 1,000 characters |
 
 **What else is checked:**
 
 - Every path is written out in full, and every time is by the church's clock.
-- It has `task`, `send` or `refused` only when the command that was run opened a task, handed over messages or did nothing. Whatever is still to do is in `do_now` the next time, too, so nothing is lost if the agent stops.
+- It has `task`, `send` or `refused` only when the command that was run opened a task, handed over messages or did nothing. Whatever is still to do is in `needs_you` the next time, too, so nothing is lost if the agent stops.
 - It has `wait` and `come_back` as long as the flow isn't over, or a question is open.
 - Each `command`, `then`, `if_it_fails` and `when_answered` is one that ChurchKit has.
 
@@ -246,11 +344,11 @@ One flow at work on one record.
       "tries": 1,
       "made": {"sermon.transcript": 1}
     },
-    "picture": {
+    "title-card": {
       "state": "waiting",
       "since": "2026-03-08T21:06:31Z",
       "codes": ["91c0"],
-      "made": {"sermon.picture": 1},
+      "made": {"sermon.title_card": 1},
       "why": "Waiting for a yes from an elder"
     },
     "youtube": {
@@ -276,13 +374,25 @@ One flow at work on one record.
 | `flow` * | Which flow. | Small letters, digits and hyphens, like `main-channel` |
 | `flow_print` * | A mark of the flow as it was when the run last went on. That's how ChurchKit notices that the flow changed. | `sha256:` and 64 characters. ChurchKit works it out |
 | `record` | Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
-| `state` * | Where it stands. | `queued`: It waits until there's room, because `max_copies` of this flow are running. Or it was taken up again after a long time, and waits in line<br>`running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and can't go out now<br>`stopped`: Someone took the record off the flow<br>`ended`: It wasn't finished, and its time was up or a newer one took its place |
+| `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A step that waits for someone's yes isn't done<br>`stopped`: Someone stopped it. It's over: if the flow starts for this record again, that's a new run |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made. | [Fields of its own](#run-on-hold) |
 | `started` * | How it began. | [Fields of its own](#run-started) |
 | `changed` * | When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `steps` * | Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out each time, and never saved. | A table: the step's name, with [fields of its own](#run-steps) |
-| `notes` | What tools and the agent noticed. Each one is shown with every question about something that was made from its field. | A list. [Each line has fields of its own](#run-notes) |
+| `notes` | What tools and the agent noticed. The agent gets them, and brings up what looks wrong. | A list. [Each line has fields of its own](#run-notes) |
 | `finished` | When it was finished. It's taken off if its steps run again after a correction. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `ended` | If it ended unfinished. | [Fields of its own](#run-ended) |
+
+<a id="run-on-hold"></a>
+
+### Run: `on_hold`
+
+If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `since` * | Since when. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. | `agent`, or a person like `person.ada-vale` |
+| `why` * | Why, in a sentence for a person. | Text, up to 1,000 characters |
 
 <a id="run-started"></a>
 
@@ -308,7 +418,6 @@ One step.
 | `tries` | How often it has been tried. | A whole number, 0 or more |
 | `part` | For a tool with several parts: the one it's at. | Small letters, digits and hyphens, like `main-channel` |
 | `codes` | The worker, the agent task, the question or the outbox entries that have it now. A message to five people is five entries. | A list. Each one: four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-| `computer` | The computer that has it, if a worker or the agent does. Another computer leaves it alone. | The id of a computer, like `agent` |
 | `made` | What it made, and which version. | A table: the field, and then a whole number from 1 |
 | `looks_again` | If it's waiting for something that isn't there yet: when it looks the next time. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `why` | Why it's waiting, skipped or failed, in a sentence for a person. | Text, up to 500 characters |
@@ -327,7 +436,6 @@ One record, with the same fields that a step has.
 | `tries` | How often it has been tried. | A whole number, 0 or more |
 | `part` | For a tool with several parts: the one it's at. | Small letters, digits and hyphens, like `main-channel` |
 | `codes` | The worker, the agent task, the question or the outbox entries that have it now. A message to five people is five entries. | A list. Each one: four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-| `computer` | The computer that has it, if a worker or the agent does. Another computer leaves it alone. | Small letters, digits and hyphens, like `main-channel` |
 | `made` | What it made, and which version. | A table: the field, and then a whole number from 1 |
 | `looks_again` | If it's waiting for something that isn't there yet: when it looks the next time. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `why` | Why it's waiting, skipped or failed, in a sentence for a person. | Text, up to 500 characters |
@@ -344,18 +452,6 @@ One note.
 | `field` | Which field it's about. | The kind of record, a dot and the field, like `sermon.passage` |
 | `step` | Which step it came from. | Small letters, digits and hyphens, like `main-channel` |
 
-<a id="run-ended"></a>
-
-### Run: `ended`
-
-If it ended unfinished.
-
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `why` * | Why. | `time`: Its `give_up_after` was over<br>`replaced`: A newer one took its place |
-| `by` | If it was replaced: the id of the newer run. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-
 ## Question
 
 Something that ChurchKit asked people. An approval is about what one step made on one record. The file stays until everything it's about has gone out, even if the flow is finished before that. So a late answer still counts.
@@ -367,18 +463,23 @@ Something that ChurchKit asked people. An approval is about what one step made o
   "question": "91c0",
   "kind": "approval",
   "run": "7c31",
-  "step": "picture",
+  "step": "title-card",
   "about": [
     {
       "thing": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-      "field": "picture",
+      "field": "title_card",
       "version": 1,
       "print": "sha256:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
       "state": "withdrawn"
     }
   ],
-  "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
-  "files": ["data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"],
+  "words": "Is this Sermon Title Card okay? It's for Sunday's sermon, \"The Good Shepherd\".\n\nReply with a number, or in your own words:\n1 - Yes. It's then used for the video and the posts\n2 - No, try again. Tell me what should be different\n3 - No, don't post this sermon",
+  "files": ["data/title-cards/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"],
+  "answers_offered": [
+    {"words": "Yes", "means": "yes"},
+    {"words": "No, try again", "means": "change"},
+    {"words": "No, don't post this sermon", "means": "stop"}
+  ],
   "asking": {"who": ["role.elder"]},
   "people": ["person.john-carter", "person.mark-jones", "person.paul-reed"],
   "asked": [
@@ -389,6 +490,24 @@ Something that ChurchKit asked people. An approval is about what one step made o
       "state": "sent",
       "at": "2026-03-08T21:06:31Z",
       "message_id": "18e2f0",
+      "why": "first"
+    },
+    {
+      "message": "5e1d",
+      "person": "person.mark-jones",
+      "by": "gmail",
+      "state": "sent",
+      "at": "2026-03-08T21:06:40Z",
+      "message_id": "18e2f4",
+      "why": "first"
+    },
+    {
+      "message": "5e1e",
+      "person": "person.paul-reed",
+      "by": "gmail",
+      "state": "sent",
+      "at": "2026-03-08T21:06:49Z",
+      "message_id": "18e2f9",
       "why": "first"
     }
   ],
@@ -409,24 +528,23 @@ Something that ChurchKit asked people. An approval is about what one step made o
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `question` * | The question's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, or stop the flow<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off, like a clip of a sermon that was hidden, or nothing has run for a long time. The answer sends it, puts it right or drops it. After a long time, `about` is the list of everything that's held<br>`look`: Someone has to look at a website, because ChurchKit can't, like whether a post is there<br>`confirm`: Whether ChurchKit understood what someone asked for, or, if they may not do it, whether an admin allows it. Nothing is changed before the yes<br>`test`: Whether the first post of a provider looks right<br>`change`: Someone's yes to a changed flow, setting or person<br>`decision`: Something people decide together, in the church's own words<br>`do`: Something that a person does, like posting a clip by hand. The answer says that it's done<br>`plain`: What someone thinks. The answer is never a yes to anything |
+| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, put it off or stop the flow<br>`stuck`: A flow can't go on, because nobody has answered or something doesn't come. The admins hear it once, and say how to go on: fix it, later, or cancel<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. If nothing has run for a while, `about` is the list of everything that's held<br>`look`: The agent can't tell something, like whether a post is there. It says what it tried and what it doesn't know, and the person picks what to do<br>`confirm`: Whether an admin allows something that someone asked for and may not do. Nothing is done before the yes<br>`change`: Someone's yes to a changed flow, setting or person<br>`do`: Something that a person does, like posting a clip on Instagram. The answer says that it's done |
 | `run` | Which run is waiting for it. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `step` | Which step is waiting for it. | Small letters, digits and hyphens, like `main-channel` |
-| `about` | What it's about: each field that the step made on this record, one line for each. One yes covers all of them, and an answer can also be about one. Only after a long time, it's the list of everything that's held. | A list. [Each line has fields of its own](#question-about) |
-| `words` * | Exactly what people were asked. | Text, up to 20,000 characters |
+| `about` | What it's about: each field that the step made on this record, and each one that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. If nothing has run for a while, it's the list of everything that's held. | A list. [Each line has fields of its own](#question-about) |
+| `words` * | What people were asked, as ChurchKit wrote it. If the agent sent it in words of its own, those are with the message. | Text, up to 20,000 characters |
 | `notes` | What people should know before they answer. Tools leave these. | A list. Each one: text, up to 500 characters |
 | `files` | Files that were sent along, like a picture. | A list. Each one: text, up to 500 characters |
 | `answers_offered` | The answers that this message lists, in order: the first one is number 1. So ChurchKit knows what a number meant. Someone can always answer in their own words. | A list. [Each line has fields of its own](#question-answers-offered) |
 | `choose_from` | If there's something to choose from: the choices. They're numbered in this order. Pictures are kept in `data/versions/` for as long as this file is there. | A list. Each one: text, up to 20,000 characters |
 | `would` | For `confirm`: what the yes would do. It's done exactly like this, or not at all. If someone says what's right instead, this changes, and it's shown again. | [Fields of its own](#question-would) |
 | `asked_by` | For `confirm`: the request it came from. It stays the same if someone says "Not quite" and what's right. Whoever asked always hears what came of it. | [Fields of its own](#question-asked-by) |
-| `asking` * | Who is asked, and what happens if they don't answer. | [Fields of its own](church-files.md#who-is-asked) |
-| `people` | Everyone who the rule named when the question was asked. With the rule `all`, these are all of them. | A list. Each one: `person.` and their id, like `person.john-carter` |
-| `has_to_say_yes` | Everyone who turned down a version since the last yes. Theirs is needed for this one too. | A list. Each one: `person.` and their id, like `person.john-carter` |
+| `asking` * | Who is asked, and how many yeses it takes. | [Fields of its own](church-files.md#who-is-asked) |
+| `people` | Everyone whom the rule named when the question was asked. With the rule `all`, these are all of them. If the rule or a role changes meanwhile, a yes from whoever can approve now is enough. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `asked` * | Every message, one for each person and each way. They're here from the moment that the question is made. | A list. [Each line has fields of its own](#question-asked) |
 | `answers` * | What came back. | A list. [Each line has fields of its own](#question-answers) |
 | `state` * | Where it stands as a whole. It's `open` as long as one line of `about` is. | `open`: Not enough answers yet<br>`answered`: Every line of `about` is settled<br>`withdrawn`: What it was about changed, and everyone who was asked was told<br>`closed`: Nobody has to answer anymore, because it was given or decided somewhere else |
-| `next` | What happens next if the answers don't come. | [Fields of its own](#question-next) |
+| `told_admins` | When the admins were told that it's stuck because nobody answered. That's one message. When to bring it up again is up to the agent. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `made` * | When it was first asked. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
 <a id="question-about"></a>
@@ -438,7 +556,7 @@ One thing.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `thing` * | A record, a flow, a run, an entry in the outbox, a setting, a person or a provider, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `flow/sunday`. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |
-| `field` | Which field of it, if it's about one. | The field without the kind of record, like `picture` |
+| `field` | Which field of it, if it's about one. | The field without the kind of record, like `title_card` |
 | `version` | Which version people were shown. Left out if there's nothing there yet. | A whole number from 1 |
 | `print` | A mark of exactly what people were shown. If it's changed after that, their answer doesn't count for the new one. | `sha256:` and 64 characters. ChurchKit works it out |
 | `state` * | Where this one stands. The question is `open` as long as one of them is. | `open`: Not enough answers yet<br>`answered`: It's settled<br>`withdrawn`: What it was about changed, like when a new version is being made<br>`closed`: Nobody has to answer anymore, because it was given, decided or canceled somewhere else |
@@ -452,8 +570,8 @@ One answer.
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `words` * | What it says, like "No, try again". | Text, up to 200 characters |  |
-| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting, a decision or something that was asked for<br>`found`: They gave what was missing, or found out who has it<br>`now`: It's there now, so ChurchKit looks again right away<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked |  |
-| `override` | Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to someone who has the permission `override`. | `true` or `false` | `false` |
+| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting or something that was asked for<br>`found`: They gave what was missing<br>`now`: It's there now, so ChurchKit looks again right away<br>`later`: Not now. Nothing changes, and the agent decides when to bring it up again<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked |  |
+| `override` | Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to an admin. | `true` or `false` | `false` |
 | `chose` | If this answer picks one of the choices: which one, counted from 1. | A whole number, 1 or more |  |
 
 <a id="question-would"></a>
@@ -490,7 +608,7 @@ For `confirm`: the request it came from. It stays the same if someone says "Not 
 | --- | --- | --- |
 | `person` * | Who asked. | `person.` and their id, like `person.john-carter` |
 | `by` * | Which configured provider it came through. | The id of a configured provider, like `main-channel` |
-| `message_id` | The id that their message has there. Left out for the owner, in the agent's chat. | Text, up to 300 characters |
+| `message_id` | The id that their message has there. Left out if it was said in the agent's main chat. | Text, up to 300 characters |
 
 <a id="question-asked"></a>
 
@@ -503,11 +621,12 @@ One message.
 | `message` * | The id of this message at ChurchKit. Each person's message has one of its own. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `person` * | Who. | `person.` and their id, like `person.john-carter` |
 | `by` * | Which configured provider carries it. That's also the way by which the answer has to come, or another one that's saved for this person. | The id of a configured provider, like `main-channel` |
+| `words` | If the agent put it in words of its own: exactly what it sent. Their answer counts for that. | Text, up to 20,000 characters |
 | `state` * | Where the message stands. | `to-send`: Nobody has it yet<br>`handed-over`: The agent has it, and hasn't said that it's sent. After 15 minutes, it's handed over again, with `look_first`<br>`sent`: It's sent<br>`failed`: It couldn't be sent, and `failed` says why. The next way has a line of its own |
 | `handed_over` | When it was handed over the last time. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `at` | When it was sent. Left out until then. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `message_id` | The id that the message has where it was sent, so that a reply can be found. | Text, up to 300 characters |
-| `why` | Why they were asked. | `first`: They're the ones that the rule names<br>`next`: Nobody else answered<br>`find-out`: They should go and find out<br>`reminder`: They hadn't answered<br>`again`: They said what's right, and this shows it to them |
+| `why` | Why they were asked. | `first`: They're the ones that the rule names<br>`again`: They said what's right, and this shows it to them<br>`brought-up-again`: The agent brought it up again |
 | `failed` | If it couldn't be sent: why. | Text, up to 500 characters |
 
 <a id="question-answers"></a>
@@ -519,9 +638,10 @@ One answer.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `person` * | Who. | `person.` and their id, like `person.john-carter` |
+| `brought_by` | If someone else brought their answer: who. It counts. | `person.` and their id, like `person.john-carter` |
 | `by` * | Which configured provider brought it. | The id of a configured provider, like `main-channel` |
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `words` * | Exactly what they said. An address or a phone number in it is replaced with `[left out]`. | Text, up to 20,000 characters |
+| `words` * | Exactly what they said. Only a key or a password in it is replaced with `[left out]`. | Text, up to 20,000 characters |
 | `says` * | What it counts as, one line for each thing it's about. | A list. [Each line has fields of its own](#question-answers-says) |
 
 <a id="question-answers-says"></a>
@@ -533,20 +653,9 @@ One line.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `about` | Which field, if it's only about one. Left out if it's about all of it. | The field without the kind of record, like `posts.youtube.post-video.words` |
-| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting, a decision or something that was asked for<br>`found`: They gave what was missing, or found out who has it<br>`now`: It's there now, so ChurchKit looks again right away<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked<br>`unclear`: Not an answer yet<br>`overridden`: Someone who may override decided it |
+| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting or something that was asked for<br>`found`: They gave what was missing<br>`now`: It's there now, so ChurchKit looks again right away<br>`later`: Not now. Nothing changes, and the agent decides when to bring it up again<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked<br>`unclear`: Not an answer yet<br>`overridden`: An admin decided it over someone's no |
 | `note` | What should be different, in their words. It's added to `wanted` on the record, and the tool finds it there. | Text, up to 5,000 characters |
 | `chose` | Which choices they took, counted from 1. After a long time, which lines of `about`. | A list. Each one: a whole number, 1 or more |
-
-<a id="question-next"></a>
-
-### Question: `next`
-
-What happens next if the answers don't come.
-
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `does` * | What. | `remind`: Remind those who haven't answered<br>`ask-next`: Ask the next people<br>`another-way`: Ask the same people another way<br>`tell-admin`: Tell an admin that nobody answered, and once a week after that |
 
 **What else is checked:**
 
@@ -593,20 +702,19 @@ One thing on its way to one configured provider, or one message to one person.
 | `step` | Which step. | Small letters, digits and hyphens, like `main-channel` |  |
 | `sends` | The fields that go out, and which version of each. | A table: the field, and then a whole number from 1 |  |
 | `message` | If it's a message to someone. A question to someone isn't here, but in the question's file. | [Fields of its own](#outbox-entry-message) |  |
-| `state` * | Where it stands. | `waiting`: It hasn't been sent, the provider can't be reached, or it needs a link that isn't there yet<br>`sending`: A worker or the agent is doing it now<br>`sent`: The provider said it took it. ChurchKit hasn't seen all of it there yet<br>`there`: ChurchKit found it there, with everything on it<br>`unchecked`: The provider took it, and nobody can look whether it's there, like an email. It's finished<br>`not-sure`: The sending broke off, so it could have gone out or not<br>`failed`: It was refused, or they took it and never showed it<br>`dropped`: It was too late to be useful, or someone took it out |  |
+| `state` * | Where it stands. | `waiting`: It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, its flow is on hold, or someone has been asked about it. `why` says which<br>`sending`: A worker or the agent is doing it now<br>`sent`: The provider said it took it. ChurchKit hasn't seen all of it there yet<br>`there`: ChurchKit found it there, with everything on it<br>`unchecked`: The provider took it, and nobody can look whether it's there, like an email. It's finished<br>`not-sure`: The sending broke off, so it could have gone out or not<br>`failed`: It was refused, or they took it and never showed it<br>`dropped`: Someone took it out |  |
 | `why` | Why it's waiting, not sure, failed or dropped, or what's wrong with it there. | Text, up to 1,000 characters |  |
-| `test` | Whether this is the first one of its kind, that the church looks at before any other goes out. | `true` or `false` | `false` |
 | `tries` * | How often it was tried. Waiting for a provider isn't a try. | A whole number, 0 or more |  |
 | `added` * | When it was put in. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
 | `last_try` | When it was last tried. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
 | `handed_over` | If the agent sends it: when it was handed over the last time. A message that isn't reported within 15 minutes is handed over again, with `look_first`. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
 | `waits_for` | Links of other posts that it needs and that aren't there yet. It's sent once they are. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
 | `not_before` | If it has a day to go out: the first moment it may. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `over` | When it's too late: the end of the day of its service. Left out if it's never too late. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `approval` | If the step that sends has an `approval` line: where that yes stands. It's for exactly the versions in `sends`. | [Fields of its own](#outbox-entry-approval) |  |
+| `over` | When it's too late, for one with `late: ask`: the end of the day of its service. Left out if it's never too late. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
+| `approval` | If the step that sends has an `approval` line: the yes that it has. It only comes into the outbox with it. It's for exactly the versions in `sends`. | [Fields of its own](#outbox-entry-approval) |  |
 | `go_ahead` | What a person has settled about it, like "Send it anyway". That check is skipped, only that one, and only as long as the entry sends exactly these versions. | A list. [Each line has fields of its own](#outbox-entry-go-ahead) |  |
-| `seen_by` | For a post: who is meant to see it. If fewer people can see the one that's there, it isn't finished. | `everyone`: Everyone<br>`people-with-the-link`: Only people who have the link, like a test<br>`only-the-church`: Only the church | `everyone` |
-| `late` * | What to do if it's late. | `send`: Send it anyway<br>`newest`: Send only the newest of its kind. The older ones are closed together with it<br>`drop`: Drop it once it's over |  |
+| `seen_by` | For a post: who is meant to see it. If fewer people can see the one that's there, it isn't finished. | `everyone`: Everyone<br>`people-with-the-link`: Only people who have the link<br>`only-the-church`: Only the church | `everyone` |
+| `late` * | What to do if it's late. | `send`: Send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked<br>`newest`: Send only the newest of its kind. The older ones are closed together with it<br>`ask`: Once it's over, hold it and ask whether it should still go out |  |
 | `there_already` * | What to do if it's there already. | `once`: Never send it twice<br>`replace`: Put the new one in its place |  |
 | `begun` | What the website said when the sending began. It's saved before the last step, so that a post that broke off can be asked about and gone on with. | [Fields of its own](#outbox-entry-begun) |  |
 | `print` | For a file that was put somewhere: a mark of it. If the one that's there has another mark, someone else changed it, and it's never replaced. | `sha256:` and 64 characters. ChurchKit works it out |  |
@@ -621,15 +729,15 @@ If it's a message to someone. A question to someone isn't here, but in the quest
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `to` * | Who gets it. Their address isn't here. It's looked up when it's sent. | `person.` and their id, like `person.john-carter` |
-| `words` * | Exactly what it says. | Text, up to 20,000 characters |
+| `to` * | Who gets it. Their address is looked up when it's sent. | `person.` and their id, like `person.john-carter` |
+| `words` * | What it says. If the agent put it in words of its own, exactly what it sent. | Text, up to 20,000 characters |
 | `files` | Files that go with it. | A list. Each one: text, up to 500 characters |
 
 <a id="outbox-entry-approval"></a>
 
 ### Outbox entry: `approval`
 
-If the step that sends has an `approval` line: where that yes stands. It's for exactly the versions in `sends`.
+If the step that sends has an `approval` line: the yes that it has. It only comes into the outbox with it. It's for exactly the versions in `sends`.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -647,7 +755,7 @@ One check.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon still waits for a yes<br>`words-changed`: The clip's words changed in the transcript<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody could tell whether it's there, and a person looked: it isn't. It's used up as soon as the sending begins |
+| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon still waits for a yes<br>`words-changed`: The clip's words changed in the transcript<br>`too-late`: It's too late for its day<br>`no-link`: The post that it links to was canceled or taken down, so the link will never come<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins |
 | `rule` | For `rule`: its name. | Small letters, digits and hyphens, like `main-channel` |
 | `person` * | Who said so. | `person.` and their id, like `person.john-carter` |
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
@@ -668,21 +776,21 @@ What the website said when the sending began. It's saved before the last step, s
 **What else is checked:**
 
 - It has `sends` or `message`, or neither if the tool puts out nothing of a record, like one that hides a post.
-- No address or phone number is in it.
+- Nobody's address is in it, because that's looked up when it's sent.
 
 ## Log line
 
-One thing that happened. A line is never changed or removed.
+One thing that happened. A line is never changed or removed. The one exception is a key or a password that got in.
 
 > **Partly decided.** [This page](log.md) says which parts are.
 
-**Where it is:** `data/log/<year>-<month>/<computer>.jsonl`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/log-line.schema.json`
+**Where it is:** `data/log/<year>-<month>.jsonl`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/log-line.schema.json`
 
 ```json
 {
   "at": "2026-03-08T22:05:12Z",
   "about": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-  "field": "picture",
+  "field": "title_card",
   "version": 2,
   "what": "approved",
   "who": "person.john-carter",
@@ -700,15 +808,16 @@ One thing that happened. A line is never changed or removed.
 | --- | --- | --- |
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `about` * | What it's about: a record, a flow, a provider, a setting. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |
-| `field` | Which field of it, if it's about one. | The field without the kind of record, like `picture` or `posts.main-channel.post-video.words` |
+| `field` | Which field of it, if it's about one. | The field without the kind of record, like `title_card` or `posts.main-channel.post-video.words` |
 | `version` | Which version of the field. | A whole number from 1 |
-| `what` * | What happened. | `given`: A person gave a field<br>`made`: A tool or an AI made a field<br>`corrected`: A person changed a field<br>`taken-off`: A field was removed<br>`asked`: A question was sent to someone<br>`reminded`: Someone was asked again<br>`answered`: Someone answered<br>`approved`: A field has every yes it needs<br>`withdrawn`: A question or a task was taken back<br>`closed`: A question doesn't need an answer anymore<br>`queued`: Something was put in the outbox<br>`sent`: It was sent<br>`seen`: ChurchKit saw that it's there<br>`refused`: The provider refused it<br>`dropped`: It was dropped from the outbox<br>`handed-over`: An agent task was handed over<br>`handed-in`: Its answer came in<br>`sent-back`: The answer didn't fit<br>`started`: A flow started<br>`finished`: A flow finished<br>`stopped`: A record was taken off a flow<br>`ended`: A flow ended unfinished<br>`step-failed`: A step can't be done<br>`set-up`: A provider was set up<br>`broke`: A provider stopped working<br>`works-again`: It works again<br>`changed`: A flow, a setting or a person changed, with a yes<br>`updated`: ChurchKit was updated<br>`emptied`: The words of another line were taken out for good. `line` says which one<br>`requested`: Someone asked the agent for something that takes a yes, or that it didn't do<br>`noted`: Someone added a note |
+| `what` * | What happened. | `given`: A person gave a field<br>`made`: A tool or an AI made a field<br>`corrected`: A person changed a field<br>`taken-off`: A field was removed<br>`asked`: A question was sent to someone<br>`reminded`: The agent brought something up again<br>`answered`: Someone answered<br>`approved`: A field has every yes it needs<br>`withdrawn`: A question or a task was taken back<br>`closed`: A question doesn't need an answer anymore<br>`queued`: Something was put in the outbox<br>`sent`: It was sent<br>`seen`: ChurchKit saw that it's there<br>`refused`: The provider refused it<br>`held`: It was held in the outbox, because something looked off or it was too late<br>`dropped`: Someone took it out of the outbox<br>`handed-over`: An agent task was handed over<br>`handed-in`: Its answer came in<br>`sent-back`: The answer didn't fit<br>`started`: A flow started<br>`finished`: A flow finished<br>`stopped`: Someone stopped a flow<br>`on-hold`: A flow was put on hold. `words` says why<br>`let-go`: A flow that was on hold goes on<br>`step-failed`: A step can't be done<br>`set-up`: A provider was set up<br>`broke`: A provider stopped working<br>`works-again`: It works again<br>`changed`: A flow, a setting or a person changed<br>`updated`: ChurchKit was updated<br>`emptied`: A key or a password was taken out of another line. `line` says which one<br>`requested`: Someone asked the agent for something that takes a yes, or that it didn't do<br>`noted`: Someone added a note |
 | `who` * | Who or what did it. | A person like `person.john-carter`, a task on the schedule like `schedule.sunday`, `agent`, `churchkit`, the id of a helper, `makers` for the people who make ChurchKit, or `hand` if someone changed the file and nobody knows who |
 | `to` | For a question or a message: who it went to. | `person.` and their id, like `person.john-carter` |
 | `tool` | The tool that did it, if one did. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `by` | For a question or an answer: which configured provider carried it. | The id of a configured provider, like `main-channel` |
-| `words` | Exactly what someone said, or why something happened. An address or a phone number in it is replaced with `[left out]`. | Text, up to 20,000 characters |
+| `words` | Exactly what someone said, or why something happened. Only a key or a password in it is replaced with `[left out]`. | Text, up to 20,000 characters |
 | `handed_in_by` | How ChurchKit knows: like `agent task 91c0`, or `gmail 18e2f0`. | Text, up to 200 characters |
+| `brought_by` | If someone else brought what they said: who. | `person.` and their id, like `person.john-carter` |
 | `code` | The question, message, agent task, worker or outbox entry it belongs to. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `run` | The run it was part of, if there was one. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `churchkit` | The version of ChurchKit that wrote the line. | Text, up to 20 characters |
@@ -717,11 +826,11 @@ One thing that happened. A line is never changed or removed.
 
 ## How a provider is doing
 
-What ChurchKit knows about one configured provider on one computer. A program or a sign-in can be there on one computer and missing on another. A test that the church has seen counts for all of them.
+What ChurchKit knows about one configured provider.
 
 > **Proposed.** This is a first draft that nobody has agreed to yet.
 
-**Where it is:** `data/providers/<computer>/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/provider-state.schema.json`
+**Where it is:** `data/providers/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/provider-state.schema.json`
 
 ```json
 {
@@ -729,15 +838,14 @@ What ChurchKit knows about one configured provider on one computer. A program or
   "state": "works",
   "last_worked": "2026-03-08T22:41:02Z",
   "last_check": "2026-03-08T21:00:05Z",
-  "computer": "agent",
   "set_up": {
     "at": "2026-01-14T15:30:00Z",
     "by": "person.ada-vale",
-    "how": "The church's own Google account. The second person who gets the code is Paul Reed."
+    "how": "The church's own Google account. Its codes come by email, to the agent's own mailbox."
   },
   "proofs": {
     "youtube-browser/signed-in": "2026-01-14T15:21:00Z",
-    "youtube-browser/test-post": "2026-01-14T15:30:00Z"
+    "youtube-browser/test-video": "2026-01-14T15:30:00Z"
   }
 }
 ```
@@ -751,11 +859,10 @@ What ChurchKit knows about one configured provider on one computer. A program or
 | `last_worked` | When it last did something, or when its check last passed. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `read_up_to` | For a mailbox or a chat: up to when everything in it has been read. The next look goes on from there. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `last_check` | When it was last checked. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `told` | When the admin was told that it's broken. That's how one problem makes one message. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `computer` | Which computer this is about. | The id of a computer, like `agent` |
+| `told` | When the admins were told that it's broken. When to bring it up again is up to the agent. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `set_up` | Who set it up, and how. | [Fields of its own](#how-a-provider-is-doing-set-up) |
-| `proofs` | What was done to set it up, and when each thing was last seen to be true. | A table: the provider and the thing, like `youtube-browser/test-post`. A new way under the same id needs new ones, and then an exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `keys_end` | When a key ends, if it does. The admin hears two weeks before. [Open](open-questions.md#keys) | A table: the key, like `token`, and then a date, like `2026-03-08` |
+| `proofs` | What was done to set it up, and when each thing was last seen to be true. | A table: the provider and the thing, like `youtube-browser/test-video`. A new way under the same id needs new ones, and then an exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `keys_end` | When a key ends, if it does. The agent decides when to bring it up. [Open](open-questions.md#keys) | A table: the key, like `token`, and then a date, like `2026-03-08` |
 
 <a id="how-a-provider-is-doing-set-up"></a>
 
@@ -788,9 +895,9 @@ What a worker is told before it starts. It never changes afterward.
       "version": 1,
       "file": "work/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/leveled.mp3"
     },
-    "sermon.picture": {
+    "sermon.title_card": {
       "version": 2,
-      "file": "data/pictures/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
+      "file": "data/title-cards/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"
     }
   },
   "made": "2026-03-08T21:58:02Z"
@@ -891,7 +998,7 @@ What a worker is doing right now.
 | `step` | Which step. | Small letters, digits and hyphens, like `main-channel` |
 | `tool` * | The tool. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `record` | The record it works on. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
-| `try` * | Which try this is. | A whole number from 1 to 3 |
+| `try` * | Which try this is. | A whole number, 1 or more |
 | `state` * | Where it stands. | `working`: It's running<br>`waiting`: It looks again and again for something that isn't there yet, because the step has `retry_every`<br>`done`: The result is complete<br>`not-yet`: There's nothing there yet, like a recording that hasn't been uploaded. It ended, and it's looked for again when the agent comes back to the flow. If the step has `retry_every`, it's `waiting` instead<br>`asks`: It needs a person to choose. The result says what to ask<br>`failed`: It ended with a problem<br>`stopped`: It ended without a result, because the computer restarted or something shut it down |
 | `problem` | If it failed: what kind of problem it is. | `provider`: The provider isn't working<br>`refused`: The provider didn't take it<br>`not-clear`: Nobody knows whether it was sent<br>`data`: What it was given can't be used, like a silent recording<br>`unusable`: What the agent made can't be used, like a design whose words don't fit. The part before is done again, with `why`<br>`computer`: Something is missing on this computer, or its disk is full<br>`churchkit`: ChurchKit itself has a bug<br>`own`: Something the church built has a bug |
 | `progress` | How far along it is, in percent. Left out if the tool can't tell. | A whole number from 0 to 100 |
@@ -903,7 +1010,7 @@ What a worker is doing right now.
 | `ended` | When it ended. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `saved` | When the result was saved, all of it. The worker does that itself at its end. If it was gone before that, the next command does it. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `why` | What went wrong, in a sentence for a person. | Text, up to 1,000 characters |
-| `again` | Whether the tool says that trying again could help. | `true` or `false` |
+| `again` | Whether the tool says that trying again could help. The agent sees it, and decides. | `true` or `false` |
 
 <a id="worker-status-begun"></a>
 
@@ -939,7 +1046,7 @@ What came out. It's written at the end, just before the status says how it ended
 | `returns` | What it hands back that isn't saved with a record. | What the contract has under `returns` |
 | `asks` | If it needs a person to choose. | [Fields of its own](#worker-result-asks) |
 | `not_found` | Fields it looked for and didn't find. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |
-| `notes` | What a person should know before they say yes. | A list. [Each line has fields of its own](#worker-result-notes) |
+| `notes` | What the tool noticed. The agent gets it, and brings up what looks wrong. | A list. [Each line has fields of its own](#worker-result-notes) |
 
 <a id="worker-result-choices"></a>
 
@@ -1021,31 +1128,30 @@ Where one agent task stands. The instructions are next to it, in `task.md`.
 }
 ```
 
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `task` * | The task's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |  |
-| `run` | Which run it's for. Left out when it's for no flow, like checking a provider. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |  |
-| `step` | Which step. | Small letters, digits and hyphens, like `main-channel` |  |
-| `tool` | The tool that needs it. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |  |
-| `part` | Which part of the tool. | Small letters, digits and hyphens, like `main-channel` |  |
-| `record` | The record it's about, if there is one. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |  |
-| `takes` * | What it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No outside helper has that |  |
-| `agent_only` | Whether only the agent may do it, because it's about what a person said. | `true` or `false` | `false` |
-| `state` * | Where it stands. | `open`: It's written for a helper, and none has it yet<br>`taken`: The agent or a helper has it. If it sends nothing, any chat of the agent can go on with it<br>`done`: The answer fit, and it was used<br>`failed`: It couldn't be done, or the answer didn't fit three times<br>`withdrawn`: What it was based on changed, or its time ran out |  |
-| `by` | Who has it. | `agent`, or the id of the helper |  |
-| `taken` | When it was handed over. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `until` | How long they have. After that, it's withdrawn, and the step can be done again. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `tries` | How many answers didn't fit, or couldn't be used by the next part. | A whole number from 0 to 3 |  |
-| `based_on` | What it was written from. If one of these changes, the task is withdrawn. | A table: the field, and then a whole number from 1 |  |
-| `wanted` | What people wanted different since the last version that had its yes, the oldest first. When a new version has its yes, this is empty again, and the log keeps it. | A list. [Each line has fields of its own](#agent-task-status-wanted) |  |
-| `told` | How many of the lines in `wanted` the agent has been given. If there are more when it hands in its answer, it gets the task back once with the rest. | A whole number, 0 or more |  |
-| `before` | If there was a version before: the newest one. The next one goes on from it and isn't begun anew. | [Fields of its own](#agent-task-status-before) |  |
-| `sends` * | Whether it sends something out. If so, ChurchKit looks whether it's there before anyone does it again. | `true` or `false` |  |
-| `instead_of` | The withdrawn task that this one replaces. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |  |
-| `made` * | When it was written. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `ended` | When it ended. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `saved` | When a command took in the answer, all of it. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `why` | Why it failed or was withdrawn. | Text, up to 1,000 characters |  |
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `task` * | The task's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
+| `run` | Which run it's for. The instructions say which flow that is, what's done, and what's waiting. Left out when it's for no flow, like checking a provider. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
+| `step` | Which step. | Small letters, digits and hyphens, like `main-channel` |
+| `tool` | The tool that needs it. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
+| `part` | Which part of the tool. | Small letters, digits and hyphens, like `main-channel` |
+| `record` | The record it's about, if there is one. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
+| `takes` * | What it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. Whoever has that connection can do it |
+| `state` * | Where it stands. | `open`: It's written for a helper, and none has it yet<br>`taken`: The agent or a helper has it. If it sends nothing, any chat of the agent can go on with it<br>`done`: The answer fit, and it was used<br>`failed`: It couldn't be done. A task whose helper gave three answers that don't fit goes to the agent<br>`withdrawn`: What it was based on changed, or its time ran out |
+| `by` | Who has it. | `agent`, or the id of the helper |
+| `taken` | When it was handed over. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `until` | How long they have. After that, it's withdrawn, and the step can be done again. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `tries` | How many answers didn't fit, or couldn't be used by the next part. The agent sees what didn't fit, and decides. A helper gets three tries. | A whole number, 0 or more |
+| `based_on` | What it was written from. If one of these changes, the task is withdrawn. | A table: the field, and then a whole number from 1 |
+| `wanted` | What people wanted different since the last version that had its yes, the oldest first. When a new version has its yes, this is empty again, and the log keeps it. | A list. [Each line has fields of its own](#agent-task-status-wanted) |
+| `told` | How many of the lines in `wanted` the agent has been given. If there are more when it hands in its answer, it gets the task back once with the rest. | A whole number, 0 or more |
+| `before` | If there was a version before: the newest one. The next one goes on from it and isn't begun anew. | [Fields of its own](#agent-task-status-before) |
+| `sends` * | Whether it sends something out. If so, ChurchKit looks whether it's there before anyone does it again. | `true` or `false` |
+| `instead_of` | The withdrawn task that this one replaces. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
+| `made` * | When it was written. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `ended` | When it ended. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `saved` | When a command took in the answer, all of it. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `why` | Why it failed or was withdrawn. | Text, up to 1,000 characters |
 
 <a id="agent-task-status-wanted"></a>
 
@@ -1094,7 +1200,7 @@ What the agent or a helper fills in. ChurchKit makes the file with every field e
 | `asks` | If a person has to choose. | [Fields of its own](#agent-task-answer-asks) |
 | `begins` | For a tool that finds several, like songs: one line for each, in the same form as [a worker's result](#worker-result). | A list. [Each line has fields of its own](#agent-task-answer-begins) |
 | `not_found` | What the task asked for and you couldn't find. Never guess. | A list. Each one: text, up to 60 characters |
-| `noticed` | Anything that looked wrong while you did it, like a different preacher than the one who's named. A person gets to see it. Don't correct it. | Text, up to 2,000 characters |
+| `noticed` | Anything that looked wrong while you did it, like a different preacher than the one who's named. Don't correct it by yourself. If it's serious, the agent puts the flow on hold with `churchkit flow hold`. | Text, up to 2,000 characters |
 
 <a id="agent-task-answer-asks"></a>
 
@@ -1125,7 +1231,7 @@ One new record.
 
 ## What was agreed
 
-A flow, a setting, a person or something in `custom/` as it was when someone who may said yes. It's what counts until there's a new yes.
+A flow, a setting, a person, a skill of the church's own, or a provider of its own that sends something, as it was when someone who may said yes. It's what counts until there's a new yes.
 
 > **Proposed.** This is a first draft that nobody has agreed to yet. Open: [What happens to a change that nobody has said yes to?](open-questions.md#changes-waiting)
 
@@ -1148,7 +1254,7 @@ A flow, a setting, a person or something in `custom/` as it was when someone who
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `thing` * | What it is, like `flow/sunday`, `person/john-carter` or `custom/vimeo`. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |
-| `value` * | All of it, as it was. For something in `custom/`, it's a mark, and a copy of its files is in `data/agreed/custom/`. | Whatever that thing holds |
+| `value` * | All of it, as it was. For a skill or a provider, it's a mark, and a copy of its files is in `data/agreed/custom/`. | Whatever that thing holds |
 | `by` * | Who said yes. | `person.` and their id, like `person.john-carter` |
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `words` | What they said. | Text, up to 5,000 characters |
@@ -1166,7 +1272,7 @@ What ChurchKit knows about each task in `config/schedule.yaml`. It can't look in
 ```json
 {
   "tasks": {
-    "every-morning": {"set_up": "2026-01-14T15:30:00Z", "last": "2026-03-08T14:00:06Z"},
+    "what-is-open": {"set_up": "2026-01-14T15:30:00Z", "last": "2026-03-08T17:00:06Z"},
     "sunday": {"set_up": "2026-01-14T15:30:00Z", "last": "2026-03-08T20:00:02Z"},
     "retreat-reminder": {}
   }
@@ -1188,63 +1294,21 @@ One task.
 | `set_up` | When the agent last said that it's on its schedule as it's written. It's taken off when the task changes. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `last` | When it last started. The agent says so with `churchkit schedule started`. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
-## Computers
+## The church's computer
 
-Which computers this church runs ChurchKit on, and which one sends.
-
-**Where it is:** `data/computers.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/computers.schema.json`
-
-```json
-{
-  "sends": "agent",
-  "computers": {
-    "agent": {
-      "called": "The agent's own computer",
-      "last_seen": "2026-03-15T13:00:12Z",
-      "churchkit": "0.12.0"
-    },
-    "office": {
-      "called": "The office computer",
-      "last_seen": "2026-03-10T15:12:44Z",
-      "churchkit": "0.12.0"
-    }
-  }
-}
-```
-
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `sends` * | The one that sends, asks people, and has the agent's schedule. | The id of a computer, like `agent` |
-| `computers` * | Every computer. | A table: its id, with [fields of its own](#computers-computers) |
-
-<a id="computers-computers"></a>
-
-### Computers: `computers`
-
-One computer.
-
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `called` * | What the church calls it. | Text, up to 120 characters |
-| `last_seen` * | When ChurchKit last ran on it. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `churchkit` | The version that's on it. One that's older than the data does nothing but say so. | Text, up to 20 characters |
-| `internet` | What kind of connection it has. Some websites turn data centers away. | `home`: A home or an office<br>`data-center`: A data center, like most rented computers |
-
-## This computer
-
-Which computer this is. It's outside the church's folder, so that a copy of that folder doesn't take itself for the original.
+Which church folder on this computer is the one in use. It's outside that folder, so that a copy of it doesn't take itself for the original.
 
 **Where it is:** `~/.churchkit/computer.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/this-computer.schema.json`
 
 ```json
 {
-  "folders": {"/home/agent/church": "agent"}
+  "folders": ["/home/agent/church"]
 }
 ```
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `folders` * | Each church folder on this computer that's in use, and the name this computer has there. A folder that isn't here is only a copy, and never sends anything. | A table: the path of the folder, and then small letters, digits and hyphens, like `main-channel` |
+| `folders` * | The path of each church folder that's in use here. A folder that isn't on the list is only a copy, and never sends anything. | A list. Each one: text, up to 500 characters |
 
 ## What this church has taken in
 
@@ -1266,7 +1330,7 @@ Which form the church's data is in, and what its agent has caught up with.
 | --- | --- | --- |
 | `form` * | Which form the church's data is in. It's one higher each time the form changes. | A whole number, 1 or more |
 | `taken_in` * | The last version of ChurchKit whose changes the agent has dealt with. Until it's the newest, every command says what's still to do. | Text, up to 20 characters |
-| `read_up_to` | How far the agent has read what others changed: other people, another computer, the makers of ChurchKit. What's newer is shown the next time. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `read_up_to` | How far the agent has read what others changed: people, or the makers of ChurchKit. What's newer is shown the next time. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
 ## A bug that happened
 

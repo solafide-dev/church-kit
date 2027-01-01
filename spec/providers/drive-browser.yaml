@@ -9,21 +9,21 @@ tools:
   get-file: {done_by: agent, takes: use-a-browser}
 works_with: {agent_can: [browser, browser-upload, browser-download]}
 reaches: [drive.google.com, accounts.google.com]
-account: The Google account's name, never its address.
+account: The Google account, by its name or its address.
 set_up:
-  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's own Google account", how: "Open drive.google.com. A person types the password, and approves it on their phone."}
+  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's own Google account", how: "Open drive.google.com. A person types the password, and approves it on their phone if Google wants that. If a code is asked for, the agent gets it itself if it can, best by email, or asks an admin for it."}
   - {name: moved, kind: test, what: "The church has seen a file arrive on this computer and then land in the folder for finished recordings", how: "Put a small file in the folder for new recordings, and use both tools with it.", for: [ingest-recording, file-recording]}
 settings:
-  inbox: {type: string, maxLength: 200, description: "The folder for new recordings, by its name, like \"Sermon uploads\". Never its address, because that's private."}
+  inbox: {type: string, maxLength: 200, description: "The folder for new recordings, by its name, like \"Sermon uploads\", or by its address."}
   done: {type: string, maxLength: 200, description: "The folder for finished recordings, by its name."}
   made: {type: string, maxLength: 200, description: "The folder for what ChurchKit makes, like bulletins, by its name."}
-check: {done_by: agent, asks: "Open drive.google.com. Whose account is it, by the picture at the top right? Which files are in the folder for new recordings?", answers: {account: {about: The account's name., is: account}, new: {about: "The names of the files in the folder for new recordings, or that there are none."}}}
+check: {done_by: agent, asks: "Open drive.google.com. Are we still connected, and whose account is it, by the picture at the top right?", answers: {account: {about: The account's name or its address., is: account}}}
 costs: {money: free}
 notes:
   - "For a big file, Drive says that it can't look for viruses. \"Download anyway\" is right."
   - "A file that ChurchKit puts there again goes in as a new version of the same file, so that a link people have still works."
-  - "Who can see a file or a folder is never changed."
+  - "To show someone something, the agent can put it there and share a link. After the yes, it deletes it again if it doesn't belong there. Who can see the church's other files and folders isn't changed."
   - "ChurchKit keeps the name, the size and the time of each file that it took, so that the same one isn't downloaded again."
   - "A file that someone else changed isn't replaced. ChurchKit can tell from the time it was last changed."
-  - "A file's id, a folder's address and a link to share are never written down anywhere."
+  - "A file's id and a folder's address can stand in the church's private repository, since nobody gets in without signing in. A link that opens a file for anyone who has it is like a key: it stays out. None of them is ever on a public page."
 was: [drive/website]

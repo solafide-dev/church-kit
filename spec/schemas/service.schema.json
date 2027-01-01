@@ -2,10 +2,9 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "service.schema.json",
  "title": "Order of service",
- "description": "One service of the church, in order: what's sung, read, prayed and said, and who leads it.",
- "x-status": "today",
+ "description": "One service of the church, in order: what's sung, read, prayed and said, and who leads it. A service can be without a sermon.",
+ "x-status": "in-development",
  "x-new": [
-  "`sung`, a field of its own",
   "`from.seen`, a mark for each line",
   "a service can begin with only its date"
  ],
@@ -14,7 +13,7 @@
  "x-writer": "ChurchKit",
  "x-also": [
   "Two services on one day are told apart by their names.",
-  "No words in it are from the ESV."
+  "The words of a protected translation are only there if the church has the right to use them."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -84,7 +83,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 4000,
-   "description": "Notes for those who prepare it. They're never printed or shown."
+   "description": "Notes for those who prepare it."
   },
   "from": {
    "type": "object",
@@ -354,37 +353,6 @@
    "description": "The words of the service's songs, and whose they are, by the song's title.",
    "x-key": "the song's title"
   },
-  "sung": {
-   "type": "object",
-   "description": "What was really sung, once the day is over, by the song's title. When a song was last sung is read from here.",
-   "additionalProperties": {
-    "type": "object",
-    "minProperties": 1,
-    "additionalProperties": false,
-    "description": "How one song was sung.",
-    "properties": {
-     "order": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-       "$ref": "common.schema.json#/$defs/id"
-      },
-      "description": "The parts that were sung, in order, by their ids."
-     },
-     "key": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 20,
-      "description": "The key."
-     },
-     "arrangement": {
-      "$ref": "common.schema.json#/$defs/id",
-      "description": "The arrangement, by its id."
-     }
-    }
-   },
-   "x-key": "the song's title"
-  },
   "bulletin": {
    "type": "object",
    "additionalProperties": false,
@@ -418,7 +386,7 @@
      "description": "The name of the file, in the record's own folder in `work/`."
     }
    },
-   "description": "The slides, in the form that the setting `hand_on` says.",
+   "description": "The slides, in the form that the tool gives.",
    "x-kept": "this computer"
   },
   "sources": {
@@ -457,7 +425,6 @@
     {
      "label": "Call to worship",
      "kind": "response",
-     "posture": "stand",
      "words": [
       {
        "who": "leader",

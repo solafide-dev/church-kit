@@ -58,6 +58,13 @@
    "$ref": "common.schema.json#/$defs/when",
    "description": "When."
   },
+  "comment": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 1000,
+   "description": "What was mended or changed here, and why, if someone wrote it down."
+  },
   "found": {
    "type": "boolean",
    "description": "Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes.",
@@ -187,17 +194,16 @@
   {
    "version": 2,
    "by": "agent",
-   "tool": "churchkit.make-picture",
+   "tool": "churchkit.make-title-card",
    "churchkit": "0.12.0",
    "at": "2026-03-08T17:52:00Z",
    "made_from": {
     "sermon.title": 1,
     "sermon.passage": 1,
-    "sermon.speaker": 1,
-    "sermon.date": 1
+    "sermon.speaker": 1
    },
    "source_files": [
-    "data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/card.typ"
+    "data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/title_card/2/card.typ"
    ],
    "approval": {
     "state": "yes",

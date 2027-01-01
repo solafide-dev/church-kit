@@ -56,14 +56,14 @@ TOOL_LIST = lists("tools")
 TOOLS = {t["name"]: t for g in TOOL_LIST.get("groups", []) for t in g["tools"]}
 PROVIDERS = {p.stem: load(p.read_text(encoding="utf-8")) for p in sorted((SPEC / "providers").glob("*.yaml"))}
 QUESTIONS, COMMANDS, FILES, GROUPS, SCHEDULE = (lists(n) for n in ("questions", "commands", "files", "pages", "schedule"))
-RECORDS = ("sermon", "service", "saved-order", "song", "clip", "person", "church")
+RECORDS = ("sermon", "service", "song", "clip", "person", "church")
 KINDS = {k: SCHEMAS[k] for k in RECORDS if k in SCHEMAS}
 # Fields that hold the id of another record. A name can go on from there: `clip.sermon.title`.
 LINKS = {("clip", "sermon"): "sermon", ("sermon", "service"): "service", ("service", "songs", "*", "song"): "song"}
 
 
-# What a person can be allowed to do. A kind of record has one of its own: `change-` and the kind.
-FIXED_PERMISSIONS = {"change-flow", "run-flow", "post", "change-setting", "change-person", "change-look", "override"}
+# What a person can be allowed to do.
+FIXED_PERMISSIONS = set(SCHEMAS["common"]["$defs"]["permission"]["enum"])
 
 
 def look_up(ref: str) -> dict:
@@ -91,11 +91,6 @@ BOOKS = ("genesis exodus leviticus numbers deuteronomy joshua judges ruth 1 samu
 @FORMATS.checks("scripture")
 def _scripture(value) -> bool:
     return not isinstance(value, str) or any(w in BOOKS for w in re.sub(r"[^a-z ]", " ", value.lower()).split()[:3])
-
-
-@FORMATS.checks("duration")
-def _duration(value) -> bool:
-    return not isinstance(value, str) or bool(re.fullmatch(r"P(\d+W|\d+D|(\d+D)?T(?=\d)(\d+H)?(\d+M)?(\d+S)?)", value))
 
 
 @FORMATS.checks("cron")
@@ -185,7 +180,7 @@ def refers(validator, kinds, value, schema):
             yield told(m)
     elif kinds == ["role"] and value not in World.roles:
         yield told(f"there's no role '{value}'")
-    elif kinds == ["permission"] and value not in FIXED_PERMISSIONS and value.removeprefix("change-") not in ("sermon", "service", "song", "clip", "retreat"):
+    elif kinds == ["permission"] and value not in FIXED_PERMISSIONS:
         yield told(f"there's no permission '{value}'")
     elif kinds == ["provider"] and value not in World.set_up and value not in ("spotify", "agent-session"):  # the second is still to be designed
         yield told(f"no configured provider '{value}'")
@@ -261,7 +256,7 @@ def as_said(text: str) -> str:
 
 POINTS = {
     "provider": "The id of a configured provider, like `main-channel`", "provider-kind": "The name of a provider, like `youtube-browser`", "role": "A role from the church's list, like `elder`",
-    "computer": "The id of a computer, like `agent`", "topic": "A topic from the church's list, like `Who Jesus Is`",
+    "topic": "A topic from the church's list, like `Who Jesus Is`",
 }
 
 
@@ -379,7 +374,7 @@ def where(schema: str) -> str:
     return "#"
 
 
-STATUS = {"decided": "", "today": "> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.", "proposed": "> **Proposed.** This is a first draft that nobody has agreed to yet.",
+STATUS = {"decided": "", "in-development": "> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.", "today": "> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.", "proposed": "> **Proposed.** This is a first draft that nobody has agreed to yet.",
           "partly": "> **Partly decided.** [This page]({}) says which parts are."}
 MADE = "<!-- Made by spec/make.py. Change what it's made from in spec/, and not this page. -->"
 
@@ -453,7 +448,7 @@ def settings_table(settings: dict, must=(), first: str = "Setting") -> list[str]
 
 
 READS = {o["const"]: o["description"] for o in SCHEMAS["contract"]["properties"]["reads"]["items"]["oneOf"]}
-ROWS = (("works_on", "Works on"), ("begins", "Begins"), ("needs", "Needs"), ("uses", "Uses, if it's there"), ("gives", "Makes"), ("may_give", "Makes if it can"), ("changes", "Changes"), ("adds", "Adds a line to"))
+ROWS = (("works_on", "Works on"), ("begins", "Begins"), ("needs", "Needs"), ("needs_when", "Needs in one case"), ("uses", "Uses, if it's there"), ("gives", "Makes"), ("may_give", "Makes if it can"), ("changes", "Changes"), ("adds", "Adds a line to"))
 
 
 def tool_page() -> str:
@@ -468,7 +463,9 @@ def tool_page() -> str:
         for t in group["tools"]:
             out += ["", f"### {t['name']}", "", t["about"], "", "| | |", "| --- | --- |"]
             for key, title in ROWS:
-                if t.get(key):
+                if key == "needs_when" and t.get(key):
+                    out.append(f"| **{title}** | " + "; ".join(f"`{f}`, if {' and '.join(f'`{c}` is `{v}`' for c, v in held.items())}" for f, held in t[key].items()) + " |")
+                elif t.get(key):
                     out.append(f"| **{title}** | {'Any kind of record that has these fields' if t[key] == ['any'] else code([t[key]] if isinstance(t[key], str) else t[key])} |")
             if t.get("only_with"):
                 out.append("| **Only with a setting** | " + "; ".join(f"`{f}` with {', '.join(f'`{k}`' if v == 'given' else f'`{k}: {v}`' for k, v in held.items())}" for f, held in t["only_with"].items()) + " |")
@@ -478,7 +475,7 @@ def tool_page() -> str:
                 out.append(f"| **Also reads** | {', '.join(as_said(READS[r]) for r in t['reads'])} |")
             if t.get("gives") or t.get("may_give"):
                 again = t.get("remade_with", t.get("needs", []))
-                also = {**READS, "named": "Whatever its settings name"}
+                also = {**READS, "named": "Whatever its settings name", "shown": "The fields that it says it showed"}
                 fields_, words_ = [a for a in again if a not in also], [as_said(also[a]) for a in again if a in also]
                 out.append(f"| **Made again if one of these changes** | {', '.join(([code(fields_)] if fields_ else []) + words_) if again else 'Never by itself'} |")
             if t.get("sends"):
@@ -509,7 +506,7 @@ def works_with(p: dict) -> str:
     w = p.get("works_with", {})
     parts = []
     if isinstance(w.get("agents"), list):
-        parts.append("Only " + " and ".join({"muse": "Muse", "grokbot": "GrokBot", "claude": "Claude Code", "codex": "Codex"}[a] for a in w["agents"]))
+        parts.append("Only " + " and ".join({"muse": "Muse", "grokbot": "GrokBot", "dot": "DOT", "grok": "Grok", "claude": "Claude Code", "codex": "Codex"}[a] for a in w["agents"]))
     if w.get("agent_can"):
         parts.append("An agent with " + {1: "a browser", 2: "a browser that can upload files", 3: "a browser that can upload and download files"}[len(w["agent_can"])])
     if w.get("connected_to"):
@@ -518,9 +515,9 @@ def works_with(p: dict) -> str:
 
 
 def long(duration: str) -> str:
-    """An ISO 8601 length of time, in words: `PT12H` is 12 hours."""
-    names = {"W": "week", "D": "day", "H": "hour", "M": "minute", "S": "second"}
-    return " and ".join(f"{n} {names[u]}{'' if n == '1' else 's'}" for n, u in re.findall(r"(\d+)([WDHMS])", duration))
+    """A length of time, in words: `12h` is 12 hours."""
+    names = {"d": "day", "h": "hour", "m": "minute"}
+    return " and ".join(f"{n} {names[u]}{'' if n == '1' else 's'}" for n, u in re.findall(r"(\d+)([dhm])", duration))
 
 
 def listed(names: list) -> str:
@@ -542,7 +539,7 @@ def provider_page() -> str:
     order = [p for g in GROUPS["provider_groups"] for p in g["providers"]]
     wrong.extend(f"the provider '{p}' is in no group of the list" for p in PROVIDERS if p not in order)
     for group in GROUPS["provider_groups"]:
-        out += ["", f"**{group['title']}**", "", "| Provider | Its tools | Who does the work | Works with |", "| --- | --- | --- | --- |"]
+        out += ["", f"**{group['title']}**", *(["", group["note"]] if group.get("note") else []), "", "| Provider | Its tools | Who does the work | Works with |", "| --- | --- | --- | --- |"]
         for name in group["providers"]:
             p = PROVIDERS[name]
             who = {t["done_by"] for t in p["tools"].values()}
@@ -563,12 +560,12 @@ def provider_page() -> str:
         out.append(f"| **Before 0.12** | {', '.join('`' + w + '`' if '/' in w else w for w in p['was']) if p.get('was') else 'New'} |")
         out += ["", "| Tool | Who does it | What it can't take |", "| --- | --- | --- |"]
         for t, held in p["tools"].items():
-            who = WHO[held["done_by"]] + (f", with {TAKES[held['takes']]}" if held.get("takes") else "") + (". No helper can do it" if held.get("agent_only") else "")
+            who = WHO[held["done_by"]] + (f", with {TAKES[held['takes']]}" if held.get("takes") else "")
             more = ([f"needs {listed([i['name'] for i in held['installed']])}"] if held.get("installed") else []) + (["needs a home or office connection"] if held.get("computer") else []) + (["heavy"] if held.get("heavy") else []) + ([f"shows up within {long(held['shows_within'])}"] if held.get("shows_within") else []) + (["its messages have an id" if held["message_ids"] else "its messages have no id"] if "message_ids" in held else [])
             out.append(f"| [`{t}`](tool-list.md#{t}) | {who}{'. ' + '; '.join(more)[0].upper() + '; '.join(more)[1:] if more else ''} | {cell(limits(held))} |")
             for part in held.get("parts", []):
                 hands = "".join(f" It hands on `{n}`: {as_said(v['description'])}" for n, v in part.get("returns", {}).items())
-                out.append(f"| ↳ `{part['name']}` | {WHO[part['done_by']]}{', with ' + TAKES[part['takes']] if part.get('takes') else ''}{'. No helper can do it' if part.get('agent_only') else ''} | {cell(part['about'] + hands)} |")
+                out.append(f"| ↳ `{part['name']}` | {WHO[part['done_by']]}{', with ' + TAKES[part['takes']] if part.get('takes') else ''} | {cell(part['about'] + hands)} |")
             if held.get("check"):
                 out.append(f"| ↳ its own check | {WHO[held['check']['done_by']]} | {cell(held['check']['asks'])} |")
         programs = {i["name"]: i for held in p["tools"].values() for i in held.get("installed", [])}
@@ -586,7 +583,7 @@ def provider_page() -> str:
         out += ["", f"**How it's checked:** {'code looks' if p['check']['done_by'] == 'code' else 'the agent is asked'}. {p['check']['asks']}"]
         if p["check"].get("answers"):
             same = [f"`{a}` is {'the `account`' if held['is'] == 'account' else 'what the setting `' + held['is'][8:] + '` says'}" for a, held in p["check"]["answers"].items() if held.get("is")]
-            out[-1] += (" It passes if " + " and ".join(same) + ". The rest only shows that someone really looked." if same else " It passes if there's a real answer.")
+            out[-1] += (" It passes if " + " and ".join(same) + "." if same else " It passes if the answer is filled in.")
         if p.get("notes"):
             out += ["", "**What else to know:**", "", *(f"- {n}" for n in p["notes"])]
     return "\n".join(out) + "\n"
@@ -602,7 +599,7 @@ def questions_page() -> str:
     talk = [q for q, v in held.items() if v.get("talk")]
     new = [q for q, v in held.items() if v.get("new") and not v.get("talk")]
     out = [MADE, "", "# Open questions", "", f"What isn't decided yet: {len(held)} questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.", "",
-           f"**{len(talk)} of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other {len(held) - len(talk)}, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. {len(new)} are new, and say so.", "",
+           f"**{len(talk)} of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other {len(held) - len(talk)}, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. {len(new)} are new, and say so.", "",
            "A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.", "",
            "**To be talked over:**", ""]
     out += [f"{n}. [{held[q]['title']}](#{q})" for n, q in enumerate(talk, 1)]
@@ -636,7 +633,7 @@ def table(head: list[str], rows) -> list[str]:
 
 def needed(permission: str) -> str:
     """What a command takes, with every permission in it marked as a name."""
-    return re.sub(r"\b(change-RECORD-KIND|" + "|".join(sorted(FIXED_PERMISSIONS | {f"change-{k}" for k in KINDS}, key=len, reverse=True)) + r")\b(?!`)", r"`\1`", permission) or "None"
+    return re.sub(r"(?<![`-])\b(" + "|".join(sorted(FIXED_PERMISSIONS, key=len, reverse=True)) + r")\b(?![`-])", r"`\1`", permission) or "None"
 
 
 def lists_page() -> str:
@@ -644,9 +641,10 @@ def lists_page() -> str:
     out = [MADE, "", "# Lists", "", "The commands, the files, the schedule, the skills, the example flows and the messages, what became of everything from before 0.12, and the small shapes that are used everywhere.", "",
            "> **Proposed.** All of these lists are a first draft, apart from how a command is made.", "", "## Commands", "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on.", "",
            "**How they're made:** a thing, what to do with it, one id at most, and everything else with a full name. What the agent says has happened is in the past tense, like `task finished` and `message sent`.", "",
-           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, that's the owner, in the agent's chat. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, nothing is done, and [an admin hears about it](#not-one-of-us). The owner in the chat, the agent itself with `--from agent`, and the schedule need none of the three.", "",
+           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, it was said in the agent's main chat, and that counts as an admin's. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, it doesn't count. What's said in the main chat, the agent itself with `--from agent`, and the schedule need none of the three.", "",
            "**If it was time for it,** `flow start` and `tool use` take `--from schedule.NAME`, like `--from schedule.post-a-clip`. [The schedule](agent.md#when-the-schedule-starts-something) says when that counts.", "",
-           "**The permission** is what that person has to have. `change-RECORD-KIND` stands for the kind of the record, like `change-sermon`. [People](people.md#permissions) says who has which."]
+           "**The permission** is what that person has to have. An admin has all of them. [People](people.md#permissions) says who has which.", "",
+           "**If a command changes something that someone asked for,** the agent shows them first what it is now and what it would be, because its instructions say so. [The command then does it](approvals.md#what-comes-in-without-being-asked)."]
     for g in COMMANDS["groups"]:
         out += ["", f"### {g['title']}"] + table(["Command", "What it does", "Permission", "Before 0.12"], ((f"`{c['use']}`", c["does"], needed(c.get("permission", "")), code(c["was"]) if c.get("was") else "New") for c in g["commands"]))
     out += ["", "### What became of the others"] + table(["Before 0.12", "Why it's gone"], ((f"`{n}`", w) for n, w in COMMANDS["gone"].items()))
@@ -660,14 +658,14 @@ def lists_page() -> str:
     out += ["", "### Where the old skills went"] + table(["Before 0.12", "What it said is now in"], ((f"`{n}`", w) for n, w in K["gone"].items()))
     out += ["", "## Example flows", "", "> **Open:** " + asks(["examples"]), "", "These come with ChurchKit's program. A church's own flow is begun from the closest one."]
     out += table(["Example", "Works on", "What it's for", "Before 0.12"], ((f"`{e['name']}`", f"`{e['works_on']}`", e["what"], code(e["was"]) if e.get("was") else "New") for e in lists("examples")["examples"]))
-    out += ["", "## Messages", "", "> **Open:** " + asks(["messages"]), "", "The words of everything that ChurchKit writes to people. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox.", "",
-           "**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Every answer that's offered has a number. If one isn't offered this time, the others are counted anew, so there's never a gap. [The question's file](work-files.md#question) keeps what each number meant in that message. Without an answer, nothing happens, apart from [reminders and the next person](approvals.md#when-nobody-answers). A message without a table only tells something."]
+    out += ["", "## Messages", "", "> **Open:** " + asks(["messages"]), "", "What everything that ChurchKit writes to people has to say. The agent can put it in its own words, as long as everything to approve is in it. What a preacher, a hymn or a person said stays exact. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox.", "",
+           "**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Every answer that's offered has a number, and keeps it, whatever words the agent uses. If one isn't offered this time, the others are counted anew, so there's never a gap. [The question's file](work-files.md#question) keeps what each number meant in that message. Without an answer, nothing happens. [The admins hear once that it's stuck](#stuck). A message without a table only tells something. A few are what the agent says by itself, before it runs a command, and ChurchKit keeps no question for those."]
     for m in M:
         out += ["", f"### {m['name']}", "", f"**When:** {m['when']}. **To:** {m['to'][0].lower() + m['to'][1:]}.", "", f"> **{m['subject']}**", ">", *("> " + line if line else ">" for line in m["words"].strip().split("\n"))]
         if m.get("same_as"):
             out += ["", f"It's the same question as in [`{m['same_as']}`](#{m['same_as']}), with the same answers."]
         if m.get("answers"):
-            out += ["", f"**Kind of question:** `{m['kind']}`"] + table(["They say", "Meaning", "What it does"], ((a["says"], f"`{a['meaning']}`", a["does"]) for a in m["answers"]))
+            out += ["", "**The agent says this by itself,** before it runs the command." if m.get("by_agent") else f"**Kind of question:** `{m['kind']}`"] + table(["They say", "Meaning", "What it does"], ((a["says"], f"`{a['meaning']}`", a["does"]) for a in m["answers"]))
     out += ["", "## What became of the old settings", "", "Every setting that isn't here kept its name."] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["settings"].items()))
     out += ["", "### And of the old files"] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["files"].items()))
     out += ["", "### And of what a flow could say"] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["flow_keys"].items()))
@@ -780,13 +778,22 @@ def flow_problems(flow: dict) -> list[str]:
         for key in contract.get("must_set", []):
             if key not in step.get("settings", {}) and key not in World.given.get(step["tool"], ()):
                 out.append(f"{step['name']}: '{key}' has to be given")
-        if "ask" in step and "ask_after" not in step:
+        if "ask" in step and "help_after" not in step:
             out.append(f"{step['name']}: it says who is asked for help, and not after how long")
         for f in [] if brings_new else contract.get("gives", []):
             for n in spread(f, step, kind):
                 if n in made:
                     out.append(f"{step['name']} and {made[n]} both make {n}")
                 made[n] = step["name"]
+    asked_here = {n for s in flow["steps"] if "approval" in s for key in ("gives", "may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind))} if not any("there's no tool" in o for o in out) else set()
+    for step in flow["steps"]:
+        for f in step.get("approval", {}).get("covers", []):
+            if f not in made or made[f] == step["name"]:
+                out.append(f"{step['name']}: its approval covers {f}, and no other step makes it")
+            elif f in asked_here:
+                out.append(f"{step['name']}: its approval covers {f}, and the step '{made[f]}' has an approval of its own")
+            elif f.split(".")[0] != works_with_kind(step["tool"], flow_kind):
+                out.append(f"{step['name']}: its approval covers {f}, which is on another kind of record")
     may = {n for s in flow["steps"] for key in ("may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind))}
     for step in flow["steps"]:
         kind = works_with_kind(step["tool"], flow_kind)
@@ -824,9 +831,9 @@ def check_contracts() -> None:
         wrong.extend(f"tool {name}: {p}" for p in problems(SCHEMAS["contract"], t))
         anything = t.get("works_on") == ["any"]
         kinds = list(KINDS) if anything else list(t.get("works_on", [])) or ([t["begins"]] if t.get("begins") else [])
-        for key in ("needs", "uses", "gives", "may_give", "changes", "adds", "remade_with"):
+        for key in ("needs", "needs_when", "uses", "gives", "may_give", "changes", "adds", "remade_with"):
             for f in t.get(key, []):
-                if key == "remade_with" and f in (*READS, "named"):
+                if key == "remade_with" and f in (*READS, "named", "shown"):
                     continue
                 full = f
                 for place in re.findall(r"\{(\w+)\}", f):
@@ -844,6 +851,8 @@ def check_contracts() -> None:
         for m in t.get("must_set", []):
             if m not in t.get("settings", {}):
                 wrong.append(f"tool {name}: '{m}' must be set, and it's no setting")
+        if ("shown" in t.get("remade_with", [])) != ("shown" in t.get("returns", {})):
+            wrong.append(f"tool {name}: `shown` is in remade_with or in returns, and not in both")
         if t.get("finds") and t["finds"] not in TOOLS:
             wrong.append(f"tool {name}: it finds with '{t['finds']}', which is no tool")
         for f in t.get("only_with", {}):
@@ -1075,12 +1084,14 @@ def check_words() -> None:
 
 # What The Design had before, and has in no place anymore. Only the list of what became of the old may name it.
 GONE = {"a title": r"(?<![\w.])title\.[a-z]", "`titles`": r"^titles:|\"titles\": \[", "`counts_as`": r"counts[_ ]as:|counts_as", "who-may": r"who-may",
-        "a role of one day": r"role\.(preacher|slides|everyone|media|music)\b", "an old command": r"\b(flow (answer|again|continue)|question (ask|sent|answer)|outbox sent)\b"}
+        "a role of one day": r"role\.(preacher|slides|everyone|media|music)\b", "a sermon's picture": r"(sermon|record)\.picture\b|make-picture|data/pictures", "a length of time in ISO 8601": r"\bP(T?\d+[WDHM])+\b",
+        "a name that's gone": r"\b(do_now|ask_after|give_up_after|max_copies|when_full|if_nobody_answers|in_turn|goes_to|quiet_hours|agent_only|ai_note|can_approve|replace-admin|every-morning|reach-owner|(?<!from-)saved-order|change-look|has_to_say_yes)\b", "an old command": r"\b(flow (answer|again|continue)|question (ask|sent|answer)|outbox sent)\b"}
 
 
 def check_gone() -> None:
     texts = {**PAGE_TEXT, "lists": PAGE_TEXT["lists"].partition("## What became of the old settings")[0], **{f"schema {n}": json.dumps(s, ensure_ascii=False) for n, s in SCHEMAS.items()},
-             **{f"spec/{n}.yaml": (SPEC / f"{n}.yaml").read_text(encoding="utf-8") for n in ("questions", "messages", "skills", "schedule", "files", "examples", "tools", "pages")}}
+             **{f"spec/{n}.yaml": (SPEC / f"{n}.yaml").read_text(encoding="utf-8") for n in ("questions", "messages", "skills", "schedule", "files", "examples", "tools", "pages", "commands")},
+             **{f"provider {p.stem}": p.read_text(encoding="utf-8") for p in (SPEC / "providers").glob("*.yaml")}}
     for where_, text in texts.items():
         for what, form in GONE.items():
             if m := re.search(form, text, flags=re.M):
@@ -1096,7 +1107,7 @@ def check_messages() -> None:
     for name, m in held.items():
         if m.get("same_as") and not held.get(m["same_as"], {}).get("answers"):
             wrong.append(f"message {name}: '{m['same_as']}' has no answers")
-        if ("kind" in m) != ("answers" in m) or m.get("kind", "plain") not in kinds:
+        if ("kind" in m or "by_agent" in m) != ("answers" in m) or "kind" in m and m["kind"] not in kinds:
             wrong.append(f"message {name}: a kind of question goes with answers, and is one of {', '.join(sorted(kinds))}")
         wrong.extend(f"message {name}: there's no meaning '{a['meaning']}'" for a in m.get("answers", []) if a["meaning"] not in means)
         numbered = len(re.findall(r"^[1-9] - ", m["words"], flags=re.M))

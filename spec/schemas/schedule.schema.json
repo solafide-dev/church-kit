@@ -11,7 +11,7 @@
  "x-also": [
   "Each task has `cron` or `at`, and not both.",
   "Each name is there once.",
-  "The task that every church needs is there: `every-morning`."
+  "The task that every church needs is there: `what-is-open`."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -70,14 +70,14 @@
   {
    "tasks": [
     {
-     "name": "every-morning",
-     "cron": "0 9 * * *",
-     "prompt": "Look after everything that ChurchKit has open, until there's nothing left that you can do now. Use the skill churchkit-flows."
+     "name": "what-is-open",
+     "cron": "0 8,12,17 * * *",
+     "prompt": "Look at whatever ChurchKit has open, and do what needs you now. If there's nothing, say nothing. Use the skill churchkit-flows."
     },
     {
      "name": "sunday",
      "cron": "0 15 * * 0",
-     "prompt": "Run ChurchKit's flow sunday for today's sermon, and stay with it until it's over. Use the skill churchkit-flows."
+     "prompt": "You're responsible for ChurchKit's flow sunday for today's sermon. Start it, do what needs you, and come back to it until it's done. Use the skill churchkit-flows."
     },
     {
      "name": "clips-from-an-older-sermon",

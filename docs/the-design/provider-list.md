@@ -42,7 +42,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 | Provider | Its tools | Who does the work | Works with |
 | --- | --- | --- | --- |
-| [The agent's own chat](#chat) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | Anywhere |
+| [The agent's main chat](#chat) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | Anywhere |
 | [Muse Network](#muse-network) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | Only Muse. An agent that's connected to Muse Network |
 | [Muse's own mailbox](#muse-mail) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | Only Muse. An agent that's connected to its own mailbox |
 | [Gmail through the agent's own connection](#gmail) | [`send-message`](tool-list.md#send-message), [`read-replies`](tool-list.md#read-replies) | The agent | An agent that's connected to a Gmail account |
@@ -74,6 +74,8 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 **Helpers**
 
+Two kinds are still missing here: a new session of the agent itself, and an AI on the command line, like Claude Code. A church can use those, too.
+
 | Provider | Its tools | Who does the work | Works with |
 | --- | --- | --- | --- |
 | [Gemini](#gemini) | [`think`](tool-list.md#think) | Code | Anywhere |
@@ -104,8 +106,8 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`find-sermon`](tool-list.md#find-sermon) | The agent, with only words |  |
 | [`write-summary`](tool-list.md#write-summary) | The agent, with only words |  |
 | [`write-posts`](tool-list.md#write-posts) | The agent, with only words |  |
-| [`make-picture`](tool-list.md#make-picture) | Code and the agent. Needs typst |  |
-| ↳ `design` | The agent, with files | Designs this week's picture. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
+| [`make-title-card`](tool-list.md#make-title-card) | Code and the agent. Needs typst |  |
+| ↳ `design` | The agent, with files | Designs this week's Sermon Title Card. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. It hands on `shown`: which fields of the sermon are on it. |
 | ↳ `draw` | Code | Draws it, and checks that every word is there and can be read. |
 | [`read-picture`](tool-list.md#read-picture) | The agent, with files |  |
 | [`grab-frame`](tool-list.md#grab-frame) | Code. Needs ffmpeg |  |
@@ -121,20 +123,16 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | ↳ `follow` | Code | Finds where that person is during the whole clip. |
 | [`make-clip`](tool-list.md#make-clip) | Code and the agent. Needs ffmpeg and typst; heavy |  |
 | ↳ `design` | The agent, with files | Designs this clip. It's skipped for one from the film, and if the church uses one design. It hands on `design`: the design, a Python file in `files/` that only draws. |
-| ↳ `draw` | Code | Crops the film or draws the clip, and checks that the words can be read. |
+| ↳ `draw` | Code | Crops the film, or makes the clip from the sound, and checks that the words can be read. |
 | [`write-clip-posts`](tool-list.md#write-clip-posts) | The agent, with only words |  |
-| [`write-down-service`](tool-list.md#write-down-service) | The agent, with files |  |
-| [`begin-service`](tool-list.md#begin-service) | Code |  |
 | [`find-songs`](tool-list.md#find-songs) | Code |  |
 | [`add-readings`](tool-list.md#add-readings) | Code |  |
-| [`details-from-service`](tool-list.md#details-from-service) | Code |  |
 | [`make-bulletin`](tool-list.md#make-bulletin) | Code and the agent. Needs typst |  |
 | ↳ `design` | The agent, with files | Designs it. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
 | ↳ `draw` | Code | Makes the PDF, and checks that every line of the service is on it. |
 | [`make-slides`](tool-list.md#make-slides) | Code and the agent. Needs typst |  |
 | ↳ `design` | The agent, with files | Designs them. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
-| ↳ `draw` | Code | Makes the slides, and checks that no slide has more words than people can read. |
-| [`keep-what-was-sung`](tool-list.md#keep-what-was-sung) | Code |  |
+| ↳ `draw` | Code | Makes the slides, in the form that the tool gives. |
 | [`make-openlp`](tool-list.md#make-openlp) | Code |  |
 | [`make-website`](tool-list.md#make-website) | Code |  |
 | [`notify`](tool-list.md#notify) | Code |  |
@@ -143,7 +141,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`ask`](tool-list.md#ask) | Code and the agent |  |
 | ↳ `send` | Code | Makes a question of it. It goes to each person in the way that they're reached. |
 | ↳ `answer` | A person | Answers it. |
-| ↳ `understand` | The agent, with only words. No helper can do it | Hands the answer in: the person's own words, what they mean, and each thing that was asked for. |
+| ↳ `understand` | The agent, with only words | Hands the answer in: the person's own words, what they mean, and each thing that was asked for. |
 
 **Programs:** `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg` `typst`: ChurchKit gets it by itself. `onnxruntime`: ChurchKit gets it by itself.
 
@@ -201,7 +199,7 @@ Only for `transcribe` with this provider:
 
 - A very quiet recording is made louder first, for the transcriber alone.
 - It says so if the recording has long silences, is very quiet, has an empty channel, or has two channels that cancel each other out.
-- Whisper often skips a part, like a reading from Scripture. Those parts are found and transcribed again. The transcript's `filled` says which.
+- Whisper often skips a part, like a reading from Scripture. Those parts are found and transcribed again. The transcript's `heard_again` says which.
 - Whisper makes up lines over silence. They're taken out. The transcript's `invented` says which.
 
 ## cohere
@@ -282,7 +280,6 @@ Only for `ingest-recording` with this provider:
 - ChurchKit never makes the folder. If it isn't there, like a drive that isn't plugged in, the provider isn't working, and the file waits in the outbox.
 - ChurchKit keeps a mark of each file that it put there, with the entry in the outbox. The mark is saved before the file is copied. A file with another mark was put there or changed by someone else, and is never written over.
 - If the website goes here, the pages of sermons that were taken down are removed too.
-- If a folder has another path on another computer, that's under `computers` in the configured provider.
 
 ## openlp
 
@@ -330,10 +327,10 @@ Only for `ingest-recording` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `signed-in` | The browser is signed in to the church's own channel | Open studio.youtube.com. A person types the password, and approves it on their phone. |
-| `verified` | The channel's phone number is verified (for `post-video`) | Open youtube.com/verify. Someone types in the code that YouTube sends to a phone. |
-| `test-post` | The church has seen one whole sermon on its channel, posted by this provider (for `post-video`) | It's posted so that only people with the link can see it. When the church has seen it, it's made public or taken down. |
-| `test-clip` | The church has seen one clip on its channel, posted by this provider (for `post-short`) | The same way as the sermon. |
+| `signed-in` | The browser is signed in to the church's own channel | Open studio.youtube.com. A person types the password, and approves it on their phone if Google wants that. If a code is asked for, the agent gets it itself if it can, best by email, or asks an admin for it. |
+| `verified` | The channel's phone number is verified (for `post-video`) | Open youtube.com/verify. YouTube sends a code to a phone. The agent asks an admin for it, and it can be given in the chat or by email. |
+| `test-video` | A short test video went up, and was deleted (for `post-video`) | Post a short video that's made for this, so that only people with the link can see it. Look whether it's there with its title, words and subtitles, and delete it. |
+| `test-clip` | A short upright test video went up, and was deleted (for `post-short`) | The same way as the video. |
 | `may-hide` | The church has said that its livestreams may be hidden once the sermon is posted (for `hide-post`) | Ask the church. Some keep the whole service up on purpose. |
 
 | Setting | What it does | What you can write | If left out |
@@ -342,7 +339,7 @@ Only for `ingest-recording` with this provider:
 | `playlist` | A playlist to add each new sermon to, by its name or address. Clips never go into it. | Text, up to 300 characters | Nothing |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. | `true` or `false` | `false` |
 
-**How it's checked:** the agent is asked. Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? It passes if `channel` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open studio.youtube.com. Are we still connected, and which channel is it, by the name at the top right? It passes if `channel` is the `account`.
 
 **What else to know:**
 
@@ -355,7 +352,7 @@ Only for `ingest-recording` with this provider:
 - Studio can open as someone who has no channel, and then offers to make one. The agent never does.
 - A video that nobody knows is left alone. It can be made private if the church says so. It's never deleted.
 - Links in the words of a Short don't open. The one link that works is "Related video", if the channel has it: the whole sermon goes there.
-- A post that's there already and has no subtitles gets them.
+- Subtitles can be added to a video that's up. That's done if a flow has a step for it, or if someone asks.
 
 ## youtube-agent
 
@@ -379,9 +376,9 @@ Only for `ingest-recording` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `connected` | The agent's connection acts for the church's own channel | Connect it in the agent's app, signed in as the church. |
-| `verified` | The channel's phone number is verified (for `post-video`) | Open youtube.com/verify. Someone types in the code that YouTube sends to a phone. |
-| `test-post` | The church has seen one whole sermon on its channel, with its picture, words and subtitles (for `post-video`) | Post one that only people with the link can see, and show the church. |
-| `test-clip` | The church has seen one clip on its channel (for `post-short`) | Post one that only people with the link can see, and show the church. |
+| `verified` | The channel's phone number is verified (for `post-video`) | Open youtube.com/verify. YouTube sends a code to a phone. The agent asks an admin for it, and it can be given in the chat or by email. |
+| `test-video` | A short test video went up, and was deleted (for `post-video`) | Post a short video that's made for this, so that only people with the link can see it. Look whether it's there with its title, words and subtitles. Then it's deleted, by a person if the connection can't. |
+| `test-clip` | A short upright test video went up, and was deleted (for `post-short`) | The same way as the video. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -389,7 +386,7 @@ Only for `ingest-recording` with this provider:
 | `playlist` | A playlist to add each new sermon to. | Text, up to 300 characters | Nothing |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. | `true` or `false` | `false` |
 
-**How it's checked:** the agent is asked. Which channel does the connection act for, and what are the titles of its five newest videos? It passes if `channel` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Are we still connected, and which channel does the connection act for? It passes if `channel` is the `account`.
 
 ## youtube-public
 
@@ -459,14 +456,14 @@ Only for `ingest-recording` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `signed-in` | The browser is signed in to an account that manages the church's page | Open business.facebook.com. A person types the password. Facebook also asks the account's owner to approve a computer that it hasn't seen. |
-| `test-post` | The church has seen one sermon on its page (for `post-video`) | Post a sermon that the church is glad to have there, since Facebook has no way to hide a test. Look at it while signed out. |
-| `test-message` | The church has seen one message on its page (for `post-message`) | Post one that the church is glad to have there. Look at it while signed out. |
-| `test-clip` | The church has seen one clip on its page (for `post-short`) | Post a clip that the church is glad to have there. |
-| `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. Facebook doesn't show stories to people who are signed out. |
+| `signed-in` | The browser is signed in to an account that manages the church's page | Open business.facebook.com. A person types the password. Facebook also asks the person whose account it is to approve a computer that it hasn't seen. If a code is asked for, the agent gets it itself if it can, best by email, or asks an admin for it. |
+| `test-video` | A short test video went up on the page, and was deleted (for `post-video`) | Post a short video that's made for this. Look at it while signed out, and delete it right away, since Facebook has no way to hide it. |
+| `test-message` | A short test message went up on the page, and was deleted (for `post-message`) | Post one that's made for this. Look at it while signed out, and delete it right away. |
+| `test-clip` | A short test clip went up on the page, and was deleted (for `post-short`) | Post a short upright video that's made for this. Look at it while signed out, and delete it right away. |
+| `test-story` | A short test story went up, and was deleted (for `post-story`) | Post one that's made for this. Look at it while signed in, because Facebook doesn't show stories to people who are signed out. Then delete it. |
 | `may-hide` | The church has said that its livestreams may be hidden once the sermon is posted (for `hide-post`) | Ask the church. Some keep the whole service up on purpose. |
 
-**How it's checked:** the agent is asked. Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say? It passes if `page` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open business.facebook.com. Are we still connected, and which page is it, by the name at the top left? It passes if `page` is the `account`.
 
 **What else to know:**
 
@@ -499,11 +496,11 @@ Only for `ingest-recording` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `connected` | The connected account has full control of the page | Give it that control in Meta's business settings. Managing the page in a browser isn't enough. |
-| `test-post` | The church has seen one sermon on its page, at its full length and with all its words (for `post-video`) | Post a sermon that the church is glad to have there. Look at it while signed out. |
-| `test-clip` | The church has seen one clip on its page (for `post-short`) | Post a clip that the church is glad to have there. |
-| `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. |
+| `test-video` | A short test video went up on the page, and was deleted (for `post-video`) | Post a short video that's made for this. Look at it while signed out, and delete it right away, since Facebook has no way to hide it. |
+| `test-clip` | A short test clip went up on the page, and was deleted (for `post-short`) | Post a short upright video that's made for this. Look at it while signed out, and delete it right away. |
+| `test-story` | A short test story went up, and was deleted (for `post-story`) | Post one that's made for this. Look at it while signed in, because Facebook doesn't show stories to people who are signed out. Then delete it. |
 
-**How it's checked:** the agent is asked. What's the page's name, and what do its five newest posts say? It passes if `page` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Are we still connected, and what's the page's name? It passes if `page` is the `account`.
 
 ## facebook-token
 
@@ -528,27 +525,27 @@ Only for `ingest-recording` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `token`, the key `FACEBOOK_PAGE_TOKEN` | The page's own token is on this computer, and it doesn't end | Make a system user in Meta's business settings, with `pages_manage_posts`, `pages_read_engagement` and `pages_show_list`. With that user's token, ask once for the page's own: `PAGE_ID?fields=access_token`. One made from a person's profile ends within hours, or when that person changes the password. All the steps are in `set-up.md`. |
-| `published` | The church's app at Meta is published, and its privacy page can be opened by anyone | If it isn't published, only the people who made it can see its posts, and the test looks fine to them. The privacy page can't be in the church's own repository, because that's private. A small public one with just that page will do. |
-| `test-post` | The church has seen one sermon on its page while signed out (for `post-video`) | Post a sermon that the church is glad to have there. |
-| `test-clip` | The church has seen one clip on its page while signed out (for `post-short`) | Post a clip that the church is glad to have there. |
-| `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. |
+| `published` | The church's app at Meta is published, and its privacy page can be opened by anyone | If it isn't published, only the people who made it can see its posts, and a test looks fine to them. The privacy page can't be in the church's own repository, because that's private. A small public one with just that page will do. |
+| `test-video` | A short test video went up on the page, and was deleted (for `post-video`) | Post a short video that's made for this. Look at it while signed out, and delete it right away, since Facebook has no way to hide it. |
+| `test-clip` | A short test clip went up on the page, and was deleted (for `post-short`) | Post a short upright video that's made for this. Look at it while signed out, and delete it right away. |
+| `test-story` | A short test story went up, and was deleted (for `post-story`) | Post one that's made for this. Look at it while signed in, because Facebook doesn't show stories to people who are signed out. Then delete it. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `page_id` | The page's number, from Meta's business settings under Pages. It can be another one than in the page's address. | Digits, in quotes | It has to be given |
 | `captions_locale` | The language of the subtitles, the way Facebook writes it. | Text like `en_US` | `en_US` |
 
-**How it's checked:** code looks. Which page does the key open, and what are its five newest videos? That it can post is only shown by posting. It passes if `page` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** code looks. Which page does the key open, and what are its five newest videos? That it can post is only shown by posting. It passes if `page` is the `account`.
 
 **What else to know:**
 
 - Facebook gives a video its id before the last request, the one that puts it out. ChurchKit saves that id first, so that a post that broke off can be asked about.
-- Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. They're tried again each morning.
+- Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. They're tried again at the agent's next look.
 - If the last request never arrived, only that one is made again, for the same upload. For that, the program keeps the number of the upload with the entry.
 - A post can take an hour to show up in the page's list. Until then, "it isn't there" doesn't count.
 - To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. If the list doesn't reach back to the sermon's date, the answer is that it couldn't look far enough. A clip is found by its words alone, since Facebook gives back no title for a reel.
 - No connection, a number in the 500s, 408, 400 with subcode 33, Facebook's codes 1 and 2, and whatever Facebook itself calls passing mean "not clear". 401 and code 190 mean that the key has ended. 403 means that it isn't allowed to do this. Anything else in the 400s is a no.
-- The label for AI is put on right after the post is up. Nobody can check whether people see it, so the words have to say it too.
+- The label for AI is put on right after the post is up. Nobody can check whether people see it.
 - A program can change only what the same app posted.
 
 ## spotify-browser
@@ -566,23 +563,23 @@ Only for `ingest-recording` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within 1 hour | `recording`: `mp3`, `m4a`, `wav`<br>`picture`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
-| ↳ `prepare` | Code | Makes a square copy of the picture, 1400 by 1400. |
+| [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within 1 hour | `recording`: `mp3`, `m4a`, `wav`<br>`title_card`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
+| ↳ `prepare` | Code | Makes a square copy of the Sermon Title Card, 1400 by 1400. |
 | ↳ `post` | The agent, with a browser | Posts the episode. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `signed-in` | The browser is signed in to the church's Spotify account | Open creators.spotify.com. Use a password. The codes that Spotify sends by email often come too late. |
+| `signed-in` | The browser is signed in to the church's Spotify account | Open creators.spotify.com. A person types the password. The codes that Spotify sends by email often come too late. |
 | `confirmed` | The account's email address is confirmed | Open the email that Spotify sent. Until then, nothing is published. |
-| `test-post` | The church has seen one episode (for `post-audio`) | Post one as a draft, and show the church. |
+| `test-episode` | A short test episode was there as a draft, and was deleted (for `post-audio`) | Save a short one that's made for this as a draft. Look whether it's there, and delete it. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `send` | What to send. With `video`, Spotify shows it where it can, and plays only the sound everywhere else. | One of `audio`, `video` | `audio` |
 
-**How it's checked:** the agent is asked. Open creators.spotify.com. Which podcast is it? What's the title of the newest episode? It passes if `show` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open creators.spotify.com. Are we still connected, and which podcast is it? It passes if `show` is the `account`.
 
 **What else to know:**
 
@@ -621,7 +618,7 @@ Only for `ingest-recording` with this provider:
 | --- | --- | --- | --- |
 | `feed_file` | Read the feed from this file, and not from its address. It's for trying something out. | Text | Nothing |
 
-**How it's checked:** code looks. What's the podcast called, how many episodes are in the feed, and what's the newest one? It passes if `show` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** code looks. What's the podcast called, how many episodes are in the feed, and what's the newest one? It passes if `show` is the `account`.
 
 **What else to know:**
 
@@ -646,7 +643,7 @@ Only for `ingest-recording` with this provider:
 | [`post-short`](tool-list.md#post-short) | Code and the agent |  |
 | ↳ `send` | Code | Makes a question of it, with the video, the cover and the words. ChurchKit sends it to the person. |
 | ↳ `post` | A person | Posts it, and answers with the link or that it's up. |
-| ↳ `understand` | The agent, with only words. No helper can do it | Hands the answer in: is it up, and is there a link? |
+| ↳ `understand` | The agent, with only words | Hands the answer in: is it up, and is there a link? |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -656,7 +653,7 @@ Only for `ingest-recording` with this provider:
 
 **What else to know:**
 
-- The person is asked like with any other question, with the same reminders. Until they answer, the entry in the outbox is at `sending`.
+- The person is asked like with any other question. If they don't answer, the admins hear once that it's stuck. Until then, the entry in the outbox is at `sending`.
 
 ## drive-browser
 
@@ -667,7 +664,7 @@ Only for `ingest-recording` with this provider:
 | **Works with** | An agent with a browser that can upload and download files |
 | **More than once** | Yes |
 | **What it costs** | Nothing. |
-| **Its `account`** | The Google account's name, never its address. |
+| **Its `account`** | The Google account, by its name or its address. |
 | **What it has to reach** | `drive.google.com`, `accounts.google.com` |
 | **Before 0.12** | `drive/website` |
 
@@ -683,25 +680,25 @@ Only for `ingest-recording` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `signed-in` | The browser is signed in to the church's own Google account | Open drive.google.com. A person types the password, and approves it on their phone. |
+| `signed-in` | The browser is signed in to the church's own Google account | Open drive.google.com. A person types the password, and approves it on their phone if Google wants that. If a code is asked for, the agent gets it itself if it can, best by email, or asks an admin for it. |
 | `moved` | The church has seen a file arrive on this computer and then land in the folder for finished recordings (for `ingest-recording`, `file-recording`) | Put a small file in the folder for new recordings, and use both tools with it. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `inbox` | The folder for new recordings, by its name, like "Sermon uploads". Never its address, because that's private. | Text, up to 200 characters | Nothing |
+| `inbox` | The folder for new recordings, by its name, like "Sermon uploads", or by its address. | Text, up to 200 characters | Nothing |
 | `done` | The folder for finished recordings, by its name. | Text, up to 200 characters | Nothing |
 | `made` | The folder for what ChurchKit makes, like bulletins, by its name. | Text, up to 200 characters | Nothing |
 
-**How it's checked:** the agent is asked. Open drive.google.com. Whose account is it, by the picture at the top right? Which files are in the folder for new recordings? It passes if `account` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open drive.google.com. Are we still connected, and whose account is it, by the picture at the top right? It passes if `account` is the `account`.
 
 **What else to know:**
 
 - For a big file, Drive says that it can't look for viruses. "Download anyway" is right.
 - A file that ChurchKit puts there again goes in as a new version of the same file, so that a link people have still works.
-- Who can see a file or a folder is never changed.
+- To show someone something, the agent can put it there and share a link. After the yes, it deletes it again if it doesn't belong there. Who can see the church's other files and folders isn't changed.
 - ChurchKit keeps the name, the size and the time of each file that it took, so that the same one isn't downloaded again.
 - A file that someone else changed isn't replaced. ChurchKit can tell from the time it was last changed.
-- A file's id, a folder's address and a link to share are never written down anywhere.
+- A file's id and a folder's address can stand in the church's private repository, since nobody gets in without signing in. A link that opens a file for anyone who has it is like a key: it stays out. None of them is ever on a public page.
 
 ## drive-agent
 
@@ -712,7 +709,7 @@ Only for `ingest-recording` with this provider:
 | **Works with** | An agent that's connected to Google Drive |
 | **More than once** | No |
 | **What it costs** | Nothing. |
-| **Its `account`** | The Google account's name, never its address. |
+| **Its `account`** | The Google account, by its name or its address. |
 | **Before 0.12** | `drive/built-in` |
 
 | Tool | Who does it | What it can't take |
@@ -732,11 +729,11 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `inbox` | The folder for new recordings, by its name. Never its address, because that's private. | Text, up to 200 characters | Nothing |
+| `inbox` | The folder for new recordings, by its name or its address. | Text, up to 200 characters | Nothing |
 | `done` | The folder for finished recordings, by its name. | Text, up to 200 characters | Nothing |
 | `made` | The folder for what ChurchKit makes, by its name. | Text, up to 200 characters | Nothing |
 
-**How it's checked:** the agent is asked. Whose account does the connection act for? Which files are in the folder for new recordings, and in the one for finished ones? It passes if `account` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Are we still connected, and whose account does the connection act for? It passes if `account` is the `account`.
 
 **What else to know:**
 
@@ -751,7 +748,7 @@ Only for `ingest-recording` with this provider:
 | **Works with** | Anywhere |
 | **More than once** | Yes |
 | **What it costs** | Nothing. |
-| **Its `account`** | The Google account's name, never its address. |
+| **Its `account`** | The Google account, by its name or its address. |
 | **What it has to reach** | `script.google.com`, `script.googleusercontent.com` |
 | **Before 0.12** | `drive/apps-script` |
 
@@ -783,7 +780,7 @@ Only for `ingest-recording` with this provider:
 
 ## chat
 
-**The agent's own chat.** The chat that the owner writes to the agent in. It's how the owner is reached, and nobody else.
+**The agent's main chat.** The chat that people write to the agent in. Whoever writes there counts as an admin.
 
 | | |
 | --- | --- |
@@ -795,13 +792,13 @@ Only for `ingest-recording` with this provider:
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have no id |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection |  |
 
 **How it's checked:** code looks. Nothing has to be checked. The chat is there whenever the agent is.
 
 **What else to know:**
 
-- Some agents can't tell the owner that something new is in the chat. `reach-owner` in `config/agent.yaml` says what came out at setup. Without it, a question goes the next way that the owner can be reached, unless they're writing with the agent right now.
+- Some agents can't show an admin that something new is in the chat. `reach-admin` in `config/agent.yaml` says what came out at setup. Without it, a question goes the next way that the admin can be reached, unless they're writing with the agent right now.
 
 ## muse-network
 
@@ -818,15 +815,15 @@ Only for `ingest-recording` with this provider:
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have no id |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `said` | The owner has told the church's Muse whose answers count, and for what | The owner says it in that Muse's own chat, with the person's name. A Muse doesn't take another Muse's word for it otherwise. |
+| `said` | An admin has told the church's Muse whose answers count, and for what | They say it in that Muse's own chat, with the person's name. A Muse doesn't take another Muse's word for it otherwise. |
 | `connected` | The two are connected | Muse sends an invitation, and both people confirm it. It's done once for each person. |
-| `round-trip` | Someone answered a test message, and the agent read the answer (for `send-message`, `read-replies`) | Send one, and read the reply back to the owner. |
+| `round-trip` | Someone answered a test message, and the agent read the answer (for `send-message`, `read-replies`) | Send one, and read the reply back in the main chat. |
 
-**How it's checked:** the agent is asked. Who's connected to this Muse, and when did the last message come from each of them? It passes if there's a real answer.
+**How it's checked:** the agent is asked. Are we still connected to Muse Network, and who's connected to this Muse? It passes if the answer is filled in.
 
 **What else to know:**
 
@@ -850,7 +847,7 @@ Only for `ingest-recording` with this provider:
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have an id |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -858,13 +855,13 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
+| `subject` | How the subject of each message starts, if the church wants that, so that people find them. | Text, up to 60 characters | Nothing |
 
-**How it's checked:** the agent is asked. What's the subject of the newest message in the mailbox, and when did it come? It passes if there's a real answer.
+**How it's checked:** the agent is asked. Are we still connected to the mailbox? It passes if the answer is filled in.
 
 **What else to know:**
 
-- Muse has a list of its own of verified senders. Whoever is on it can order anything that the owner can, whatever the church's settings say. So only the owner's own address should be on it.
+- Muse has a list of its own of verified senders. Whoever is on it can order anything in that Muse, whatever the church's settings say. So only an admin's address should be on it.
 
 ## gmail
 
@@ -875,14 +872,14 @@ Only for `ingest-recording` with this provider:
 | **Works with** | An agent that's connected to a Gmail account |
 | **More than once** | No |
 | **What it costs** | Nothing. |
-| **Its `account`** | What the church calls the mailbox, never its address. |
+| **Its `account`** | What the church calls the mailbox, or its address. |
 | **A person's `at`** | Their email address. |
 | **Before 0.12** | `email/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`send-message`](tool-list.md#send-message) | The agent, with its own connection. Its messages have an id |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -891,9 +888,9 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
+| `subject` | How the subject of each message starts, if the church wants that, so that people find them. | Text, up to 60 characters | Nothing |
 
-**How it's checked:** the agent is asked. Which account is it, by its name? What's the subject of the newest message in it, and when did it come? It passes if `account` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Are we still connected, and which account is it? It passes if `account` is the `account`.
 
 ## mail-server
 
@@ -904,7 +901,7 @@ Only for `ingest-recording` with this provider:
 | **Works with** | Anywhere |
 | **More than once** | Yes |
 | **What it costs** | Nothing. |
-| **Its `account`** | What the church calls the mailbox, never its address. |
+| **Its `account`** | What the church calls the mailbox, or its address. |
 | **A person's `at`** | Their email address. |
 | **What it has to reach** | the address in its setting `server` |
 | **Before 0.12** | New |
@@ -915,15 +912,15 @@ Only for `ingest-recording` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `address`, the key `MAIL_ADDRESS`, for signing in to a mail server | The address that it sends from is on this computer | It isn't a secret, but no email address is saved in the repository. Keep it in `.env`. |
 | `password`, the key `MAIL_PASSWORD`, for signing in to a mail server | The password for that address is on this computer | Most mail companies make a separate password for a program. Keep it in `.env`. |
 | `test-message` | Someone at the church got a test message (for `send-message`) | Send one, and ask them in the chat. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
+| `address` | The address that it sends from, like `office@example.org`. | Text, up to 200 characters | It has to be given |
 | `server` | The server's name, like `smtp.example.org`. | Text, up to 200 characters | It has to be given |
 | `port` | The server's port. | A whole number from 1 to 65535 | `587` |
-| `subject` | How the subject of each message starts. | Text, up to 60 characters | `Sermons` |
+| `subject` | How the subject of each message starts, if the church wants that, so that people find them. | Text, up to 60 characters | Nothing |
 
 **How it's checked:** code looks. Does the server take the address and the password? Nothing is sent.
 
@@ -956,7 +953,7 @@ Only for `ingest-recording` with this provider:
 | --- | --- | --- | --- |
 | `services` | Which entries in ChurchTrac's list are services, by their names. Without it, the agent looks for songs or readings in them, because the list has the cleaning and the nursery in it too. | A list. Each one: text | Nothing |
 
-**How it's checked:** the agent is asked. Open Worship. What's the church's name at the top, and which service is next, on which day? It passes if `church` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open Worship. Are we still connected, and what's the church's name at the top? It passes if `church` is the `account`.
 
 **What else to know:**
 
@@ -1071,7 +1068,7 @@ Only for `ingest-recording` with this provider:
 | `branch` | Which branch the church's files are on. | Text | `main` |
 | `paths` | Which of the church's folders are saved. | A list. Each one: text | `["data", "flows", "config", "custom", "resources", "design", "agent", ".github/workflows"]` |
 
-**How it's checked:** the agent is asked. What was the last change in the repository, and when was it saved? Open its page where nobody is signed in: what do you see? It passes if there's a real answer.
+**How it's checked:** the agent is asked. Are we still connected to the church's repository? Open its page where nobody is signed in: what do you see? It passes if the answer is filled in.
 
 ## github-pages
 
@@ -1173,6 +1170,8 @@ Only for `ingest-recording` with this provider:
 - For the key, `churchkit setup run website` has to allow deploy keys in the whole organization. That turns every older one there on again, so it lists them first.
 - The step saves the work, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up.
 - If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved.
+- With this one, saving is publishing. Nobody looks at exactly that website before it's online. A new look has its yes before it's saved.
+- GitHub's run doesn't put a website online that has far fewer sermons than the one that's up. Someone is asked first.
 - Nobody can read the key back, so it can't be tried from the church's computer.
 
 ## church-website-key
@@ -1207,7 +1206,7 @@ Only for `ingest-recording` with this provider:
 
 **What else to know:**
 
-- Whether that build went well isn't known here. ChurchKit looks at the main website afterward. If the new pages aren't there after an hour, the admin hears, and first of all if a sermon that was taken down is still up.
+- Whether that build went well isn't known here. ChurchKit looks at the main website afterward. If the new pages aren't there after an hour, the admins hear, and first of all if a sermon that was taken down is still up.
 
 ## church-website-hook
 
@@ -1266,7 +1265,7 @@ Only for `ingest-recording` with this provider:
 
 **What else to know:**
 
-- 429, 500 and 503 mean that it's busy: it's tried four times, with 20, 40 and 60 seconds in between. 400 means that the key can be wrong. 403 means that the key was taken back. 404 means that there's no such model.
+- 429, 500 and 503 mean that it's busy. The agent sees that, and decides whether to try again or to do it itself. 400 means that the key can be wrong. 403 means that the key was taken back. 404 means that there's no such model.
 
 ## github-reports
 
@@ -1292,11 +1291,11 @@ Only for `ingest-recording` with this provider:
 | `agreed` | The church has said yes to reports | It's asked once, at setup, in the words on the page about reports. |
 | `signed-in` | The browser is signed in to GitHub as the church | Open github.com. A person types the password. |
 
-**How it's checked:** the agent is asked. Open github.com. Which account is signed in? It passes if `account` is the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open github.com. Are we still connected, and which account is signed in? It passes if `account` is the `account`.
 
 **What else to know:**
 
-- There are five a day at most, apart from a weakness, which goes to GitHub's private reports.
+- A weakness goes to GitHub's private reports.
 - If nobody can sign in, the person gets a link that opens GitHub with the report filled in, and only presses the button.
-- The key that saves the church's work can't post there.
+- The agent uses whatever sign-in it has. Posting with the church's key is another way, and would be a provider of its own.
 - Looking for a report needs no sign-in, except for a weakness. Only the ones who look after ChurchKit and the church itself see that one.

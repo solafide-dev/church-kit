@@ -10,7 +10,7 @@
  "x-writer": "ChurchKit",
  "x-also": [
   "It has `sends` or `message`, or neither if the tool puts out nothing of a record, like one that hides a post.",
-  "No address or phone number is in it."
+  "Nobody's address is in it, because that's looked up when it's sent."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -72,14 +72,14 @@
    "properties": {
     "to": {
      "$ref": "common.schema.json#/$defs/person",
-     "description": "Who gets it. Their address isn't here. It's looked up when it's sent."
+     "description": "Who gets it. Their address is looked up when it's sent."
     },
     "words": {
      "type": "string",
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 20000,
-     "description": "Exactly what it says."
+     "description": "What it says. If the agent put it in words of its own, exactly what it sent."
     },
     "files": {
      "type": "array",
@@ -100,7 +100,7 @@
    "oneOf": [
     {
      "const": "waiting",
-     "description": "It hasn't been sent, the provider can't be reached, or it needs a link that isn't there yet"
+     "description": "It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, its flow is on hold, or someone has been asked about it. `why` says which"
     },
     {
      "const": "sending",
@@ -128,7 +128,7 @@
     },
     {
      "const": "dropped",
-     "description": "It was too late to be useful, or someone took it out"
+     "description": "Someone took it out"
     }
    ]
   },
@@ -138,11 +138,6 @@
    "pattern": "\\S",
    "maxLength": 1000,
    "description": "Why it's waiting, not sure, failed or dropped, or what's wrong with it there."
-  },
-  "test": {
-   "type": "boolean",
-   "description": "Whether this is the first one of its kind, that the church looks at before any other goes out.",
-   "default": false
   },
   "tries": {
    "type": "integer",
@@ -177,11 +172,11 @@
   },
   "over": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "When it's too late: the end of the day of its service. Left out if it's never too late."
+   "description": "When it's too late, for one with `late: ask`: the end of the day of its service. Left out if it's never too late."
   },
   "approval": {
    "$ref": "source.schema.json#/properties/approval",
-   "description": "If the step that sends has an `approval` line: where that yes stands. It's for exactly the versions in `sends`."
+   "description": "If the step that sends has an `approval` line: the yes that it has. It only comes into the outbox with it. It's for exactly the versions in `sends`."
   },
   "go_ahead": {
    "type": "array",
@@ -214,6 +209,14 @@
         "description": "The clip's words changed in the transcript"
        },
        {
+        "const": "too-late",
+        "description": "It's too late for its day"
+       },
+       {
+        "const": "no-link",
+        "description": "The post that it links to was canceled or taken down, so the link will never come"
+       },
+       {
         "const": "fewer-sermons",
         "description": "The new website has far fewer sermons"
        },
@@ -223,7 +226,7 @@
        },
        {
         "const": "there-already",
-        "description": "Nobody could tell whether it's there, and a person looked: it isn't. It's used up as soon as the sending begins"
+        "description": "Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins"
        }
       ]
      },
@@ -277,7 +280,7 @@
     },
     {
      "const": "people-with-the-link",
-     "description": "Only people who have the link, like a test"
+     "description": "Only people who have the link"
     },
     {
      "const": "only-the-church",
@@ -291,15 +294,15 @@
    "oneOf": [
     {
      "const": "send",
-     "description": "Send it anyway"
+     "description": "Send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked"
     },
     {
      "const": "newest",
      "description": "Send only the newest of its kind. The older ones are closed together with it"
     },
     {
-     "const": "drop",
-     "description": "Drop it once it's over"
+     "const": "ask",
+     "description": "Once it's over, hold it and ask whether it should still go out"
     }
    ]
   },

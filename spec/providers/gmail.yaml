@@ -3,16 +3,16 @@ title: Gmail through the agent's own connection
 about: Email from a Gmail account that's connected in the agent's app.
 tools:
   send-message: {done_by: agent, takes: use-a-connection, message_ids: true}
-  read-replies: {done_by: agent, agent_only: true, takes: use-a-connection}
+  read-replies: {done_by: agent, takes: use-a-connection}
 works_with: {connected_to: gmail}
 several: false
-account: What the church calls the mailbox, never its address.
+account: What the church calls the mailbox, or its address.
 address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}
 set_up:
   - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own Gmail account", how: "Connect it in the agent's app."}
   - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat.", for: [send-message, read-replies]}
 settings:
-  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them."}
-check: {done_by: agent, asks: "Which account is it, by its name? What's the subject of the newest message in it, and when did it come?", answers: {account: {about: The account's name., is: account}, newest: {about: "The subject of the newest message, and when it came."}}}
+  subject: {type: string, maxLength: 60, description: "How the subject of each message starts, if the church wants that, so that people find them."}
+check: {done_by: agent, asks: "Are we still connected, and which account is it?", answers: {account: {about: The account's name or its address., is: account}}}
 costs: {money: free}
 was: [email/built-in]

@@ -5,13 +5,13 @@ tools:
   post-audio:
     done_by: both
     parts:
-      - {name: prepare, done_by: code, about: "Makes a square copy of the picture, 1400 by 1400."}
+      - {name: prepare, done_by: code, about: "Makes a square copy of the Sermon Title Card, 1400 by 1400."}
       - {name: post, done_by: agent, takes: use-a-browser, about: Posts the episode.}
     link_form: "^https://open\\.spotify\\.com/episode/(?P<id>[A-Za-z0-9]+)"
-    shows_within: PT1H
+    shows_within: 1h
     limits:
       recording: {kinds: [mp3, m4a, wav]}
-      picture: {note: "Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400."}
+      title_card: {note: "Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400."}
       video: {note: "It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10."}
   find-post: {done_by: agent, takes: use-a-browser}
   read-post: {done_by: agent, takes: use-a-browser}
@@ -19,12 +19,12 @@ works_with: {agent_can: [browser, browser-upload]}
 reaches: [creators.spotify.com, accounts.spotify.com]
 account: The podcast's name.
 set_up:
-  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's Spotify account", how: "Open creators.spotify.com. Use a password. The codes that Spotify sends by email often come too late."}
+  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's Spotify account", how: "Open creators.spotify.com. A person types the password. The codes that Spotify sends by email often come too late."}
   - {name: confirmed, kind: person, what: "The account's email address is confirmed", how: "Open the email that Spotify sent. Until then, nothing is published."}
-  - {name: test-post, kind: test, what: "The church has seen one episode", how: "Post one as a draft, and show the church.", for: [post-audio]}
+  - {name: test-episode, kind: test, what: "A short test episode was there as a draft, and was deleted", how: "Save a short one that's made for this as a draft. Look whether it's there, and delete it.", for: [post-audio]}
 settings:
   send: {enum: [audio, video], default: audio, description: "What to send. With `video`, Spotify shows it where it can, and plays only the sound everywhere else."}
-check: {done_by: agent, asks: "Open creators.spotify.com. Which podcast is it? What's the title of the newest episode?", answers: {show: {about: The podcast's name., is: account}, newest: {about: "The title of the newest episode, or that there's none."}}}
+check: {done_by: agent, asks: "Open creators.spotify.com. Are we still connected, and which podcast is it?", answers: {show: {about: The podcast's name., is: account}}}
 costs: {money: free}
 notes:
   - "An episode is published only after Spotify has worked on the file."

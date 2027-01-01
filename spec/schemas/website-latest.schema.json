@@ -3,7 +3,7 @@
  "$id": "website-latest.schema.json",
  "title": "The newest sermon",
  "description": "One card for the church's main website: the newest sermon that's on the sermon website. Another program reads this, so its fields only change together with a version.",
- "x-status": "today",
+ "x-status": "in-development",
  "x-kept": "on the website, `latest.json`",
  "x-format": "json",
  "type": "object",

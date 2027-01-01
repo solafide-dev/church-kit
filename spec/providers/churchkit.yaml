@@ -13,10 +13,10 @@ tools:
   find-sermon: {done_by: agent, takes: think}
   write-summary: {done_by: agent, takes: think}
   write-posts: {done_by: agent, takes: think}
-  make-picture:
+  make-title-card:
     done_by: both
     parts:
-      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Typst file in `files/`."}}, about: "Designs this week's picture. It's skipped if the church uses one design."}
+      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Typst file in `files/`."}, shown: {type: array, items: {$ref: "common.schema.json#/$defs/field"}, description: "Which fields of the sermon are on it."}}, about: "Designs this week's Sermon Title Card. It's skipped if the church uses one design."}
       - {name: draw, done_by: code, about: "Draws it, and checks that every word is there and can be read."}
     installed: [{name: typst, gets_itself: true}]
   read-picture: {done_by: agent, takes: use-files}
@@ -42,14 +42,11 @@ tools:
     heavy: true
     parts:
       - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Python file in `files/` that only draws."}}, about: "Designs this clip. It's skipped for one from the film, and if the church uses one design."}
-      - {name: draw, done_by: code, about: "Crops the film or draws the clip, and checks that the words can be read."}
+      - {name: draw, done_by: code, about: "Crops the film, or makes the clip from the sound, and checks that the words can be read."}
     installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}, {name: typst, gets_itself: true}]
   write-clip-posts: {done_by: agent, takes: think}
-  write-down-service: {done_by: agent, takes: use-files}
-  begin-service: {done_by: code}
   find-songs: {done_by: code}
   add-readings: {done_by: code}
-  details-from-service: {done_by: code}
   make-bulletin:
     done_by: both
     parts:
@@ -60,9 +57,8 @@ tools:
     done_by: both
     parts:
       - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Typst file in `files/`."}}, about: "Designs them. It's skipped if the church uses one design."}
-      - {name: draw, done_by: code, about: "Makes the slides, and checks that no slide has more words than people can read."}
+      - {name: draw, done_by: code, about: "Makes the slides, in the form that the tool gives."}
     installed: [{name: typst, gets_itself: true}]
-  keep-what-was-sung: {done_by: code}
   make-openlp: {done_by: code}
   make-website: {done_by: code}
   notify:
@@ -76,7 +72,7 @@ tools:
     parts:
       - {name: send, done_by: code, about: "Makes a question of it. It goes to each person in the way that they're reached."}
       - {name: answer, done_by: person, about: Answers it.}
-      - {name: understand, done_by: agent, takes: think, agent_only: true, about: "Hands the answer in: the person's own words, what they mean, and each thing that was asked for."}
+      - {name: understand, done_by: agent, takes: think, about: "Hands the answer in: the person's own words, what they mean, and each thing that was asked for."}
 check: {done_by: code, asks: "Which of the programs that its tools need are there, and which version is each? If one is missing, only the tools that need it wait."}
 costs: {money: depends, about: "Where the agent does the work, it counts toward what the church pays for its agent."}
 notes:

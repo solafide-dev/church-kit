@@ -3,7 +3,7 @@
  "$id": "bulletin-block.schema.json",
  "title": "A block of the bulletin",
  "description": "One thing that's printed on the bulletin. They're printed in the order they're listed.",
- "x-status": "today",
+ "x-status": "in-development",
  "x-kept": "in the setting `blocks` of `make-bulletin`",
  "x-format": "yaml",
  "x-writer": "The church",
@@ -132,18 +132,10 @@
     "songs": {
      "enum": [
       "title",
-      "number",
       "first-line",
       "words"
      ],
      "description": "How songs are printed in this block, if not like the tool's setting `songs`."
-    },
-    "readings": {
-     "enum": [
-      "reference",
-      "words"
-     ],
-     "description": "The same for readings."
     },
     "before": {
      "type": "string",
@@ -274,7 +266,7 @@
   },
   "own": {
    "type": "object",
-   "description": "Only for one of the church's own blocks: whatever that one takes. It gets this, and the service.",
+   "description": "Only for one of the church's own blocks: what that one takes. A schema next to the block says what can be written here. It gets this, and the service.",
    "x-write": "Its settings, by name"
   }
  },

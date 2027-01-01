@@ -44,10 +44,9 @@
   },
   "duration": {
    "type": "string",
-   "format": "duration",
-   "pattern": "^P([0-9]+W|[0-9]+D|([0-9]+D)?T([0-9]+H)?([0-9]+M)?([0-9]+S)?)$",
+   "pattern": "^(?=[0-9])([0-9]+d)?([0-9]+h)?([0-9]+m)?$",
    "description": "A length of time.",
-   "x-write": "An ISO 8601 duration, like `PT5M` for five minutes, `PT2H` for two hours or `P2D` for two days"
+   "x-write": "A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d`"
   },
   "cron": {
    "type": "string",
@@ -124,27 +123,18 @@
   },
   "permission": {
    "type": "string",
-   "anyOf": [
-    {
-     "enum": [
-      "change-flow",
-      "run-flow",
-      "post",
-      "change-setting",
-      "change-person",
-      "change-look",
-      "override"
-     ]
-    },
-    {
-     "pattern": "^change-[a-z0-9]+(-[a-z0-9]+)*$"
-    }
+   "enum": [
+    "change-flow",
+    "run-flow",
+    "change-person",
+    "change-setting",
+    "post"
    ],
-   "description": "Something that a person can be allowed to do.",
+   "description": "Something that a person can be allowed to do. An admin can do all of it, and everything else.",
    "x-refers-to": [
     "permission"
    ],
-   "x-write": "A [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon`"
+   "x-write": "One of `change-flow`, `run-flow`, `change-person`, `change-setting` and `post`. [Permissions](people.md#permissions) says what each one allows"
   },
   "record": {
    "type": "string",

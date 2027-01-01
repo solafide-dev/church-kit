@@ -8,7 +8,7 @@ tools:
     parts:
       - {name: send, done_by: code, about: "Makes a question of it, with the video, the cover and the words. ChurchKit sends it to the person."}
       - {name: post, done_by: person, about: "Posts it, and answers with the link or that it's up."}
-      - {name: understand, done_by: agent, takes: think, agent_only: true, about: "Hands the answer in: is it up, and is there a link?"}
+      - {name: understand, done_by: agent, takes: think, about: "Hands the answer in: is it up, and is there a link?"}
 account: What it's for, like "Instagram".
 settings:
   who: {$ref: "common.schema.json#/$defs/person", description: Who posts it.}
@@ -16,4 +16,4 @@ must_set: [who]
 check: {done_by: code, asks: "Can that person be reached in a way that brings an answer back?"}
 costs: {money: free}
 notes:
-  - "The person is asked like with any other question, with the same reminders. Until they answer, the entry in the outbox is at `sending`."
+  - "The person is asked like with any other question. If they don't answer, the admins hear once that it's stuck. Until then, the entry in the outbox is at `sending`."

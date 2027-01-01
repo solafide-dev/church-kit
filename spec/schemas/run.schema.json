@@ -39,10 +39,6 @@
    "description": "Where it stands.",
    "oneOf": [
     {
-     "const": "queued",
-     "description": "It waits until there's room, because `max_copies` of this flow are running. Or it was taken up again after a long time, and waits in line"
-    },
-    {
      "const": "running",
      "description": "Something is being done, or could be"
     },
@@ -52,17 +48,42 @@
     },
     {
      "const": "finished",
-     "description": "Every step is done or skipped, or what it sends is in the outbox and can't go out now"
+     "description": "Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A step that waits for someone's yes isn't done"
     },
     {
      "const": "stopped",
-     "description": "Someone took the record off the flow"
-    },
-    {
-     "const": "ended",
-     "description": "It wasn't finished, and its time was up or a newer one took its place"
+     "description": "Someone stopped it. It's over: if the flow starts for this record again, that's a new run"
     }
    ]
+  },
+  "on_hold": {
+   "type": "object",
+   "description": "If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.",
+   "additionalProperties": false,
+   "required": [
+    "since",
+    "by",
+    "why"
+   ],
+   "properties": {
+    "since": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "Since when."
+    },
+    "by": {
+     "type": "string",
+     "pattern": "^(agent|person\\.[a-z0-9]+(-[a-z0-9]+)*)$",
+     "description": "Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows.",
+     "x-write": "`agent`, or a person like `person.ada-vale`"
+    },
+    "why": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 1000,
+     "description": "Why, in a sentence for a person."
+    }
+   }
   },
   "started": {
    "type": "object",
@@ -156,13 +177,6 @@
       },
       "uniqueItems": true
      },
-     "computer": {
-      "$ref": "common.schema.json#/$defs/id",
-      "description": "The computer that has it, if a worker or the agent does. Another computer leaves it alone.",
-      "x-refers-to": [
-       "computer"
-      ]
-     },
      "made": {
       "type": "object",
       "description": "What it made, and which version.",
@@ -216,9 +230,6 @@
         "codes": {
          "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/codes"
         },
-        "computer": {
-         "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/computer"
-        },
         "made": {
          "$ref": "run.schema.json#/properties/steps/additionalProperties/properties/made"
         },
@@ -237,7 +248,7 @@
   },
   "notes": {
    "type": "array",
-   "description": "What tools and the agent noticed. Each one is shown with every question about something that was made from its field.",
+   "description": "What tools and the agent noticed. The agent gets them, and brings up what looks wrong.",
    "items": {
     "type": "object",
     "description": "One note.",
@@ -267,38 +278,6 @@
   "finished": {
    "$ref": "common.schema.json#/$defs/when",
    "description": "When it was finished. It's taken off if its steps run again after a correction."
-  },
-  "ended": {
-   "type": "object",
-   "description": "If it ended unfinished.",
-   "additionalProperties": false,
-   "required": [
-    "at",
-    "why"
-   ],
-   "properties": {
-    "at": {
-     "$ref": "common.schema.json#/$defs/when",
-     "description": "When."
-    },
-    "why": {
-     "description": "Why.",
-     "oneOf": [
-      {
-       "const": "time",
-       "description": "Its `give_up_after` was over"
-      },
-      {
-       "const": "replaced",
-       "description": "A newer one took its place"
-      }
-     ]
-    },
-    "by": {
-     "$ref": "common.schema.json#/$defs/code",
-     "description": "If it was replaced: the id of the newer run."
-    }
-   }
   }
  },
  "examples": [
@@ -322,14 +301,14 @@
       "sermon.transcript": 1
      }
     },
-    "picture": {
+    "title-card": {
      "state": "waiting",
      "since": "2026-03-08T21:06:31Z",
      "codes": [
       "91c0"
      ],
      "made": {
-      "sermon.picture": 1
+      "sermon.title_card": 1
      },
      "why": "Waiting for a yes from an elder"
     },

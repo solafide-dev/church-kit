@@ -12,7 +12,8 @@
   "A field after `record.` exists on every kind of record in `works_on`.",
   "A tool that sends has `late` and `there_already`.",
   "Each name in `must_set` is one of its `settings`.",
-  "Without `works_on` and `begins`, it names no field of a record."
+  "Without `works_on` and `begins`, it names no field of a record.",
+  "A tool with `shown` in `remade_with` has `shown` in `returns`."
  ],
  "x-open": [
   "tool-names"
@@ -56,7 +57,7 @@
    },
    "minItems": 1,
    "uniqueItems": true,
-   "x-write": "A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `[any]`: every kind that has the fields it needs, a church's own kinds too"
+   "x-write": "A list of `sermon`, `service`, `song`, `clip`, `person` and `church`. Or `[any]`: every kind that has the fields it needs, a church's own kinds too"
   },
   "needs": {
    "type": "array",
@@ -71,6 +72,21 @@
     "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
+  },
+  "needs_when": {
+   "type": "object",
+   "description": "Fields that it can't work without in a certain case, with that case, like the Sermon Title Card for a video from sound alone. In any other case, a change to such a field doesn't make its work out of date.",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "The case: a field, and what it says.",
+    "x-write": "a field and what it says, like `{ record.recording.kind: audio }`",
+    "minProperties": 1
+   },
+   "x-key": "the field"
   },
   "uses": {
    "type": "array",
@@ -245,11 +261,12 @@
        "church",
        "files",
        "own",
-       "named"
+       "named",
+       "shown"
       ]
      }
     ],
-    "x-write": "A field like in `needs`, a word like in `reads`, or `named` for whatever its settings name, like the fields in a block of the bulletin"
+    "x-write": "A field like in `needs`, a word like in `reads`, `named` for whatever its settings name, like the fields in a block of the bulletin, or `shown` for the fields that it says it showed, in `shown` under `returns`"
    },
    "uniqueItems": true
   },
@@ -276,7 +293,7 @@
   },
   "rules": {
    "type": "array",
-   "description": "What always holds for the one who does it. They're in every agent task that's written from this contract, whoever offers the tool.",
+   "description": "What always holds for the one who does it. They're in every agent task that's written from this contract, whoever offers the tool. What a church may choose itself is a setting, and no rule.",
    "items": {
     "type": "string",
     "minLength": 1,
@@ -308,15 +325,15 @@
    "oneOf": [
     {
      "const": "send",
-     "description": "Send it anyway"
+     "description": "Send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked"
     },
     {
      "const": "newest",
      "description": "Send only the newest of its kind, and close the older ones with it"
     },
     {
-     "const": "drop",
-     "description": "Drop it once its time is over"
+     "const": "ask",
+     "description": "Once its time is over, hold it and ask whether it should still go out"
     }
    ]
   },
@@ -329,7 +346,7 @@
     },
     {
      "const": "replace",
-     "description": "Put the new one in its place. It's also sent again by itself when it's out of date"
+     "description": "Put the new one in its place"
     }
    ]
   },
@@ -437,9 +454,9 @@
  ],
  "examples": [
   {
-   "name": "make-picture",
-   "title": "Make the sermon's picture",
-   "about": "Makes the sermon's picture from its details, in the church's look.",
+   "name": "make-title-card",
+   "title": "Make the Sermon Title Card",
+   "about": "Makes the Sermon Title Card from the sermon's details, in the church's look.",
    "works_on": [
     "sermon"
    ],
@@ -456,13 +473,11 @@
     "church"
    ],
    "gives": [
-    "record.picture"
+    "record.title_card"
    ],
    "remade_with": [
     "record.title",
-    "record.passage",
-    "record.speaker",
-    "record.date"
+    "shown"
    ],
    "settings": {
     "way": {
@@ -473,8 +488,17 @@
      "description": "Whether the agent makes a new one each time, or ChurchKit fills in one design that the church approved."
     }
    },
+   "returns": {
+    "shown": {
+     "type": "array",
+     "items": {
+      "$ref": "common.schema.json#/$defs/field"
+     },
+     "description": "Which fields of the sermon are on this card."
+    }
+   },
    "people_see_it": true,
-   "question": "Is this picture okay?",
+   "question": "Is this Sermon Title Card okay?",
    "was": [
     "make-card"
    ]

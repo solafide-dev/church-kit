@@ -2,12 +2,12 @@ name: drive-script
 title: Google Drive with a script
 about: A small script in the church's own Google account hands recordings to ChurchKit, and puts them away. It knows two folders and nothing else. It works with nobody watching.
 tools:
-  ingest-recording: {done_by: code, quiet_for: PT10M, try_again: [no-connection, stopped]}
+  ingest-recording: {done_by: code, quiet_for: 10m, try_again: [no-connection, stopped]}
   file-recording: {done_by: code, try_again: [no-connection]}
   list-files: {done_by: code, try_again: [no-connection]}
   get-file: {done_by: code, try_again: [no-connection, stopped]}
 reaches: [script.google.com, script.googleusercontent.com]
-account: The Google account's name, never its address.
+account: The Google account, by its name or its address.
 set_up:
   - {name: script, kind: person, what: "The script is in the church's Google account, and someone has approved it", how: "Copy `apps-script.gs` into a new project at script.google.com, fill in the two folders, and publish it as a web app. Google warns once that it hasn't looked at the script."}
   - {name: address, kind: key, key: DRIVE_SCRIPT_URL, key_is: address, what: "The script's address is on this computer", how: "The address is itself the key: whoever has it can use the two folders. Keep it in `.env`. If it gets out, publish the script again. That makes a new address."}
