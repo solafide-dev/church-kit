@@ -157,14 +157,14 @@ one that counts.
 8. If someone in `asked` has `answer_comes_to: you`, only you can see the reply. Look in
    that connection while you wait, and each time you come back. When there's an answer, run
    `when_answered` with their exact words, and with the address and the id of the message
-   that they're in. If they said something different about one part, like
-   the words for one page, run it once for each part, with `--about`.
+   that they're in. If they said something different about one part, like the words for one
+   page, run it once for each part, with `--about`.
 9. If there's nothing new, decide when to look again. Put a reminder on your schedule with
    the words in `come_back`, and stop. Its time says when something could be there next.
 10. If it's been waiting too long, and the admins haven't heard it yet, tell them once with
-    `churchkit message new`: what's stuck, why, and that you can fix it with their help, ask
-    again later, or cancel it. When to bring it up again is up to you. Never drop it
-    yourself, and never offer to.
+    `churchkit message new`: what's stuck, and why. Ask how to go on: fix it, later, or
+    cancel it. When to bring it up again is up to you. Never drop it yourself, and never
+    offer to.
 
 ## What someone's answer means
 
@@ -192,10 +192,10 @@ Never say yes for someone, and never improve their words.
 
 Look at the newest state first. Then answer from it in a sentence or two, in their words
 and not in ChurchKit's. "Why isn't it posted yet?" is no yes. If they say "Post it", say
-first what's still waiting for a yes and who said no, and go on once they confirm. If they want something different that you didn't ask them about,
-hand it in with `churchkit feedback add`, in their words. Then go on with the loop. If the
-newest answer has `another_has_it`, another chat of yours goes on with the flow, and you
-can stop.
+first what's still waiting for a yes and who said no, and go on once they confirm. If they
+want something different that you didn't ask them about, hand it in with
+`churchkit feedback add`, in their words. Then go on with the loop. If the newest answer has
+`another_has_it`, another chat of yours goes on with the flow, and you can stop.
 ```
 
 It says nothing about any church's flow. If someone should hear that the sermon is online, that's [a step](approvals.md#telling-someone), and not a line in here.
