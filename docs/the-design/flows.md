@@ -280,7 +280,7 @@ steps:
     settings:
       for: [sermon.title]
       who: [role.office]
-      words: "The newest episode of our podcast has no title. What should we call it?"
+      words: "A new episode of our podcast has no title. What should we call it?"
     requires: [step.episode]
   - name: transcript
     tool: whisper.transcribe
@@ -292,6 +292,8 @@ steps:
 ```
 
 Each run takes one episode, the oldest new one first. If there's another one, that's in `needs_you`, and the agent runs it again.
+
+The website also needs a date. That's the day the episode was posted, or the day it was preached, if the episode's name or its description says so. Nobody is asked for it.
 
 The website needs a title, and most podcasts have one for each episode. If one doesn't, the office is asked. The step `title` waits for `episode`, so nobody is asked for a title that the podcast has. Nobody approves anything in this flow, so the summary goes on the website the way it was written. A church that wants to see it first gives `summary` an `approval` line.
 
@@ -377,7 +379,7 @@ churchkit flow hold 7c31 --reason "The transcript says Saul, and the preacher sa
 ```
 
 - **Nothing of that flow goes out** until it's let go. What doesn't go out is still made.
-- **The admins hear it right away:** [which flow, why, and what the agent is doing about it](lists.md#on-hold).
+- **If the agent did it, the admins hear it right away:** [which flow, why, and what the agent is doing about it](lists.md#on-hold).
 - **What the agent put on hold, it can let go itself,** with `churchkit flow let-go 7c31`. It tells the same people what it found and what it did.
 - **What a person put on hold, only a person lets go:** an admin, or someone who [may run flows](people.md#permissions).
 - **If something was changed in the meantime** and its step has an `approval` line, the new version needs its yes, as always.

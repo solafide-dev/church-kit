@@ -1,16 +1,16 @@
 # When a tool needs an AI
 
-Some parts of a tool take judgment or a pair of hands: writing a summary, designing a picture, or using a website. An AI does those. It never gets a whole tool, and never a whole flow. It gets one part, as an **agent task**: one small piece of work, with exact instructions and an answer to fill in.
+Some parts of a tool take judgment or a pair of hands: writing a summary, designing a Sermon Title Card, or using a website. An AI does those. It never gets a whole tool, and never a whole flow. It gets one part, as an **agent task**: one small piece of work, with exact instructions and an answer to fill in.
 
 **Decided on this page:**
 
 - An agent task has a code and a folder. In it are the instructions in plain text, files for long text, and an answer file with every field there and still empty.
 - The instructions are exact: whole paths, what to do at each step, what the agent sees then, and what to do if it can't be finished.
 - The agent fills in the answer and runs one short command with the code.
-- Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong, up to three times. After that, the task has failed, and the admin hears why.
+- Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong, and decides what to do.
 - What the agent did is looked up afterward, if that's possible.
 - For a website, the instructions come with the provider. The agent can keep notes about how the website works, and never about what was posted.
-- The agent drives. A helper is started by ChurchKit for one task, is optional, and never talks to people. Before a church turns one on, it hears what that costs, and that its words go to another company.
+- The agent drives. A helper is started by ChurchKit for one task, is optional, and does what a flow gives it. What it can't do goes back to the agent.
 - Every tool uses this same kind of task.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -18,7 +18,7 @@ Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design
 ```mermaid
 flowchart LR
   step["<b>Step</b><br>youtube"]
-  tool["<b>Tool</b><br>youtube.post-video"]
+  tool["<b>Tool</b><br>main-channel.post-video"]
   part["<b>Part</b><br>the one that an AI does"]
   task["<b>Agent task</b><br>4f2a"]
   answer["The answer goes back<br>to the tool"]
@@ -32,7 +32,7 @@ flowchart LR
 
 Checking a provider and reading through a mailbox can be agent tasks too, because those are tools as well.
 
-**So can getting a file.** If a recording is in Google Drive, only the agent's browser may be able to fetch it. That task belongs to the step that needs the file, like `transcript`, and `do_now` has it under that step: "Get the recording from Google Drive. The transcript needs it." When it's there, the step's own work begins.
+**So can getting a file.** If a recording is in Google Drive, only the agent's browser may be able to fetch it. That task belongs to the step that needs the file, like `transcript`, and `needs_you` has it under that step: "Get the recording from Google Drive. The transcript needs it." When it's there, the step's own work begins.
 
 ## From the task to the answer
 
@@ -75,18 +75,18 @@ What the agent gets when it opens the task is in the field `task`:
 
 There are two kinds of AI in ChurchKit. The difference isn't which product it is. It's who starts whom.
 
-- **The agent drives ChurchKit.** A church has one, like Muse or GrokBot. It's always there, and it's the one that talks to people.
-- **ChurchKit starts a helper.** A helper gets one task and is gone when the task is done. It never talks to people. A church can have none, one or several.
+- **The agent drives ChurchKit.** A church has one, like Muse or GrokBot. It's always there, and most of the time, it's the one that talks to people.
+- **ChurchKit starts a helper.** A helper gets one task and is gone when the task is done. It does whatever a flow gives it and it can do. That can be posting something, too, or reading what someone answered. The examples in The Design leave those to the agent. A church can have none, one or several.
 
 **There are two kinds of helpers:**
 
 | | The agent itself, in a new session | An outside helper |
 | --- | --- | --- |
 | What it is | The same agent, like a second thread of Muse. It can do what the agent can | Another AI, like Gemini |
-| What it gets | Everything, if the church wants that | Only the tools that the church names |
-| Whether it sends | Yes, also from [the outbox](outbox.md#who-empties-it) | Never. That's a rule, and no setting changes it |
+| What it gets | The tools that the church names, or everything | The tools that the church names, or everything that it can do |
+| Whether it sends | Yes, also from [the outbox](outbox.md#who-empties-it) | If the church gives it a tool that sends |
 
-When a tool gets to a part that takes an AI, ChurchKit asks: **is there a helper that can do this?** It goes down the church's list and takes the first one. If there is, the helper gets the task, in the background, as if it were code. If not, it's the agent's: the step is in [`do_now`](running.md#what-can-be-in-do_now), and the agent opens the task when it gets to it.
+When a tool gets to a part that takes an AI, ChurchKit asks: **is there a helper that can do this?** It goes down the church's list and takes the first one. If there is, the helper gets the task, in the background, as if it were code. If not, it's the agent's: the step is in [`needs_you`](running.md#what-can-be-in-needs_you), and the agent opens the task when it gets to it.
 
 ```mermaid
 flowchart TD
@@ -94,7 +94,7 @@ flowchart TD
   allowed{"Is there a helper<br>on the list for this tool?"}
   can{"Can the helper<br>do this kind of task?"}
   helper["The helper does it<br>in the background"]
-  agent["The step is in <b>do_now</b>,<br>and the agent does it"]
+  agent["The step is in <b>needs_you</b>,<br>and the agent does it"]
 
   task --> allowed
   allowed -->|no| agent
@@ -126,11 +126,11 @@ Every agent task says what it takes, and every helper says what it can do:
 | `think` | Only words. Everything that has to be read comes along | The agent and every helper |
 | `use-files` | Files on this computer, like a picture | The agent, its own sessions, and outside helpers that say so |
 | `use-a-browser` | A website, and a browser that's signed in there | The agent, its own sessions, and outside helpers that say so |
-| `use-a-connection` | A connection of the agent's own, like its mailbox | The agent and its own sessions |
+| `use-a-connection` | A connection of the agent's own, like its mailbox | Whoever has that connection: the agent, its own sessions, or a helper that has one |
 
 **Only one task at a time uses the browser.** Otherwise, the agent and its session could get in each other's way.
 
-**What a person said is only for the agent.** Whether a reply was a yes is [never up to an outside helper](approvals.md#how-the-answer-comes-back). A session that was started for one task doesn't write to anyone, apart from [a flag about the creeds](safe.md#the-two-rules-about-teaching) to the admins. But if someone answers there, it hands the answer in like every other chat of the agent.
+**What a person said is for the agent, unless the church sets it up another way.** A helper could say whether a reply was a yes, just like the agent, and ChurchKit doesn't forbid it. [The agent does it](approvals.md#how-the-answer-comes-back) in the examples here. A session that was started for one task writes to nobody by itself, apart from [a flag about the creeds](safe.md#the-two-rules-about-teaching) to the admins. But if someone answers there, it hands the answer in like every other chat of the agent.
 
 ### Kinds of helpers
 
@@ -164,6 +164,10 @@ Here's a task from the tool `post-video`, for a church that uses YouTube in a br
 AGENT TASK 4f2a
 Post one video on YouTube.
 
+Where this belongs: the flow "Sunday's sermon", run 7c31, for The Good Shepherd, March 8.
+  - Done: everything up to the video, its words with a yes from an elder, and the website.
+  - Still waiting: this post, and the one on Facebook.
+
 Good to know about YouTube Studio:
   - Never make a new channel, even if the website offers it.
 
@@ -182,6 +186,11 @@ Use the words below exactly. Don't improve or shorten them.
     /home/agent/church/work/agent-tasks/4f2a/words.txt
  6. ...
 11. Click "Publish". You see "Video published" and a link. Copy the link.
+
+IF YOU'RE SIGNED OUT
+Sign in again. If YouTube sends a code, get it yourself if you can, like from your
+mailbox. If you can't, ask an admin for it. If YouTube wants a password, or none of
+this works, go to "If you can't finish".
 
 WHEN YOU'RE DONE
 Open /home/agent/church/work/agent-tasks/4f2a/answer.json
@@ -226,18 +235,17 @@ What every task has in common:
 - **Every path is written out in full,** and each step says what the agent should see.
 - **Short text is in the task. Long text has a file of its own,** so nothing gets retyped. For a long text that the agent writes, there's an empty file.
 - **There's one way to finish and one way to say that it didn't work:** `churchkit task finished` and `churchkit task failed`.
-- **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again later, and `come_back` says when.
+- **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again later.
 - **If a person has to choose,** like between two recordings that could both be right, `result` is `asks`, with the choices. ChurchKit asks, and the agent gets the task again with the answer.
-- **It says nothing about the rest of the flow.** The agent doesn't need to know, and it can't get ahead of itself.
+- **It says where it belongs:** which flow it's part of, what's done, and what's waiting. So the agent can answer a question that comes in while it's at it.
 - **What isn't there isn't guessed.** If a task asks for the passage and nobody named one, the answer says so in `not_found`.
-- **What looks wrong goes into `noticed`.** "The preacher in this recording isn't the one who's named." [A person hears about it](tools.md#what-a-tool-noticed). The agent doesn't correct it by itself.
-- **A task that writes something begins with the same line as every skill:** write no prayer, no sermon and no counsel, whoever asks. ChurchKit puts it there, for a church's own tools too.
+- **What looks wrong goes into `noticed`.** "The preacher in this recording isn't the one who's named." [A person hears about it](tools.md#what-a-tool-noticed). The agent doesn't correct it by itself. If it's serious, the agent puts [the flow on hold](flows.md#when-a-flow-is-on-hold).
 
 The tool brings the steps and the fields. ChurchKit makes the rest, the same way every time.
 
-**A message to a person isn't an agent task.** The agent gets it [in the answer of a command](approvals.md#how-a-message-goes-out), with the address if it takes one. So no address is in a file.
+**A message to a person isn't an agent task.** The agent gets it [in the answer of a command](approvals.md#how-a-message-goes-out), with the address if it takes one.
 
-**What the agent makes can be a program.** A design for a picture, the slides or a bulletin is a Typst file, and for a clip it's a Python file. ChurchKit runs those in a worker that has no keys and no internet.
+**What the agent makes can be a program.** A design for a Sermon Title Card, the slides or a bulletin is a Typst file, and for a clip it's a Python file. ChurchKit runs those in a worker that has no keys and no internet.
 
 ### When something is done over
 
@@ -245,15 +253,15 @@ Then the instructions have two more things in them: the version from before, and
 
 ```text
 This is version 3. Go on from version 2, and don't begin a new one. It was drawn from:
-  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/card.typ
-  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/art.jpg
+  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/title_card/2/card.typ
+  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/title_card/2/art.jpg
 
 People wanted this. All of it counts, and what was changed already stays:
   John Carter, about version 1: "Can you use a lighter background?"
   Paul Reed, about version 2: "The title is too small."
 ```
 
-ChurchKit puts that in, for every tool. It comes from the record, where [everything about the field](data.md#what-a-field-remembers) is. So it doesn't matter who heard it, or in which chat. Being done over doesn't count as one of the three tries.
+ChurchKit puts that in, for every tool. It comes from the record, where [everything about the field](data.md#what-a-field-remembers) is. So it doesn't matter who heard it, or in which chat. Being done over doesn't count as an answer that didn't fit.
 
 **If someone wants something while the agent is at it,** their words go into `task.md`, too. If the agent hands in its answer without having seen them, it gets the same task back, with `why`:
 
@@ -270,27 +278,27 @@ ChurchKit puts that in, for every tool. It comes from the record, where [everyth
 
 That doesn't count as an answer that didn't fit. It's handed back once for what came in, and again only if something new comes in after that. If the agent is done already and code is just drawing it, the task is opened again as well, and nobody sees what was drawn.
 
-**If something that it was made from has changed,** like the title, the task has the version from before, too. Then the picture gets the new title and otherwise stays as people approved it.
+**If something that it was made from has changed,** like the title, the task has the version from before, too. Then the card gets the new title and otherwise stays as people approved it.
 
 ## Checking the answer
 
 There are two checks, and they're different.
 
-**First, the form.** Is `result` filled in? Does the link lead to YouTube, and not to another website? Is the summary as long as it should be, and in words that aren't "I'm sorry, I can't do that"? Is every topic on the church's list, or named under `new_topics`? If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. After three answers that don't fit, the task has failed, and the admin hears why. An answer is used whole or not at all.
+**First, the form.** Is everything filled in, and does each field fit [its schema](data.md#the-schemas)? Code checks no more than that. If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. It decides whether to put it right, or to say that it can't be done. There's no fixed number of tries for the agent. A helper gets three, because no agent is there to decide. After that, the task is the agent's. An answer is used whole or not at all.
 
-**If the next part can't use it,** the task is opened again, too. Say the agent has designed a picture, and when code draws it, the title runs off the edge. The part that draws ends as [`unusable`](tools.md#how-a-tool-can-end) and says what's wrong. Then the agent gets the same task back with that, before any person sees the picture. It counts as one of the three answers that didn't fit. That's how it is for `make-picture`, `make-clip`, `make-bulletin` and `make-slides`.
+**If the next part can't use it,** the task is opened again, too. Say the agent has designed a Sermon Title Card, and when code draws it, the title runs off the edge. The part that draws ends as [`unusable`](tools.md#how-a-tool-can-end) and says what's wrong. Then the agent gets the same task back with that, before any person sees the card. It counts as an answer that didn't fit. That's how it is for `make-title-card`, `make-clip`, `make-bulletin` and `make-slides`.
 
 **Then, what was really done.** The agent says that the video is up. ChurchKit looks:
 
 | What it finds | What happens |
 | --- | --- |
 | **Right.** The video is there with the right title and words, and people can see it | The step is done |
-| **Wrong.** The title is cut off | It's corrected, once, if the provider can change a post. If it's still wrong, the post stays the way it is, and [the admin hears what's wrong](lists.md#wrong-there) |
+| **Wrong.** The title is cut off | It's corrected, once, if the provider can change a post. If it's still wrong, the post stays the way it is, and [the admins hear what's wrong](lists.md#trouble) |
 | **Couldn't look.** The website doesn't let ChurchKit see it, or it was an email | The step is done, its entry in the outbox is closed as `unchecked`, and it says that nobody could look. It's never counted as right |
 
 Work that's only words, like a summary, can't be looked up anywhere. That's what approvals are for.
 
-If the agent was signed out, it says so with `churchkit task failed` and `--because signed-out`. The step hasn't failed then. ChurchKit marks the provider as broken, and the video waits in [the outbox](outbox.md).
+**If the agent is signed out,** it signs in again. If the website sends a code, the agent gets it itself if it can, best by email. Otherwise, it [asks an admin for it](lists.md#code-needed), who can write it in the chat or in an email. Only if that doesn't work, it says so with `churchkit task failed` and `--because signed-out`. The step hasn't failed then. ChurchKit marks the provider as broken, and the video waits in [the outbox](outbox.md).
 
 ## Where a task can be
 
@@ -299,18 +307,18 @@ If the agent was signed out, it says so with `churchkit task failed` and `--beca
 | `open` | It's written for a helper, and none has it yet |
 | `taken` | The agent or a helper has it, since when, and for how long it may. If it sends nothing, any chat of the agent can go on with it. If it sends something, nobody else gets it |
 | `done` | The answer fit, and it was used. If the next part can't use it, it's `taken` again |
-| `failed` | It couldn't be done, or the answer didn't fit three times |
+| `failed` | It couldn't be done. If a helper gave three answers that don't fit, the agent gets the task |
 | `withdrawn` | What it was based on changed, or its time ran out. An answer isn't used, and a new task takes its place |
 
 **If the agent disappears partway,** ChurchKit can't see that. It only sees that there's no answer. So each task has a time limit that the tool sets.
 
-- **Until then,** the step is still in `do_now`, with `begun`, and its command gives the same task again. If it sends nothing, any chat of the agent can go on with it, and the first answer that fits is taken.
+- **Until then,** the step is still in `needs_you`, with `begun`, and its command gives the same task again. If it sends nothing, any chat of the agent can go on with it, and the first answer that fits is taken.
 - **If the task sends something,** it isn't there until the time is up. Another chat of the agent could be posting the video at that very moment.
 - **After that,** the task is `withdrawn`, and the step can be done again, with a new code. If the task was to send something, whoever takes it up always looks first whether it's there. Only when it isn't does anyone get a new task.
 
 **An answer can come late.** The code says which task it belongs to, so it still counts the next day or in another chat, as long as the task wasn't withdrawn.
 
-**An answer to a withdrawn task** isn't used. But if it says that something was sent, ChurchKit looks, because it may really be there. If the old version is up, it's corrected, and [the admin hears about it](lists.md#old-one-went-up).
+**An answer to a withdrawn task** isn't used. But if it says that something was sent, ChurchKit looks, because it may really be there. If the old version is up, it isn't changed by itself. The agent says so, and [a person picks](flows.md#when-a-flow-is-finished) whether it should be.
 
 ## Runbooks and notes
 
@@ -330,11 +338,11 @@ Work in the browser that is signed in to the channel "{account}".
 ```
 
 - **Every name in braces has to exist.** ChurchKit checks that when the provider is loaded.
-- **A line that needs something this sermon doesn't have is left out,** like the one about subtitles.
+- **A line that needs something this sermon doesn't have is left out,** like the one about the words or the subtitles.
 - **A list becomes a list,** with one line for each thing in it.
 - **What holds for all of a provider's tasks** is in its `notes`, like "Never make a new channel." ChurchKit puts those at the top of each task.
 
-Websites change. So the agent can keep **notes** for each provider about how the website works, in `resources/<provider>/notes.md`. They come with the next task for that website. Notes are only about the process: a button that moved, the account to switch to. They're never about what was posted, and they never replace the runbook's rules about what to use and where to stop. There's no password, no key and no address in them.
+Websites change. So the agent can keep **notes** for each provider about how the website works, in `resources/<provider>/notes.md`. They come with the next task for that website. Notes are only about the process: a button that moved, the account to switch to. They're never about what was posted, and they never replace the runbook's rules about what to use and where to stop. There's no password and no key in them.
 
 > **Open:** [How is a runbook written?](open-questions.md#runbooks)
 
@@ -344,7 +352,7 @@ What an AI is asked can be changed in three ways:
 
 1. **A setting,** like `voice` for the words of a post.
 2. **`instructions`:** what the church adds, in its own words.
-3. **The whole text.** A church can write its own in `custom/runbooks/churchkit/write-summary.md`, or `make-picture.design.md` for one part of a tool, and it takes the place of ChurchKit's. The contract stays: the answer has the same fields, and it's checked the same way. After an update, `churchkit check` says if ChurchKit's own text has changed since, so that the agent can compare the two.
+3. **The whole text.** A church can write its own in `custom/runbooks/churchkit/write-summary.md`, or `make-title-card.design.md` for one part of a tool, and it takes the place of ChurchKit's. The contract stays: the answer has the same fields, and it's checked the same way. After an update, `churchkit check` says if ChurchKit's own text has changed since, so that the agent can compare the two.
 
 ## What isn't an agent task
 
