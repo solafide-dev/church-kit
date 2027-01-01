@@ -1,6 +1,8 @@
 # The church's look
 
-ChurchKit makes things that people see: the sermon's picture, slides, bulletins, clips and the website. How they look is up to the church. Its agent designs them, and ChurchKit brings what it takes: a way to draw, a check that everything can be read, and a place where what was approved is kept.
+ChurchKit makes things that people see: the Sermon Title Card, slides, bulletins, clips and the website. How they look is up to the church. Its agent designs them, and ChurchKit brings what it takes: a way to draw, a check that everything can be read, and a place where what was approved is kept.
+
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for and how it is today. What's decided stands first.
 
 **Decided on this page:**
 
@@ -9,8 +11,9 @@ ChurchKit makes things that people see: the sermon's picture, slides, bulletins,
 - `language.md` is the agent's own account of the church's style. It grows out of talking with people, and it isn't a list of rules.
 - For something that's made new each time, the agent makes the art itself. A picture that was found, or one of the church's own, is the exception.
 - What's made new each week has a collection that grows with every yes, and each week's yes is the only one. A design with a yes of its own is only for what code fills in with nobody looking.
-
-The rest is how it works today, in the words of this design. Nobody has gone over it yet.
+- Each church says what its Sermon Title Card shows, and not every church has one.
+- No picture shows Christ. That holds for every church, and for everything that's made from now on.
+- If an approved design doesn't work one week, it's held, and someone is asked.
 
 > **Open:** [What's still missing about the look?](open-questions.md#look)
 
@@ -33,6 +36,8 @@ It's all in `design/`.
 - **What a person fixed in their own words** stays in `language.md` the way they said it.
 - **A yes to a design** is kept in `data/agreed/`, like every other yes to something that the church has.
 
+`design.yaml` gets a schema, like every other file. What's in it isn't settled.
+
 > **Open:** [Which fields does `design.yaml` have?](open-questions.md#look-file)
 
 ## Made new each time, or designed once
@@ -41,10 +46,10 @@ For each kind of thing, the church chooses:
 
 | | **New each time** | **Designed once** |
 | --- | --- | --- |
-| Usual for | The picture, clips | Slides, bulletins, the website |
+| Usual for | The Sermon Title Card, clips | Slides, bulletins, the website |
 | Who makes it | The agent, from what the church likes | Code, in seconds |
 | Who says yes | Someone, each time, with `approval` on the step | Someone, once, to the design |
-| If a check finds a mistake | The agent [gets its task back](agent-tasks.md#checking-the-answer) with what's wrong, and corrects it before anyone sees it | ChurchKit's own plain design is used, and [the church hears why](lists.md#plain-design) |
+| If a check finds a mistake | The agent [gets its task back](agent-tasks.md#checking-the-answer) with what's wrong, and corrects it before anyone sees it | It's held, and [someone is asked](lists.md#plain-design). ChurchKit's own plain design is one of the answers |
 
 **Something that's made new** can begin from anything in the collection, from an example, or from nothing.
 
@@ -55,23 +60,27 @@ For each kind of thing, the church chooses:
 These are the same for every church. None of them is about taste.
 
 - **Every word that has to be there is there,** whole, and spelled as it was given. No other word is.
-- **It can be read.** The words stand out from what's behind them by 4.5 to 1. For letters over 72 pixels, or over 18 points on paper, 3 to 1 is enough. On slides, it's always 4.5.
+- **It can be read.** The words stand out from what's behind them by 4.5 to 1. For letters over 72 pixels, or over 18 points on paper, 3 to 1 is enough.
 - **Nothing runs off the edge,** and no words overlap.
 - **Every letter is in one of the church's fonts.**
 
-| | Picture | Slides | Bulletin | Clip |
-| --- | --- | --- | --- | --- |
-| Size | 1920 by 1080 | 1920 by 1080 | The church's paper | 1080 by 1920 |
-| Kept clear at the edge | 48 pixels | 54 pixels | 14 points | 210 at the top, 420 at the bottom |
-| Smallest letters | Title 72, passage and speaker 36, everything else 24 | Words and the sermon's title 60, everything else 24 | Words 8.5 points, everything else 5.5 | Words 54, names 28 |
+| | Sermon Title Card | Bulletin | Clip |
+| --- | --- | --- | --- |
+| Size | 1920 by 1080 | The church's paper | 1080 by 1920 |
+| Kept clear at the edge | 48 pixels | 14 points | 210 at the top, 420 at the bottom |
+| Smallest letters | Title 72, passage and speaker 36, everything else 24 | Words 8.5 points, everything else 5.5 | Words 54, names 28 |
+
+What a slide has to be is up to [the tool that makes it](services.md#the-slides).
 
 For a clip, the edges and the sizes of letters stop nothing. Whoever approves it is told.
 
 What a program can't tell is whether it's good. That's why a person looks.
 
-## The sermon's picture
+## The Sermon Title Card
 
-It shows the title, and the passage and the speaker if there are any. It can show the date and the church's name. It never has a label for something that isn't there.
+**Each church says what its card shows:** only the title, or the passage, the preacher, the date or the church's name, too. Not every church has one. It never has a label for something that isn't there.
+
+**What has to be there before it's made** follows from that. The tool only needs the title. What else the church's design shows, its flow names under [`requires`](flows.md#what-a-church-can-require), like `requires: [sermon.passage]`. If something changes later, the card is only made again if it shows that.
 
 The agent makes the art itself: it draws it, or uses its own tool for pictures, from what the sermon is about. It looks at each picture before a person does. If the church wants a choice, the setting `choices` says how many the agent makes, up to three, and choosing one is the yes.
 
@@ -80,5 +89,7 @@ A picture that a person sends instead is taken too, if it's at least 1920 by 108
 ## What people say about it
 
 If someone says "The title is too small," that's about more than one picture. The agent saves it with `churchkit look remember`, in that person's own words, with the day and the name. It's in `language.md` from then on, so that next month's agent doesn't make the same picture again. It only does that for what's meant to last. "A little to the left" is about one picture. If it isn't clear, it asks: "Should I remember this for the next ones?"
+
+Whether the voice in the church's posts belongs to its look, too, [isn't settled](open-questions.md#look). Until then, it's the setting `voice` of the tools that write.
 
 > **Open:** [Should ChurchKit remember what people say when they approve something?](open-questions.md#learning)

@@ -2,7 +2,7 @@
 
 ChurchKit makes a website of the church's sermons. People can play them, read along, search every word that was preached, look up a passage, and browse by topic.
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for and how it is today.
 >
 > **Open:** [What's still missing about the website?](open-questions.md#website)
 
@@ -13,7 +13,7 @@ The website is one thing. It's made whole each time, from every sermon that may 
 - **`churchkit.make-website`** makes it on this computer. Nothing is online yet.
 - **`publish-website`** makes it if something changed, and puts it online in place of the old one.
 
-If a flow has a step for each, someone can look at the whole website first and say yes to it. They get pictures of the first page, of one sermon and of a list, and the agent can show them more. Then `publish-website` puts exactly that one online. If something has changed since the yes, it's made again, and they're asked again.
+If a flow has a step for each, someone can look at the whole website first and say yes to it. They get pictures of the first page, of one sermon and of a list, and the agent can show them more. Then `publish-website` puts exactly that one online. If something has changed since the yes, it's made again, and they're asked again. That's for a provider with which ChurchKit does the publishing itself.
 
 ```mermaid
 flowchart TD
@@ -23,7 +23,7 @@ flowchart TD
   guard{"Is it safe<br>to publish?"}
   send["It's put online"]
   look["ChurchKit asks the website<br>which version is up"]
-  stop["It isn't published,<br>and the admin hears why"]
+  stop["It's held, and<br>an admin is asked"]
 
   step --> mark
   mark --> make
@@ -35,6 +35,10 @@ flowchart TD
 
 **For now, GitHub does the publishing,** as it does today. The step saves the work, and that starts GitHub. Then ChurchKit looks at the website until the new version is up. The provider for that is [`github-pages-action`](provider-list.md#github-pages-action). The ones where the church's computer does it are on the list, and nothing on these pages picks them.
 
+**With GitHub, saving is publishing.** Nobody looks at exactly that website before it's online. A new look has its yes before it's saved.
+
+**People can change the website without the agent.** How that goes together with a website that's made whole each time isn't settled. It belongs to the same question:
+
 > **Open:** [Who publishes the website: the church's computer, or GitHub?](open-questions.md#website-who)
 
 ## Which sermons are on it
@@ -45,7 +49,7 @@ A sermon has a page when all of these are true:
 2. **It has a title and a date.**
 3. **There's something to play, or a transcript to read.**
 
-- **To take one down,** someone says so: `churchkit record set sermon/2026-03-08 --field public --value false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
+- **To take one down,** someone says so: `churchkit record set sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field public --value false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
 - **Once a sermon has a page, it keeps it,** so that links go on working, even if a new summary is waiting for a yes. The page shows the last version that was approved.
 
 > **Open:** [Which sermons are on the website, and how much of each one?](open-questions.md#when-shown)
@@ -77,14 +81,14 @@ A sermon has a page when all of these are true:
 | `topical` | Keeps the sermon from being listed under one book | It counts as preached from its passage |
 | `summary` | Under the player, and when the link is shared | `description` is used, the church's own words |
 | `topics`, `sections` | Labels, the pages by topic, and links into the sermon | Nothing |
-| `transcript` | All of it, with times, and Scripture that was read aloud marked | Nothing to read or search |
-| `sermon_bounds` | The rest of the service is folded away, and isn't searched | The whole recording counts as the sermon |
-| `picture` | In lists. When the link is shared, it's only used if ChurchKit has the file itself | The website's own picture |
+| `transcript` | All of the sermon's, with times, and Scripture that was read aloud marked | Nothing to read or search |
+| `sermon_bounds` of the copy that the transcript was made from | Only the sermon is on the page. What was said before and after it isn't | It's always there. If nothing is cut, it's the whole recording |
+| `title_card` | In lists. When the link is shared, it's only used if ChurchKit has the file itself | The website's own picture |
 | `note` | A line under the transcript | Nothing |
 
 **A church can add sections of its own** to each sermon's page with the setting [`blocks`](made-files.md#a-section-on-each-sermons-page), like a link to the handout. It says which field to show, under what heading, and after which part of the page. The words are always shown as plain text.
 
-**Which Bible is shown** is the setting [`bible`](made-files.md#the-bible-on-the-website). It also says which translations are compared with the transcript, to notice Scripture that was read aloud, and where a link to another translation goes.
+**Which Bible is shown** is the setting [`bible`](made-files.md#the-bible-on-the-website). If nobody has said which one, the agent asks. The setting also says which translations are compared with the transcript, to notice Scripture that was read aloud, and where a link to another translation goes.
 
 ### What a page plays
 
@@ -94,16 +98,17 @@ At most one with sound and one with video. The sound has to be a file with its o
 
 - **In a sermon's flow,** the step with `publish-website` does it.
 - **When something changes that a page shows,** or someone hides a sermon, it goes into the outbox right away, whether a flow is running or not. Changes that come close together go out as one.
-- **When the church's look changes,** nothing goes online by itself. [A flow for the church](flows.md#other-flows) does it, and someone looks at it first.
+- **When the church's look changes,** nothing goes online by itself. [A flow for the church](flows.md#other-flows) does it, and someone looks at it first. With GitHub, that's before the new look is saved.
 
 ## Before it's published
 
-The website isn't put online if:
+If one of these is true, the website isn't put online. It's held, and [an admin is asked](approvals.md#when-something-looks-off):
 
-- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. It's held, and an admin is asked whether that's right. The very first time, a website with no sermons is fine: it says that they'll be here soon,
+- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. The very first time, a website with no sermons is fine: it says that they'll be here soon,
 - what's in the website's repository isn't a website that ChurchKit made. It could be the church's own files, saved there by mistake, and the only copy,
-- the repository is the church's own private one,
-- it was made without its search, with `quick`, for a look on this computer.
+- the repository is the church's own private one.
+
+A website that was made without its search, with `quick`, is only for a look on this computer. It's never published.
 
 If one sermon's file can't be read, the website is made with that sermon's last version that could be, and the admin hears which file it is.
 
