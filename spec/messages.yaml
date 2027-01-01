@@ -15,8 +15,9 @@ messages:
       - {says: "The number of one of the choices, if the step made several, like three Sermon Title Cards", meaning: yes, does: "With `--chose`: that one has its yes, and the others aren't used"}
       - {says: "One thing about one part of it, like \"The YouTube text is good, Facebook is too long\"", meaning: change, does: "It's handed in once for each part, with `--about`. The part that's good has its yes, and only the other one is done over"}
       - {says: "2, or what should be different", meaning: change, does: "Their words are kept with that version, and the step does it over"}
-      - {says: "For a clip: 2 or a plain no, with nothing about what should be different", meaning: no, does: "That clip is canceled, and [another part is picked](clips.md#when-someone-says-no-to-a-clip)"}
-      - {says: "3, or a clear cancel", meaning: stop, does: "It's canceled. What can't be done without it is held, and someone is asked about that. They hear what was stopped"}
+      - {says: "If the message says that another one is picked after a no, like for a clip: 2 or a plain no, with nothing about what should be different", meaning: no, does: "That clip is canceled, and [another part is picked](clips.md#when-someone-says-no-to-a-clip)"}
+      - {says: "3, or a clear cancel", meaning: stop, does: "[Exactly what that answer says](approvals.md#what-it-says) is canceled. \"Don't post this sermon\" stops the whole flow for it, and nothing of it goes out. One that names only a clip or a post cancels only that, and if they name one post of several, it's handed in with `--about`. What can't be done without it is skipped, and nobody is asked about that, [apart from a finished post that would have linked to it](approvals.md#after-a-no). They hear what was stopped"}
+      - {says: "\"Let me think about it\", or \"Later\"", meaning: later, does: "Nothing changes, and the question stays open. The agent decides when to bring it up again"}
       - {says: "Yes, with the exact words that should be there", meaning: yes, does: "The words are put in, and that version has their yes"}
     words: |
       Hi {name}! This is the AI agent that helps {church}.
@@ -30,8 +31,8 @@ messages:
       Reply with a number, or in your own words:
       {if there are several to choose from, each one has a number, and the other answers are counted on from there}
       1 - Yes. It's then used for {what comes next}
-      2 - No, try again. Tell me what should be different {for a clip: "No. Tell me what should be different, or I'll pick another part"}
-      3 - No, {what a cancel would stop, like "don't post this sermon"}
+      2 - No, try again. Tell me what should be different {if the tool picks another one after a no, like for a clip: "No. Tell me what should be different, or I'll pick another part"}
+      3 - No, {exactly what a cancel stops: "don't post this sermon" for the whole flow, "don't use this clip" for a clip, "don't send this post" for one post}
 
       This {field} doesn't go out without a yes.
   - name: approval-again
@@ -71,7 +72,7 @@ messages:
   - name: not-needed-anymore
     subject: "You don't have to answer: {record}"
     to: Everyone who was asked and hasn't answered
-    when: "Nobody has to answer anymore, because the flow was stopped, someone gave it another way, or the question goes to someone else now. Not after someone else's yes: then the others get no message"
+    when: "Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message"
     words: |
       You don't have to answer my question about the {field} for {record} anymore: {why}.
   - name: not-needed-there
@@ -114,7 +115,7 @@ messages:
     kind: approval
     answers:
       - {says: "1, and what to change", meaning: change, does: "It's held, corrected, and shown again"}
-      - {says: "2", meaning: stop, does: "It's taken out of the outbox"}
+      - {says: "2", meaning: stop, does: "That post or that message is canceled, and nothing else. If it's in the outbox already, it's taken out"}
     words: |
       Thanks, {name}. What should I do with {what it is} for {record}?
 
@@ -167,9 +168,9 @@ messages:
       - {says: "A yes, if that's what it waits for", meaning: yes, does: "It counts, because an admin can approve everything"}
       - {says: "What should be different", meaning: change, does: "The step does it over"}
       - {says: "2", meaning: later, does: "Nothing changes. The agent decides when to bring it up again, and it never drops it by itself"}
-      - {says: "3", meaning: stop, does: "The flow is stopped"}
+      - {says: "3", meaning: stop, does: "What the answer says is canceled: the flow is stopped. If it's about one of several records, like one clip, only that one is canceled, and the others go on"}
     words: |
-      This flow is stuck: {flow}, for {record}, because {why}. {who was asked, how and when}. How do we proceed?
+      This flow is stuck: {flow}, for {record, and if the step works on several, which one}, because {why}. {who was asked, how and when}. How do we proceed?
 
       Reply with a number, or in your own words:
       1 - Fix it. {what would help, like "Say yes or no yourself, or tell me whom else to ask"}
@@ -202,7 +203,8 @@ messages:
     kind: missing
     answers:
       - {says: "What's missing, or a part of it", meaning: found, does: "It's saved as given by that person. What's still missing is asked again"}
-      - {says: "They don't have it", meaning: no, does: "The admins hear that the flow is stuck"}
+      - {says: "\"I'll send it tonight\", or \"I don't have one yet\"", meaning: later, does: "Nothing changes, and the question stays open. The agent decides when to bring it up again"}
+      - {says: "They can't give it at all, like \"I don't know, ask someone else\"", meaning: no, does: "The admins hear that the flow is stuck"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. {words, the question that the step asks, like "What's the title of today's sermon, and which passage is it?"} It's for {record}. I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
   - name: please-post
@@ -269,9 +271,10 @@ messages:
     agent_decides: true
     kind: confirm
     answers:
-      - {says: "1", meaning: yes, does: "The agent runs the command, and exactly what was shown is done"}
-      - {says: "2, and what's right", meaning: change, does: "The agent shows the new change to them"}
-      - {says: "3", meaning: no, does: "Nothing is changed"}
+      - {says: "1", meaning: yes, does: "The agent runs the command, and exactly what was shown is done. No post is changed. If something that they were shown has changed in the meantime, [they're shown it as it would be now](approvals.md#the-agent-shows-it-and-one-command-does-it), and asked again"}
+      - {says: "2, and which posts if it isn't all of them", meaning: yes, does: "The same, and the agent changes those posts, too, with `change-post`. It's only offered if something is posted that would still show the old one"}
+      - {says: "3, and what's right", meaning: change, does: "The agent shows the new change to them"}
+      - {says: "4", meaning: no, does: "Nothing is changed"}
     words: |
       Here's what I'd change for {record}:
 
@@ -279,32 +282,37 @@ messages:
 
       This would be made again: {what}. The sermon's page on the website shows it then, too.
 
-      This is posted already, and I won't change it unless you pick it: {each post that would still show the old one, with a number of its own}.
+      This is posted already, and I won't change it unless you say so: {each post that would still show the old one, by its name, like "the video on YouTube"}.
 
       Reply with a number, or in your own words:
-      1 - Yes, change it
-      2 - Not quite. Tell me what's different
-      3 - Never mind
+      1 - Yes, change it, and leave the posts as they are
+      2 - Yes, and change the posts, too. Tell me which if you don't mean all of them
+      3 - Not quite. Tell me what's different
+      4 - Never mind
 
       I won't change anything until you say so.
   - name: may-they
     subject: "Is this okay? {who} asked for something"
-    to: An admin
-    when: Someone asked for something that takes a permission, and they don't have it
+    to: Whoever has the permission that it takes. If nobody has it, the admins
+    when: Someone asked for something that takes a permission, and they don't have it. That's for a flow, a setting and a person, and for everything else that takes one. Nothing is changed before the yes. One yes is enough
     kind: confirm
     answers:
-      - {says: "1", meaning: yes, does: "It's done, and whoever asked for it [hears that](#request-done)"}
-      - {says: "2, and what's right", meaning: change, does: "What's right is handed in with it, like `--reach gmail=grace.lee@example.org`. The new change is shown to them, as the same question"}
-      - {says: "3", meaning: no, does: "Nothing is done, and whoever asked for it [hears that](#request-turned-down)"}
+      - {says: "1", meaning: yes, does: "It's done, and whoever asked for it [hears that](#request-done). What was already waiting for someone's yes goes on waiting"}
+      - {says: "2", meaning: yes, does: "With `--override`: it's done, and what the message names goes out without that yes. It's only offered to an admin, and only if something is waiting because of it"}
+      - {says: "3, and what's right", meaning: change, does: "What's right is handed in with it, like `--reach gmail=grace.lee@example.org`. The new change is shown to them, as the same question"}
+      - {says: "4", meaning: no, does: "Nothing is done, and whoever asked for it [hears that](#request-turned-down)"}
     words: |
       {who} asked me for something that isn't theirs to change: "{words}"
 
       This is what it would do: {what would change, as it is now and as it would be}
 
+      {what is still waiting for someone's yes because of what would be taken out, like "The Sermon Title Card of The Good Shepherd is still waiting for John Carter."}
+
       Reply with a number, or in your own words:
-      1 - Yes, do it
-      2 - Not quite. Tell me what's different
-      3 - No
+      1 - Yes, do it. {what is still waiting, like "The card"} goes on waiting
+      2 - Yes, and let it go out without that yes
+      3 - Not quite. Tell me what's different
+      4 - No
 
       I won't do anything until you say so.
   - name: request-done
@@ -316,7 +324,7 @@ messages:
   - name: request-turned-down
     subject: "Not done: {record}"
     to: Whoever asked for it
-    when: An admin said no to something that someone asked for
+    when: Whoever was asked about it said no to something that someone asked for
     words: |
       Hi {name}! You asked me for this: "{words}" {who} said no to it, so I haven't done anything.
   - name: stranger-sent-something
@@ -362,7 +370,7 @@ messages:
   - name: change-waits
     subject: "Is this change okay? {what}"
     to: Whoever may say yes to it
-    when: Someone wants to change a flow, a setting, a person, a skill or a rule of the church's own, or a provider of its own that sends something, and may not do that themselves
+    when: The file of a flow, a setting, a person, a skill or a rule of the church's own, or a provider of its own that sends something, was changed by hand. If someone asks the agent for a change that they may not make, it's [`may-they`](#may-they), and no file is changed before the yes
     kind: change
     answers:
       - {says: "Yes", meaning: yes, does: "The change counts from now on. What was already waiting for someone's yes goes on waiting"}
@@ -370,7 +378,7 @@ messages:
       - {says: "No", meaning: no, does: "The file goes back to what it was"}
       - {says: "What should be different", meaning: change, does: "The change is corrected and shown again"}
     words: |
-      {who} changed {what}. Here's what would be different:
+      The file of {what} was changed by hand. Here's what would be different:
 
       {each difference}
 
@@ -444,9 +452,9 @@ messages:
     agent_decides: true
     subject: "No clip to post today"
     to: The admins
-    when: It's time to post a clip, and none is there that's approved and not out yet
+    when: "It's time to post a clip, and [none is ready](clips.md#posting-them-on-their-days): none that has its yes is left, or those that are left are on hold or have a day of their own"
     words: |
-      I was going to post a clip today, and there's no approved one that isn't out yet. {what's waiting for a yes, if there's something}
+      I was going to post a clip today, and there's no approved one that can go out. {what's waiting for a yes, or is on hold and why, if there's something}
   - name: only-copy
     subject: "This may be the only copy: {record}"
     to: An admin
@@ -492,8 +500,8 @@ messages:
     when: A post isn't there anymore
     kind: look
     answers:
-      - {says: "1", meaning: yes, does: "It's left, and the link is taken off the record"}
-      - {says: "2", meaning: no, does: "It's put in the outbox again. ChurchKit looks once more before it's sent"}
+      - {says: "1, or a clear no", meaning: no, does: "It's left down, and the link is taken off the record"}
+      - {says: "2", meaning: yes, does: "It's put in the outbox again. ChurchKit looks once more before it's sent"}
     words: |
       The post of {record} isn't on {provider} anymore, and I didn't take it down. What should I do?
 

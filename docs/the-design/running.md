@@ -330,7 +330,7 @@ Everything else can be worked out again. An agent that wakes up knowing nothing 
 
 ## What stays in `work/`
 
-Big files are only there for the work. **Seven days after everything from a sermon has been posted, clips included, ChurchKit deletes its recording, the evened-out sound and the video.** The transcript, the summary and the pictures stay. A church can choose another time, with `clean_up_after` in [its settings](church-files.md#the-churchs-settings).
+Big files are only there for the work. **Seven days after everything from a sermon has been posted, clips included, ChurchKit deletes its recording, the evened-out sound and the video, and the video and the sound of each of its clips.** The transcript, the summary and the pictures stay, also the cover of a clip. A church can choose another time, with `clean_up_after` in [its settings](church-files.md#the-churchs-settings).
 
 - **If something is needed again later,** like the recording for a new clip, ChurchKit gets it from where it came from or from where it's posted.
 - **A church that wants to keep copies** sends them somewhere, like to Google Drive, with a step in its flow.
@@ -339,7 +339,7 @@ Big files are only there for the work. **Seven days after everything from a serm
 
 | What | How long it stays |
 | --- | --- |
-| The recording, the longer one that it was cut from, the evened-out sound and the video | 7 days after everything from that sermon has been posted |
+| The recording, the longer one that it was cut from, the evened-out sound and the video. The video and the sound of each clip, also of one that was canceled | 7 days after everything from that sermon has been posted |
 | Anything that's waiting in the outbox | Until its entry is closed |
 | What people are choosing from, like three pictures. It's in `data/versions/` | As long as [the question's file](approvals.md#the-questions-file) is there |
 | The folder of a worker or an agent task | 30 days after its result was saved. If the step failed, until it has been done |

@@ -207,6 +207,14 @@
     "rate": 30
    },
    "data": {
+    "sermon.recording": {
+     "version": 1,
+     "value": {
+      "kind": "audio",
+      "duration": 2412.5
+     },
+     "file": "work/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/recording.mp3"
+    },
     "sermon.leveled": {
      "version": 1,
      "file": "work/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/leveled.mp3"

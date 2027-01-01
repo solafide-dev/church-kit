@@ -79,7 +79,7 @@
     },
     {
      "const": "computer",
-     "description": "Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log have no words"
+     "description": "Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too"
     }
    ],
    "default": "repository"

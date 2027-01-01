@@ -48,7 +48,7 @@
     },
     {
      "const": "finished",
-     "description": "Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on"
+     "description": "Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, also if it was before, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on"
     },
     {
      "const": "stopped",
@@ -58,7 +58,7 @@
   },
   "on_hold": {
    "type": "object",
-   "description": "If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.",
+   "description": "If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made.",
    "additionalProperties": false,
    "required": [
     "since",

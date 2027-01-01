@@ -86,7 +86,7 @@ flowchart TD
 
 | State | What it means | What happens next |
 | --- | --- | --- |
-| `waiting` | It hasn't been sent: the provider can't be reached, it needs the link of another post that isn't up yet, it's a message about a post that isn't up yet, its flow is on hold, it's [from before a gap](#if-there-was-a-gap), or someone has been asked about it | It's sent as soon as nothing is in the way |
+| `waiting` | It hasn't been sent: the provider can't be reached, it needs the link of another post that isn't up yet, it's a message about a post that isn't up yet, a flow that it belongs to is on hold, it's [from before a gap](#if-there-was-a-gap), or someone has been asked about it | It's sent as soon as nothing is in the way |
 | `sending` | A worker or the agent is doing it now | If it ends without an answer, or [its time is up](agent-tasks.md#where-a-task-can-be), it's `not-sure` |
 | `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and they're tried again at [the agent's next look](agent.md#a-few-looks-a-day) |
 | `there` | ChurchKit found it, with everything on it, and those who are meant to can see it | It's finished. The link is saved. If something about it is wrong and can't be corrected, the admins hear what |
@@ -134,7 +134,7 @@ A message to a person is an entry as well, and the entry's code is the id of the
 ChurchKit checks these every time, even if the entry has been waiting for weeks:
 
 1. **Is anything in it waiting for a yes, or did someone say no?** That goes all the way down: a no to the Sermon Title Card also holds the video that was made with it. A yes stays good while an entry waits. If a field was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out. If a field is being made again, the entry waits for it.
-2. **Is its flow on hold?** Then nothing of it goes out until [someone lets the flow go](approvals.md#when-a-flow-is-on-hold).
+2. **Is a flow on hold that it belongs to?** That's the flow that put it in, and every flow that made something that it sends. ChurchKit sees that in [the run](work-files.md#run), under `made`. For a clip, it's also every flow that works on its sermon. So it makes no difference whether a step sends it, a task on the schedule, or the agent with `churchkit tool use`. It waits until [someone lets that flow go](approvals.md#when-a-flow-is-on-hold).
 3. **Did someone hide it?** If a person set `public` to `false`, whatever is still on its way for that sermon or its clips is held, and [that person is asked](approvals.md#when-something-looks-off).
 4. **For a clip: is it still supposed to go there?** If a person took this place out of the clip's [`goes_to`](records.md#clip), the post is taken out.
 5. **For a clip: is its sermon ready?** If anything of the sermon is still waiting for a yes, the clip is held, and [someone is asked](approvals.md#when-something-looks-off), each time. A clip whose words [changed in the transcript](clips.md#when-the-sermon-changes) is always held.
@@ -242,7 +242,7 @@ An email can't be replaced. If a bulletin that went out by email is corrected on
 ## Taking something back
 
 - **To change a post that's up,** the agent uses `change-post`, with the new words. That's only done if a person picked it, or if a flow has it as a step. They're kept with the entry, and they're in the record once the change is up. If the old ones came from a step with an `approval` line, the new ones need that yes first.
-- **To hide a post,** there's `hide-post`. ChurchKit doesn't hide the last place where a sermon can be played, unless someone says so. Then the agent sets `last_one`. An admin can also have a post deleted. Then it's gone for good, so the agent asks once before it does that.
+- **To hide a post,** there's `hide-post`. Who can see it from then on is kept in `seen_by`, with the post or with that copy in `sermon.media`. ChurchKit goes by that, and doesn't hide the last place where a sermon can be played, unless someone says so. Then the agent sets `last_one`. An admin can also have a post deleted. Then it's gone for good, so the agent asks once before it does that.
 - **If someone removed a post on the website itself,** ChurchKit notices the next time it looks, and asks what to do. It doesn't post it again by itself.
 - **To send something again on purpose,** someone says so. The old post is taken off the record first, with `churchkit record unset`, and the log keeps it.
 - **To take something out before it goes,** there's `churchkit outbox drop c2d8`, with a `--reason`. Its step is skipped. A post that would have linked to it is held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link. Taking a sermon off its flow does the same for everything that flow still has in the outbox.

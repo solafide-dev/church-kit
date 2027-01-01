@@ -10,7 +10,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 One thing that's printed on the bulletin. They're printed in the order they're listed.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today. Open: [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already. Open: [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
 
 **Where it is:** in the setting `blocks` of `make-bulletin`. **Who writes it:** The church. **Its schema:** `spec/schemas/bulletin-block.schema.json`
 
@@ -124,7 +124,7 @@ Only for `records`.
 
 A section of the church's own on the website. A sermon that doesn't have the field has no such section.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** in the setting `blocks` of `make-website`. **Who writes it:** The church. **Its schema:** `spec/schemas/website-block.schema.json`
 
@@ -144,7 +144,7 @@ after: summary
 
 Which Bible is shown there, and which ones are used to notice Scripture that's read aloud.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** in the setting `bible` of `make-website`. **Who writes it:** The church. **Its schema:** `spec/schemas/website-bible.schema.json`
 
@@ -185,7 +185,7 @@ A link to read the passage somewhere else, for a church that reads another trans
 
 One card for the church's main website: the newest sermon that's on the sermon website. Another program reads this, so its fields only change together with a version.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** on the website, `latest.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-latest.schema.json`
 
@@ -225,7 +225,7 @@ One card for the church's main website: the newest sermon that's on the sermon w
 
 How ChurchKit knows which version of each page is up. It's written last, so a website that broke off doesn't have it.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** on the website, `made.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-made.schema.json`
 
@@ -263,7 +263,7 @@ One sermon.
 
 `site.json`, the facts about all of the sermon pages that go inside a church's main website. Another program reads it. [The pages without a frame](website-form.md) says what that program does with it.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** `in the folder `inside/` of the website, `site.json``. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-site.schema.json`
 
@@ -364,7 +364,7 @@ One of them.
 
 `pages.json`, a line for every page.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** `in the folder `inside/` of the website, `pages.json``. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-pages.schema.json`
 
@@ -402,7 +402,7 @@ One of them.
 
 `sermons.json`, a line for every sermon, the newest first.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** `in the folder `inside/` of the website, `sermons.json``. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-sermons.schema.json`
 
@@ -472,7 +472,7 @@ One of them.
 
 What a transcriber hears when it listens to a clip by itself. One tool writes it, and another one reads it.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** `work/clip/<id>/heard.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/heard.schema.json`
 

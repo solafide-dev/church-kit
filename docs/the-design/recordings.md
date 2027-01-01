@@ -19,7 +19,16 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 - A date or someone's word says which sermon a recording belongs to. Without either, the agent asks.
 - Something that was posted, like an episode, has the day it was posted as its date. If its own name or description says when it was preached, it's that day. Nobody is asked.
 
-> **Carried over.** The rest is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: `find-sermon` as a tool of its own, and that corrected words come back after a new transcript.
+> **Carried over.** The rest comes from how it is today, with the names of this design. We haven't gone over it for The Design yet. These parts of it were changed, so don't take them for how the program works now:
+>
+> - `find-sermon` is a tool of its own, and corrected words come back after a new transcript.
+> - No start or end is refused because the sermon would be too short. Under 5 minutes, the agent says so.
+> - A person is asked about a cut only if the step has an `approval` line.
+> - If a recording has no date, the agent asks. The day that a file was put there doesn't decide anything.
+> - A file that's moved to the folder for finished recordings gets the date in front of its name, also if a person put it there.
+> - The agent goes through a folder one file after the other. No program does that by itself.
+> - The order of service isn't on the list of where details come from.
+> - The agent corrects a misheard name by itself. What a tool noticed stops nothing, and the agent can put the flow on hold.
 >
 > **Open:** [What's still missing about recordings and clips?](open-questions.md#recordings)
 

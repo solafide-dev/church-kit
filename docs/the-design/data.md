@@ -197,13 +197,14 @@ A change can come in three ways while a flow is running:
 | What changed | What's made again | What isn't |
 | --- | --- | --- |
 | The title | The Sermon Title Card and the video with it, the words for posts, the page on the website | The transcript, the summary |
-| The passage or the preacher | The Sermon Title Card and the video with it, if the card shows it. The words for posts, the page on the website | The transcript, the summary |
+| The passage or the preacher | The Sermon Title Card and the video with it, if the card shows it. The words for posts, the page on the website | The transcript. The summary, but the agent looks whether it names the preacher |
 | One word in the transcript | The subtitles, the page on the website | The summary |
 | The recording: a new one | Everything but the Sermon Title Card | The Sermon Title Card |
 | The recording: it was cut | The evened-out sound, the video, the subtitles, the page on the website | The transcript and the summary. The times in the transcript are moved |
 | The summary | The words for posts, the page on the website | The Sermon Title Card |
 | A field of another record that a contract names, like the sermon's title for a clip | The clip, and its words | |
 
+- **If the preacher is corrected, the agent looks at the summary, too,** like with [a misheard name](agent.md#when-something-looks-wrong). Some churches have the preacher named in it, and nobody writes it again for that. If the old name is there, the agent corrects it with `churchkit record set` and `--from agent`. That's part of the change that it shows first. The summary needs its yes again if its step has an `approval` line, and the words for posts are written from the corrected one.
 - **What a step changes itself never makes its own work out of date.** `cut-recording` moves the start and the end of the sermon while it's cutting. It isn't done again because of that. If a person moves them later, it is.
 - **A post is never sent again by itself.** ChurchKit says that it shows the old version, and how to change it. The website isn't a post: it's [sent again by itself](outbox.md#when-its-late-and-when-its-there-already).
 - **What a person gave is never made again.** If it may no longer fit, ChurchKit says so.
@@ -232,9 +233,11 @@ needs: [title, date]
 told_apart_by: [date, title]
 ```
 
-After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, `churchkit record new retreat` as a command, and `change-retreat` as [a permission](people.md#permissions). Approvals and the log work too. A tool that works on any kind of record, like `notify` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `title_card` and `goes_out` from a sermon. The website doesn't show it.
+After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, `churchkit record new retreat` as a command, and `change-retreat` as [a permission](people.md#permissions). Approvals and the log work too. A tool that works on any kind of record, like `notify` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `title_card` and `goes_out` from a sermon. The website doesn't show it. If such a record has a date and a flow works on its kind, ChurchKit says when [a task for it is missing on the schedule](agent.md#what-should-be-on-it).
 
 **Where records are kept can be set.** For people, it's `kept` in [`config/people.yaml`](church-files.md#roles), for services and songs `kept` in [the church's settings](church-files.md#the-churchs-settings), and a kind of the church's own says it itself. If such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy.
+
+> **Open:** [What does the log say about records that stay on the church's computer?](open-questions.md#log-of-kept-here)
 
 A church can also add **one more field** to a kind that ChurchKit has:
 

@@ -33,7 +33,7 @@ groups:
           kinds: {type: array, items: {type: string, pattern: "^[a-z0-9]+$"}, default: [mp3, m4a, wav, aac, flac, ogg, wma, mp4, mov, m4v, mkv, avi, webm], description: Which kinds of file are recordings. Anything else is left alone.}
           want: {enum: [audio, video], default: audio, description: What to get if there's a choice. Sound is enough for a transcript.}
           since: {type: string, format: date, description: "Leave out everything from before this day. Without it, nothing is left out.", x-write: "A date, like `2026-01-01`"}
-          limit: {type: integer, minimum: 1, default: 1, description: "The most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first."}
+          limit: {type: integer, minimum: 1, default: 1, description: "If the tool is used by itself, or in a flow for the church as a whole: the most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. A flow that began with `--record new` always takes one, and that's the oldest new one, whatever this says."}
         rules:
           - The date of something that was posted, like an episode, is the day it was posted. If its own name or description says on which day it was preached, it's that one.
           - If a sermon with the same title is there already, within a week of that day, ask whether it's the same one.
@@ -228,7 +228,7 @@ groups:
     tools:
       - name: find-clips
         title: Find clips
-        about: Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip. After a plain no to one of them, it picks [another part in its place](clips.md#when-someone-says-no-to-a-clip).
+        about: Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip. After a plain no to one of them, it picks [another part in its place](clips.md#when-someone-says-no-to-a-clip), and the message that asks about a clip says so.
         works_on: [sermon]
         needs: [record.transcript]
         uses: [record.title, record.media.timed_on.sermon_bounds, record.recording, record.passed_over]
@@ -540,7 +540,7 @@ groups:
           seen_by: {enum: [everyone, people-with-the-link, only-the-church, null], description: "Who can see it. Empty if that can't be told."}
       - name: change-post
         title: Change a post
-        about: "Changes the title, words, picture or subtitles of a post that's up, or who can see it. It's used when a person picked that, or when a flow has it as a step, like subtitles for a video that's up already."
+        about: "Changes the title, words, picture or subtitles of a post that's up, or who can see it. It's used when a person picked that, or when a flow has it as a step, like subtitles for a video that's up already. If it changes who can see it, that's kept with the post, under `seen_by`."
         works_on: [any]
         needs: ["record.posts.{of}.id_there"]
         uses: ["record.posts.{of}.title", "record.posts.{of}.words", sermon.title_card, sermon.subtitles, clip.cover]
@@ -559,7 +559,7 @@ groups:
         finds: read-post
       - name: hide-post
         title: Hide a post
-        about: Hides a post, or takes it down. One of `of` and `copy` says which one. Who can see it is noted with the post, or with that copy in `sermon.media`.
+        about: Hides a post, or takes it down. One of `of` and `copy` says which one. Who can see it from then on is kept under `seen_by`, with the post, or with that copy in `sermon.media`. If it's deleted, its link is taken off the record, or its copy off `sermon.media`, and the log keeps it.
         works_on: [any]
         uses: [sermon.media, "record.posts.{of}.id_there"]
         adds: [sermon.media]

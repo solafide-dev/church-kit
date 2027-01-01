@@ -237,7 +237,7 @@
   },
   "another_after_no": {
    "type": "boolean",
-   "description": "For a tool that begins records by choosing them, like parts of a sermon: whether a plain no to one of them means that another one is picked. The one that was turned down is canceled and isn't picked again. The new one takes its place, so it doesn't count as one more.",
+   "description": "For a tool that begins records by choosing them, like parts of a sermon: whether a plain no to one of them means that another one is picked. The one that was turned down is canceled and isn't picked again. The new one takes its place, so it doesn't count as one more. ChurchKit's message says it next to the answer, so nobody has to know it from somewhere else, the agent included.",
    "default": false
   },
   "remade_with": {

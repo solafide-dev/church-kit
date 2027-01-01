@@ -4,7 +4,7 @@ about: Reads the public list of a podcast's episodes, from any podcast company. 
 tools:
   ingest-recording:
     done_by: code
-    brings: [record.title, record.date, record.description]
+    brings: [record.date, record.description]
     try_again: [no-connection, stopped]
     settings:
       feed_file: {type: string, description: "Read the feed from this file, and not from its address. It's for trying something out."}

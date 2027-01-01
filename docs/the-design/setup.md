@@ -3,6 +3,7 @@
 **Decided on this page:**
 
 - ChurchKit is a Python program, and it's inside the church's own repository. Its command is `churchkit`.
+- Each church has an organization of its own on GitHub, with its own copy of ChurchKit in it.
 - The repository is private. If the church has a website, that's in a second one, which is public.
 - Every version that reaches a church has a number and an entry in the changelog that's enough by itself, with a part for the church's agent. Every command shows that part until the agent has dealt with it.
 - After an update, the agent looks whether one of the church's flows could be better now, and offers that.
@@ -13,16 +14,20 @@
 - If a website sends a code for signing in, the agent gets it itself if it can. Setup suggests codes by email for that. Otherwise, it asks an admin.
 - Setting up a provider ends with steps that show that it works, like a short test video that's deleted again.
 - The first time, the agent makes the links to the skills itself. Each update makes them again.
-- A church runs on one machine. A copy of its folder never sends anything.
+- A church runs on one machine.
 - A church's privacy notice is in a small public repository of its own, called `policy`.
 - What has to be on the schedule is set up at the start, and looked at again with each update.
 - At setup, the church is asked once whether its agent may send reports.
 
-Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design). A lot of it is how it works today.
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- A copy of the church's folder never sends anything.
+
+Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
 ## Where ChurchKit is
 
-A church has **one private repository** on GitHub, and a copy of it on the computer that its agent uses. ChurchKit itself and the church's own files are in it, next to each other.
+A church has **one private repository** on GitHub, in an organization of the church's own, and a copy of it on the computer that its agent uses. ChurchKit itself and the church's own files are in it, next to each other.
 
 | Whose | What |
 | --- | --- |
@@ -31,6 +36,8 @@ A church has **one private repository** on GitHub, and a copy of it on the compu
 | **ChurchKit's** | Everything else: its program, its tools and providers, its skills, its example flows, `AGENTS.md` |
 
 The church's folders are never touched by an update. ChurchKit's own files are replaced by one.
+
+**The organization belongs to the church,** and not to one person. So the repository isn't under somebody's own account, and it's still there when that person leaves. The repositories for the website and for the privacy notice are in it, too.
 
 A church makes its repository from ChurchKit's template on GitHub. It isn't a fork, because a fork of something public can't be private.
 
@@ -81,7 +88,7 @@ flowchart TD
   a --> b --> c --> d --> e --> f --> g --> h --> i --> j --> k --> l
 ```
 
-1. **The repository.** It's made from the template, and ChurchKit comes with it. Nothing about a person is saved before ChurchKit has seen that it's private.
+1. **The repository.** If the church has no organization on GitHub yet, the agent helps to make one. The repository is made there, from the template, and ChurchKit comes with it. Nothing about a person is saved before ChurchKit has seen that it's private.
 2. **What the agent can do.** ChurchKit gives it small things to try: save a file and find it again, use a browser that stays signed in, choose a file on a website, leave a program running, start by itself, and write in its main chat so that an admin notices when nobody is there.
 3. **[What the agent always has loaded, the skills and the command](agent.md#how-it-finds-all-of-that),** so that every new chat finds ChurchKit. Into the agent's own instructions go the line that says where ChurchKit is, the two rules about teaching, word for word, and a few sentences on how it goes about its work. The agent makes the links to the skills itself, and puts the command `churchkit` where the computer finds it.
 4. **The church:** its name, where it is, its website, its time zone, which Bible it reads from, and its own statement of faith. What's on its website is looked up and only confirmed. If the Bible is one that ChurchKit has, readings and the website use it. Otherwise, the agent asks which one to show. The list of topics begins with ChurchKit's own, and the church can change it at any time.

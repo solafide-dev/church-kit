@@ -2,7 +2,7 @@
 
 ChurchKit is a toolkit that an AI agent uses to do the work that a church repeats every week. The agent drives. ChurchKit does everything that's code, and keeps track of the rest. People decide what goes out.
 
-This page shows how the parts fit together. Every other page explains one of them.
+This page shows how the parts fit together. Every other page explains one of them. If you're an agent with a piece of work to do, [Where to look](where-to-look.md) says which of them to read for it.
 
 **Decided on this page:** what each word in the table means, except for "part". Who does what, and that the agent drives. And the nine things that are always true. [The last part](#how-to-read-the-design) says what that means for the other pages.
 
@@ -223,8 +223,8 @@ These pages say how ChurchKit works, in every detail. The code is checked agains
 | **Decided on this page,** and a list | The maintainer has decided these. Everything else on that page is a proposal: it's what seemed to follow. It comes to the maintainer before it's built |
 | **They can still be turned down,** and a list | These follow from what was decided, or rest on a line that the maintainer was shown and didn't name. They're built like this unless the maintainer says no |
 | **Open:** and a question | It has to be settled before it's built. What's written there is the proposal |
-| **Carried over** | It's how ChurchKit works today. Nobody has gone over it for this design |
-| **In development** | It isn't the core. It's gone over when its turn comes, and until then, it says what it's for and how it is today |
+| **Carried over** | It comes from how ChurchKit works today, and nobody has gone over it for this design. What a decision has changed is in it already, so it's no proof of how the program works now. Where a page knows what was changed, it says so |
+| **In development** | It isn't the core. It's gone over when its turn comes, and until then, it says what it's for. It comes from how it is today, with the same changes in it |
 | **Proposed** or **Partly decided** | The same, for one file or one list under "Every detail" |
 
 [Open questions](open-questions.md) has all of them in one place, and says which ones have to be talked over. [The words](words.md) says what each word means.

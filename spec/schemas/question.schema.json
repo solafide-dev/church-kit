@@ -60,11 +60,11 @@
     },
     {
      "const": "confirm",
-     "description": "Whether someone means what they asked for, before it's done. Or whether an admin allows something that someone asked for and may not do. Nothing is done before the yes"
+     "description": "Whether someone means what they asked for, before it's done. Or whether someone with the permission, and otherwise an admin, allows something that someone else asked for and may not do. Nothing is done before the yes"
     },
     {
      "const": "change",
-     "description": "Someone's yes to a changed flow, setting or person"
+     "description": "Someone's yes to a flow, a setting or a person that was changed by hand in its file"
     },
     {
      "const": "do",
@@ -200,7 +200,7 @@
        },
        {
         "const": "no",
-        "description": "A clear no, where nothing was made: a changed setting or something that was asked for. Or a plain no to a clip: another part is picked"
+        "description": "A clear no, where nothing was made: a changed setting, something that was asked for, or something that they can't give. Or a plain no to something where another one is picked then, like a clip"
        },
        {
         "const": "found",
@@ -216,7 +216,7 @@
        },
        {
         "const": "stop",
-        "description": "Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked"
+        "description": "Cancel exactly what the message says. They said so clearly. If it isn't clear, it's `unclear`, and they're asked"
        }
       ]
      },
@@ -339,7 +339,7 @@
   },
   "people": {
    "type": "array",
-   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. With the rule `all`, all stays all: whoever gets the role is added, and whoever loses it is taken off.",
+   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. With the rule `all`, it takes everyone here. Someone who gets the role later isn't needed, and neither is someone who doesn't have it anymore.",
    "items": {
     "$ref": "common.schema.json#/$defs/person"
    },
@@ -568,7 +568,7 @@
           },
           {
            "const": "no",
-           "description": "A clear no, where nothing was made: a changed setting or something that was asked for. Or a plain no to a clip: another part is picked"
+           "description": "A clear no, where nothing was made: a changed setting, something that was asked for, or something that they can't give. Or a plain no to something where another one is picked then, like a clip"
           },
           {
            "const": "found",
@@ -584,7 +584,7 @@
           },
           {
            "const": "stop",
-           "description": "Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked"
+           "description": "Cancel exactly what the message says. They said so clearly. If it isn't clear, it's `unclear`, and they're asked"
           },
           {
            "const": "unclear",

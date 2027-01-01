@@ -109,7 +109,7 @@
   },
   "corrected": {
    "type": "array",
-   "description": "Words that a person corrected. If the sermon is transcribed again, they're put in again.",
+   "description": "Words that a person or the agent corrected. If the sermon is transcribed again, they're put in again.",
    "items": {
     "type": "object",
     "description": "One correction.",

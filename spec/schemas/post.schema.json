@@ -41,6 +41,24 @@
   "media": {
    "$ref": "common.schema.json#/$defs/id",
    "description": "Which copy in `media` it carries, if it carries the recording."
+  },
+  "seen_by": {
+   "description": "Who can see it there. ChurchKit notes it when the post is up, and again when it's hidden.",
+   "oneOf": [
+    {
+     "const": "everyone",
+     "description": "Everyone"
+    },
+    {
+     "const": "people-with-the-link",
+     "description": "Only people who have the link"
+    },
+    {
+     "const": "only-the-church",
+     "description": "Only the church"
+    }
+   ],
+   "default": "everyone"
   }
  },
  "examples": [

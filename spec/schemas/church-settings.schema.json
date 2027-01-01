@@ -26,7 +26,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 200,
-   "description": "Where it is, like \"Springfield, Ohio\"."
+   "description": "Where it is, like \"Springfield, Illinois\"."
   },
   "website": {
    "$ref": "common.schema.json#/$defs/address",
@@ -82,7 +82,7 @@
   },
   "clean_up_after": {
    "$ref": "common.schema.json#/$defs/duration",
-   "description": "How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video.",
+   "description": "How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video, and the video and the sound of its clips.",
    "default": "7d"
   },
   "trusted": {
@@ -186,7 +186,7 @@
  "examples": [
   {
    "name": "Grace Church",
-   "location": "Springfield, Ohio",
+   "location": "Springfield, Illinois",
    "website": "https://example.org",
    "time_zone": "America/Chicago",
    "bible": "BSB",

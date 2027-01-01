@@ -2,7 +2,7 @@
 
 A clip is a short part of a sermon that goes out by itself, upright, with the words on the screen. It's a record of its own, because one sermon can have several, and each one has its own words and its own yes.
 
-> **In development.** Clips beyond what's decided aren't the core. They're gone over when their turn comes, and until then, this page says what they're for and how it is today. New in it: one flow makes all the clips of a sermon, each one has one yes for the clip and its words, `make-clip` works from the film and from the sound, Instagram has a provider, and a corrected word is corrected in the clip.
+> **In development.** Clips beyond what's decided aren't the core. They're gone over when their turn comes, and until then, this page says what they're for. It comes from how it is today. These parts of it are new or were changed, so don't take them for how the program works now: one flow makes all the clips of a sermon, each one has one yes for the clip and its words, a plain no picks another part, a clip whose sermon still waits for a yes is always asked about, `make-clip` works from the film and from the sound, Instagram has a provider, a corrected word is corrected in the clip, and nobody has to look at or listen to a clip in a certain way unless the church wants that.
 >
 > **Open:** [What's still missing about recordings and clips?](open-questions.md#recordings)
 
@@ -162,7 +162,7 @@ tasks:
     prompt: Pick one clip that's ready, and post it on the church's Facebook page, church-page, and on YouTube, main-channel. If there's none, tell the admins. Use the skill churchkit-using-tools.
 ```
 
-The agent looks for the clips that are ready for each of them, and picks one of them. **A clip is ready for a provider** if it has every yes it needs, and its flow named that provider, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for it. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid, or that are canceled, as a whole or for that page. Then it posts that one with each provider that it's ready for, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
+The agent looks for the clips that are ready for each of them, and picks one of them. **A clip is ready for a provider** if it has every yes it needs, and its flow named that provider, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for it. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid, or that are canceled, as a whole or for that page. So are those with a day of their own in [`goes_out`](flows.md#when-it-goes-out-and-where-it-goes), and those that are [on hold](flows.md#when-a-flow-is-on-hold): a clip whose own flow is, or a flow that works on its sermon. Then it posts that one with each provider that it's ready for, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
 
 ```text
 churchkit record find clip --ready-to-post church-page

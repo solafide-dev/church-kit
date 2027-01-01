@@ -2,7 +2,13 @@
 
 ChurchKit makes a website of the church's sermons. People can play them, read along, search every word that was preached, look up a passage, and browse by topic.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for. It comes from how it is today. These parts of it were changed, so don't take them for how the program works now:
+>
+> - Only the sermon's words are on its page. What was said before and after it isn't there, not even folded away.
+> - If the new website has far fewer sermons, it's held, and an admin is asked.
+> - GitHub makes the website from the look that has its yes, and never from one that's still waiting for it.
+> - If nobody has said which Bible to show, the agent asks.
+> - A copy that only the church can see isn't on the page.
 >
 > **Open:** [What's still missing about the website?](open-questions.md#website)
 
@@ -20,17 +26,23 @@ flowchart TD
   step["A step with <b>publish-website</b><br>in Sunday's flow"]
   mark["This sermon may be shown"]
   make["The website is made<br>from every sermon that may be shown"]
-  guard{"Is it safe<br>to publish?"}
+  guard{"Is anything wrong<br>with it?"}
   send["It's put online"]
   look["ChurchKit asks the website<br>which version is up"]
-  stop["It's held, and<br>an admin is asked"]
+  fewer["It's held, and an admin<br>is asked whether that's right"]
+  stays(["The one that's up<br>stays as it is"])
+  stop["It's refused, and the admins<br>hear what to put right"]
 
   step --> mark
   mark --> make
   make --> guard
-  guard -->|yes| send
+  guard -->|no| send
   send --> look
-  guard -->|no| stop
+  guard -->|"it has far fewer sermons<br>than the one that's up"| fewer
+  fewer -->|yes| send
+  fewer -->|no| stays
+  guard -->|"anything else, like files there<br>that ChurchKit didn't make"| stop
+  stop --> stays
 ```
 
 **For now, GitHub does the publishing,** as it does today. The step saves the work, and that starts GitHub. Then ChurchKit looks at the website until the new version is up. The provider for that is [`github-pages-action`](provider-list.md#github-pages-action). The ones where the church's computer does it are on the list, and nothing on these pages picks them.
@@ -92,7 +104,7 @@ A sermon has a page when all of these are true:
 
 ### What a page plays
 
-At most one with sound and one with video. The sound has to be a file with its own address, like the one from a podcast's feed. The video has to be on YouTube. The pages of Spotify and Facebook can't be played on another website, so they're only links. If there are two copies, the one of only the sermon comes before the one of the whole service.
+At most one with sound and one with video. The sound has to be a file with its own address, like the one from a podcast's feed. The video has to be on YouTube. The pages of Spotify and Facebook can't be played on another website, so they're only links. If there are two copies, the one of only the sermon comes before the one of the whole service. A copy that only the church can see, by its [`seen_by`](records.md#sermon), is neither played nor linked.
 
 ## When it's published
 

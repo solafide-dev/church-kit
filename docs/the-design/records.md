@@ -12,7 +12,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 One sermon that a church preached, or is going to preach.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `page`, `leveled`, `passed_over`, `posts` from the moment that the words are written, `sources`, in place of the history inside each record.
+> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet. New: `page`, `leveled`, `passed_over`, `posts` from the moment that the words are written, `sources`, in place of the history inside each record.
 
 **Where it is:** `data/sermons/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/sermon.schema.json`
 
@@ -167,6 +167,7 @@ Everywhere the recording exists: a livestream, an episode, the original in a fol
 | `sermon_bounds` * | Where the sermon is in this copy, in its own seconds. It's always there: 0 and the last second if nothing is cut. Until someone knows how long the copy is, there's no `end`. | [Fields of its own](#sermon-media-sermon-bounds) |  |
 | `shift` | Seconds to add to the transcript's times for this copy, if the two starts don't already say it. ChurchKit works it out. | A number |  |
 | `play` | Whether the website may play this copy. | `true` or `false` | `true` |
+| `seen_by` | Who can see it there. ChurchKit notes it when it posts or finds the copy, and again when it's hidden. One that only the church can see is never on the website. | `everyone`: Everyone<br>`people-with-the-link`: Only people who have the link<br>`only-the-church`: Only the church | `everyone` |
 
 <a id="sermon-media-sermon-bounds"></a>
 
@@ -296,7 +297,7 @@ One part.
 
 What was said in one sermon, sentence by sentence. It's a file of its own, because it's long.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet.
 
 **Where it is:** `data/transcripts/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/transcript.schema.json`
 
@@ -327,7 +328,7 @@ What was said in one sermon, sentence by sentence. It's a file of its own, becau
 | `refill` | The shortest part like that that was looked for, in seconds. | A number over 0 |
 | `punctuated` | After how many words without a period a passage is heard again for its punctuation. It's there even if no passage needed it. | A whole number over 0 |
 | `invented` | Lines that were left out, because the transcriber made them up over music or silence, or said them over and over. | A list. Each one is `[start, end, "words"]` |
-| `corrected` | Words that a person corrected. If the sermon is transcribed again, they're put in again. | A list. [Each line has fields of its own](#transcript-corrected) |
+| `corrected` | Words that a person or the agent corrected. If the sermon is transcribed again, they're put in again. | A list. [Each line has fields of its own](#transcript-corrected) |
 | `unheard` | Parts that have sound and still no words. | A list. Each one is `[start, end, how many seconds have sound]` |
 | `measured` | The shortest part that was looked for when an older transcript was checked later, in seconds. | A number over 0 |
 
@@ -367,20 +368,21 @@ One post of a sermon or a clip, from the moment its words are written until it's
 }
 ```
 
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `title` | The title it goes out with. | Text, up to 300 characters |
-| `words` | The words it goes out with. | Text, up to 20,000 characters |
-| `link` | Its address, once it's up. | An address that starts with `https://` |
-| `id_there` | The id that the website gave it. | Text, up to 200 characters |
-| `went_out` | When it went up. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `media` | Which copy in `media` it carries, if it carries the recording. | Small letters, digits and hyphens, like `main-channel` |
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `title` | The title it goes out with. | Text, up to 300 characters |  |
+| `words` | The words it goes out with. | Text, up to 20,000 characters |  |
+| `link` | Its address, once it's up. | An address that starts with `https://` |  |
+| `id_there` | The id that the website gave it. | Text, up to 200 characters |  |
+| `went_out` | When it went up. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
+| `media` | Which copy in `media` it carries, if it carries the recording. | Small letters, digits and hyphens, like `main-channel` |  |
+| `seen_by` | Who can see it there. ChurchKit notes it when the post is up, and again when it's hidden. | `everyone`: Everyone<br>`people-with-the-link`: Only people who have the link<br>`only-the-church`: Only the church | `everyone` |
 
 ## Clip
 
 One short part of a sermon, made to go out by itself.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today. New: `posts` from the moment that the words are written, the id is a UUID.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already. New: `posts` from the moment that the words are written, the id is a UUID.
 
 **Where it is:** `data/clips/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/clip.schema.json`
 
@@ -412,7 +414,7 @@ One short part of a sermon, made to go out by itself.
 | `timed_words` | The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text. | A list of phrases. A phrase is a list of lines, and a line is a list of words. Each word is `[start, end, "word"]`, in seconds from the start of the clip |
 | `preacher` | For a clip from video: where the preacher is in each shot, so that the frame can follow. | A list. [Each line has fields of its own](#clip-preacher) |
 | `notes` | Notes about it. They're never shown. | Text, up to 5,000 characters |
-| `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. Without it, the next task on the schedule that posts a clip can take it. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. A clip that has it waits for that day, and no task on the schedule that picks a clip takes it. Without it, the next such task can take it. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
 | `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |
 | `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `clip.posts.main-channel.post-short.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |
 | `sound` | Its sound: that part of the recording, at a set volume. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-sound) |
@@ -492,7 +494,7 @@ The picture that's shown before it plays, upright.
 
 One service of the church, in order: what's sung, read, prayed and said, and who leads it. A service can be without a sermon.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today. New: `from.seen`, a mark for each line, a service can begin with only its date.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already. New: `from.seen`, a mark for each line, a service can begin with only its date.
 
 **Where it is:** `data/services/<id>.json`, or `private/services/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/service.schema.json`
 
@@ -678,7 +680,7 @@ The slides, in the form that the tool gives.
 
 One thing that happens in a service. What isn't known is left out.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** in a service, under `lines`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/line.schema.json`
 
@@ -795,7 +797,7 @@ For a song: the tune it's sung to.
 
 One song in the church's library: who wrote it, its words, and the ways it's sung.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 **Where it is:** `data/songs/<id>.json`, or `private/songs/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/song.schema.json`
 
@@ -1145,7 +1147,7 @@ Where its yes stands. If the step has an `approval` line, it's here from the mom
 
 The topics that sermons are sorted by, in groups. A topic that a sermon has and that isn't on this list is only pointed out.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet.
 
 **Where it is:** `data/topics.json`. **Who writes it:** The church, and ChurchKit if the church lets it add one. **Its schema:** `spec/schemas/topics.schema.json`
 

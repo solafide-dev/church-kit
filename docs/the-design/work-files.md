@@ -174,7 +174,7 @@ Every command about a flow answers with this, so the agent always has the newest
 | `record` | Which record it's about. Left out as long as the flow has none, because its first step still has to bring one. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |  |
 | `name` | What to call it when talking to people. Never its id. Left out as long as there's no record. | Text, up to 300 characters |  |
 | `state` | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, and neither is one of which something waits for a person's answer<br>`stopped`: Someone stopped it. It's over: if the flow starts for this record again, that's a new run |  |
-| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made. | [Fields of its own](#what-a-flow-command-answers-on-hold) |  |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. | [Fields of its own](#what-a-flow-command-answers-on-hold) |  |
 | `needs_you` * | What needs the agent now: steps to do, messages to send, and sign-ins. The agent decides what it does first. It's empty if there's nothing. | A list. [Each line has fields of its own](#what-a-flow-command-answers-needs-you) |  |
 | `task` | The agent task that the command just opened. | [Fields of its own](#what-a-flow-command-answers-task) |  |
 | `send` | Messages that the agent has to send now. Each one goes to one person. | A list. [Each line has fields of its own](#what-a-flow-command-answers-send) |  |
@@ -192,7 +192,7 @@ Every command about a flow answers with this, so the agent always has the newest
 
 ### What a flow command answers: `on_hold`
 
-If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.
+If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -295,14 +295,14 @@ One flow at work.
 | `record` | Which record it works on. Left out as long as there's none. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `name` | What to call it when talking to people. Left out as long as there's no record. | Text, up to 300 characters |
 | `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider |
-| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made. | [Fields of its own](#what-a-flow-command-answers-open-on-hold) |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. | [Fields of its own](#what-a-flow-command-answers-open-on-hold) |
 | `why` | What it's waiting for, in a sentence. | Text, up to 500 characters |
 
 <a id="what-a-flow-command-answers-open-on-hold"></a>
 
 #### What a flow command answers: open: `on_hold`
 
-If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.
+If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -379,8 +379,8 @@ One flow at work on one record.
 | `flow` * | Which flow. | Small letters, digits and hyphens, like `main-channel` |
 | `flow_print` * | A mark of the flow as it was when the run last went on. That's how ChurchKit notices that the flow changed. | `sha256:` and 64 characters. ChurchKit works it out |
 | `record` | Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
-| `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on<br>`stopped`: Someone stopped it. It's over: if the flow starts for this record again, that's a new run |
-| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made. | [Fields of its own](#run-on-hold) |
+| `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, also if it was before, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on<br>`stopped`: Someone stopped it. It's over: if the flow starts for this record again, that's a new run |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. | [Fields of its own](#run-on-hold) |
 | `started` * | How it began. | [Fields of its own](#run-started) |
 | `changed` * | When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `steps` * | Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out each time, and never saved. | A table: the step's name, with [fields of its own](#run-steps) |
@@ -391,7 +391,7 @@ One flow at work on one record.
 
 ### Run: `on_hold`
 
-If it's on hold: nothing of this flow goes out until it's let go. What doesn't go out is still made.
+If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -533,7 +533,7 @@ Something that ChurchKit asked people. An approval is about what one step made o
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `question` * | The question's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, put it off or stop the flow<br>`stuck`: A flow can't go on, because nobody has answered or something doesn't come. The admins hear it once, and say how to go on: fix it, later, or cancel<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. After a gap, `about` is the list of everything that's held, apart from clips: each clip has a question of its own<br>`look`: The agent can't tell something, like whether a post is there. It says what it tried and what it doesn't know, and the person picks what to do<br>`confirm`: Whether someone means what they asked for, before it's done. Or whether an admin allows something that someone asked for and may not do. Nothing is done before the yes<br>`change`: Someone's yes to a changed flow, setting or person<br>`do`: Something that a person does, like posting a clip on Instagram. The answer says that it's done |
+| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, put it off or stop the flow<br>`stuck`: A flow can't go on, because nobody has answered or something doesn't come. The admins hear it once, and say how to go on: fix it, later, or cancel<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. After a gap, `about` is the list of everything that's held, apart from clips: each clip has a question of its own<br>`look`: The agent can't tell something, like whether a post is there. It says what it tried and what it doesn't know, and the person picks what to do<br>`confirm`: Whether someone means what they asked for, before it's done. Or whether someone with the permission, and otherwise an admin, allows something that someone else asked for and may not do. Nothing is done before the yes<br>`change`: Someone's yes to a flow, a setting or a person that was changed by hand in its file<br>`do`: Something that a person does, like posting a clip on Instagram. The answer says that it's done |
 | `run` | Which run is waiting for it. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `step` | Which step is waiting for it. | Small letters, digits and hyphens, like `main-channel` |
 | `about` | What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. After a gap, it's the list of everything that's held, apart from clips. | A list. [Each line has fields of its own](#question-about) |
@@ -545,7 +545,7 @@ Something that ChurchKit asked people. An approval is about what one step made o
 | `would` | For `confirm`: what the yes would do. It's done exactly like this, or not at all. If someone says what's right instead, this changes, and it's shown again. | [Fields of its own](#question-would) |
 | `asked_by` | For `confirm`: the request it came from. It stays the same if someone says "Not quite" and what's right. Whoever asked always hears what came of it. | [Fields of its own](#question-asked-by) |
 | `asking` * | Who is asked, and how many yeses it takes. | [Fields of its own](church-files.md#who-is-asked) |
-| `people` | Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. With the rule `all`, all stays all: whoever gets the role is added, and whoever loses it is taken off. | A list. Each one: `person.` and their id, like `person.john-carter` |
+| `people` | Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. With the rule `all`, it takes everyone here. Someone who gets the role later isn't needed, and neither is someone who doesn't have it anymore. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `asked` * | Every message, one for each person and each way. They're here from the moment that the question is made. | A list. [Each line has fields of its own](#question-asked) |
 | `answers` * | What came back. | A list. [Each line has fields of its own](#question-answers) |
 | `state` * | Where it stands as a whole. It's `open` as long as one line of `about` is. | `open`: Not enough answers yet<br>`answered`: Every line of `about` is settled<br>`withdrawn`: What it was about changed, and everyone who was asked was told<br>`closed`: Nobody has to answer anymore, because it was given or decided somewhere else |
@@ -576,7 +576,7 @@ One answer.
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `words` * | What it says, like "No, try again". | Text, up to 200 characters |  |
-| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting or something that was asked for. Or a plain no to a clip: another part is picked<br>`found`: They gave what was missing<br>`now`: It's there now, so ChurchKit looks again right away<br>`later`: Not now. Nothing changes, and the agent decides when to bring it up again<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked |  |
+| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting, something that was asked for, or something that they can't give. Or a plain no to something where another one is picked then, like a clip<br>`found`: They gave what was missing<br>`now`: It's there now, so ChurchKit looks again right away<br>`later`: Not now. Nothing changes, and the agent decides when to bring it up again<br>`stop`: Cancel exactly what the message says. They said so clearly. If it isn't clear, it's `unclear`, and they're asked |  |
 | `override` | Whether this answer goes over someone's no, or lets something go without a yes. It's only offered to an admin. | `true` or `false` | `false` |
 | `chose` | If this answer picks one of the choices: which one, counted from 1. | A whole number, 1 or more |  |
 
@@ -659,7 +659,7 @@ One line.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `about` | Which field, if it's only about one. Left out if it's about all of it. | The field without the kind of record, like `posts.youtube.post-video.words` |
-| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting or something that was asked for. Or a plain no to a clip: another part is picked<br>`found`: They gave what was missing<br>`now`: It's there now, so ChurchKit looks again right away<br>`later`: Not now. Nothing changes, and the agent decides when to bring it up again<br>`stop`: Cancel it. They said so clearly. If it isn't clear, it's `unclear`, and they're asked<br>`unclear`: Not an answer yet<br>`overridden`: An admin decided it over someone's no |
+| `means` * | What it counts as. | `yes`: A clear yes<br>`change`: Try again. They want it to be different<br>`no`: A clear no, where nothing was made: a changed setting, something that was asked for, or something that they can't give. Or a plain no to something where another one is picked then, like a clip<br>`found`: They gave what was missing<br>`now`: It's there now, so ChurchKit looks again right away<br>`later`: Not now. Nothing changes, and the agent decides when to bring it up again<br>`stop`: Cancel exactly what the message says. They said so clearly. If it isn't clear, it's `unclear`, and they're asked<br>`unclear`: Not an answer yet<br>`overridden`: An admin decided it over someone's no |
 | `note` | What should be different, in their words. It's added to `wanted` on the record, and the tool finds it there. | Text, up to 5,000 characters |
 | `chose` | Which choices they took, counted from 1. After a long time, which lines of `about`. | A list. Each one: a whole number, 1 or more |
 
@@ -708,7 +708,7 @@ One thing on its way to one configured provider, or one message to one person.
 | `step` | Which step. | Small letters, digits and hyphens, like `main-channel` |  |
 | `sends` | The fields that go out, and which version of each. | A table: the field, and then a whole number from 1 |  |
 | `message` | If it's a message to someone. A question to someone isn't here, but in the question's file. | [Fields of its own](#outbox-entry-message) |  |
-| `state` * | Where it stands. | `waiting`: It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, it's a message about a post that isn't up yet, its flow is on hold, it's from before a gap, or someone has been asked about it. `why` says which<br>`sending`: A worker or the agent is doing it now<br>`sent`: The provider said it took it. ChurchKit hasn't seen all of it there yet<br>`there`: ChurchKit found it there, with everything on it<br>`unchecked`: Nobody can tell whether it's there. The provider took it and nobody can look, like with an email, or the sending broke off and a person said to leave it. It's finished<br>`not-sure`: The sending broke off, so it could have gone out or not<br>`failed`: It was refused, or they took it and never showed it<br>`dropped`: Someone took it out |  |
+| `state` * | Where it stands. | `waiting`: It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, it's a message about a post that isn't up yet, a flow that it belongs to is on hold, it's from before a gap, or someone has been asked about it. `why` says which<br>`sending`: A worker or the agent is doing it now<br>`sent`: The provider said it took it. ChurchKit hasn't seen all of it there yet<br>`there`: ChurchKit found it there, with everything on it<br>`unchecked`: Nobody can tell whether it's there. The provider took it and nobody can look, like with an email, or the sending broke off and a person said to leave it. It's finished<br>`not-sure`: The sending broke off, so it could have gone out or not<br>`failed`: It was refused, or they took it and never showed it<br>`dropped`: Someone took it out |  |
 | `why` | Why it's waiting, not sure, failed or dropped, or what's wrong with it there. | Text, up to 1,000 characters |  |
 | `tries` * | How often it was tried. Waiting for a provider isn't a try. | A whole number, 0 or more |  |
 | `added` * | When it was put in. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
@@ -815,7 +815,7 @@ One thing that happened. A line is never removed, and it's only changed if somet
 | `about` * | What it's about: a record, a flow, a provider, a setting. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `provider/main-channel` |
 | `field` | Which field of it, if it's about one. | The field without the kind of record, like `title_card` or `posts.main-channel.post-video.words` |
 | `version` | Which version of the field. | A whole number from 1 |
-| `what` * | What happened. | `given`: A person gave a field<br>`made`: A tool or an AI made a field<br>`corrected`: A person changed a field<br>`taken-off`: A field was removed<br>`asked`: A question was sent to someone<br>`reminded`: The agent brought something up again<br>`answered`: Someone answered<br>`approved`: A field has every yes it needs<br>`withdrawn`: A question or a task was taken back<br>`closed`: A question doesn't need an answer anymore<br>`queued`: Something was put in the outbox<br>`sent`: It was sent<br>`seen`: ChurchKit saw that it's there<br>`refused`: The provider refused it<br>`held`: It was held in the outbox, because something looked off or it was too late<br>`dropped`: Someone took it out of the outbox<br>`handed-over`: An agent task was handed over<br>`handed-in`: Its answer came in<br>`sent-back`: The answer didn't fit<br>`started`: A flow started<br>`finished`: A flow finished<br>`stopped`: Someone stopped a flow<br>`on-hold`: A flow was put on hold. `words` says why<br>`let-go`: A flow that was on hold goes on, or what was held in the outbox because of a gap. `words` says why<br>`step-failed`: A step can't be done<br>`set-up`: A provider was set up<br>`broke`: A provider stopped working<br>`works-again`: It works again<br>`changed`: A flow, a setting or a person changed<br>`updated`: ChurchKit was updated<br>`emptied`: The words of another line were taken out for good, because of a name that never should have been said, someone in danger, or a key or a password. `line` says which one<br>`requested`: Someone asked the agent for something that takes a yes, or that it didn't do<br>`noted`: Someone added a note |
+| `what` * | What happened. | `given`: A person gave a field<br>`made`: A tool or an AI made a field<br>`corrected`: A person or the agent corrected a field<br>`taken-off`: A field was removed<br>`asked`: A question was sent to someone<br>`reminded`: The agent brought something up again<br>`answered`: Someone answered<br>`approved`: A field has every yes it needs<br>`withdrawn`: A question or a task was taken back<br>`closed`: A question doesn't need an answer anymore<br>`queued`: Something was put in the outbox<br>`sent`: It was sent<br>`seen`: ChurchKit saw that it's there<br>`refused`: The provider refused it<br>`held`: It was held in the outbox, because something looked off or it was too late<br>`dropped`: Someone took it out of the outbox<br>`handed-over`: An agent task was handed over<br>`handed-in`: Its answer came in<br>`sent-back`: The answer didn't fit<br>`started`: A flow started<br>`finished`: A flow finished<br>`stopped`: Someone stopped a flow<br>`on-hold`: A flow was put on hold. `words` says why<br>`let-go`: A flow that was on hold goes on, or what was held in the outbox because of a gap. `words` says why<br>`step-failed`: A step can't be done<br>`set-up`: A provider was set up<br>`broke`: A provider stopped working<br>`works-again`: It works again<br>`changed`: A flow, a setting or a person changed<br>`updated`: ChurchKit was updated<br>`emptied`: The words of another line were taken out for good, because of a name that never should have been said, someone in danger, or a key or a password. `line` says which one<br>`requested`: Someone asked the agent for something that takes a yes, or that it didn't do<br>`noted`: Someone added a note |
 | `who` * | Who or what did it. | A person like `person.john-carter`, a task on the schedule like `schedule.sunday`, `agent`, `churchkit`, the id of a helper, `makers` for the people who make ChurchKit, or `hand` if someone changed the file and nobody knows who |
 | `to` | For a question or a message: who it went to. | `person.` and their id, like `person.john-carter` |
 | `tool` | The tool that did it, if one did. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
@@ -896,6 +896,11 @@ What a worker is told before it starts. It never changes afterward.
   "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
   "settings": {"width": 1920, "height": 1080, "rate": 30},
   "data": {
+    "sermon.recording": {
+      "version": 1,
+      "value": {"kind": "audio", "duration": 2412.5},
+      "file": "work/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/recording.mp3"
+    },
     "sermon.leveled": {
       "version": 1,
       "file": "work/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/leveled.mp3"
@@ -1368,7 +1373,7 @@ Which form the church's data is in, and what its agent has caught up with.
 
 What's kept when ChurchKit itself breaks.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
+> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet.
 
 **Where it is:** `work/faults/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/fault.schema.json`
 
@@ -1404,7 +1409,7 @@ What's kept when ChurchKit itself breaks.
 
 Something the agent tells the people who make ChurchKit.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [How are reports sent?](open-questions.md#reports)
+> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet. Open: [How are reports sent?](open-questions.md#reports)
 
 **Where it is:** `data/reports/<code>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/report.schema.json`
 

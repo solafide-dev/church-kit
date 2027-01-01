@@ -14,7 +14,7 @@ groups:
   - {id: agent, title: "The agent, setup and updates"}
   - {id: church, title: A church's work}
   - {id: later, title: Put off for now, about: "These have been talked about, and put off. Until they come up again, it stays as it is today."}
-  - {id: never, title: Parts that nobody has gone over, about: "These pages say how it is today. Each one needs a talk of its own. Services, songs, bulletins, slides, the look and the website are in development: they aren't the core, and each one is gone over when its turn comes."}
+  - {id: never, title: Parts that nobody has gone over, about: "These pages come from how it is today, and what a decision has changed is in them already. Each one needs a talk of its own. Services, songs, bulletins, slides, the look and the website are in development: they aren't the core, and each one is gone over when its turn comes."}
 
 questions:
 
@@ -157,7 +157,7 @@ questions:
     group: people
     new: true
     title: What happens to a change that nobody has said yes to?
-    why: "Someone who may not change flows asks for a change, and no admin answers. Today, it waits forever, and nobody is told."
+    why: "Someone who may not change flows asks for a change, and nobody who may change them answers. Today, it waits forever, and nobody is told."
     proposed: "It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so do a rule, because it changes what goes out, and a provider that sends something. Everything else there runs as it is."
     decided: "For a skill of the church's own, the lead wrote that \"a change takes an admin's yes\", and the maintainer said yes to that (108)."
 
@@ -246,6 +246,7 @@ questions:
     title: How is something taken away for good?
     why: "A name that never should have been said, or someone in danger. Hiding the page isn't enough. Old versions, work folders and the history of a repository keep it."
     proposed: "The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. Only for this, and for a key or a password that got in, is a line of the log changed: the words are replaced with `[left out]`."
+    also: "No command does three things that it takes: empty a line of the log, take something out of `data/versions/`, and take a sentence out of a transcript with nothing in its place. `churchkit transcript correct` puts another word there, and keeps the old one in `corrected`. And an agent never changes those files by hand. So how it's done isn't settled."
 
   # ------------------------------------------------------------------ parts that nobody has gone over
   recordings:
@@ -279,6 +280,12 @@ questions:
     why: "Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet."
     decided: "\"Shelve this and let's leave it how it is for now but revisit it later.\" And: \"Website edits outside of the bot should be allowed\" (148). The first is from (83)."
     proposed: "GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters."
+  log-of-kept-here:
+    group: later
+    title: What does the log say about records that stay on the church's computer?
+    why: "A church can keep some records only on its own computer, and the log goes to GitHub."
+    decided: "\"We don't have anything that has this issue currently, so we are designing for a feature that doesn't exist.\" (47)"
+    proposed: "Nothing for now. It's looked at when a church has such records."
   later-wishes:
     group: later
     title: What else could a church ask a flow for?

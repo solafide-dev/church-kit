@@ -133,7 +133,7 @@ It can sign in again, find its way around a website that changed and write a not
 - turn off a check, or say that a provider works when the check doesn't pass,
 - change ChurchKit's own files. An update would undo it, and nobody would know why it broke again.
 
-It also doesn't change a record, an approval, the outbox or the log by editing the file. There's a command for each of them.
+It also doesn't change a record, an approval, the outbox or the log by editing the file. There's a command for each of them, and only [taking something away for good](safe.md#getting-something-away-for-good) isn't settled yet.
 
 **It's fixed when the check passes,** not when the agent says so. Then whatever was waiting can go on.
 

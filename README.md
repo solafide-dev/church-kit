@@ -18,6 +18,7 @@ These pages say how ChurchKit works, in every detail. The code is checked agains
 
 | Page | What it covers |
 | --- | --- |
+| [Where to look](docs/the-design/where-to-look.md) | For an agent with a piece of work to do on ChurchKit: which of these pages to read for it. |
 | [The whole picture](docs/the-design/the-whole-picture.md) | How all the parts fit together, in drawings. |
 | [Open questions](docs/the-design/open-questions.md) | What isn't decided yet, and what each answer would change. |
 | [The words](docs/the-design/words.md) | What each word means. |

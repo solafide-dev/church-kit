@@ -295,6 +295,24 @@
       "type": "boolean",
       "description": "Whether the website may play this copy.",
       "default": true
+     },
+     "seen_by": {
+      "description": "Who can see it there. ChurchKit notes it when it posts or finds the copy, and again when it's hidden. One that only the church can see is never on the website.",
+      "oneOf": [
+       {
+        "const": "everyone",
+        "description": "Everyone"
+       },
+       {
+        "const": "people-with-the-link",
+        "description": "Only people who have the link"
+       },
+       {
+        "const": "only-the-church",
+        "description": "Only the church"
+       }
+      ],
+      "default": "everyone"
      }
     }
    },

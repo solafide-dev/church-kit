@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 39 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 40 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 28, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. 20 are new, and say so.
+**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 29, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. 20 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -254,7 +254,7 @@ A sermon only has the name "Pastor John", and many preachers are guests that Chu
 
 ### What happens to a change that nobody has said yes to?
 
-Someone who may not change flows asks for a change, and no admin answers. Today, it waits forever, and nobody is told.
+Someone who may not change flows asks for a change, and nobody who may change them answers. Today, it waits forever, and nobody is told.
 
 **Decided before:** For a skill of the church's own, the lead wrote that "a change takes an admin's yes", and the maintainer said yes to that (108).
 
@@ -410,6 +410,8 @@ A name that never should have been said, or someone in danger. Hiding the page i
 
 **Proposed:** The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. Only for this, and for a key or a password that got in, is a line of the log changed: the words are replaced with `[left out]`.
 
+No command does three things that it takes: empty a line of the log, take something out of `data/versions/`, and take a sentence out of a transcript with nothing in its place. `churchkit transcript correct` puts another word there, and keeps the old one in `corrected`. And an agent never changes those files by hand. So how it's done isn't settled.
+
 *A yes is enough. It isn't how it works today.* On [What it never does, and what stays private](safe.md), [What ChurchKit writes while it works](work-files.md).
 
 ## Put off for now
@@ -428,6 +430,18 @@ Today, GitHub makes the website by itself whenever something it shows is saved. 
 
 *This one has to be talked over.* On [The website](website.md).
 
+<a id="log-of-kept-here"></a>
+
+### What does the log say about records that stay on the church's computer?
+
+A church can keep some records only on its own computer, and the log goes to GitHub.
+
+**Decided before:** "We don't have anything that has this issue currently, so we are designing for a feature that doesn't exist." (47)
+
+**Proposed:** Nothing for now. It's looked at when a church has such records.
+
+*A yes is enough.* On [What ChurchKit keeps](data.md).
+
 <a id="later-wishes"></a>
 
 ### What else could a church ask a flow for?
@@ -440,7 +454,7 @@ Two things that the old guides promised aren't in The Design: a list of events o
 
 ## Parts that nobody has gone over
 
-These pages say how it is today. Each one needs a talk of its own. Services, songs, bulletins, slides, the look and the website are in development: they aren't the core, and each one is gone over when its turn comes.
+These pages come from how it is today, and what a decision has changed is in them already. Each one needs a talk of its own. Services, songs, bulletins, slides, the look and the website are in development: they aren't the core, and each one is gone over when its turn comes.
 
 <a id="recordings"></a>
 

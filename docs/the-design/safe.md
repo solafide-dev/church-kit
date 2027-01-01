@@ -15,7 +15,14 @@ Some rules hold for every tool, every flow, the agent and every helper, no matte
 - Reports go out only after the church has said yes to them.
 - From a sermon, ChurchKit's own tools write summaries, posts and clips, and nothing else.
 
-The rest is how it works today, in the words of this design. Nobody has gone over it yet. New in it: that `data/` is looked through for private things too, and the church's own address and number, which don't count.
+The rest comes from how ChurchKit works today, and nobody has gone over it yet. **These parts of it were changed, so don't take them for how the program works now:**
+
+- `data/` is looked through for private things too, and the church's own address and number don't count.
+- An address, a phone number, a sign-in code or a link to a private file holds no file back. Only a key or a password does.
+- That a recording was made or changed with AI is said where a website asks for it, and no line about it is added to a post.
+- Of a recording of the whole service, only the sermon's words are on the website. The rest isn't folded away there anymore. It's not on the page at all.
+- How long a summary is, is up to the church. The agent asks which Bible to show, and a copyrighted one can be used if the church has the right to.
+- What only the owner could ask for, any admin can.
 
 ## The two rules about teaching
 

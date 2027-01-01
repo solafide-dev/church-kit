@@ -175,7 +175,7 @@ Some things are the same for everything that goes out, whether it's a video or a
 
 ```mermaid
 flowchart TD
-  hold{"Is the flow on hold?"}
+  hold{"Is a flow on hold<br>that it belongs to?"}
   held(["It waits until<br>the flow is let go"])
   yes{"Is anything in it still<br>waiting for a yes?"}
   refuse(["Not started: whose yes<br>is missing"])

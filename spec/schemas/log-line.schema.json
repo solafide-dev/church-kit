@@ -49,7 +49,7 @@
     },
     {
      "const": "corrected",
-     "description": "A person changed a field"
+     "description": "A person or the agent corrected a field"
     },
     {
      "const": "taken-off",

@@ -1,6 +1,6 @@
 # Services, songs, bulletins and slides
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for and how it is today. New in it: a service that's read again goes line by line. What's only an idea is in [a list at the end](#ideas-for-later).
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for. It comes from how it is today. These parts of it are new or were changed, so don't take them for how the program works now: a service that's read again goes line by line, the agent asks which Bible to use if nobody has said, and nothing is set here about the form of the slides. What's only an idea is in [a list at the end](#ideas-for-later), also where today's program does it already.
 >
 > **Open:** [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
 

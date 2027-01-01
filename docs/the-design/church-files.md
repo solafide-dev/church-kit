@@ -180,7 +180,7 @@ One task.
 | `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
 | `cron` | When it starts, if it starts again and again. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
 | `at` | When it starts, if it starts once. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
-| `about` | If the task belongs to one record with a date, like a retreat or a clip that goes out on a certain day: which one. If that date changes later, it's in `needs_you` that the task has to move, too. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
+| `about` | If the task belongs to one record with a date, like a retreat or a clip that goes out on a certain day: which one. That's how ChurchKit knows that the record has its task. If that date changes later, it's in `needs_you` that the task has to move, too. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `prompt` * | What the agent is told when it starts. It has to make sense to an agent that knows nothing else yet. | Text, up to 2,000 characters |
 
 **What else is checked:**
@@ -200,7 +200,7 @@ What ChurchKit has to know about a church as a whole.
 
 ```yaml
 name: Grace Church
-location: Springfield, Ohio
+location: Springfield, Illinois
 website: https://example.org
 time_zone: America/Chicago
 bible: BSB
@@ -212,13 +212,13 @@ reports: "yes"
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
 | `name` * | The church's name. It's used in messages, posts and pictures. | Text, up to 200 characters |  |
-| `location` | Where it is, like "Springfield, Ohio". | Text, up to 200 characters |  |
+| `location` | Where it is, like "Springfield, Illinois". | Text, up to 200 characters |  |
 | `website` | The church's own website. | An address that starts with `https://` |  |
 | `time_zone` * | The clock that every date and time goes by. | A name from the list of time zones, like `America/Chicago` |  |
 | `contact` | The church's own address and number, as everyone can see them on its website. They don't count as private. | [Fields of its own](#the-churchs-settings-contact) |  |
 | `bible` | The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own. | Text, up to 40 characters |  |
 | `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
-| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` | `7d` |
+| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video, and the video and the sound of its clips. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` | `7d` |
 | `trusted` | Configured providers whose data counts as approved, like the church's planning program. | A list. Each one: the id of a configured provider, like `main-channel` |  |
 | `saves_with` | Which configured provider saves the church's work. | The id of a configured provider, like `main-channel` | `github` |
 | `kept` | Where the church's services and songs are kept. For people, it's [in `config/people.yaml`](church-files.md#roles), and a kind of the church's own says it itself. | A table: `service` or `song`, and then `repository`: In the church's private repository, in `data/`. That's so if nothing is written<br>`computer`: Only on this computer, in `private/`. If it breaks, they're gone, unless the church has a copy |  |
@@ -360,7 +360,7 @@ One helper.
 
 **What else is checked:**
 
-- Each thing in `can` was tried once at setup, and isn't only claimed.
+- Each thing in `can` was tried at setup, and isn't only claimed. A new agent tries all of it again, and its answers take the place of the old ones.
 
 ## Configured provider
 
@@ -402,7 +402,7 @@ looks_with: youtube-public
 
 Something that a church keeps track of, like a retreat or a class.
 
-> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [What is a field of the church's own called?](open-questions.md#own-kinds)
+> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet. Open: [What is a field of the church's own called?](open-questions.md#own-kinds)
 
 **Where it is:** `custom/kinds/<name>.yaml`. **Who writes it:** A church, with its agent. **Its schema:** `spec/schemas/own-kind.schema.json`
 
@@ -437,7 +437,7 @@ told_apart_by:
 | `fields` * | Its fields. A field can point to one that ChurchKit has, like a sermon's `title_card` or `posts`, or have a shape of its own. It can't be a recording or a transcript. | A table: the field, and then a JSON Schema with a `description` |  |
 | `needs` * | Fields that every one has. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `told_apart_by` * | Fields that tell one from another. ChurchKit shows them next to the id, and points out two that are the same. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
-| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log have no words | `repository` |
+| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too | `repository` |
 
 ## A field of the church's own
 

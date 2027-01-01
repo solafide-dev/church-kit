@@ -141,7 +141,7 @@ Brings in recordings from one source, like a folder, Google Drive or a podcast. 
 | `kinds` | Which kinds of file are recordings. Anything else is left alone. | A list. Each one: text | `["mp3", "m4a", "wav", "aac", "flac", "ogg", "wma", "mp4", "mov", "m4v", "mkv", "avi", "webm"]` |
 | `want` | What to get if there's a choice. Sound is enough for a transcript. | One of `audio`, `video` | `audio` |
 | `since` | Leave out everything from before this day. Without it, nothing is left out. | A date, like `2026-01-01` | Nothing |
-| `limit` | The most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. | A whole number, 1 or more | `1` |
+| `limit` | If the tool is used by itself, or in a flow for the church as a whole: the most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. A flow that began with `--record new` always takes one, and that's the oldest new one, whatever this says. | A whole number, 1 or more | `1` |
 
 | It hands back | What that is |
 | --- | --- |
@@ -412,11 +412,11 @@ Makes the video that goes out. For a sermon that was filmed, it puts the evened-
 
 ## Clips
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 ### find-clips
 
-Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip. After a plain no to one of them, it picks [another part in its place](clips.md#when-someone-says-no-to-a-clip).
+Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip. After a plain no to one of them, it picks [another part in its place](clips.md#when-someone-says-no-to-a-clip), and the message that asks about a clip says so.
 
 | | |
 | --- | --- |
@@ -572,7 +572,7 @@ Writes a few words for each post of a clip, and a title for each one that has a 
 
 ## Services and songs
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 ### read-service
 
@@ -865,7 +865,7 @@ Reads what a post says right now.
 
 ### change-post
 
-Changes the title, words, picture or subtitles of a post that's up, or who can see it. It's used when a person picked that, or when a flow has it as a step, like subtitles for a video that's up already.
+Changes the title, words, picture or subtitles of a post that's up, or who can see it. It's used when a person picked that, or when a flow has it as a step, like subtitles for a video that's up already. If it changes who can see it, that's kept with the post, under `seen_by`.
 
 | | |
 | --- | --- |
@@ -889,7 +889,7 @@ Changes the title, words, picture or subtitles of a post that's up, or who can s
 
 ### hide-post
 
-Hides a post, or takes it down. One of `of` and `copy` says which one. Who can see it is noted with the post, or with that copy in `sermon.media`.
+Hides a post, or takes it down. One of `of` and `copy` says which one. Who can see it from then on is kept under `seen_by`, with the post, or with that copy in `sermon.media`. If it's deleted, its link is taken off the record, or its copy off `sermon.media`, and the log keeps it.
 
 | | |
 | --- | --- |
@@ -912,7 +912,7 @@ Hides a post, or takes it down. One of `of` and `copy` says which one. Who can s
 
 ## The website
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for. It comes from how it is today, and what a decision has changed is in it already.
 
 ### make-website
 

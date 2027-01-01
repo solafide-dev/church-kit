@@ -2,7 +2,7 @@
 
 ChurchKit makes things that people see: the Sermon Title Card, slides, bulletins, clips and the website. How they look is up to the church. Its agent designs them, and ChurchKit brings what it takes: a way to draw, a check that everything can be read, and a place where what was approved is kept.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for and how it is today. What's decided stands first.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, this page says what it's for. It comes from how it is today. What's decided stands first. These parts of the rest were changed, so don't take them for how the program works now: each church says what its card shows, and the tool only needs the title. If an approved design doesn't work one week, someone is asked, and the plain design isn't just used. What's made goes by the look that has its yes. And nothing is set here for slides.
 
 **Decided on this page:**
 

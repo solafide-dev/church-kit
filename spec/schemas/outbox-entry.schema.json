@@ -100,7 +100,7 @@
    "oneOf": [
     {
      "const": "waiting",
-     "description": "It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, it's a message about a post that isn't up yet, its flow is on hold, it's from before a gap, or someone has been asked about it. `why` says which"
+     "description": "It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, it's a message about a post that isn't up yet, a flow that it belongs to is on hold, it's from before a gap, or someone has been asked about it. `why` says which"
     },
     {
      "const": "sending",

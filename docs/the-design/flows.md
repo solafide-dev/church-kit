@@ -230,7 +230,7 @@ tasks:
     prompt: Run ChurchKit's flow retreat-reminder for retreat/b41c7e02-9d35-4f68-8a17-5c0e2f9b6d34. Use the skill churchkit-flows.
 ```
 
-`about` is for a task that belongs to a record with a date. If the retreat moves, [ChurchKit says that the task has to move, too](agent.md#what-should-be-on-it). The file is a reference, and nothing runs because of it. [The agent does the scheduling](agent.md#the-schedule), and compares what it has with this.
+`about` is for a task that belongs to a record with a date. When someone saves the date of a retreat and there's no such task yet, [ChurchKit says so](agent.md#what-should-be-on-it). If the retreat moves, it says that the task has to move, too. The file is a reference, and nothing runs because of it. [The agent does the scheduling](agent.md#the-schedule), and compares what it has with this.
 
 ### Which record it works on
 
@@ -322,6 +322,7 @@ A flow works on one record. But a sermon can have three clips, and each one has 
 - **Each one goes its own way.** It has its own state, its own tries, its own question and yes, and its own list of what people wanted different. If an elder wants the second clip changed, only that one is made again.
 - **If a step requires another one that works on the clips too,** each clip waits only for its own.
 - **In [`needs_you`](running.md#what-can-be-in-needs_you), each one is an entry of its own.** Its command says which: `churchkit flow do 7c31 --step clip --record clip/0b7d`.
+- **If one of them is stuck, or has to be done again,** it's the same: `churchkit message new --kind stuck` and `churchkit flow redo` take `--record` as well. Then the message, and what someone answers to it, is about that one only.
 - **The step is done when each one is done,** or was canceled. A canceled one is `skipped`. If the whole clip is canceled, that's so in every step that works on the clips.
 - **A clip that's added while the flow is running** gets its turn, too.
 
@@ -384,7 +385,9 @@ The agent looks at what was made, and says so if something seems wrong: "I think
 churchkit flow hold 7c31 --from agent --reason "The transcript says Saul, and the preacher said Paul"
 ```
 
-- **Nothing of that flow goes out** until it's let go. What doesn't go out is still made.
+- **Nothing of that flow goes out** until it's let go, whoever or whatever would send it: a step of the flow, a task on the schedule like [`post-a-clip`](clips.md#posting-them-on-their-days), or someone who asks for it in a chat. What the flow made counts, and not who sends it. What doesn't go out is still made.
+- **A sermon's clips are held with it.** A clip goes out only if no flow that made something of it is on hold, and none that works on its sermon.
+- **A finished flow can be put on hold, too,** like the one for clips, whose clips still wait for their day. Then it isn't finished anymore until it's let go.
 - **If the agent did it, the admins hear it right away:** [which flow, why, and what the agent is doing about it](lists.md#on-hold).
 - **What the agent put on hold, it can let go itself,** with `churchkit flow let-go 7c31 --from agent`. It tells the same people what it found and what it did. `--from agent` is how ChurchKit tells the two kinds of hold apart.
 - **What a person put on hold, only a person lets go:** an admin, or someone who [may run flows](people.md#permissions).
@@ -429,6 +432,7 @@ flowchart TD
   failed["failed"]
 
   notyet -->|everything it needs is there| ready
+  notyet -->|what it needs was canceled| skipped
   ready -->|someone starts it| working
   working -->|there's nothing to ask or to send| done
   working -->|a person has to answer,<br>or it isn't there yet| waiting
@@ -475,6 +479,7 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 ### When a step is skipped
 
 - Someone canceled it, or took what it would send out of the outbox.
+- It needs or requires something that was canceled, so that will never come. Nobody is asked about it. Only what's finished and waits for nothing but the link of a canceled post [is held, and someone is asked](#steps-after-one-that-sends).
 - It's about a clip that [isn't posted there](#when-it-goes-out-and-where-it-goes).
 - Its result would stay on this computer, and nothing that's left to do needs it, like the recording of a sermon that has its transcript.
 
@@ -533,13 +538,13 @@ The same goes for a message that came up along the way, like that a new version 
 
 Say an elder is looking at the Sermon Title Card, and someone takes the step `title-card` or its `approval` line out of the flow. **That isn't a yes to this card.** The question stays open, and the video still waits for it. A yes from whoever can approve it now counts, and an admin always can. It still takes [as many as the line asked for](approvals.md#how-the-yeses-are-counted), and with `rule: all` all of them. The step stays on that run until what it made has its yes, or an admin has let it go. So if John wants the card different, it's still done over.
 
-**The message that shows the change names it:** "The Sermon Title Card of The Good Shepherd is still waiting for John Carter." If an admin is asked about the change, they can answer that [it should go out without that yes](lists.md#change-waits). Otherwise, it goes on waiting.
+**The message that shows the change names it:** "The Sermon Title Card of The Good Shepherd is still waiting for John Carter." If an admin is asked about the change, they can answer that [it should go out without that yes](lists.md#may-they). Otherwise, it goes on waiting.
 
 ## Doing a step again
 
 "Can you make the title larger?" The agent hands that in with `churchkit feedback add`, in that person's own words. They're kept with the card, [like everything that someone wants different](approvals.md#when-someone-wants-it-different). The step does it over, and the tool goes on from the version that's there. It doesn't begin a new one. If the step has an `approval` line, the new version needs a yes.
 
-- **If nobody wants it different,** like after a file was damaged, it's `churchkit flow redo 7c31 --step title-card`, with a `--reason`. If the agent does that on its own, it adds `--from agent`.
+- **If nobody wants it different,** like after a file was damaged, it's `churchkit flow redo 7c31 --step title-card`, with a `--reason`. If the step works on several records, `--record` says which one. If the agent does that on its own, it adds `--from agent`.
 - **If the flow is finished,** only that step is done. ChurchKit says what still shows the old version.
 - **A step that posts** isn't done again while the post is up. To change what's there, there's [`change-post`](tool-list.md#change-post). A person picks that, or a flow has it as a step, like one that adds the subtitles to a video that's up already. If the post was refused, the same entry in the outbox goes out again.
 - **A step that only code does** can't read what someone wants. If the office writes "The second hymn is wrong", the agent gets those words as a task and corrects what's behind them, here a line of the service. Then the bulletin is made again because of that.
@@ -645,7 +650,7 @@ ChurchKit checks them before anything is sent. If a sermon breaks one, that serm
 
 ## Taking a sermon off a flow
 
-Sometimes a sermon will never be finished: the recording is lost, or nobody wants it posted. `churchkit flow stop` takes it off.
+Sometimes a sermon will never be finished: the recording is lost, or nobody wants it posted. `churchkit flow stop` takes it off. So does the answer ["No, don't post this sermon"](approvals.md#what-it-says) to a question about it.
 
 - What was done stays.
 - What still waits in the outbox is taken out. Only something that's being sent at that moment can't be stopped.
@@ -667,7 +672,7 @@ That's fine, also at the same time. The fields are shared:
 
 `churchkit flow show sunday` prints the table and draws the picture. `churchkit flow show sunday --changed` shows the flow as it is next to the flow as it would be, with every line that's different. `churchkit flow status 7c31 --picture` draws where that run stands: what's done, what's waiting, and for whom. The pictures are PNG files in `work/`, made to be read on a phone. The agent sends the picture. It doesn't describe a flow from memory.
 
-It takes the permission [`change-flow`](people.md#permissions) to change a flow. The agent shows the change and asks. After the yes, it makes the change with a command like `churchkit flow set` or `churchkit flow add-step`, and each one checks it before it's saved. Until then, the flow runs as it was. If someone wants a change and may not make it, [someone who may is asked](people.md#how-a-change-waits-for-its-yes).
+It takes the permission [`change-flow`](people.md#permissions) to change a flow. The agent shows the change and asks. After the yes, it makes the change with a command like `churchkit flow set` or `churchkit flow add-step`, and each one checks it before it's saved. Until then, the flow runs as it was. If someone wants a change and may not make it, [whoever has that permission is asked](lists.md#may-they), and the admins if nobody has it.
 
 **Before the agent writes or changes a flow, it reads what each tool needs and makes.** The skill for writing flows says what to look for. One thing is whether the same piece of information can come from two steps, like the passage from the order of service and from the transcript. The first step that finds it fills it in. If that could be the wrong one, the church hears it before the flow is changed.
 
