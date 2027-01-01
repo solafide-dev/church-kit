@@ -916,7 +916,7 @@ Hides a post, or takes it down. One of `of` and `copy` says which one. Who can s
 
 ### make-website
 
-Makes the church's sermon website from [what has gone out](website.md#which-sermons-are-on-it) of every sermon. Of a recording of a whole service, it shows only the sermon. It changes nothing online.
+Makes the church's sermon website from everything that may be on it. Of a recording of a whole service, it shows only the sermon. It changes nothing online.
 
 | | |
 | --- | --- |
@@ -965,7 +965,7 @@ Makes the website if something on it changed, and puts it online in place of the
 
 **What always holds for whoever does it:**
 
-- A sermon is on the website [once its own entry has gone out, and not before](website.md#which-sermons-are-on-it). Then a copy of what its page shows is put in `data/website/`, and the website is made from these copies. Nothing that's held is ever on it.
+- A sermon is on the website [once its own entry has gone out, and not before](website.md#which-sermons-are-on-it). That's when `sermon.public` is set.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |

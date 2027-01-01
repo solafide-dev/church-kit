@@ -214,7 +214,6 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `data/agreed/<kind>/<id>.json` | A flow, a setting, a person, a design, a skill or a rule of the church's own, or a provider of its own that sends something, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
 | `data/agreed/custom/` | The files of those skills, rules and providers as they were when someone said yes to them. These are the ones that count. Everything else in `custom/` runs as it is |  |
 | `data/agreed/look/` | The files in `design/` as they were when someone said yes to the look. Everything that's made goes by these, and so does the website that GitHub makes |  |
-| `data/website/<id>/` | What the page of a sermon shows, as it last went out: its fields, its transcript and its Sermon Title Card. The website is made from these copies, and from nothing else of a sermon. ChurchKit puts one there when the website's entry for that sermon goes out, and takes it away when someone hides the sermon |  |
 | `data/schedule.json` | When everything on the schedule last ran, and whether there was a gap | [What's known about the schedule](work-files.md#whats-known-about-the-schedule) |
 | `data/churchkit.json` | Which form the data is in, and what the agent has caught up with | [What this church has taken in](work-files.md#what-this-church-has-taken-in) |
 | `data/reports/<code>.json` | A report to the people who make ChurchKit | [Report](work-files.md#report) |
@@ -670,7 +669,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > {each field, as it is now and as it would be}
 >
-> This would be made again: {what}. The sermon's page on the website shows it then, too{if its flow is on hold: ", once that's let go"}.
+> This would be made again: {what}. The sermon's page on the website shows it then, too.
 >
 > This is posted already, and I won't change it unless you say so: {each post that would still show the old one, by its name, like "the video on YouTube"}.
 >

@@ -281,7 +281,7 @@ messages:
 
       {each field, as it is now and as it would be}
 
-      This would be made again: {what}. The sermon's page on the website shows it then, too{if its flow is on hold: ", once that's let go"}.
+      This would be made again: {what}. The sermon's page on the website shows it then, too.
 
       This is posted already, and I won't change it unless you say so: {each post that would still show the old one, by its name, like "the video on YouTube"}.
 

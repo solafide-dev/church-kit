@@ -25,7 +25,7 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 - The newest sermon goes out first, and within one sermon, what has waited the longest. So old sermons never hold up this Sunday's.
 - Something is too late only if its words are about a day that has passed. The agent judges that.
 - If someone said not to post a sermon, a clip of it from another flow is held, and the agent asks whether it should go out anyway. That's how it is for a sermon that someone hid.
-- The website shows of each sermon only what has gone out. A correction that's held leaves the page as it was.
+- A sermon that isn't on the website yet stays off as long as its entry waits. If it's online already, a correction that needs no yes can show there at the next save, even while its flow is on hold.
 - What a run from before a gap would send is held, too, even if its video was only finished after that.
 - Something is late only if it has a day of its own, or if its words are about one.
 
@@ -147,7 +147,7 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 8. **Is the provider working, and is every link there that it needs?** If a link will never come, because someone canceled that post, [a message about it is taken out](approvals.md#after-a-no). A post is held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link.
 9. **Is it there already?**
 
-**The website is made whole, and what's held stays out of it.** It shows of each sermon only [a copy that's made when the sermon's entry goes out](website.md#which-sermons-are-on-it), after all of these checks. So nothing that waits here is online because another sermon was published, or because something was saved.
+**The website is made whole, and a sermon that isn't online yet stays off as long as its entry waits here.** [`sermon.public`](website.md#which-sermons-are-on-it) is only set when that entry goes out, after all of these checks. So it isn't online because another sermon was published, or because something was saved.
 
 ### If there was a gap
 
@@ -219,7 +219,7 @@ A church can change this for each tool, in the settings.
 
 **Nothing is dropped because it's late.** ChurchKit [holds it and asks](approvals.md#when-something-looks-off). Something with [a day of its own](flows.md#when-it-goes-out-and-where-it-goes), in `goes_out`, that couldn't go out on that day goes out when the provider is back, unless its words are about a day that has passed.
 
-**When the newest version is up, the older ones of the same thing are closed with it,** as `there`. Everything in them is in it. Their steps are done, and nobody gets a message about it. Last Sunday's bulletin isn't an older version of this Sunday's. It's another file, and it's sent, too. On the website, it's the page of one sermon. An entry of another sermon stays open, because nothing of it is up.
+**When the newest version is up, the older ones of the same thing are closed with it,** as `there`. Everything in them is in it. Their steps are done, and nobody gets a message about it. Last Sunday's bulletin isn't an older version of this Sunday's. It's another file, and it's sent, too. On the website, it's the page of one sermon. An entry of another sermon isn't closed with it.
 
 **`there_already`: what to do if it's there already**
 

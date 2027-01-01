@@ -9,27 +9,27 @@ ChurchKit makes a website of the church's sermons. People can play them, read al
 > - GitHub makes the website from the look that has its yes, and never from one that's still waiting for it.
 > - If nobody has said which Bible to show, the agent asks.
 > - A copy that only the church can see isn't on the page.
-> - A sermon is on it only once its own entry has gone out. What's held isn't there, whatever else is saved or published.
+> - A sermon is on it only once its own entry has gone out, and not when it's put into the outbox.
 >
 > **Open:** [What's still missing about the website?](open-questions.md#website)
 
 ## One website, made from everything
 
-The website is one thing. It's made whole each time, from [what has gone out](#which-sermons-are-on-it) of every sermon. It isn't made page by page. Two tools do that:
+The website is one thing. It's made whole each time, from every sermon that may be on it. It isn't made page by page. Two tools do that:
 
 - **`churchkit.make-website`** makes it on this computer. Nothing is online yet.
 - **`publish-website`** makes it if something changed, and puts it online in place of the old one.
 
-If a flow has a step for each, someone can look at the whole website first and say yes to it. They get pictures of the first page, of one sermon and of a list, and the agent can show them more. Then `publish-website` in that same flow puts exactly that one online. If something has changed since the yes, it's made again, and they're asked again. That's for a provider with which ChurchKit does the publishing itself.
+If a flow has a step for each, someone can look at the whole website first and say yes to it. They get pictures of the first page, of one sermon and of a list, and the agent can show them more. Then `publish-website` puts exactly that one online. If something has changed since the yes, it's made again, and they're asked again. That's for a provider with which ChurchKit does the publishing itself.
 
 ```mermaid
 flowchart TD
   step["A step with <b>publish-website</b><br>in Sunday's flow"]
   held{"Does anything<br>hold it?"}
   waits(["It waits in the outbox.<br>The website stays as it is"])
-  make["The website is made<br>from every sermon that has<br>gone out, and this one"]
+  make["The website is made<br>from every sermon that<br>may be shown, and this one"]
   guard{"Is anything wrong<br>with it?"}
-  send["It's put online, and this<br>sermon has gone out now"]
+  send["It's put online, and this<br>sermon may be shown now"]
   look["ChurchKit asks the website<br>which version is up"]
   fewer["It's held, and an admin<br>is asked whether that's right"]
   stays(["The one that's up<br>stays as it is"])
@@ -49,11 +49,11 @@ flowchart TD
   stop --> stays
 ```
 
-**For now, GitHub does the publishing,** as it does today. When the entry goes out, the sermon's copy is put in `data/website/`. Then the work is saved, and that starts GitHub. Then ChurchKit looks at the website until the new version is up. The provider for that is [`github-pages-action`](provider-list.md#github-pages-action). The ones where the church's computer does it are on the list, and nothing on these pages picks them.
+**For now, GitHub does the publishing,** as it does today. The step saves the work, and that starts GitHub. Then ChurchKit looks at the website until the new version is up. The provider for that is [`github-pages-action`](provider-list.md#github-pages-action). The ones where the church's computer does it are on the list, and nothing on these pages picks them.
 
-**With GitHub, saving is publishing.** Nobody looks at exactly that website before it's online. But GitHub makes it from [the look that has its yes](look.md#whats-in-the-folder), and never from one that's still waiting for it, even if that's saved already. And of each sermon, it takes only [the copy that has gone out](#which-sermons-are-on-it). So what's held can be saved with everything else, and isn't online.
+**With GitHub, saving is publishing.** Nobody looks at exactly that website before it's online. But GitHub makes it from [the look that has its yes](look.md#whats-in-the-folder), and never from one that's still waiting for it, even if that's saved already. And a sermon that wasn't online before and whose entry is held [isn't on it](#which-sermons-are-on-it), whatever else is saved.
 
-**People can change the website without the agent.** How that goes together with a website that's made whole each time isn't settled. If someone corrects a sermon at GitHub for now, its page shows that once ChurchKit has brought it in and the entry for it has gone out. It belongs to the same question:
+**People can change the website without the agent.** How that goes together with a website that's made whole each time isn't settled. It belongs to the same question:
 
 > **Open:** [Who publishes the website: the church's computer, or GitHub?](open-questions.md#website-who)
 
@@ -61,18 +61,17 @@ flowchart TD
 
 A sermon has a page when all of these are true:
 
-1. **It has gone out.** When the website's entry for it really goes out, and not when it's put into the outbox, ChurchKit puts a copy of what its page shows into `data/website/`, and sets `sermon.public` to `true`.
+1. **`sermon.public` is true.** ChurchKit sets that when the website's entry for this sermon really goes out, and not when it's put into the outbox.
 2. **It has a title and a date.**
 3. **There's something to play, or a transcript to read.**
 
-**The website is made from these copies, and from nothing else of a sermon.** It's the same as with the church's look. So as long as an entry waits in the outbox, its sermon isn't on the website, whatever it waits for: a yes, a link, a flow that's on hold, [a gap](outbox.md#if-there-was-a-gap), or an answer about a rule of the church's own. Another sermon that's published doesn't change that, and neither does a save, or whoever makes the website: GitHub or this computer. If the flow is stopped first, the entry is taken out, and there's never a copy.
+**So a sermon that isn't online yet stays off as long as its entry waits in the outbox,** whatever it waits for: a yes, a link, a flow that's on hold, [a gap](outbox.md#if-there-was-a-gap), or an answer about a rule of the church's own. Another sermon that's published doesn't change that, and neither does a save, or whoever makes the website: GitHub or this computer. If the flow is stopped first, the entry is taken out, and `public` is never set.
 
-- **What's online stays online,** also while a flow is on hold. If something on the page is corrected, that's a new entry, and it's checked like every other. Until it goes out, the page shows what it showed before.
-- **If it can't be sent,** because the save or the website's repository doesn't work, the copy is what it was before, and the entry waits.
-- **To take one down,** someone says so: `churchkit record set sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field public --value false`. Its copy is taken away, the website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
-- **To bring it back,** it's the same with `true`. That puts its entry into the outbox, and the page is there again once it has gone out. On a sermon that never had a page, `true` puts nothing online. That takes the step in its flow, or someone who [may post](people.md#permissions) and asks for it.
-- **When a church comes from before 0.12,** each sermon that's on its website gets its copy.
-- **Once a sermon has a page, it keeps it,** so that links go on working, even if a new summary is waiting for a yes. The page shows the last version that was approved.
+- **What's online stays online,** also while a flow is on hold. A correction that needs no yes, to a sermon that's online already, can show at the next save or when another sermon is published, even while its flow is on hold or its own entry still waits.
+- **If it can't be sent,** because the save or the website's repository doesn't work, `public` is what it was before, and the entry waits.
+- **To take one down,** someone says so: `churchkit record set sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field public --value false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
+- **If a person says `true`,** like to bring one back, that puts its entry into the outbox, and no more. It's checked like every other, and `public` is true once it has gone out. If someone had hidden the sermon, that check [is settled by this word](outbox.md#when-a-person-says-go-ahead).
+- **Once a sermon has a page, it keeps it,** so that links go on working, even if a new summary is waiting for a yes. The page shows the last version that was approved. So a changed value whose yes is missing isn't shown.
 
 > **Open:** [Which sermons are on the website, and how much of each one?](open-questions.md#when-shown)
 
@@ -119,7 +118,7 @@ At most one with sound and one with video. The sound has to be a file with its o
 ## When it's published
 
 - **In a sermon's flow,** the step with `publish-website` does it.
-- **When something changes that a page on it shows,** or someone hides a sermon, it goes into the outbox right away, whether a flow is running or not. Changes that come close together go out as one, without the ones that are held. A sermon that has no page yet doesn't get one that way.
+- **When something changes that a page on it shows,** or someone hides a sermon, it goes into the outbox right away, whether a flow is running or not. Changes that come close together go out as one. A sermon that has no page yet doesn't get one that way.
 - **When the church's look changes,** nothing goes online by itself. [A flow for the church](flows.md#other-flows) does it, and someone looks at it first. They say yes to the design, and from then on, GitHub goes by that.
 
 ## Before it's published
@@ -133,7 +132,7 @@ The website isn't put online if:
 
 For the last three, nobody is asked whether it should go out anyway. It's refused, and the admins hear [what to put right](lists.md#trouble).
 
-If one sermon's file can't be read, its page stays as it last went out, and the admin hears which file it is.
+If one sermon's file can't be read, the website is made with that sermon's last version that could be, and the admin hears which file it is.
 
 **It's up when the website says so.** ChurchKit reads `made.json` there and compares it. "It was sent" isn't enough.
 

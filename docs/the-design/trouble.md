@@ -79,7 +79,7 @@ flowchart TD
 | Something on the schedule didn't start | A flow that was missed isn't made up by itself. The agent asks once whether it still matters | The admins |
 | The agent was away: a flow on the schedule should have started and didn't | What was in the outbox before that [is held](outbox.md#if-there-was-a-gap). The agent asks once [what still matters](agent.md#after-a-long-time), or lets it go with a reason. There's no fixed number of days. What they don't mention stays held | The admins, if the agent asks |
 | A flow or a setting was changed and has a mistake | Goes on with the version that was agreed to, and says which line of the new one is wrong. It only stops if the agreed one doesn't work anymore | Whoever changed it, and the admins |
-| A record's file can't be read | Leaves out what needs it. Its page on the website stays as it last went out | The admins |
+| A record's file can't be read | Leaves out what needs it. The website shows its last version that could be read | The admins |
 | Something the church built has a bug | Stops that step | The agent, who can fix it, and the admins |
 | ChurchKit itself has a bug | Stops that step, and [keeps what happened](#when-churchkit-is-wrong) | The admins, and the people who make ChurchKit if the church has agreed to that |
 

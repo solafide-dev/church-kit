@@ -581,7 +581,7 @@ groups:
     tools:
       - name: make-website
         title: Make the website
-        about: Makes the church's sermon website from [what has gone out](website.md#which-sermons-are-on-it) of every sermon. Of a recording of a whole service, it shows only the sermon. It changes nothing online.
+        about: Makes the church's sermon website from everything that may be on it. Of a recording of a whole service, it shows only the sermon. It changes nothing online.
         works_on: [church]
         reads: [sermons, topics, look, church]
         gives: [record.sermon_website]
@@ -614,7 +614,7 @@ groups:
         gives: [sermon.public, sermon.page]
         changes: [church.sermon_website]
         rules:
-          - A sermon is on the website [once its own entry has gone out, and not before](website.md#which-sermons-are-on-it). Then a copy of what its page shows is put in `data/website/`, and the website is made from these copies. Nothing that's held is ever on it.
+          - A sermon is on the website [once its own entry has gone out, and not before](website.md#which-sermons-are-on-it). That's when `sermon.public` is set.
         remade_with: [sermon.title, sermon.date, sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.media, sermon.title_card, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, sermon.public, topics, church, named]
         settings:
           fewer: {type: boolean, default: false, description: "Whether to publish even if the new website has far fewer sermons than the one that's up. It's for one time, when that's on purpose."}

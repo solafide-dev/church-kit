@@ -394,9 +394,9 @@ It's the one file that a church writes and that has no schema yet. That every fi
 
 ### Which sermons are on the website, and how much of each one?
 
-The website is made from all sermons at once. So it has to be clear what of each one is on it. If an old sermon has a new summary that waits for a yes, or something of it is held, the page can't show that yet.
+The website is made from all sermons at once. When this Sunday's is published, everything else that changed goes along. If an old sermon has a new summary that waits for a yes, the page can't show it yet.
 
-**Proposed:** A sermon is on it once its own entry has gone out, and that sets `public`. The website is made from a copy of what went out, so nothing that's held is on it. The page shows the last version of each field that has every yes it needs.
+**Proposed:** Each sermon has `public`, and the step that publishes sets it when its entry goes out. The page shows the last version of each field that has every yes it needs.
 
 Of a recording of a whole service, the page shows only the sermon. The prayers for people by name before and after it aren't on the page at all.
 
@@ -406,7 +406,7 @@ Of a recording of a whole service, the page shows only the sermon. The prayers f
 
 ### How is something taken away for good?
 
-A name that never should have been said, or someone in danger. Hiding the page isn't enough. Old versions, the copy that the website is made from, work folders and the history of a repository keep it.
+A name that never should have been said, or someone in danger. Hiding the page isn't enough. Old versions, work folders and the history of a repository keep it.
 
 **Proposed:** The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. Only for this, and for a key or a password that got in, is a line of the log changed: the words are replaced with `[left out]`.
 

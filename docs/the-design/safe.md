@@ -159,7 +159,7 @@ If a name should never have been on the website, or someone is in danger, taking
 1. hide the sermon, or take the sentence out of the transcript,
 2. take the recording down everywhere it was posted, with `hide-post`,
 3. publish the website again, and make its public repository new, since old versions can stay reachable for a while,
-4. take it out of `data/versions/` and `data/website/`, out of the agent tasks and workers' folders in `work/`, and out of the log, where the words are replaced with `[left out]`,
+4. take it out of `data/versions/`, out of the agent tasks and workers' folders in `work/`, and out of the log, where the words are replaced with `[left out]`,
 5. ask the search engines to forget the page.
 
 It's still in the history of the church's own private repository. The agent says that too.

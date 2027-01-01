@@ -388,7 +388,7 @@ churchkit flow hold 7c31 --from agent --reason "The transcript says Saul, and th
 ```
 
 - **Nothing of that flow goes out** until it's let go, whoever or whatever would send it: a step of the flow, a task on the schedule like [`post-a-clip`](clips.md#posting-them-on-their-days), or someone who asks for it in a chat. What the flow made counts, and not who sends it. What doesn't go out is still made.
-- **It's the same for the website.** If the sermon isn't on it yet, it stays off, whatever else is published or saved. If it's there already, its page stays [as it is](website.md#which-sermons-are-on-it), and a correction waits.
+- **A sermon that isn't on the website yet stays off it,** whatever else is published or saved. One that's there already stays there, and [a correction that needs no yes can show](website.md#which-sermons-are-on-it).
 - **A sermon's clips are held with it.** A clip goes out only if no flow that made something of it is on hold, and none that works on its sermon.
 - **A finished flow can be put on hold, too,** like the one for clips, whose clips still wait for their day. Then it isn't finished anymore until it's let go.
 - **If the agent did it, the admins hear it right away:** [which flow, why, and what the agent is doing about it](lists.md#on-hold).
@@ -510,7 +510,7 @@ The same goes for a message that came up along the way, like that a new version 
 
 **After that, only what someone picks is done again.** Say the title is corrected on Wednesday, and everything went out on Sunday. The title is right from then on, and so is the sermon's page on the website. Then ChurchKit says what still shows the old one, and offers to change it: "The Sermon Title Card, the title on YouTube and the post on Facebook. Should I change those too?" It never changes a post by itself, because people have already seen it and shared it.
 
-**The website is the exception.** It shows the last version that has gone out. If something changes that a sermon's page there shows, the website is [published again](website.md#when-its-published), whether a flow is running or not.
+**The website is the exception.** It always shows the last version. If something changes that a sermon's page shows, the website is [published again](website.md#when-its-published), whether a flow is running or not.
 
 **If something can still change, the flow starts more than once.** A bulletin's flow can start on Thursday and again on Saturday evening, both times for Sunday. The second time, it goes on with the same service: the order is read again, and only what has changed is made again and asked about again.
 
