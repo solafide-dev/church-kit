@@ -423,7 +423,7 @@ As long as the yeses that are needed aren't there, the step isn't done. If two a
 
 **Silence is never a yes.** Everything that doesn't need the field goes on.
 
-**If nobody answers, the admins get one message:** ["This flow is stuck](lists.md#stuck) because nobody has answered about the Sermon Title Card. How do we proceed?" It goes out once. A church can write on the step how long that takes, like `help_after: 1d`. If it doesn't, the agent decides when it has waited long enough.
+**If nobody answers, the admins get one message:** "[This flow is stuck](lists.md#stuck) because nobody has answered about the Sermon Title Card. How do we proceed?" It goes out once. A church can write on the step how long that takes, like `help_after: 1d`. If it doesn't, the agent decides when it has waited long enough.
 
 | The admin says | What happens |
 | --- | --- |

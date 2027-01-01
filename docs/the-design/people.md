@@ -72,7 +72,7 @@ roles:
 - **Everyone who has the role can answer,** and so can someone who became an elder after the question was asked. What counts is who can approve it now.
 - **A role that isn't on the list is a mistake.** ChurchKit finds `role.eldar` when it checks a flow, and says so.
 
-**What someone does on one day isn't a role.** Who runs the slides this Sunday is in [the order of service](services.md#the-order-of-service), under `serving`. A flow can't ask or remind "whoever does the slides that day" for now. That comes later. Until then, a flow names a role or a person. Reminding everyone who serves is a flow of the church's own.
+**What someone does on one day isn't a role.** Who runs the slides this Sunday is in [the order of service](services.md#the-order-of-service), under `serving`. A flow can't ask "whoever does the slides that day" for now. That comes later. Until then, a flow names a role or a person. Reminding everyone who serves is a flow of the church's own.
 
 > **Open:** [Is the speaker a name or a person?](open-questions.md#speaker-person)
 
@@ -160,7 +160,7 @@ flowchart TD
 ```
 
 - **What was agreed is kept** in `data/agreed/`, whole, for each flow, each settings file, each person, and each skill, rule and sending provider of the church's own. That's what ChurchKit goes by. If someone corrects a provider of the church's own that posts something, the version from before runs until there's a yes. The agent can try the new one with `churchkit tool use`, as long as it doesn't send.
-- **The change is saved to the repository like everything else.** It just doesn't count yet, on any computer.
+- **The change is saved to the repository like everything else.** It just doesn't count yet.
 - **If someone who has the permission asked for the change,** the agent shows them the difference and asks whether it's right. That's the yes. Then one command makes the change, and nobody else is asked.
 - **The yes is for what they were shown.** If the file is changed again before they answer, they're asked again.
 - **Of a person, everything counts that says who they are:** the name, other names, roles, permissions, and every way to reach them. Whoever can change an elder's address could otherwise say yes as that elder. Until the yes, the old address is used.
