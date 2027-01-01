@@ -313,7 +313,7 @@ messages:
     when: A website asks for a code when the agent signs in, and the agent can't get it itself
     kind: missing
     answers:
-      - {says: "The code", meaning: found, does: "The agent signs in with it. It isn't saved anywhere"}
+      - {says: "The code", meaning: found, does: "The agent signs in with it"}
       - {says: "Not now", meaning: later, does: "The provider stays as it is, and what needs it waits"}
     words: |
       {provider} asks for a code, and sent it to {where}. Could you tell me what it says? You can write it here or in an email. Please never send me a password.

@@ -1294,7 +1294,7 @@ One task.
 | `set_up` | When the agent last said that it's on its schedule as it's written. It's taken off when the task changes. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `last` | When it last started. The agent says so with `churchkit schedule started`. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
-## The church's computer
+## This computer
 
 Which church folder on this computer is the one in use. It's outside that folder, so that a copy of it doesn't take itself for the original.
 

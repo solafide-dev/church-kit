@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "this-computer.schema.json",
- "title": "The church's computer",
+ "title": "This computer",
  "description": "Which church folder on this computer is the one in use. It's outside that folder, so that a copy of it doesn't take itself for the original.",
  "x-status": "decided",
  "x-kept": "~/.churchkit/computer.json",

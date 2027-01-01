@@ -229,7 +229,7 @@
   },
   "begins": {
    "type": "string",
-   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole, and takes everything that's new.",
+   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole.",
    "x-refers-to": [
     "kind"
    ],

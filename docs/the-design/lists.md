@@ -47,7 +47,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `task list` | Lists the agent tasks that are open, and since when | None | New |
 | `task show TASK` | Hands over an agent task again, and says where it stands | None | New |
 | `task finished TASK` | Hands in an agent task. The answer is in the task's file. If something doesn't fit, it says what, and the task stays open. | None | `do` |
-| `task failed TASK --because KIND --reason WORDS` | Says that an agent task couldn't be done. `--because` is `signed-out`, `refused` or `something-else`, and `--reason` says at which step and what was there. | None | New |
+| `task failed TASK --because KIND --reason WORDS` | Says that an agent task couldn't be done. `--because` is `signed-out`, `refused` or `something-else`. It's only `signed-out` if the agent couldn't sign in again, and no admin had the code. `--reason` says at which step and what was there. | None | New |
 | `message list [--for PERSON]` | Lists who was asked or told something, and whose answer is still open | None | `asked` |
 | `message show MESSAGE` | Hands over a message again: to whom it goes, by which way, and what it has to say | None | New |
 | `message sent MESSAGE [--message-id ID] [--words WORDS]` | Says that the agent has sent a message. `--message-id` is the id that it has there, if there is one. If the agent put it in its own words, `--words` is exactly what it sent. | None | New |
@@ -232,7 +232,7 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `work/faults/<id>.json` | A bug in ChurchKit | [A bug that happened](work-files.md#a-bug-that-happened) |
 | `work/locks/` | Locks, so that two commands don't get in each other's way |  |
 | `private/<kind>/<id>.json` | A record of a kind that the church keeps only here. Its runs, its questions and its outbox are in `private/` too. It's the only copy, so ChurchKit never cleans it up |  |
-| `~/.churchkit/computer.json` | Which church folder on this computer is the one in use. It's outside that folder | [The church's computer](work-files.md#the-churchs-computer) |
+| `~/.churchkit/computer.json` | Which church folder on this computer is the one in use. It's outside that folder | [This computer](work-files.md#this-computer) |
 
 ## The schedule
 
@@ -716,7 +716,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| The code | `found` | The agent signs in with it. It isn't saved anywhere |
+| The code | `found` | The agent signs in with it |
 | Not now | `later` | The provider stays as it is, and what needs it waits |
 
 ### on-hold

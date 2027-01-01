@@ -27,7 +27,7 @@ groups:
       - {use: task list, does: "Lists the agent tasks that are open, and since when"}
       - {use: "task show TASK", does: "Hands over an agent task again, and says where it stands"}
       - {use: "task finished TASK", does: "Hands in an agent task. The answer is in the task's file. If something doesn't fit, it says what, and the task stays open.", was: [do]}
-      - {use: "task failed TASK --because KIND --reason WORDS", does: "Says that an agent task couldn't be done. `--because` is `signed-out`, `refused` or `something-else`, and `--reason` says at which step and what was there."}
+      - {use: "task failed TASK --because KIND --reason WORDS", does: "Says that an agent task couldn't be done. `--because` is `signed-out`, `refused` or `something-else`. It's only `signed-out` if the agent couldn't sign in again, and no admin had the code. `--reason` says at which step and what was there."}
       - {use: "message list [--for PERSON]", does: "Lists who was asked or told something, and whose answer is still open", was: [asked]}
       - {use: "message show MESSAGE", does: "Hands over a message again: to whom it goes, by which way, and what it has to say"}
       - {use: "message sent MESSAGE [--message-id ID] [--words WORDS]", does: "Says that the agent has sent a message. `--message-id` is the id that it has there, if there is one. If the agent put it in its own words, `--words` is exactly what it sent."}
