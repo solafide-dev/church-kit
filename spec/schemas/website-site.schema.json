@@ -108,6 +108,7 @@
     "null"
    ],
    "description": "Where people follow the sermons, or `null`.",
+   "x-write": "A table with `label` and `href`, or `null`",
    "additionalProperties": false,
    "required": [
     "label",

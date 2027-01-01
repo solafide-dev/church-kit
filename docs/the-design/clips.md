@@ -74,7 +74,7 @@ steps:
 
 **A task on the agent's schedule starts it, or a person,** once the sermon has its transcript. No step of this flow makes one. The sermon also has to have its recording here, or be posted somewhere. If it has neither, the step `times` stops and [asks for the recording](approvals.md#when-a-step-needs-help), as for anything that's missing.
 
-These steps can also be part of Sunday's flow. Then that flow stays open until the clips are done, and nothing of the sermon waits for them. `make-clip` works on clips, and the flow works on a sermon. So that step [does its work once for each clip of the sermon](flows.md#a-step-that-works-on-several-records). The run keeps track of each one by itself. This is the step `posts` when one is done and an elder is looking at the other:
+These steps can also be part of Sunday's flow. Then that flow stays open until the clips are done, and nothing of the sermon waits for them. If both could run at the same time, [the sermon's steps come first](running.md#how-many-at-once). `make-clip` works on clips, and the flow works on a sermon. So that step [does its work once for each clip of the sermon](flows.md#a-step-that-works-on-several-records). The run keeps track of each one by itself. This is the step `posts` when one is done and an elder is looking at the other:
 
 ```json as=run.steps.posts
 {
@@ -89,7 +89,20 @@ These steps can also be part of Sunday's flow. Then that flow stays open until t
 
 **Each clip is asked about by itself.** With three clips, an elder gets three messages, one as soon as each clip is ready. **Each message has the clip and the words for its posts, and one yes is for both.** That's what `covers` says. It names the clip's video, and that takes in everything that `make-clip` made, so also the clip's cover, whenever there is one. If only one part is wrong, only that part is made again, and the next message shows all of it. One clip can have its yes while another one is made again. [One question is never about several clips](approvals.md#the-question).
 
-**A church can also ask before a clip is made,** with an `approval` line on the step `find`. Then people see the words of each part first, before a video is made, and say yes, ask for another part, or drop it. A plain no means "pick another one". The second time, the agent asks whether they want clips from this sermon at all. What was dropped is remembered in `sermon.passed_over`, and isn't proposed again.
+**A church can also ask before a clip is made,** with an `approval` line on the step `find`. Then people see the words of each part first, before a video is made, and say yes, ask for another part, or drop it.
+
+### When someone says no to a clip
+
+**A plain no means "pick another part."** That's so for the finished clip and for a part before it's made, whichever step has the `approval` line. The agent hands it in with `--meaning no`. Then:
+
+- **The old clip is canceled,** and its stretch is kept in `sermon.passed_over`, so that it isn't proposed again.
+- **The step that began it picks another part,** here `find`. Nothing has to be written in the flow for that. [The contract of `find-clips`](tool-list.md#find-clips) says it.
+- **The new clip takes the place of the old one.** It doesn't count as one more toward `how_many`, and it goes the same way as the others, with a message of its own.
+- **If there's no other good part,** it says so, and there's one clip fewer.
+
+**If they say what should be different,** like "The words are too small", that's another thing. The same clip is made again. If a person picked the part themselves, a plain no only cancels it.
+
+**At the second plain no,** the agent asks [whether they want clips from this sermon at all](lists.md#clips-at-all), before another part is picked.
 
 **If someone cancels the words for one page,** only that post is canceled. "Not on Facebook" doesn't stop the clip on YouTube. The whole clip is canceled if someone cancels its video, or all of its posts. Then no step works on it anymore, an open question about it is closed, and everyone who was asked hears that. The other clips go on. [It can be taken up again](approvals.md#after-a-no).
 
@@ -102,6 +115,7 @@ These steps can also be part of Sunday's flow. Then that flow stays open until t
 - **It isn't chosen to make the preacher say something else.** `clip.misheard` says what someone who didn't hear the sermon could take the wrong way, if there's something.
 - **It's 20 to 60 seconds long,** with the closing screen of about 3 seconds. A person can choose a longer one. Facebook takes 90 seconds from a program at most.
 - **A person can give the part themselves,** with a start, an end and a title. Then nobody reads the transcript.
+- **Several clips come from different parts of the sermon,** and not from the same five minutes.
 - **The same part never becomes a clip twice,** even under another name.
 
 ## The words on the screen
@@ -131,13 +145,11 @@ If there's no film, the clip is made from the sound: the words light up as they'
 
 - **`write-clip-posts`** writes a title and one or two lines for each post. Links under a clip don't work on YouTube or Instagram, so a church can have it say in words where the whole sermon is, with the setting `whole_sermon`.
 - **On Facebook,** a clip can go on the page as an ordinary video (`post-video`), as a Reel (`post-short`) and as a story (`post-story`). **On YouTube,** it's a Short (`post-short`), on the same day.
-- **`goes_out` and `goes_to`** are for a clip that a person wants [on a certain day, or only in one place](flows.md#when-it-goes-out-and-where-it-goes).
+- **`goes_out` and `goes_to`** are for a clip that a person wants [on a certain day, or only on one page](flows.md#when-it-goes-out-and-where-it-goes).
 - **For Instagram,** a person posts it. That was decided. The provider for it is [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and asks them to post it. If they don't answer, the admins hear once that it's stuck. When they say that it's up, it's saved, with the link if they send one.
 - **A story has no words and is gone after a day.** Facebook doesn't show stories to people who aren't signed in, so ChurchKit can't look whether one is there.
 
-**If it's time for a clip and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. Each clip has its own question. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved.
-
-**Clips that invite people for Sunday** go out before the sermon is finished. The flow that makes them says `ahead: true`, and each clip that it begins gets that as a field of its own. When a clip is posted, ChurchKit looks only at the clip: with `ahead`, it isn't held, and nobody is asked. A person can change it for one clip, like any field. The agent can't set it by itself.
+**If it's time for a clip and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. That's so each time, and no setting turns it off. One yes posts that clip. Each clip has its own question. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved.
 
 ### Posting them on their days
 
@@ -150,7 +162,7 @@ tasks:
     prompt: Pick one clip that's ready, and post it on the church's Facebook page, church-page, and on YouTube, main-channel. If there's none, tell the admins. Use the skill churchkit-using-tools.
 ```
 
-The agent looks for the clips that are ready for each place, and picks one of them. **A clip is ready for a place** if it has every yes it needs, and its flow named that place, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for that place. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid, or that are canceled, as a whole or for that page. Then it posts that one in each place that it's ready for, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
+The agent looks for the clips that are ready for each of them, and picks one of them. **A clip is ready for a provider** if it has every yes it needs, and its flow named that provider, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for it. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid, or that are canceled, as a whole or for that page. Then it posts that one with each provider that it's ready for, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
 
 ```text
 churchkit record find clip --ready-to-post church-page

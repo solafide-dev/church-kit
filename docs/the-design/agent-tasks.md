@@ -7,11 +7,15 @@ Some parts of a tool take judgment or a pair of hands: writing a summary, design
 - An agent task has a code and a folder. In it are the instructions in plain text, files for long text, and an answer file with every field there and still empty.
 - The instructions are exact: whole paths, what to do at each step, what the agent sees then, and what to do if it can't be finished.
 - The agent fills in the answer and runs one short command with the code.
-- Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong, and decides what to do.
+- Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong.
 - What the agent did is looked up afterward, if that's possible.
 - For a website, the instructions come with the provider. The agent can keep notes about how the website works, and never about what was posted.
 - The agent drives. A helper is started by ChurchKit for one task, is optional, and does what a flow gives it. What it can't do goes back to the agent.
 - Every tool uses this same kind of task.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- After that, the agent decides what to do. There's no fixed number of tries for it.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -239,13 +243,13 @@ What every task has in common:
 - **If a person has to choose,** like between two recordings that could both be right, `result` is `asks`, with the choices. ChurchKit asks, and the agent gets the task again with the answer.
 - **It says where it belongs:** which flow it's part of, what's done, and what's waiting. So the agent can answer a question that comes in while it's at it.
 - **What isn't there isn't guessed.** If a task asks for the passage and nobody named one, the answer says so in `not_found`.
-- **What looks wrong goes into `noticed`.** "The preacher in this recording isn't the one who's named." [A person hears about it](tools.md#what-a-tool-noticed). The agent doesn't correct it by itself. If it's serious, the agent puts [the flow on hold](flows.md#when-a-flow-is-on-hold).
+- **What looks wrong goes into `noticed`.** "The preacher in this recording isn't the one who's named." [A person hears about it](tools.md#what-a-tool-noticed). Inside a task, the agent doesn't correct it. Afterward, it can, [if a name was misheard](agent.md#when-something-looks-wrong). If it's serious, the agent puts [the flow on hold](flows.md#when-a-flow-is-on-hold).
 
 The tool brings the steps and the fields. ChurchKit makes the rest, the same way every time.
 
 **A message to a person isn't an agent task.** The agent gets it [in the answer of a command](approvals.md#how-a-message-goes-out), with the address if it takes one.
 
-**What the agent makes can be a program.** A design for a Sermon Title Card, the slides or a bulletin is a Typst file, and for a clip it's a Python file. ChurchKit runs those in a worker that has no keys and no internet.
+**What the agent makes can be a program.** A design for a Sermon Title Card or a bulletin is a Typst file, and for a clip it's a Python file. What it is for the slides [depends on the tool](services.md#the-slides). ChurchKit runs those in a worker that has no keys and no internet.
 
 ### When something is done over
 

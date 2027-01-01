@@ -52,7 +52,7 @@
     },
     {
      "const": "held",
-     "description": "Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. If nothing has run for a while, `about` is the list of everything that's held, apart from clips: each clip has a question of its own"
+     "description": "Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. After a gap, `about` is the list of everything that's held, apart from clips: each clip has a question of its own"
     },
     {
      "const": "look",
@@ -60,7 +60,7 @@
     },
     {
      "const": "confirm",
-     "description": "Whether an admin allows something that someone asked for and may not do. Nothing is done before the yes"
+     "description": "Whether someone means what they asked for, before it's done. Or whether an admin allows something that someone asked for and may not do. Nothing is done before the yes"
     },
     {
      "const": "change",
@@ -82,7 +82,7 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. If nothing has run for a while, it's the list of everything that's held, apart from clips.",
+   "description": "What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. After a gap, it's the list of everything that's held, apart from clips.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -94,7 +94,11 @@
     "properties": {
      "thing": {
       "$ref": "common.schema.json#/$defs/thing",
-      "description": "A record, a flow, a run, an entry in the outbox, a setting, a person or a provider, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `flow/sunday`."
+      "description": "A record, a flow, a run, an entry in the outbox, a setting, a person or a provider, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` or `flow/sunday`. For something that should have started and didn't, it's the task, like `schedule/sunday`."
+     },
+     "day": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "For a task on the schedule that didn't start: the day on which it should have. Three missed Sundays are three lines."
      },
      "field": {
       "type": "string",
@@ -196,7 +200,7 @@
        },
        {
         "const": "no",
-        "description": "A clear no, where nothing was made: a changed setting or something that was asked for"
+        "description": "A clear no, where nothing was made: a changed setting or something that was asked for. Or a plain no to a clip: another part is picked"
        },
        {
         "const": "found",
@@ -335,7 +339,7 @@
   },
   "people": {
    "type": "array",
-   "description": "Everyone whom the rule named when the question was asked. With the rule `all`, these are all of them. If the rule or a role changes meanwhile, a yes from whoever can approve now is enough.",
+   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts. With the rule `all`, all stays all: whoever gets the role is added, and whoever loses it is taken off.",
    "items": {
     "$ref": "common.schema.json#/$defs/person"
    },
@@ -564,7 +568,7 @@
           },
           {
            "const": "no",
-           "description": "A clear no, where nothing was made: a changed setting or something that was asked for"
+           "description": "A clear no, where nothing was made: a changed setting or something that was asked for. Or a plain no to a clip: another part is picked"
           },
           {
            "const": "found",
@@ -728,7 +732,7 @@
      "says": [
       {
        "means": "change",
-       "note": "Use a lighter background"
+       "note": "Can you use a lighter background?"
       }
      ]
     }

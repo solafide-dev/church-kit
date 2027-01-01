@@ -5,15 +5,19 @@ Sign-ins expire. Websites move their buttons. Computers restart. ChurchKit expec
 **Decided on this page:**
 
 - Before a flow starts, ChurchKit checks what code can check in seconds. The agent never gets a task for it, and nothing about posting is checked. What fails stops only the step that needs it and what comes after that step.
-- **If something breaks, the admins get one plain message:** what broke, what's waiting, and what to do. The agent decides when to bring it up again.
 - A flow that can't go on is stuck, and stays open. The admins hear once why, and are asked how to go on.
 - If something is done a second way, the admins hear that it was, and why.
-- **The agent finds its own way to fix something,** and cleans up after itself. There are four things that it never does: go around a missing yes, post without telling ChurchKit, turn off a check, or change ChurchKit's own files.
+- **The agent finds its own way to fix something,** and cleans up after itself.
 - **The agent looks at what was made, and says so if something seems wrong to it.** If it seems wrong enough, it puts the flow on hold.
 - If a website asks for a code, the agent gets it itself if it can, best by email. Otherwise, it asks an admin for it.
 - A church is asked once, at setup, whether its agent may send reports. After a yes, it posts by itself, from the church's own account. After a no, it posts nothing and doesn't ask again.
 - If the agent can't sign in at GitHub, a person gets a link that opens it with the report filled in.
 - An agent can read what other churches have shared. It never runs code from a post.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- If something breaks, the admins get one plain message: what broke, what's waiting, and what to do. The agent decides when to bring it up again.
+- There are four things that the agent never does: go around a missing yes, post without telling ChurchKit, turn off a check, or change ChurchKit's own files.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -63,7 +67,7 @@ flowchart TD
 | Something isn't there yet, like the recording | Looks again, as often as the step says | Whoever the step names, and otherwise the admins, [after the time that it says](flows.md#when-something-isnt-there-yet) |
 | A flow can't go on | It's stuck, and stays open. What was made is kept, everything that can go on does, and the outbox goes on sending | The admins, once, with [why, and how to go on](lists.md#stuck) |
 | Something that was made looks wrong | The agent says so. It can [put the flow on hold](#when-something-looks-wrong), and then nothing of it goes out | The admins |
-| A worker stops | The agent sees what failed and why, and decides whether to have it done over | Nobody, as long as the agent can go on |
+| A worker is cut off | It's started again once by itself. If that happens again in the same step, [the agent sees it and decides](running.md#tries) | Nobody, as long as the agent can go on |
 | What a tool was given can't be used, like a silent recording | The step has failed | The admins |
 | The disk is full, or a program is missing | Only what needs it waits | The admins, with what to do |
 | The agent stops partway | The step is in `needs_you` again, and whoever wakes up next goes on with it. If it was sending something, ChurchKit waits until the task's time is up, and looks first whether it's there | Nobody, unless it keeps failing |
@@ -71,9 +75,9 @@ flowchart TD
 | Nobody answers a question | The flow is stuck at that step. What doesn't need the answer goes on | The admins, once |
 | The computer restarts | The next command goes on from the last finished step | Nobody |
 | The computer is gone | A new one starts from the church's repository | An admin sets it up |
-| Saving to the repository doesn't work | Everything goes on, and it's tried again | The admins, after a day |
+| Saving to the repository doesn't work | Everything goes on, and it's tried again | The admins, if the agent can't put it right, or if it hasn't worked for a day |
 | Something on the schedule didn't start | A flow that was missed isn't made up by itself. The agent asks once whether it still matters | The admins |
-| Nothing has run for a while | The agent asks once [what still matters](agent.md#after-a-long-time), before anything from before is sent. There's no fixed number of days: it decides whether it's long enough to ask. What they don't mention stays held | The admins |
+| The agent was away: a flow on the schedule should have started and didn't | What was in the outbox before that [is held](outbox.md#if-there-was-a-gap). The agent asks once [what still matters](agent.md#after-a-long-time), or lets it go with a reason. There's no fixed number of days. What they don't mention stays held | The admins, if the agent asks |
 | A flow or a setting was changed and has a mistake | Goes on with the version that was agreed to, and says which line of the new one is wrong. It only stops if the agreed one doesn't work anymore | Whoever changed it, and the admins |
 | A record's file can't be read | Leaves out what needs it. The website shows its last version that could be read | The admins |
 | Something the church built has a bug | Stops that step | The agent, who can fix it, and the admins |
@@ -193,7 +197,7 @@ The agent can tell the people who make ChurchKit about it. It does that on GitHu
 
 Each part has a flag of its own in `churchkit report send`, like `--ran` for what was run and `--happened` for what happened. [The report's fields](work-files.md#report) have all of them.
 
-**What's left out.** The agent takes out names, addresses and keys, and whatever else belongs only to this church, like phone numbers, links or the words of a sermon. Then it posts.
+**What's left out.** The agent takes out names, addresses and keys, and whatever else belongs only to this church, like phone numbers, links or the words of a sermon. Before it's posted, a program looks through it as well. If there's still an address, a phone number, a key or the words of a sermon in it, the report stops until the agent has written that part differently. No program finds everything, and ChurchKit says so.
 
 **Once and not twice.** A report goes through [the outbox](outbox.md), with the tool `post-report`. Each report has a code in its last line. So if posting it broke off, ChurchKit finds it again with `find-report`, and it isn't there twice.
 

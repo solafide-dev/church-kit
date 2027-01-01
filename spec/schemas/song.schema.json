@@ -4,7 +4,7 @@
  "title": "Song",
  "description": "One song in the church's library: who wrote it, its words, and the ways it's sung.",
  "x-status": "in-development",
- "x-kept": "data/songs/<id>.json",
+ "x-kept": "data/songs/<id>.json, or private/songs/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [

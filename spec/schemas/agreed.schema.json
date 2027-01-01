@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "agreed.schema.json",
  "title": "What was agreed",
- "description": "A flow, a setting, a person, a skill of the church's own, a rule of its own, or a provider of its own that sends something, as it was when someone who may said yes. It's what counts until there's a new yes.",
+ "description": "A flow, a setting, a person, the church's look, a skill of the church's own, a rule of its own, or a provider of its own that sends something, as it was when someone who may said yes. It's what counts until there's a new yes.",
  "x-status": "proposed",
  "x-kept": "data/agreed/<kind>/<id>.json",
  "x-format": "json",
@@ -24,10 +24,10 @@
  "properties": {
   "thing": {
    "$ref": "common.schema.json#/$defs/thing",
-   "description": "What it is, like `flow/sunday`, `person/john-carter` or `custom/vimeo`."
+   "description": "What it is, like `flow/sunday`, `person/john-carter`, `look/church` or `custom/vimeo`."
   },
   "value": {
-   "description": "All of it, as it was. For a skill, a rule or a provider, it's a mark, and a copy of its files is in `data/agreed/custom/`.",
+   "description": "All of it, as it was. For a skill, a rule or a provider, it's a mark, and a copy of its files is in `data/agreed/custom/`. For the church's look, the copy is in `data/agreed/look/`.",
    "x-write": "Whatever that thing holds"
   },
   "by": {

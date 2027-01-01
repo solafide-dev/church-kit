@@ -72,7 +72,7 @@
     },
     {
      "const": "stopped",
-     "description": "It ended without a result, because the computer restarted or something shut it down"
+     "description": "It ended without a result, because the computer restarted or something shut it down. It's started again once by itself. After a second time in the same step, the agent decides"
     }
    ]
   },

@@ -27,7 +27,11 @@
     "properties": {
      "set_up": {
       "$ref": "common.schema.json#/$defs/when",
-      "description": "When the agent last said that it's on its schedule as it's written. It's taken off when the task changes."
+      "description": "When the agent last said that it's on its schedule as it's written. It's taken off when the task changes, and from every task when [another agent](agent.md#changing-agents) works here."
+     },
+     "date": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "For a task with `about`: the date of that record when the time of the task was last set. If the record has another one now, it's in `needs_you`."
      },
      "last": {
       "$ref": "common.schema.json#/$defs/when",
@@ -36,6 +40,45 @@
     }
    },
    "x-key": "its name"
+  },
+  "gap": {
+   "type": "object",
+   "description": "If a flow on the schedule should have started and didn't. Everything that was in the outbox before `seen` is held for as long as this is here. It's taken off when a person has said what still matters, or when the agent lets it go with a reason.",
+   "additionalProperties": false,
+   "required": [
+    "seen",
+    "missed"
+   ],
+   "properties": {
+    "seen": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When ChurchKit noticed it. What's put in the outbox after that isn't held."
+    },
+    "missed": {
+     "type": "array",
+     "description": "Each time that one of the church's own tasks should have started and hadn't by the end of that day. `what-is-open` is never here: one missed look is no gap.",
+     "items": {
+      "type": "object",
+      "description": "One time.",
+      "additionalProperties": false,
+      "required": [
+       "task",
+       "day"
+      ],
+      "properties": {
+       "task": {
+        "$ref": "common.schema.json#/$defs/id",
+        "description": "Which task."
+       },
+       "day": {
+        "$ref": "common.schema.json#/$defs/date",
+        "description": "On which day."
+       }
+      }
+     },
+     "minItems": 1
+    }
+   }
   }
  },
  "examples": [
@@ -49,7 +92,9 @@
      "set_up": "2026-01-14T15:30:00Z",
      "last": "2026-03-08T20:00:02Z"
     },
-    "retreat-reminder": {}
+    "retreat-reminder": {
+     "date": "2026-05-29"
+    }
    }
   }
  ]

@@ -194,7 +194,7 @@ Each of them answers with [where the flow stands now](running.md#what-a-command-
 ## What's kept
 
 - **[Records](data.md)** say what's true now. Each field remembers who or what made it, from what, and who said yes to it.
-- **[The log](log.md)** says how it got that way. Nothing in it is ever changed, unless something has to go away for good.
+- **[The log](log.md)** says how it got that way. Nothing in it is ever changed, unless something has to go away for good, or a key or a password got in.
 - **[The outbox](outbox.md)** has everything that's on its way out. If YouTube is down for three weeks, the videos wait there, and everything else goes on.
 - **[People](people.md)** are records too: their roles, what they may do, and how they're reached.
 
@@ -221,6 +221,7 @@ These pages say how ChurchKit works, in every detail. The code is checked agains
 | You see | It means |
 | --- | --- |
 | **Decided on this page,** and a list | The maintainer has decided these. Everything else on that page is a proposal: it's what seemed to follow. It comes to the maintainer before it's built |
+| **They can still be turned down,** and a list | These follow from what was decided, or rest on a line that the maintainer was shown and didn't name. They're built like this unless the maintainer says no |
 | **Open:** and a question | It has to be settled before it's built. What's written there is the proposal |
 | **Carried over** | It's how ChurchKit works today. Nobody has gone over it for this design |
 | **In development** | It isn't the core. It's gone over when its turn comes, and until then, it says what it's for and how it is today |

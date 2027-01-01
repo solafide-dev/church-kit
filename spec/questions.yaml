@@ -44,7 +44,7 @@ questions:
     new: true
     title: What is a field of the church's own called?
     why: "A church wants a link to the handout on every sermon. Its name could meet one that ChurchKit adds later."
-    decided: "\"A church makes its own pieces, tasks, tools\" and checks (9), and the `custom-` in front of a church's own names \"is not needed\" (70)."
+    decided: "\"just like everything else we ship some, and churches can have their own custom ones\" (9). That no `custom-` stands in front of a church's own names is the lead's reading of (70)."
     proposed: "`sermon.own.handout`. Unlike a tool, a field has no provider in front of it that keeps the names apart, so `own` does that. A file in `custom/fields/` says what it is. The website and the bulletin can show it."
   agent-notes:
     group: data
@@ -82,7 +82,7 @@ questions:
     talk: true
     title: Which providers should ChurchKit come with?
     why: "[The list](provider-list.md) has the ways that exist today, and four new ones: Cohere, a mail server, reports on GitHub, and a person who posts a clip by hand, like on Instagram. Nobody has built those. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook."
-    decided: "Cohere \"is added as a second transcriber\", and whether it becomes the default \"is settled after it has been used on real sermons\" (41). A helper can be \"an Orca worker, an AI on the command line, a model's API\" (64). Only the last one is on the list."
+    decided: "On another transcriber: \"it should be an option, and possibly even the default\" (41). That the default is settled after it has been used on real sermons is the lead's reading. The maintainer said yes to these words of the lead's about a helper: \"an Orca worker, Claude on the command line, a model's API\" (64). Only the last one is on the list."
     proposed: "What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them."
     also: "The providers for a new session of Muse and of GrokBot are still to be designed. Until then, The Design presumes that such a session can do what the agent can: the same sign-ins, the same browser and the same connections."
   look-with:
@@ -96,7 +96,7 @@ questions:
     new: true
     title: Where are keys kept, how do they get there, and who notices when one ends?
     why: "A key can end after a year. Today, the first sign is a step that fails on a Sunday. A church with two Facebook pages can only keep one key. And the agent's computer is often one that nobody at the church can reach."
-    proposed: "In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down, and the agent decides when to bring it up. If the agent can't keep a key by itself, it can be posted in the chat to be copied. A password never."
+    proposed: "In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down, and the admins hear it two weeks before. If the agent can't keep a key by itself, it can be posted in the chat to be copied. A password never."
     decided: "Keys can be in a file on the machine, like `.env`, and never in a log (6 of all projects). \"If it can't, just post the token on the chat to be copied.\""
   test-post:
     group: tools
@@ -105,7 +105,7 @@ questions:
     why: "That setting one up ends with steps that show that it works is decided, and so is that a flow gives its first post no special treatment. How each provider describes its own steps isn't."
     decided: "\"I'm thinking that we don't do special treatment on a flow, but I think a tool that 'configured a provider' should come with verification steps that it is setup. For YouTube this could be a short test video. Same for things like reels that could then be deleted after.\" It has to be talked over: \"Agent driven provider configuration defined by each provider\" (143)."
     proposed: "Each provider brings its own steps, and the last ones post something short that's made for it and deleted afterward. To talk over: what each provider has to show, who looks at it, and what happens where nothing can be hidden or deleted."
-    also: "Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up."
+    also: "These send something and have no step yet that shows that it works: `by-hand`, `github-pages`, `github-pages-token`, `github-pages-action`, `church-website-key`, `church-website-hook` and `github-reports`, and `put-file` at `drive-browser` and `drive-agent`. At `youtube-browser` and `facebook-browser`, the last step is a question to the church. Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up."
   second-way:
     group: tools
     title: Can a church have a second way for when the first one fails?
@@ -123,7 +123,7 @@ questions:
     new: true
     title: How is a runbook written?
     why: "An agent task has exact steps, with whole paths. Nothing says yet how the title and the paths get into them, or what happens if a sermon has no Sermon Title Card."
-    decided: "What an AI is asked is shaped three ways, all kept: a setting, added instructions, and \"a whole prompt of the church's own\" (10)."
+    decided: "\"both should exist but with clear instructions on how to interact with both changes when necessary\" (10). That there are three ways, a setting, added instructions and a whole text of the church's own, is the lead's reading."
     proposed: "A page of plain text with names in braces, like `{record.posts.this.title}`. ChurchKit checks that every name exists. A line that needs something this sermon doesn't have is left out. A church's own whole text goes in `custom/runbooks/`, and takes the place of ours."
   learning:
     group: tools
@@ -159,7 +159,7 @@ questions:
     title: What happens to a change that nobody has said yes to?
     why: "Someone who may not change flows asks for a change, and no admin answers. Today, it waits forever, and nobody is told."
     proposed: "It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so do a rule, because it changes what goes out, and a provider that sends something. Everything else there runs as it is."
-    decided: "For a skill of the church's own, \"a change takes an admin's yes\" (108)."
+    decided: "For a skill of the church's own, the lead wrote that \"a change takes an admin's yes\", and the maintainer said yes to that (108)."
 
   # ------------------------------------------------------------------ running and sending
   posts-changed-there:
@@ -176,6 +176,13 @@ questions:
     why: "The idea is agreed: one skill for each kind of command. [The list](lists.md#skills) has a first draft of which ones there are. Only [the one for flows](agent.md#the-skill-for-flows) is written."
     decided: "Skills are cut by what the commands do, and not by kinds of church work (97). A skill holds nothing that a flow would define (97). There's none for the two rules about teaching: those are in the instructions that the agent always has (18)."
     proposed: "The list as it is. The maintainer sees each skill before it's final. They're written once the commands have their names."
+  find-skills:
+    group: agent
+    new: true
+    title: Where does an agent find the skills?
+    why: "They're in one shared folder, and some agents look there. Whether that means the folder `.agents/skills` in the church's folder or the one in the agent's home folder isn't the same for each agent, and nobody has tried it with all of them."
+    decided: "\"DOT and Muse both use .agents/skills -- Grok and Claude use .grok/skills and .claude/skills, but those can just be symlinks to the shared\" one (130)."
+    proposed: "It's tried with each kind of agent. Where the church's folder is enough, nothing more is done. Where it isn't, the agent makes the links in its home folder at setup."
   setup-order:
     group: agent
     title: What happens in which order at setup?
@@ -187,7 +194,7 @@ questions:
     group: agent
     title: How do the churches that use ChurchKit now get to the new design?
     why: "Nearly every file gets a new form. Nothing may be posted twice, and nobody should be asked again for a yes that they gave. The updater they have doesn't know the new rules."
-    decided: "\"ChurchKit stays in Python, inside the church's repository\" (20). So an update brings new files into that repository."
+    decided: "\"Churchkit code being in the repo is fine\" (20). So an update brings new files into that repository. That it stays in Python is the lead's reading."
     proposed: "Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: someone who may change settings says yes, no work is running, and ChurchKit's files and the changed data are saved together. An id from before stays the way it is, however long."
   reports:
     group: agent
@@ -223,9 +230,9 @@ questions:
     proposed: "Each time its flow starts, before the bulletin and the slides are made. A church whose plans change late starts that flow twice, like on Thursday and on Saturday evening. Only a line that changed there is taken, and a line that a person corrected here stays."
   look-file:
     group: church
-    title: Which fields does `design.yaml` have?
-    why: "It's the one file that a church writes and that has no schema yet. That every file has one is decided (74). What's in this one isn't."
-    proposed: "The same as today's `design.toml`. Its schema gets written when the look is gone over."
+    title: Which fields does `design.yaml` have, and which commands set them?
+    why: "It's the one file that a church writes and that has no schema yet. That every file has one is decided (74). What's in this one isn't. And no command sets a color, a font or how a thing is made yet. So \"Make our blue darker\" would end with the agent typing into the file, and everything that's configured should have a command (113)."
+    proposed: "The same as today's `design.toml`. Its schema gets written when the look is gone over, and with it the commands that change it."
   when-shown:
     group: church
     new: true
@@ -270,7 +277,7 @@ questions:
     talk: true
     title: "Who publishes the website: the church's computer, or GitHub?"
     why: "Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet."
-    decided: "\"Shelve this and let's leave it how it is for now but revisit it later.\" And: \"Website edits outside of the bot should be allowed\" (83)."
+    decided: "\"Shelve this and let's leave it how it is for now but revisit it later.\" And: \"Website edits outside of the bot should be allowed\" (148). The first is from (83)."
     proposed: "GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters."
   later-wishes:
     group: later

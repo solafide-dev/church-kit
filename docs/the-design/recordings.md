@@ -6,13 +6,17 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 
 - Bringing a recording in is called **ingest**. It works one way, wherever the recording comes from, and a skill teaches it.
 - `ingest-recording` is a tool like any other. Every provider that has recordings can offer it, and a church can add one.
-- A date or someone's word says which sermon a recording belongs to. Without either, the agent asks.
+- If it isn't clear which sermon a recording belongs to, the agent asks.
 - The agent brings in a folder one file after the other, and asks if it gets stuck.
 - Each copy of a sermon has its own start, end and length. If nothing is cut, the start is 0 and the end is the last second.
 - The evened-out sound is a field of its own, `sermon.leveled`. The recording stays as it is.
 - The recording, the evened-out sound and the video are deleted seven days after everything has been posted. A church that wants copies sends them somewhere.
 - A video made from sound alone shows the Sermon Title Card, or one fixed picture that the church has saved. A film needs neither, and no church has to make videos.
 - A church with an unusual setup handles it with flows of its own. ChurchKit isn't built for every rare case.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- A date or someone's word says which sermon a recording belongs to. Without either, the agent asks.
 
 > **Carried over.** The rest is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: `find-sermon` as a tool of its own, and that corrected words come back after a new transcript.
 >
@@ -137,13 +141,13 @@ These are [notes](tools.md#what-a-tool-noticed). They're shown to whoever is ask
 
 ### Correcting a word
 
-No program finds a name that was misheard. A person does: "The transcript says Colossus."
+No program finds a name that was misheard. A person does, or the agent: "The transcript says Colossus." If the agent finds it, [it corrects it by itself](agent.md#when-something-looks-wrong), with `--from agent`, and tells the admins what it found and did. If a person says so, the agent shows the change first, as always.
 
 ```text
 churchkit transcript correct sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --wrong "Colossus" --right "Colossians"
 ```
 
-It changes that word wherever it stands, or with `--at` only in the sentence at that second. The same word is corrected in the sermon's clips too, and a clip that has it is made again. If that clip had its yes already, it's held, and [someone is asked](lists.md#clip-changed). One that's posted isn't changed by itself. The subtitles are made again, and the summary isn't.
+It changes that word wherever it stands, or with `--at` only in the sentence at that second. The same word is corrected in the sermon's clips too, and a clip that has it is made again. If that clip had its yes already, it's held, and [someone is asked](lists.md#clip-changed). One that's posted isn't changed by itself. The subtitles are made again, and the summary isn't. So whoever corrects a name also looks whether it's in the summary, and corrects it there.
 
 **A corrected word stays corrected.** The transcript keeps a list of them, in `corrected`. If the sermon is transcribed again, they're put in again.
 

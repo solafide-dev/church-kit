@@ -49,11 +49,6 @@
    ],
    "x-write": "`sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own"
   },
-  "ahead": {
-   "type": "boolean",
-   "description": "For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it. Without it, such a clip is held, and someone is asked first.",
-   "default": false
-  },
   "steps": {
    "type": "array",
    "description": "The steps. Their order doesn't matter.",

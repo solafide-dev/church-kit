@@ -66,13 +66,12 @@ steps:
       - sermon.posts.youtube.post-video.words
 ```
 
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `title` * | What people call it. | Text, up to 120 characters |  |
-| `about` | What it's for, in a sentence. | Text, up to 300 characters |  |
-| `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |  |
-| `ahead` | For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it. Without it, such a clip is held, and someone is asked first. | `true` or `false` | `false` |
-| `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `title` * | What people call it. | Text, up to 120 characters |
+| `about` | What it's for, in a sentence. | Text, up to 300 characters |
+| `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |
+| `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |
 
 <a id="flow-steps"></a>
 
@@ -161,7 +160,9 @@ tasks:
     prompt: It's time for clips from an older sermon. Use the skill clips-from-an-older-sermon.
   - name: retreat-reminder
     at: '2026-05-01T09:00:00-05:00'
-    prompt: Run ChurchKit's flow retreat-reminder for the retreat on May 29. Use the skill churchkit-flows.
+    about: retreat/b41c7e02-9d35-4f68-8a17-5c0e2f9b6d34
+    prompt: Run ChurchKit's flow retreat-reminder for retreat/b41c7e02-9d35-4f68-8a17-5c0e2f9b6d34. Use the skill
+      churchkit-flows.
 ```
 
 | Field | What it's for | What you can write |
@@ -179,6 +180,7 @@ One task.
 | `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
 | `cron` | When it starts, if it starts again and again. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
 | `at` | When it starts, if it starts once. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `about` | If the task belongs to one record with a date, like a retreat or a clip that goes out on a certain day: which one. If that date changes later, it's in `needs_you` that the task has to move, too. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `prompt` * | What the agent is told when it starts. It has to make sense to an agent that knows nothing else yet. | Text, up to 2,000 characters |
 
 **What else is checked:**
@@ -186,6 +188,7 @@ One task.
 - Each task has `cron` or `at`, and not both.
 - Each name is there once.
 - The task that every church needs is there: `what-is-open`.
+- The record in `about` is there, and it has a date.
 
 ## The church's settings
 
@@ -218,6 +221,7 @@ reports: "yes"
 | `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` | `7d` |
 | `trusted` | Configured providers whose data counts as approved, like the church's planning program. | A list. Each one: the id of a configured provider, like `main-channel` |  |
 | `saves_with` | Which configured provider saves the church's work. | The id of a configured provider, like `main-channel` | `github` |
+| `kept` | Where the church's services and songs are kept. For people, it's [in `config/people.yaml`](church-files.md#roles), and a kind of the church's own says it itself. | A table: `service` or `song`, and then `repository`: In the church's private repository, in `data/`. That's so if nothing is written<br>`computer`: Only on this computer, in `private/`. If it breaks, they're gone, unless the church has a copy |  |
 | `at_once` | How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1. | A whole number from 1 to 16 |  |
 | `ccli_license` | The church's CCLI license number. It's shown with the words of songs that need a license. | Digits, in quotes, like `"1234567"` |  |
 | `updates` | How this church gets new versions of ChurchKit. | [Fields of its own](#the-churchs-settings-updates) |  |
@@ -261,6 +265,8 @@ roles:
     called: Elder
   pastor:
     called: Pastor
+  office:
+    called: Office
   flow-manager:
     called: Flow manager
     may:

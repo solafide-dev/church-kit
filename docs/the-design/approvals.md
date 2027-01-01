@@ -5,14 +5,13 @@ Some things shouldn't go out until a person has seen them. A church decides what
 **Decided on this page:**
 
 - An approval is one line on a step. What the step made is shown to people right away, in a message of its own.
-- **Asking for a yes, asking for something, and telling someone something work the same way.** ChurchKit says what the message has to say, who gets it and how. The agent can put it in its own words. Telling someone just needs no answer.
+- **Asking for a yes, asking for something, and telling someone something work the same way.** ChurchKit says what the message has to say, who gets it and how. Telling someone just needs no answer.
 - **A message that asks is about one thing:** what one step made on one record, or what its `approval` line covers there, like a clip with its words. Three clips are three messages, each with a yes of its own.
 - The step isn't done until there's a yes, and nothing uses what it made before that.
 - A step that posts can have an `approval` line, too, for one last look at the whole post. It's only there if the church writes it.
 - A yes covers everything that the step made, and the message shows all of it. With `covers`, it's also for what another step made on the same record, like a clip's video together with its words.
 - A yes is kept with the field, with who said it and when, and only for the version that they saw.
 - Whoever may approve something approves it by giving it. That has to be their own words. What the agent improved needs a yes. Whatever someone hands over in the agent's main chat counts as approved.
-- If someone brings another person's yes, it counts, and the log says who brought it.
 - **An admin can always say yes,** whoever a step names. Whoever writes in the agent's main chat counts as an admin.
 - What was shown to someone and has no yes is sent by nothing. What nobody was asked about goes out.
 - A no to something that was made means "try again", with whatever they said about it. An admin can go over it, but only by saying so on purpose.
@@ -21,18 +20,26 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - **The agent or a person can put a flow on hold,** and says why. Nothing of that flow goes out until someone lets it go.
 - **Every question lists its answers,** with numbers. People can always answer in their own words.
 - "No, cancel the post" is clear, and it's done. If someone only sounds as if they want to cancel, the agent asks first.
-- When someone wants a change, or something changes while people are being asked, everyone who was asked hears about it. So does everyone whose yes something had, if it's changed later. After a yes, the others get no message.
+- When someone wants a change, or something changes while people are being asked, everyone who was asked hears about it.
 - Anything but a plain yes isn't a yes. The agent brings back the exact words.
 - What comes from a source that the church trusts counts as approved.
 - A step that has waited too long asks a person for help. They can give what's missing, say that it's there now, put it off, or stop the flow for this time.
 - **If nobody answers, the admins get one message:** that the flow is stuck, why, and how to go on. They can fix it, put it off, or cancel it. It's never dropped by itself.
-- The flow says who gives something that's missing, like the title. Title and passage are asked for together, at the start.
+- The flow says who gives something that's missing, like the title.
 - If a recording could belong to two sermons, ChurchKit asks.
 - An answer belongs to a question if the way it came says so, like a reply in an email thread, or if its words make it clear. Otherwise, the agent asks which one was meant.
 - **Whatever someone asks for that changes something is confirmed first.** Not confirmed again: an answer to something that ChurchKit asked, looking something up, and what a routine starts.
-- What comes in without being asked is confirmed before anything is done: the agent shows what ChurchKit has for the sermon it would go to. A request for a change is answered with what it is now and what it would be. After the yes, one command does it.
+- What comes in without being asked is confirmed before anything is done: the agent shows what ChurchKit has for the sermon it would go to. A request for a change is answered with what it is now and what it would be.
 - There's no approval step in a flow, no message that gathers everything, and no table of who approves what.
 - `churchkit flow show` says who approves what each step makes, and "nobody" where nobody does. It stops nothing. In a chat, the agent shows a new version before it's saved.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- The agent can put ChurchKit's messages in its own words, as long as everything to approve is in them.
+- If someone brings another person's yes, it counts, and the log says who brought it.
+- After a yes, the others who were asked get no message. If something changes later that had someone's yes, they hear that.
+- Title and passage are asked for together, at the start.
+- After the yes to a change that someone asked for, one command does it.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -119,7 +126,7 @@ If the answers don't come, [the admins hear that the flow is stuck](#when-nobody
 ### How the yeses are counted
 
 - **Each person counts once.** Someone who's both an elder and an admin gives one of the two yeses, not both.
-- **It takes that many different people.** With the rule `all`, it's everyone who had the role when the question was asked. If the line or a role changes after that, a yes from whoever can approve it now is enough.
+- **It takes that many different people.** If the line or a role changes after people were asked, a yes from whoever can approve it now counts. With the rule `all`, all stays all, also after a role changed: it takes everyone who has the role. Someone who gets it in the meantime is asked, too, and someone who doesn't have it anymore isn't needed.
 - **What counts is the last clear answer of each person.**
 - **One no holds it,** however many yeses there are.
 - **When there are enough, it's settled.** The others get no message about that.
@@ -171,9 +178,9 @@ If a program can carry it, it goes out in the background. But most of the time, 
     "name": "John Carter",
     "by": "gmail",
     "address": "john@example.org",
-    "subject": "Is this okay? The Good Shepherd, March 8",
+    "subject": "Sermons: Is this okay? The Good Shepherd, March 8",
     "text": "Hi John Carter! This is the AI agent that helps Grace Church.\n\nIs this Sermon Title Card okay? It's for The Good Shepherd, March 8.\n\nReply with a number, or in your own words:\n1 - Yes. It's then used for the video and the posts\n2 - No, try again. Tell me what should be different\n3 - No, don't post this sermon\n\nThis card doesn't go out without a yes.",
-    "attach": ["/home/agent/church/data/title-cards/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6.jpg"],
+    "attach": ["/home/agent/church/work/messages/5e1c/2026-03-08-the-good-shepherd.jpg"],
     "then": ["churchkit", "message", "sent", "5e1c", "--message-id", "ID"],
     "if_it_fails": ["churchkit", "message", "failed", "5e1c", "--reason", "WORDS"],
     "when_answered": ["churchkit", "message", "answered", "5e1c", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "gmail", "--address", "ADDRESS", "--message-id", "ID"]
@@ -181,7 +188,7 @@ If a program can carry it, it goes out in the background. But most of the time, 
 ]
 ```
 
-The agent sends what's in `text`, with every file in `attach`, and runs `then`. If the message has an id there, like an email does, the agent adds it with `--message-id`. Then a reply to it can be found.
+The agent sends what's in `text`, with every file in `attach`, and runs `then`. Each of those files is a copy whose name [begins with the date](outbox.md#what-a-file-is-called). In a mailbox, the subject begins with what the church has set under `subject`, and that's `Sermons` if it has set nothing. If the message has an id there, like an email does, the agent adds it with `--message-id`. Then a reply to it can be found.
 
 **The agent can use its own words,** as long as everything to approve is in them. The numbered answers keep their numbers, because a "2" has to mean what the person read. What a preacher, a hymn or a person said stays exact. If the agent used its own words, it hands in exactly what it sent, with `--words`. That's what the answer counts for.
 
@@ -226,7 +233,7 @@ Understanding a reply is the agent's work. A program never decides what someone 
 
 Each person gets a message of their own. It goes through [the outbox](outbox.md), so that it's never sent twice. If one way to reach someone doesn't work, ChurchKit takes the next one, and the admins hear that and why.
 
-**If it's about a post that can't go out, because that website is down,** they hear now [that it's ready, and that it's late](lists.md#late). The flow doesn't stay open for that, because they know where things stand. When the post is up, they get the message that the step has. If nothing is down, they hear once, when it's up.
+**If it's about a post that can't go out, because that website is down,** they hear now [that it's ready, and that it's late](lists.md#late). The flow doesn't stay open for that, because they know where things stand. The message that the step has goes into the outbox and waits there for what the step requires: a link, or a step like `step.website`, until what that step sends is there. When the post is up, they get it. If nothing is down, they hear once, when it's up.
 
 Outside a flow, the agent tells someone something with `churchkit message new --to person.ada-vale --words WORDS`.
 
@@ -249,7 +256,7 @@ Everything that needs an answer is a **question**. It has [a file of its own](#t
 | `help` | "The recording isn't there. Can you help?" | Whoever the step names under `ask`, and otherwise the admins |
 | `stuck` | "This flow is stuck. How do we proceed?" | The admins |
 | `choose` | "Which of these two is it?" | Whoever the step names under `ask`, and otherwise the admins |
-| `confirm` | "Paul asked for this. Is it okay?" | An admin, if someone asks for something that they may not do |
+| `confirm` | "Is this what you mean?" or "Paul asked for this. Is it okay?" | Whoever asked for something, before it's done. An admin, if someone asks for something that they may not do |
 
 There are [a few more](work-files.md#question), for a changed flow, setting or person, something that looks off, something that a person posts by hand, and a post of which the agent can't tell whether it's there.
 
@@ -297,7 +304,7 @@ The agent hands in the reply word for word, and says whether it's a yes, a no or
 | --- | --- | --- |
 | "1", or "Looks great, go ahead" | **Yes** | It's saved with the card, and the step is done |
 | "Yes, but make the title larger" | **Try again** | It isn't a yes yet. [The step does it over](#when-someone-wants-it-different), and they see the new one |
-| "2", or "No, not this one" | **Try again** | The same, with whatever they said about it. If they said nothing, the new one is clearly different |
+| "2", or "No, not this one" | **Try again** | The same, with whatever they said about it. If they said nothing, the new one is clearly different. For a clip, [another part is picked](#after-a-no) |
 | "The YouTube text is good, Facebook is too long" | **Yes** to one, **try again** for the other | Only the Facebook text is done over |
 | "3", or "Don't post this at all" | **Cancel** | [It's canceled](#after-a-no), and they hear what was stopped |
 | "Let me think about it" | **Not an answer yet** | The question stays open |
@@ -355,7 +362,7 @@ People mean one of three things, and each one is other work:
 
 **A no can mean "not like this" or "not at all."** What it means depends on where it's said:
 
-- **Something was made,** like a Sermon Title Card, a summary or a clip: it means "not like this", and the step tries again. That's true even if someone else has said yes. A plain no to a clip means that another part is picked. If that happens a second time, the agent asks whether they want clips from this sermon at all.
+- **Something was made,** like a Sermon Title Card, a summary or a clip: it means "not like this", and the step tries again. That's true even if someone else has said yes. A plain no to a clip, with nothing about what should be different, means that [another part is picked](clips.md#when-someone-says-no-to-a-clip). If that happens a second time, the agent asks whether they want clips from this sermon at all.
 - **Something is about to go out,** like a post with [a last look](#on-a-step-that-sends) or a message to people: a plain "no" could be either one. So the agent asks once: "Should I change something, or not send it at all?"
 
 **A clear cancel is done right away.** "No, cancel the post" is its own confirmation, and so is picking that answer from the list. Nobody is asked again. The agent says what it stopped and what still goes out: "The YouTube video is canceled. The Facebook post still goes out at noon."
@@ -422,7 +429,7 @@ Everyone who was asked hears about it, the same way they were asked. If only one
 
 Someone corrects the title while the elders are looking at the card. The card is made again, so what they were asked about isn't what will be used. Everyone who was asked hears it right away: "The title has changed, so I'm making the card again. You'll get the new one when it's ready."
 
-The new one goes to whoever the step names then. If the church changed that on Friday, it may be someone else.
+The new one goes to whoever the step names then. If the church changed that on Friday, it may be someone else. Then the first one hears [that they don't have to answer](lists.md#not-needed-anymore).
 
 **If something changes that already had their yes,** and nobody asks them about the new one, they hear that, too: [what it said, and what it says now](lists.md#changed-after-your-yes). That's how it is if one elder corrects a word after another one has said yes.
 
@@ -495,10 +502,10 @@ What nobody was asked about goes out.
 
 ### When a flow is on hold
 
-The agent looks at what was made, and brings it up if something seems wrong to it, like a name that was misheard in the transcript. If it seems wrong enough, it puts the flow on hold and says why, with `churchkit flow hold 7c31 --reason WORDS`. A person can have that done, too. **Nothing of that flow goes out until someone lets it go.** What doesn't go out is still made.
+The agent looks at what was made, and brings it up if something seems wrong to it, like a name that was misheard in the transcript. [A misheard name it corrects itself](agent.md#when-something-looks-wrong), and says what it did. If it seems wrong enough, it puts the flow on hold and says why, with `churchkit flow hold 7c31 --from agent --reason WORDS`. A person can have that done, too. **Nothing of that flow goes out until someone lets it go.** What doesn't go out is still made.
 
 - **If the agent did it, the admins hear right away** [which flow is on hold, and why](lists.md#on-hold).
-- **What the agent held, it can let go itself,** with `churchkit flow let-go 7c31`. It tells the same people [what it found and what it did](lists.md#let-go).
+- **What the agent held, it can let go itself,** with `churchkit flow let-go 7c31 --from agent`. It tells the same people [what it found and what it did](lists.md#let-go).
 - **What a person held, only a person lets go:** an admin, or someone with the permission [`run-flow`](people.md#permissions).
 - **What was changed in the meantime needs its yes again,** as always.
 
@@ -509,9 +516,9 @@ Sometimes everything has its yes, and something still doesn't look right. **Chur
 | What it noticed | What it asks |
 | --- | --- |
 | Someone hid the sermon, and a clip of it is still on its way | "You hid this sermon. Should Wednesday's clip still go out?" |
-| It's time for a clip, and its sermon is still waiting for a yes. (Not for a clip with [`ahead: true`](clips.md#its-words-and-where-it-goes)) | "The sermon isn't out yet. Post the clip anyway?" |
+| It's time for a clip, and its sermon is still waiting for a yes | "The sermon isn't out yet. Post the clip anyway?" |
 | The video that a post links to was canceled, so the link will never come | "The video was canceled. Should the post go out without the link?" |
-| It's too late for its day, like a message about last Sunday | "This is about last Sunday. Should it still go out?" |
+| It's late, and its words are about a day that has passed. [The agent reads them and judges that](outbox.md#when-its-late-and-when-its-there-already) | "This is about last Sunday. Should it still go out?" |
 | The words of a clip changed in the transcript after its yes | "This is what it says now. Is it still okay?" |
 | The new website has fewer than half as many sermons as the one that's up | "It would go from 370 sermons to 150. Is that right?" |
 | It breaks [a rule that the church wrote](flows.md#a-churchs-own-rules) | "This sermon has no passage, and your rule says that every sermon has one. Send it anyway?" |
@@ -560,6 +567,14 @@ The agent shows the change and asks, because [its instructions say so](agent.md#
 ```text
 churchkit record set sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field passage --value "John 10:1-21" --from person.paul-reed --by gmail --address ADDRESS --message-id ID
 ```
+
+**What it asks is kept as a question,** if the answer won't come right there in the chat, like by email or over Muse Network. The agent asks with `churchkit message new`, and ChurchKit makes a question of it:
+
+```text
+churchkit message new --kind is-this-the-change --to person.paul-reed --about sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --words "Passage now: John 10:1-18. Passage after: John 10:1-21."
+```
+
+So Paul's "Yes" the next day finds its question, also in a chat that knows nothing of it: `churchkit flow status` shows what he was asked, and the exact words. The agent hands his answer in, and then runs the command that makes the change. He isn't asked again.
 
 **If they say "Not quite,"** the agent shows the new change and asks again. Nothing is saved before they've said yes to what they see.
 
@@ -630,7 +645,7 @@ A step like the one that brings in the recording can say [how long it waits](flo
 | "Ask me again tonight" | Nothing changes. The agent decides when to bring it up again |
 | Nothing | The admins hear [that it's stuck](#when-nobody-answers). If they were the ones who were asked, they don't get a second message about it |
 
-If the file turns up first, the question is closed.
+If the file turns up first, the question is closed, and whoever was asked hears [that it's here](lists.md#not-needed-there).
 
 ## Asking for something that's missing
 
@@ -650,7 +665,7 @@ This step needs nothing, so it runs as soon as the flow starts, and title and pa
 - **One message asks for everything in `for`** that isn't there yet.
 - **An answer can have several things in it.** "It's called The Good Shepherd, on John 10." The command that hands the answer in has a place for each thing that was asked for. What's filled in is saved as given by that person.
 - **If only some of it comes back,** that's saved, and the same person is asked for the rest. If they don't have it, the admins hear that the flow is stuck.
-- **If it was given somewhere else in the meantime,** the question is closed.
+- **If it was given somewhere else in the meantime,** the question is closed, and whoever was asked hears that.
 - **Nobody is asked twice for the same thing.** If two flows need the title of the same sermon, they share one question.
 
 When someone gives the title, whatever was waiting for it goes on right away.

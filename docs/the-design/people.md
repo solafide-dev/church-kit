@@ -8,13 +8,17 @@ ChurchKit asks people for a yes, or for something that's missing. To do that, it
 - Whoever ChurchKit has to contact has to be saved in it, by default in the private repository. It sends no mailing lists.
 - **There are roles, and a person can have several.** A pastor who's an elder has both.
 - A flow asks `role.elder` or `person.john-carter`, and nothing else. `role.elder` is everyone with that role, whatever else they may do.
-- **What a person may do is on a short list of permissions.** They're only for flows, people, settings, new versions, posting, and tools that send something. Each one comes with a role, or is given to one person. A church can make a role of its own, like one for whoever takes care of the flows.
+- **What a person may do is on a short list of permissions.** Each one comes with a role, or is given to one person. A church can make a role of its own, like one for whoever takes care of the flows.
 - An admin has every permission.
 - **Whoever writes in the agent's main chat counts as an admin.** So a church is never without one.
 - An admin can always say yes.
 - A step says who is asked, and how many yeses it takes. If nobody answers, the admins hear once that the flow is stuck, and why.
 - Each person has their own ways to be reached, and those can change. If one doesn't work, the next one is used, and the admins hear that and why.
 - Each way to reach someone says what it can do: send, read replies, or both. One that only sends isn't used for a question.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- The permissions are only for flows, people, settings, new versions, posting, and tools that send something.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design). Most of it is how ChurchKit works today, and nobody has gone over it for this design.
 
@@ -60,6 +64,8 @@ roles:
     called: Elder
   pastor:
     called: Pastor
+  office:
+    called: Office
   flow-manager:
     called: Flow manager
     may: [change-flow, run-flow]
@@ -184,7 +190,7 @@ A sender can be faked. So a request counts only if it comes from an address that
 
 **Some agents have a list of their own.** Whoever is on Muse's list of verified senders can order anything that an admin can, whatever ChurchKit says. The church hears that at setup.
 
-ChurchKit's own check of the mailbox reads two things: replies to its own messages, and what comes from the address of someone it knows. Everything else is left where it is, and nothing of it is kept. That's also so if a stranger sends a recording.
+ChurchKit's own check of the mailbox reads two things: replies to its own messages, and what comes from the address of someone it knows. If a stranger sends a recording, an admin hears [that one came](lists.md#stranger-sent-something). Everything else is left where it is, and nothing of it is kept.
 
 ## When someone leaves
 

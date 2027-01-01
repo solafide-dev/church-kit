@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 38 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 39 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 27, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. 19 are new, and say so.
+**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 28, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. 20 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -64,7 +64,7 @@ A clip belongs to a sermon, a sermon to a service, a service has songs in it. To
 
 A church wants a link to the handout on every sermon. Its name could meet one that ChurchKit adds later.
 
-**Decided before:** "A church makes its own pieces, tasks, tools" and checks (9), and the `custom-` in front of a church's own names "is not needed" (70).
+**Decided before:** "just like everything else we ship some, and churches can have their own custom ones" (9). That no `custom-` stands in front of a church's own names is the lead's reading of (70).
 
 **Proposed:** `sermon.own.handout`. Unlike a tool, a field has no provider in front of it that keeps the names apart, so `own` does that. A file in `custom/fields/` says what it is. The website and the bulletin can show it.
 
@@ -128,7 +128,7 @@ What's inside a tool is called a **part**, so that nobody mixes it up with a ste
 
 [The list](provider-list.md) has the ways that exist today, and four new ones: Cohere, a mail server, reports on GitHub, and a person who posts a clip by hand, like on Instagram. Nobody has built those. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook.
 
-**Decided before:** Cohere "is added as a second transcriber", and whether it becomes the default "is settled after it has been used on real sermons" (41). A helper can be "an Orca worker, an AI on the command line, a model's API" (64). Only the last one is on the list.
+**Decided before:** On another transcriber: "it should be an option, and possibly even the default" (41). That the default is settled after it has been used on real sermons is the lead's reading. The maintainer said yes to these words of the lead's about a helper: "an Orca worker, Claude on the command line, a model's API" (64). Only the last one is on the list.
 
 **Proposed:** What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them.
 
@@ -154,7 +154,7 @@ A key can end after a year. Today, the first sign is a step that fails on a Sund
 
 **Decided before:** Keys can be in a file on the machine, like `.env`, and never in a log (6 of all projects). "If it can't, just post the token on the chat to be copied."
 
-**Proposed:** In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down, and the agent decides when to bring it up. If the agent can't keep a key by itself, it can be posted in the chat to be copied. A password never.
+**Proposed:** In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down, and the admins hear it two weeks before. If the agent can't keep a key by itself, it can be posted in the chat to be copied. A password never.
 
 *A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [Tools and providers](tools.md), [What ChurchKit writes while it works](work-files.md).
 
@@ -168,7 +168,7 @@ That setting one up ends with steps that show that it works is decided, and so i
 
 **Proposed:** Each provider brings its own steps, and the last ones post something short that's made for it and deleted afterward. To talk over: what each provider has to show, who looks at it, and what happens where nothing can be hidden or deleted.
 
-Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up.
+These send something and have no step yet that shows that it works: `by-hand`, `github-pages`, `github-pages-token`, `github-pages-action`, `church-website-key`, `church-website-hook` and `github-reports`, and `put-file` at `drive-browser` and `drive-agent`. At `youtube-browser` and `facebook-browser`, the last step is a question to the church. Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up.
 
 *This one has to be talked over.* On [Tools and providers](tools.md).
 
@@ -200,7 +200,7 @@ An agent that builds something for a church has to know what its code gets and w
 
 An agent task has exact steps, with whole paths. Nothing says yet how the title and the paths get into them, or what happens if a sermon has no Sermon Title Card.
 
-**Decided before:** What an AI is asked is shaped three ways, all kept: a setting, added instructions, and "a whole prompt of the church's own" (10).
+**Decided before:** "both should exist but with clear instructions on how to interact with both changes when necessary" (10). That there are three ways, a setting, added instructions and a whole text of the church's own, is the lead's reading.
 
 **Proposed:** A page of plain text with names in braces, like `{record.posts.this.title}`. ChurchKit checks that every name exists. A line that needs something this sermon doesn't have is left out. A church's own whole text goes in `custom/runbooks/`, and takes the place of ours.
 
@@ -256,7 +256,7 @@ A sermon only has the name "Pastor John", and many preachers are guests that Chu
 
 Someone who may not change flows asks for a change, and no admin answers. Today, it waits forever, and nobody is told.
 
-**Decided before:** For a skill of the church's own, "a change takes an admin's yes" (108).
+**Decided before:** For a skill of the church's own, the lead wrote that "a change takes an admin's yes", and the maintainer said yes to that (108).
 
 **Proposed:** It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so do a rule, because it changes what goes out, and a provider that sends something. Everything else there runs as it is.
 
@@ -288,6 +288,18 @@ The idea is agreed: one skill for each kind of command. [The list](lists.md#skil
 
 *This one has to be talked over.* On [The agent](agent.md), [Lists](lists.md).
 
+<a id="find-skills"></a>
+
+### Where does an agent find the skills?
+
+They're in one shared folder, and some agents look there. Whether that means the folder `.agents/skills` in the church's folder or the one in the agent's home folder isn't the same for each agent, and nobody has tried it with all of them.
+
+**Decided before:** "DOT and Muse both use .agents/skills -- Grok and Claude use .grok/skills and .claude/skills, but those can just be symlinks to the shared" one (130).
+
+**Proposed:** It's tried with each kind of agent. Where the church's folder is enough, nothing more is done. Where it isn't, the agent makes the links in its home folder at setup.
+
+*A yes is enough. It isn't how it works today.* On [The agent](agent.md).
+
 <a id="setup-order"></a>
 
 ### What happens in which order at setup?
@@ -306,7 +318,7 @@ Some things have to come first. Nobody can approve a setting before there's an a
 
 Nearly every file gets a new form. Nothing may be posted twice, and nobody should be asked again for a yes that they gave. The updater they have doesn't know the new rules.
 
-**Decided before:** "ChurchKit stays in Python, inside the church's repository" (20). So an update brings new files into that repository.
+**Decided before:** "Churchkit code being in the repo is fine" (20). So an update brings new files into that repository. That it stays in Python is the lead's reading.
 
 **Proposed:** Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: someone who may change settings says yes, no work is running, and ChurchKit's files and the changed data are saved together. An id from before stays the way it is, however long.
 
@@ -370,11 +382,11 @@ A step whose data is there is done. So a service that was read on Thursday would
 
 <a id="look-file"></a>
 
-### Which fields does `design.yaml` have?
+### Which fields does `design.yaml` have, and which commands set them?
 
-It's the one file that a church writes and that has no schema yet. That every file has one is decided (74). What's in this one isn't.
+It's the one file that a church writes and that has no schema yet. That every file has one is decided (74). What's in this one isn't. And no command sets a color, a font or how a thing is made yet. So "Make our blue darker" would end with the agent typing into the file, and everything that's configured should have a command (113).
 
-**Proposed:** The same as today's `design.toml`. Its schema gets written when the look is gone over.
+**Proposed:** The same as today's `design.toml`. Its schema gets written when the look is gone over, and with it the commands that change it.
 
 *A yes is enough.* On [The church's look](look.md).
 
@@ -410,7 +422,7 @@ These have been talked about, and put off. Until they come up again, it stays as
 
 Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet.
 
-**Decided before:** "Shelve this and let's leave it how it is for now but revisit it later." And: "Website edits outside of the bot should be allowed" (83).
+**Decided before:** "Shelve this and let's leave it how it is for now but revisit it later." And: "Website edits outside of the bot should be allowed" (148). The first is from (83).
 
 **Proposed:** GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters.
 

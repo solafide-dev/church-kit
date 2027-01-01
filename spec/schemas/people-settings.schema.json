@@ -85,6 +85,9 @@
     "pastor": {
      "called": "Pastor"
     },
+    "office": {
+     "called": "Office"
+    },
     "flow-manager": {
      "called": "Flow manager",
      "may": [

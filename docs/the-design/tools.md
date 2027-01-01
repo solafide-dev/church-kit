@@ -13,10 +13,14 @@ Every step in a flow uses a **tool**: something that transcribes a recording, ma
 - If an update brings a name that a church already uses for something else, the church stays on its version until that's settled.
 - Inside a tool, there can be several parts. Some take the agent or a person. A tool can use other tools.
 - Approvals, the outbox and looking whether something is up already are ChurchKit's work, and not the provider's.
-- Every provider has a check. If the agent does it, a plain "Are we still connected?" is enough.
+- Every provider has a check.
 - Setting up a provider ends with steps that show that it works, like a short test video that's deleted afterward. A flow gives the first post no special treatment.
 - What an agent did is always checked by code if it can be.
 - A church can build tools and providers of its own.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- If the agent checks a provider, a plain "Are we still connected?" is enough.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -293,7 +297,7 @@ Each provider says what its key is called, like `FACEBOOK_PAGE_TOKEN`. If a chur
 
 A key is never on a command line, and only goes to the addresses that the provider names in `reaches`.
 
-**When it ends.** If a key ends on a certain day, ChurchKit writes that down when it's set up, and the agent decides when to bring it up. If one ever gets out, the admin hears right away that it has to be made new. Deleting the file isn't enough.
+**When it ends.** If a key ends on a certain day, ChurchKit writes that down when it's set up, and the admins hear it [two weeks before](lists.md#key-ends). If one ever gets out, the admin hears right away that it has to be made new. Deleting the file isn't enough.
 
 > **Open:** [Where are keys kept, how do they get there, and who notices when one ends?](open-questions.md#keys)
 
@@ -367,7 +371,7 @@ Each provider lists what it takes, in order: a sign-in, a key, a program, or som
 
 ### The test
 
-Reading a website is no proof that posting there works. And a video that was posted well doesn't show that clips will be. So **setting up a provider ends with something short that shows that it works,** for each tool that needs it. At YouTube, the agent posts a short video that's made for this, so that only people with the link can see it. It looks whether it's there with its title, words and subtitles, and deletes it. For a clip, it does the same with a short upright one. It's never one of the church's own sermons or clips.
+Reading a website is no proof that posting there works. And a video that was posted well doesn't show that clips will be. So **setting up a provider ends with something short that shows that it works,** for each tool that needs it. At YouTube, the agent posts a short video that's made for this, so that only people with the link can see it. It looks whether it's there with its title, words and subtitles, and deletes it. For a clip, it does the same with a short upright one. It's never one of the church's own sermons or clips. Some providers that send something, like a folder in Google Drive, the website or a person who posts by hand, have no such step yet. That's part of the question below.
 
 After that, posts just go out. A flow gives the first post of a new provider no special treatment. A new way under the same id needs its own test.
 

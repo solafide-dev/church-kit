@@ -235,6 +235,11 @@
    ],
    "x-write": "A kind of record"
   },
+  "another_after_no": {
+   "type": "boolean",
+   "description": "For a tool that begins records by choosing them, like parts of a sermon: whether a plain no to one of them means that another one is picked. The one that was turned down is canceled and isn't picked again. The new one takes its place, so it doesn't count as one more.",
+   "default": false
+  },
   "remade_with": {
    "type": "array",
    "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never. `record.recording.fingerprint` changes with a new recording, and not when it's cut.",
@@ -333,7 +338,7 @@
     },
     {
      "const": "ask",
-     "description": "Once its time is over, hold it and ask whether it should still go out"
+     "description": "Hold it as soon as it's late, and ask whether it should still go out"
     }
    ]
   },

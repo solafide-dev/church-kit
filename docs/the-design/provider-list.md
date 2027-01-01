@@ -130,8 +130,8 @@ Two kinds are still missing here: a new session of the agent itself, and an AI o
 | [`make-bulletin`](tool-list.md#make-bulletin) | Code and the agent. Needs typst |  |
 | ↳ `design` | The agent, with files | Designs it. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
 | ↳ `draw` | Code | Makes the PDF, and checks that every line of the service is on it. |
-| [`make-slides`](tool-list.md#make-slides) | Code and the agent. Needs typst |  |
-| ↳ `design` | The agent, with files | Designs them. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
+| [`make-slides`](tool-list.md#make-slides) | Code and the agent |  |
+| ↳ `design` | The agent, with files | Designs them. It's skipped if the church uses one design. It hands on `design`: the design, a file in `files/`. |
 | ↳ `draw` | Code | Makes the slides, in the form that the tool gives, and checks that no slide has more words than people can read. |
 | [`make-openlp`](tool-list.md#make-openlp) | Code |  |
 | [`make-website`](tool-list.md#make-website) | Code |  |
@@ -564,7 +564,7 @@ Only for `ingest-recording` with this provider:
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within 1 hour | `recording`: `mp3`, `m4a`, `wav`<br>`title_card`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
-| ↳ `prepare` | Code | Makes a square copy of the Sermon Title Card, 1400 by 1400. |
+| ↳ `prepare` | Code | Makes a square copy of the Sermon Title Card, 1400 by 1400. If the sermon has none, this part is skipped, and the episode shows the picture of the podcast. |
 | ↳ `post` | The agent, with a browser | Posts the episode. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
@@ -855,7 +855,7 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
+| `subject` | How the subject of each message starts, so that people find them, with a colon after it: `Sermons: Is this okay? The Good Shepherd, March 8`. | Text, up to 60 characters | `Sermons` |
 
 **How it's checked:** the agent is asked. Are we still connected to the mailbox? It passes if the answer is filled in.
 
@@ -888,7 +888,7 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
+| `subject` | How the subject of each message starts, so that people find them, with a colon after it: `Sermons: Is this okay? The Good Shepherd, March 8`. | Text, up to 60 characters | `Sermons` |
 
 **How it's checked:** the agent is asked. Are we still connected, and which account is it? It passes if `account` is the `account`.
 
@@ -920,7 +920,7 @@ Only for `ingest-recording` with this provider:
 | `address` | The address that it sends from, like `office@example.org`. | Text, up to 200 characters | It has to be given |
 | `server` | The server's name, like `smtp.example.org`. | Text, up to 200 characters | It has to be given |
 | `port` | The server's port. | A whole number from 1 to 65535 | `587` |
-| `subject` | How the subject of each message starts. | Text, up to 60 characters | `Sermons` |
+| `subject` | How the subject of each message starts, with a colon after it: `Sermons: Is this okay? The Good Shepherd, March 8`. | Text, up to 60 characters | `Sermons` |
 
 **How it's checked:** code looks. Does the server take the address and the password? Nothing is sent.
 
@@ -1170,7 +1170,7 @@ Only for `ingest-recording` with this provider:
 - For the key, `churchkit setup run website` has to allow deploy keys in the whole organization. That turns every older one there on again, so it lists them first.
 - The step saves the work, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up.
 - If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved.
-- With this one, saving is publishing. Nobody looks at exactly that website before it's online. A new look has its yes before it's saved.
+- With this one, saving is publishing. Nobody looks at exactly that website before it's online. GitHub makes it from the agreed look, in `data/agreed/look/`. So a new look that has no yes yet can be saved, and isn't online.
 - GitHub's run doesn't put a website online that has far fewer sermons than the one that's up. Someone is asked first.
 - Nobody can read the key back, so it can't be tried from the church's computer.
 

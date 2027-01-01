@@ -125,7 +125,7 @@ class World:
     given = {"churchkit.make-website": {"title", "url"}}  # settings that the church in the examples has with the provider
     people = {"ada-vale", "john-carter", "paul-reed", "mark-jones"}
     set_up = {"churchkit": "churchkit", "whisper": "whisper", "youtube": "youtube-browser", "main-channel": "youtube-browser", "youth-channel": "youtube-browser", "youtube-public": "youtube-public",
-              "facebook": "facebook-browser", "church-page": "facebook-browser", "drive": "drive-browser", "github-pages": "github-pages-action", "gmail": "gmail", "muse-network": "muse-network", "gemini": "gemini",
+              "facebook": "facebook-browser", "church-page": "facebook-browser", "drive": "drive-browser", "github-pages-action": "github-pages-action", "gmail": "gmail", "muse-network": "muse-network", "gemini": "gemini",
               "podcast": "podcast-feed", "spotify": "spotify-browser", "github": "github", "chat": "chat", "churchtrac": "churchtrac-browser", "folder": "folder", "office-folder": "folder", "muse-mail": "muse-mail"}
 
 
@@ -478,6 +478,8 @@ def tool_page() -> str:
                 also = {**READS, "named": "Whatever its settings name", "shown": "The fields that it says it showed"}
                 fields_, words_ = [a for a in again if a not in also], [as_said(also[a]) for a in again if a in also]
                 out.append(f"| **Made again if one of these changes** | {', '.join(([code(fields_)] if fields_ else []) + words_) if again else 'Never by itself'} |")
+            if t.get("another_after_no"):
+                out.append("| **After a plain no to one of them** | Another one is picked in its place |")
             if t.get("sends"):
                 late = {o["const"]: o["description"] for o in whole(SCHEMAS["contract"]["properties"]["late"])["oneOf"]}[t["late"]]
                 there = {o["const"]: o["description"] for o in whole(SCHEMAS["contract"]["properties"]["there_already"])["oneOf"]}[t["there_already"]]
@@ -641,7 +643,7 @@ def lists_page() -> str:
     out = [MADE, "", "# Lists", "", "The commands, the files, the schedule, the skills, the example flows and the messages, what became of everything from before 0.12, and the small shapes that are used everywhere.", "",
            "> **Proposed.** All of these lists are a first draft, apart from how a command is made.", "", "## Commands", "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on.", "",
            "**How they're made:** a thing, what to do with it, one id at most, and everything else with a full name. What the agent says has happened is in the past tense, like `task finished` and `message sent`.", "",
-           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, it was said in the agent's main chat, and that counts as an admin's. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, it doesn't count. What's said in the main chat, the agent itself with `--from agent`, and the schedule need none of the three.", "",
+           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, it was said in the agent's main chat, and that counts as an admin's. What the agent does on its own, with nobody asking for it, is `--from agent`. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, it doesn't count. What's said in the main chat, the agent itself with `--from agent`, and the schedule need none of the three.", "",
            "**If it was time for it,** `flow start` and `tool use` take `--from schedule.NAME`, like `--from schedule.post-a-clip`. [The schedule](agent.md#when-the-schedule-starts-something) says when that counts.", "",
            "**The permission** is what that person has to have. An admin has all of them. [People](people.md#permissions) says who has which.", "",
            "**If a command changes something that someone asked for,** the agent shows them first what it is now and what it would be, because its instructions say so. [The command then does it](approvals.md#what-comes-in-without-being-asked)."]
@@ -658,16 +660,16 @@ def lists_page() -> str:
     out += ["", "### Where the old skills went"] + table(["Before 0.12", "What it said is now in"], ((f"`{n}`", w) for n, w in K["gone"].items()))
     out += ["", "## Example flows", "", "> **Open:** " + asks(["examples"]), "", "These come with ChurchKit's program. A church's own flow is begun from the closest one."]
     out += table(["Example", "Works on", "What it's for", "Before 0.12"], ((f"`{e['name']}`", f"`{e['works_on']}`", e["what"], code(e["was"]) if e.get("was") else "New") for e in lists("examples")["examples"]))
-    out += ["", "## Messages", "", "> **Open:** " + asks(["messages"]), "", "What everything that ChurchKit writes to people has to say. The agent can put it in its own words, as long as everything to approve is in it. What a preacher, a hymn or a person said stays exact. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox.", "",
+    out += ["", "## Messages", "", "> **Open:** " + asks(["messages"]), "", "What everything that ChurchKit writes to people has to say. The agent can put it in its own words, as long as everything to approve is in it. What a preacher, a hymn or a person said stays exact. What's in braces is filled in. If a blank is empty, its line is left out. The subject is only for a mailbox. What [the provider says under `subject`](provider-list.md#gmail) stands in front of it, like `Sermons: Is this okay?`.", "",
            "**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Every answer that's offered has a number, and keeps it, whatever words the agent uses. If one isn't offered this time, the others are counted anew, so there's never a gap. [The question's file](work-files.md#question) keeps what each number meant in that message. Without an answer, nothing happens. [The admins hear once that it's stuck](#stuck). A message without a table only tells something. A few are what the agent says by itself, before it runs a command, and ChurchKit keeps no question for those."]
     for m in M:
         out += ["", f"### {m['name']}", "", f"**When:** {m['when']}. **To:** {m['to'][0].lower() + m['to'][1:]}.", "", f"> **{m['subject']}**", ">", *("> " + line if line else ">" for line in m["words"].strip().split("\n"))]
         if m.get("agent_decides"):
-            out += ["", f"**The agent decides when to send it,** with `churchkit message new --kind {m['name']}`." + (" If the step has `help_after`, ChurchKit makes it after that time." if m["name"] == "stuck" else "")]
+            out += ["", f"**The agent decides when to send it,** with `churchkit message new --kind {m['name']}`." + {"stuck": " If the step has `help_after`, ChurchKit makes it after that time.", "looks-off": " That's for something that's late. In the other cases, ChurchKit makes it."}.get(m["name"], "")]
         if m.get("same_as"):
             out += ["", f"It's the same question as in [`{m['same_as']}`](#{m['same_as']}), with the same answers."]
         if m.get("answers"):
-            out += ["", "**The agent says this by itself,** before it runs the command." if m.get("by_agent") else f"**Kind of question:** `{m['kind']}`"] + table(["They say", "Meaning", "What it does"], ((a["says"], f"`{a['meaning']}`", a["does"]) for a in m["answers"]))
+            out += ["", f"**Kind of question:** `{m['kind']}`"] + table(["They say", "Meaning", "What it does"], ((a["says"], f"`{a['meaning']}`", a["does"]) for a in m["answers"]))
     out += ["", "## What became of the old settings", "", "Every setting that isn't here kept its name."] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["settings"].items()))
     out += ["", "### And of the old files"] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["files"].items()))
     out += ["", "### And of what a flow could say"] + table(["Before 0.12", "Now"], ((f"`{n}`", w) for n, w in moved["flow_keys"].items()))
@@ -1103,7 +1105,7 @@ def check_words() -> None:
 # What The Design had before, and has in no place anymore. Only the list of what became of the old may name it.
 GONE = {"a title": r"(?<![\w.])title\.[a-z]", "`titles`": r"^titles:|\"titles\": \[", "`counts_as`": r"counts[_ ]as:|counts_as", "who-may": r"who-may",
         "a role of one day": r"role\.(preacher|slides|everyone|media|music)\b", "a sermon's picture": r"(sermon|record)\.picture\b|make-picture|data/pictures", "a length of time in ISO 8601": r"\bP(T?\d+[WDHM])+\b",
-        "a name that's gone": r"\b(do_now|ask_after|give_up_after|max_copies|when_full|if_nobody_answers|in_turn|quiet_hours|agent_only|ai_note|can_approve|replace-admin|every-morning|reach-owner|(?<!from-)saved-order|change-look|has_to_say_yes)\b", "where one sermon goes": r"\bsermon\.goes_to\b|`goes_to`\]\(flows\.md", "an old command": r"\b(flow (answer|again|continue)|question (ask|sent|answer)|outbox sent)\b"}
+        "clips that go out ahead": r"\bahead: true|`ahead`|\"ahead\"", "a name that's gone": r"\b(do_now|ask_after|give_up_after|max_copies|when_full|if_nobody_answers|in_turn|quiet_hours|agent_only|ai_note|can_approve|replace-admin|every-morning|reach-owner|(?<!from-)saved-order|change-look|has_to_say_yes)\b", "where one sermon goes": r"\bsermon\.goes_to\b|`goes_to`\]\(flows\.md", "an old command": r"\b(flow (answer|again|continue)|question (ask|sent|answer)|outbox sent)\b"}
 
 
 def check_gone() -> None:
@@ -1125,7 +1127,7 @@ def check_messages() -> None:
     for name, m in held.items():
         if m.get("same_as") and not held.get(m["same_as"], {}).get("answers"):
             wrong.append(f"message {name}: '{m['same_as']}' has no answers")
-        if ("kind" in m or "by_agent" in m) != ("answers" in m) or "kind" in m and m["kind"] not in kinds:
+        if ("kind" in m) != ("answers" in m) or "kind" in m and m["kind"] not in kinds:
             wrong.append(f"message {name}: a kind of question goes with answers, and is one of {', '.join(sorted(kinds))}")
         wrong.extend(f"message {name}: there's no meaning '{a['meaning']}'" for a in m.get("answers", []) if a["meaning"] not in means)
         numbered = len(re.findall(r"^[1-9] - ", m["words"], flags=re.M))

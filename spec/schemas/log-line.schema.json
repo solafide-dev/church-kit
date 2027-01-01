@@ -133,7 +133,7 @@
     },
     {
      "const": "let-go",
-     "description": "A flow that was on hold goes on"
+     "description": "A flow that was on hold goes on, or what was held in the outbox because of a gap. `words` says why"
     },
     {
      "const": "step-failed",
@@ -206,7 +206,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 200,
-   "description": "How ChurchKit knows: like `agent task 91c0`, or `gmail 18e2f0`."
+   "description": "How ChurchKit knows: like `gmail 18e2f0`, the message that it was in, or `agent task 5b07`."
   },
   "brought_by": {
    "$ref": "common.schema.json#/$defs/person",
@@ -246,7 +246,7 @@
    "who": "person.john-carter",
    "by": "gmail",
    "words": "Much better, thanks",
-   "handed_in_by": "agent task 5b07",
+   "handed_in_by": "gmail 18e31c",
    "code": "a3e1",
    "run": "7c31",
    "churchkit": "0.12.0",

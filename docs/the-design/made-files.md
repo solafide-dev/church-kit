@@ -306,7 +306,7 @@ One sermon.
 | `count` * | How many sermons there are. | A whole number, 0 or more |
 | `styles` * | The stylesheets, as addresses. | A list. Each one: text, up to 300 characters |
 | `sections` * | The ways around the sermons, in order. | A list. [Each line has fields of its own](#the-pages-without-a-frame-all-of-them-sections) |
-| `listen` * | Where people follow the sermons, or `null`. | Anything |
+| `listen` * | Where people follow the sermons, or `null`. | A table with `label` and `href`, or `null` |
 | `must_show` * | The lines that have to be on the page. | A list. [Each line has fields of its own](#the-pages-without-a-frame-all-of-them-must-show) |
 | `topics` * | Every topic that was preached on. | A list. [Each line has fields of its own](#the-pages-without-a-frame-all-of-them-topics) |
 

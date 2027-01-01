@@ -55,7 +55,7 @@ These are the `rules` in the [contracts](tools.md#the-contract) of the tools tha
 - **No Bible text in a post.** The passage is named and not quoted.
 - **If nobody is named as the preacher, nobody is named.** There's no "by" with nothing after it, and no "our pastor".
 - **The words under a clip promise no more than the clip says.**
-- **Announcements, greetings and prayers aren't in a summary.** How long it is, and how the church's texts sound, is up to the church. The agent asks at setup, and shows an example.
+- **Announcements, greetings and prayers aren't in a summary.** How long it is, and how the church's texts sound, is up to the church. The agent [asks at setup](setup.md#the-first-setup), and shows an example.
 - **Topics come from [the church's list](records.md#the-churchs-topics).** If none fits, the agent can suggest a new one, unless the church doesn't want that.
 
 ChurchKit has no tool for devotionals, questions for small groups or a recap by email.
@@ -97,7 +97,6 @@ And this holds for everyone:
 | A password | A word like "password" or "PIN" with a value after it |
 | An email address | By its form. `example.org` and `no-reply@` don't count |
 | A phone number | By its form: ten digits the American way, or one that starts with `+` |
-| A link that opens a private file for anyone who has it | Google Drive, Docs, Sheets, Forms and Photos, Dropbox, OneDrive, SharePoint, Box |
 
 **Where ChurchKit looks:** in everything it saves to the repository, in the log, in a worker's log, in the agent's notes, in what goes on the website, and in a report.
 
@@ -105,13 +104,13 @@ And this holds for everyone:
 
 | Where it is | What happens |
 | --- | --- |
-| A key, a password, or a link that opens a private file for anyone, anywhere | That file isn't saved. ChurchKit says which line it is without repeating what it found. If it was saved before, a person hears at once that it has to be changed |
+| A key or a password, anywhere | That file isn't saved. ChurchKit says which line it is without repeating what it found. If it was saved before, a person hears at once that it has to be changed |
 | An address or a number in a note, a setting, a flow, the log or something in `custom/` | It's saved. The repository is private |
 | An address or a number in what people will read anyway: a sermon, a service, this week's news, a record of the church's own | It's saved, and pointed out, so that it can be taken out before it's public |
 | A name, an address or a number in a report | It's taken out |
 | A key or a password in what a person said, on its way into the log | `[left out]` takes its place. Everything else stays word for word |
 
-A sign-in code isn't a key. It's worth nothing once it's used, so it holds nothing back. The address of a folder or the id of a file doesn't either, if it opens nothing without signing in.
+A sign-in code isn't a key. It's worth nothing once it's used, so it holds nothing back. A link doesn't either, because no program can tell whether it opens something private for anyone who has it. So [the agent is told](agent.md#what-it-always-has-loaded) not to save one that does.
 
 **Where these may be:** an address or a phone number can be anywhere in the church's private repository. It's never on a public page, in a public repository or in a report. A key is only [where keys are](tools.md#where-a-key-is). The church's own address and number, the ones that are on its website, are in [its settings](church-files.md#the-churchs-settings) under `contact`, and don't count as private.
 

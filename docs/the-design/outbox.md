@@ -11,7 +11,6 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 - A flow can finish while an entry is open, and says so.
 - What needs the link of a post that's still waiting waits for it. Everything else goes on.
 - If someone should hear of a post that's late, they're told now that it's late, and again when it's up.
-- What's waiting goes out oldest first. Old sermons never hold up this Sunday's.
 - **Nothing goes out twice without an approval.** If it isn't clear whether something went out, ChurchKit looks before it sends anything again. If the agent can't tell, a person decides.
 - While a flow is on hold, nothing of it goes out.
 - A yes stays good while an entry waits, unless something changed.
@@ -20,6 +19,11 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 - No post is changed by itself. A person picks that, or a flow has a step for it.
 - A question for a yes doesn't go through it, and neither does saving to the church's own repository.
 - **The date is in every file name.** It comes first, and then what the file is of.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- The newest sermon goes out first, and within one sermon, what has waited the longest. So old sermons never hold up this Sunday's.
+- Something is too late only if its words are about a day that has passed. The agent judges that.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -34,7 +38,7 @@ flowchart LR
   s3["March 22"]
   box["<b>The outbox</b><br>3 videos waiting<br>for YouTube"]
   fixed["YouTube is<br>signed in again"]
-  sent["All 3 are posted,<br>oldest first"]
+  sent["All 3 are posted,<br>newest first"]
 
   s1 --> box
   s2 --> box
@@ -82,7 +86,7 @@ flowchart TD
 
 | State | What it means | What happens next |
 | --- | --- | --- |
-| `waiting` | It hasn't been sent: the provider can't be reached, it needs the link of another post that isn't up yet, its flow is on hold, or someone has been asked about it | It's sent as soon as nothing is in the way |
+| `waiting` | It hasn't been sent: the provider can't be reached, it needs the link of another post that isn't up yet, it's a message about a post that isn't up yet, its flow is on hold, it's [from before a gap](#if-there-was-a-gap), or someone has been asked about it | It's sent as soon as nothing is in the way |
 | `sending` | A worker or the agent is doing it now | If it ends without an answer, or [its time is up](agent-tasks.md#where-a-task-can-be), it's `not-sure` |
 | `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and they're tried again at [the agent's next look](agent.md#a-few-looks-a-day) |
 | `there` | ChurchKit found it, with everything on it, and those who are meant to can see it | It's finished. The link is saved. If something about it is wrong and can't be corrected, the admins hear what |
@@ -119,6 +123,8 @@ It names the fields and their versions, and not the words themselves. It keeps t
 
 Entries are saved with the church's records, so a new computer knows what has gone out, too. Every change is also written in the log.
 
+**What an entry still waits for is in `waits_for`:** the link of another post, like `sermon.posts.main-channel.post-video.link`, or a step like `step.website`. A step counts as there when everything that it sends is there. So [a message about a website that's down](approvals.md#telling-someone) goes out when the website is up again, even if its flow has long been finished.
+
 A message to a person is an entry as well, and the entry's code is the id of the message. So the agent says `churchkit message sent` with it, like for every message. While the agent has it, the entry is `sending`, and `handed_over` says since when. After 15 minutes, it's handed over again, and [the agent looks first](approvals.md#how-a-message-goes-out). The entry says who gets it, and the exact words, also if the agent used its own. It has no address, because that's looked up when the message is sent. If a message is about a record that stays on this computer, its entry stays here too, in `private/`.
 
 **If the step has an `approval` line,** [the step waits for the yes](approvals.md#on-a-step-that-sends), and nothing of it is in the outbox before that. The entry comes with its yes, for exactly the versions that it sends.
@@ -131,13 +137,20 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 2. **Is its flow on hold?** Then nothing of it goes out until [someone lets the flow go](approvals.md#when-a-flow-is-on-hold).
 3. **Did someone hide it?** If a person set `public` to `false`, whatever is still on its way for that sermon or its clips is held, and [that person is asked](approvals.md#when-something-looks-off).
 4. **For a clip: is it still supposed to go there?** If a person took this place out of the clip's [`goes_to`](records.md#clip), the post is taken out.
-5. **For a clip: is its sermon ready?** If anything of the sermon is still waiting for a yes, the clip is held, and [someone is asked](approvals.md#when-something-looks-off). Only a clip with [`ahead: true`](clips.md#its-words-and-where-it-goes) isn't held for that. A clip whose words [changed in the transcript](clips.md#when-the-sermon-changes) is always held.
-6. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes). If [it's too late](#when-its-late-and-when-its-there-already), it's held, and someone is asked.
+5. **For a clip: is its sermon ready?** If anything of the sermon is still waiting for a yes, the clip is held, and [someone is asked](approvals.md#when-something-looks-off), each time. A clip whose words [changed in the transcript](clips.md#when-the-sermon-changes) is always held.
+6. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes). If it's late, the agent reads its words first. If they're about a day that has passed, [it's held](#when-its-late-and-when-its-there-already), and someone is asked.
 7. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?** Then it's held, and someone is asked. For the website, there are [a few more](website.md#before-its-published).
 8. **Is the provider working, and is every link there that it needs?** If a link will never come, because someone canceled that post, it's held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link.
 9. **Is it there already?**
 
-**If nothing has run for a while,** nothing from before leaves the outbox until the agent has [asked once what still matters](agent.md#after-a-long-time), or has gone on because it wasn't long.
+### If there was a gap
+
+If a flow on the schedule should have started and didn't, the agent was away. Then everything that was in the outbox before that is held, and `churchkit outbox send` leaves it there and says so. It goes on in one of two ways:
+
+- **A person says what still matters.** The agent [asks that once](agent.md#after-a-long-time).
+- **The agent lets it go on purpose,** because the gap doesn't matter, like one day with the computer off: `churchkit outbox let-go --from agent --reason WORDS`. The reason is in the log, like when it lets go [a flow that it held itself](approvals.md#when-a-flow-is-on-hold).
+
+[Since when, and what didn't start](work-files.md#whats-known-about-the-schedule), is in `data/schedule.json`. What's put in from now on isn't held.
 
 ### When a person says "go ahead"
 
@@ -188,11 +201,13 @@ The outbox doesn't know anything about YouTube or email. The contract of each to
 
 | It says | Example |
 | --- | --- |
-| `send`: send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked | A sermon video |
+| `send`: send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked | A sermon video, a message to someone |
 | `newest`: send only the newest version of the same thing | The website, a bulletin in a folder |
-| `ask`: once its time is over, hold it, and ask whether it should still go out | A message about this Sunday |
+| `ask`: hold it as soon as it's late, and ask whether it should still go out | Whatever a church wants to be asked about each time |
 
-Its time is over at the end of the day of its service. Something that isn't about a service is never too late. A church can change this for each tool, in the settings.
+A church can change this for each tool, in the settings.
+
+**Something is late** if it couldn't go out on the day that it was meant for. **It's too late only if its words are about a day that has passed,** like "Join us tomorrow." That the sermon was weeks ago doesn't make it too late. No program can tell, so the agent judges that, before it's sent: `churchkit outbox send` leaves what's late and has words of its own, and lists it. The agent reads those words. If they still hold, it sends that one, with `churchkit outbox send c2d8`. If they don't, it has someone asked, with `churchkit message new --kind looks-off --about outbox/c2d8`.
 
 **Nothing is dropped because it's late.** ChurchKit [holds it and asks](approvals.md#when-something-looks-off). Something with [a day of its own](flows.md#when-it-goes-out-and-where-it-goes), in `goes_out`, that couldn't go out on that day goes out when the provider is back, unless its words are about a day that has passed.
 
@@ -262,8 +277,8 @@ flowchart TD
 [Who does it](agent-tasks.md#who-does-it-the-agent-or-a-helper) is decided the same way as in a flow. In ChurchKit's examples, it's the agent itself or a new session of it. An outside helper can do it, too, if the church sets it up that way.
 
 - **A provider that's broken is checked first,** if something waits for it. Otherwise, nobody would notice that YouTube is back. That's done in those looks, and always before something is sent.
-- **If someone says that it's fixed,** nobody waits for the next look. The agent runs `churchkit provider check main-channel`, and if it passes, everything that waited for it goes out.
-- **If something has a time to go out,** like Wednesday at noon, that's a task on the agent's schedule that runs once, a few minutes after noon. ChurchKit says so in `needs_you` when it gets its time.
+- **If someone says that it's fixed,** nobody waits for the next look. The agent runs `churchkit provider check main-channel`, and if it passes, everything that waited for it goes out. What's late, the agent [reads first](#when-its-late-and-when-its-there-already).
+- **If something has a time to go out,** like Wednesday at noon, that's a task on the agent's schedule that runs once, a few minutes after noon. ChurchKit says so in `needs_you` when it gets its time, and again if someone moves it.
 
 When a link comes in late, whatever waited for it in the outbox is sent next. No flow has to be open for that. A page on the website gets its video then, even weeks later.
 

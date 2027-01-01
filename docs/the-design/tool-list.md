@@ -416,7 +416,7 @@ Makes the video that goes out. For a sermon that was filmed, it puts the evened-
 
 ### find-clips
 
-Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip.
+Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip. After a plain no to one of them, it picks [another part in its place](clips.md#when-someone-says-no-to-a-clip).
 
 | | |
 | --- | --- |
@@ -427,6 +427,7 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 | **Makes** | `new.sermon`, `new.title`, `new.stretch` |
 | **Makes if it can** | `new.why`, `new.misheard`, `record.passed_over` |
 | **Made again if one of these changes** | Never by itself |
+| **After a plain no to one of them** | Another one is picked in its place |
 | **What people are asked** | "Should this clip be made?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `find-clips` |
@@ -434,6 +435,7 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 **What always holds for whoever does it:**
 
 - Each one is one stretch, and never two joined together.
+- If there are several, they come from different parts of the sermon.
 - Never choose a part to make the preacher say something else. If someone who didn't hear the sermon could take it the wrong way, say so in `misheard`.
 
 | Setting | What it does | What you can write | If left out |
@@ -585,6 +587,10 @@ Reads an order of service from the church's planning program. If ChurchKit has t
 | **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`churchtrac-browser`](provider-list.md#churchtrac-browser) |
 | **Before 0.12** | `service-from-planner` |
+
+**What always holds for whoever does it:**
+
+- A line's label is the church's own words, exactly. Its kind is only given if it's clear.
 
 | It hands back | What that is |
 | --- | --- |
@@ -1041,7 +1047,7 @@ Tells people something, like that a sermon is online. Nobody has to answer. Each
 | --- | --- |
 | **Works on** | Any kind of record that has these fields |
 | **Needs** | `{files}` |
-| **If it's late** | `ask`: Once its time is over, hold it and ask whether it should still go out |
+| **If it's late** | `send`: Send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked |
 | **If it's there already** | `once`: Never send it twice |
 | **What people are asked** | "Can this message go out?" |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
@@ -1050,7 +1056,7 @@ Tells people something, like that a sermon is online. Nobody has to answer. Each
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `to` | Who hears it. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | It has to be given |
-| `words` | What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. If one isn't, ChurchKit refuses the flow before it runs, and says which one is missing. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there. | Text, up to 20,000 characters | It has to be given |
+| `words` | What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. If one isn't, ChurchKit refuses the flow before it runs, and says which one is missing. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there. It waits in the outbox for that, also if what the step requires is a step. | Text, up to 20,000 characters | It has to be given |
 | `subject` | The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words. | Text, up to 200 characters | Nothing |
 | `files` | Files that go with it. The message waits for each field that's named. | A list. Each one: a field like `service.bulletin`, or a path in the church's folder | Nothing |
 
@@ -1060,7 +1066,7 @@ Carries one message to one person: a question, or something that they should hea
 
 | | |
 | --- | --- |
-| **If it's late** | `ask`: Once its time is over, hold it and ask whether it should still go out |
+| **If it's late** | `send`: Send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked |
 | **If it's there already** | `once`: Never send it twice |
 | **Offered by** | [`chat`](provider-list.md#chat), [`gmail`](provider-list.md#gmail), [`mail-server`](provider-list.md#mail-server), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
 | **Before 0.12** | `send` |
@@ -1120,7 +1126,7 @@ Gives the agent instructions in the church's own words, and saves what comes bac
 
 ### read-replies
 
-Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. What came from an address that nobody knows is left where it is, and nothing of it is kept.
+Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. If a stranger sent a recording, it says only that one came. Everything else from an address that nobody knows is left where it is, and nothing of it is kept.
 
 | | |
 | --- | --- |
@@ -1134,6 +1140,7 @@ Reads what came in since the last time, all at once: the replies to ChurchKit's 
 | It hands back | What that is |
 | --- | --- |
 | `replies` | Each one: the address it came from, the words exactly as they are, when it came, its id, which message it answers, if that can be told, and the paths of the files that came along. |
+| `strangers` | Each address that nobody knows and that a recording came from. An admin hears that. |
 
 ### list-people
 

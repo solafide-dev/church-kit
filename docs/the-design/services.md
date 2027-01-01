@@ -12,7 +12,7 @@ A service is a record. Its lines are what happens, in order. [Every field](recor
 
 - **A service can be without a sermon.**
 - **A sermon and a service belong together by their day.**
-- **A line's kind is only given if it's clear.**
+- **A line's label is the church's own words, exactly.** Its kind is only given if it's clear.
 - **What isn't there is left out.** The words of a song, a prayer or a creed are never written from memory.
 - **Words that are found stand next to the lines, and not in them.** So the order stays as the church wrote it. Words that a line has of its own always win. The one exception is [a protected translation](safe.md#bible-texts-and-songs) that the church has no right to use. Its words are left out, and the reference stays.
 - **What's missing is told** to whoever approves the bulletin or the slides: a song with no words, a sermon with no title. It doesn't stop anything.
@@ -68,6 +68,8 @@ A PDF, made from the service. The church says what's on it with `blocks`, in the
 
 **It's made again if something on it has changed.** Whatever it shows counts, wherever that's kept: a line of the service, the words of a song in the library, the week's news, the design. That's looked at while its flow is running, and each time it starts. So a church whose plans change late [starts it on Saturday, too](flows.md#other-flows). If something has changed then, there's a new one, and people are asked again. If someone who's asked says that something in it is wrong, the agent corrects what's behind it, like a line of the service, and the bulletin is made again from that.
 
+**Five designs come with ChurchKit:** Classic, Modern, Magazine, a half sheet with a side panel, and a three-fold. They're starting points. The agent can change one or make the church's own, and a church that likes one can stop there.
+
 This week's news is in a file, like `resources/churchkit/news.md`, and not in a setting. A `text` block names it. A change to a setting takes a yes from [someone who may change settings](people.md#permissions), and the news shouldn't.
 
 ## The slides
@@ -82,7 +84,7 @@ None of these is a rule, and nothing is built from this list. Each one comes up 
 
 | Idea | The tool it was for |
 | --- | --- |
-| An order of service that's written down from a document, a photo or words in the chat. A line's label is the church's own words, exactly | `write-down-service` |
+| An order of service that's written down from a document, a photo or words in the chat | `write-down-service` |
 | A saved order that others begin from, and a command that saves one | `begin-service` |
 | Which service to read, by its day or its name | `read-service` |
 | The sermon's title, passage and preacher, taken from the service of that day, and a question if two services don't agree | `details-from-service` |

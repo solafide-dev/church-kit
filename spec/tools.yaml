@@ -228,7 +228,7 @@ groups:
     tools:
       - name: find-clips
         title: Find clips
-        about: Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip.
+        about: Reads the whole transcript and picks short parts that make sense by themselves. Each one begins a clip. After a plain no to one of them, it picks [another part in its place](clips.md#when-someone-says-no-to-a-clip).
         works_on: [sermon]
         needs: [record.transcript]
         uses: [record.title, record.media.timed_on.sermon_bounds, record.recording, record.passed_over]
@@ -236,6 +236,7 @@ groups:
         gives: [new.sermon, new.title, new.stretch]
         may_give: [new.why, new.misheard, record.passed_over]
         remade_with: []
+        another_after_no: true
         settings:
           look_for: {type: string, maxLength: 1000, description: "What makes a good clip, in the church's words. Without it, a part that says one thing and makes sense by itself."}
           how_many: {type: integer, minimum: 1, maximum: 20, default: 3, description: "The most clips from one sermon. It picks fewer if there aren't that many good ones."}
@@ -246,6 +247,7 @@ groups:
           title: {type: string, maxLength: 200, description: "And its title. Without it, it has the first words that are said."}
         rules:
           - Each one is one stretch, and never two joined together.
+          - If there are several, they come from different parts of the sermon.
           - Never choose a part to make the preacher say something else. If someone who didn't hear the sermon could take it the wrong way, say so in `misheard`.
         people_see_it: true
         question: Should this clip be made?
@@ -346,6 +348,8 @@ groups:
         gives: [record.lines, record.from]
         may_give: [record.name, record.time, record.also_at, record.place, record.season, record.theme, record.serving, record.notes]
         remade_with: []
+        rules:
+          - A line's label is the church's own words, exactly. Its kind is only given if it's clear.
         returns:
           kept: {type: array, items: {type: string}, description: "Where the program says something else than a person who corrected it here."}
         was: [service-from-planner]
@@ -669,12 +673,12 @@ groups:
         remade_with: []
         settings:
           to: {$ref: "common.schema.json#/$defs/anyone", description: Who hears it.}
-          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. If one isn't, ChurchKit refuses the flow before it runs, and says which one is missing. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there."}
+          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. If one isn't, ChurchKit refuses the flow before it runs, and says which one is missing. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there. It waits in the outbox for that, also if what the step requires is a step."}
           subject: {type: string, maxLength: 200, description: "The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words."}
           files: {type: array, items: {anyOf: [{$ref: "common.schema.json#/$defs/field"}, {type: string, pattern: "^(data|work)/", description: A path.}], x-write: "A field like `service.bulletin`, or a path in the church's folder"}, description: "Files that go with it. The message waits for each field that's named."}
         must_set: [to, words]
         sends: true
-        late: ask
+        late: send
         there_already: once
         question: Can this message go out?
         was: [remind]
@@ -690,7 +694,7 @@ groups:
         returns:
           message_id: {type: string, description: "The id that the message has there, if there is one, so that a reply to it can be found."}
         sends: true
-        late: ask
+        late: send
         there_already: once
         was: [send]
       - name: ask
@@ -719,11 +723,12 @@ groups:
         must_set: [instructions, from, for]
       - name: read-replies
         title: Read the replies
-        about: "Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. What came from an address that nobody knows is left where it is, and nothing of it is kept."
+        about: "Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. If a stranger sent a recording, it says only that one came. Everything else from an address that nobody knows is left where it is, and nothing of it is kept."
         settings:
           since: {$ref: "common.schema.json#/$defs/when", description: "From when on. Without it, since the last time."}
         returns:
           replies: {type: array, items: {type: object, additionalProperties: false, required: [from, words, at, id_there], properties: {from: {type: string}, words: {type: string}, at: {$ref: "common.schema.json#/$defs/when"}, id_there: {type: string}, answers: {type: string}, files: {type: array, items: {type: string}}}}, description: "Each one: the address it came from, the words exactly as they are, when it came, its id, which message it answers, if that can be told, and the paths of the files that came along."}
+          strangers: {type: array, items: {type: string}, description: "Each address that nobody knows and that a recording came from. An admin hears that."}
       - name: list-people
         title: Read a list of people
         about: Reads a list of people that the church keeps somewhere else, to look someone up. Nothing of it is kept.

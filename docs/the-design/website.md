@@ -35,7 +35,7 @@ flowchart TD
 
 **For now, GitHub does the publishing,** as it does today. The step saves the work, and that starts GitHub. Then ChurchKit looks at the website until the new version is up. The provider for that is [`github-pages-action`](provider-list.md#github-pages-action). The ones where the church's computer does it are on the list, and nothing on these pages picks them.
 
-**With GitHub, saving is publishing.** Nobody looks at exactly that website before it's online. A new look has its yes before it's saved.
+**With GitHub, saving is publishing.** Nobody looks at exactly that website before it's online. But GitHub makes it from [the look that has its yes](look.md#whats-in-the-folder), and never from one that's still waiting for it, even if that's saved already.
 
 **People can change the website without the agent.** How that goes together with a website that's made whole each time isn't settled. It belongs to the same question:
 
@@ -98,17 +98,18 @@ At most one with sound and one with video. The sound has to be a file with its o
 
 - **In a sermon's flow,** the step with `publish-website` does it.
 - **When something changes that a page shows,** or someone hides a sermon, it goes into the outbox right away, whether a flow is running or not. Changes that come close together go out as one.
-- **When the church's look changes,** nothing goes online by itself. [A flow for the church](flows.md#other-flows) does it, and someone looks at it first. With GitHub, that's before the new look is saved.
+- **When the church's look changes,** nothing goes online by itself. [A flow for the church](flows.md#other-flows) does it, and someone looks at it first. They say yes to the design, and from then on, GitHub goes by that.
 
 ## Before it's published
 
-If one of these is true, the website isn't put online. It's held, and [an admin is asked](approvals.md#when-something-looks-off):
+The website isn't put online if:
 
-- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. The very first time, a website with no sermons is fine: it says that they'll be here soon,
+- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. It's held, and [an admin is asked](approvals.md#when-something-looks-off) whether that's right. The very first time, a website with no sermons is fine: it says that they'll be here soon,
 - what's in the website's repository isn't a website that ChurchKit made. It could be the church's own files, saved there by mistake, and the only copy,
-- the repository is the church's own private one.
+- the repository is the church's own private one,
+- it was made without its search, with `quick`, for a look on this computer.
 
-A website that was made without its search, with `quick`, is only for a look on this computer. It's never published.
+For the last three, nobody is asked whether it should go out anyway. It's refused, and the admins hear [what to put right](lists.md#trouble).
 
 If one sermon's file can't be read, the website is made with that sermon's last version that could be, and the admin hears which file it is.
 

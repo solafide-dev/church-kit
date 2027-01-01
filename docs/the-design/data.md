@@ -234,7 +234,7 @@ told_apart_by: [date, title]
 
 After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, and `churchkit record new retreat` as a command. Approvals and the log work too. A tool that works on any kind of record, like `notify` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `title_card` and `goes_out` from a sermon. The website doesn't show it.
 
-If the church says that such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy.
+**Where records are kept can be set.** For people, it's `kept` in [`config/people.yaml`](church-files.md#roles), for services and songs `kept` in [the church's settings](church-files.md#the-churchs-settings), and a kind of the church's own says it itself. If such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy.
 
 A church can also add **one more field** to a kind that ChurchKit has:
 
@@ -286,7 +286,7 @@ ChurchKit saves right after each thing that it sends, when a flow is over, when 
 1. **It checks what changed.** If a file has a key or a password in it, it isn't saved, and ChurchKit says which file. The others are saved. Names and addresses keep nothing back, because the repository is private. [What's private](safe.md#what-counts-as-private) has the list.
 2. **It leaves out what's too big.** A recording is never saved, and neither is any other file over 10 MB. Once it's in the history of a repository, it's there for good.
 3. **It brings in what others saved,** like a person on GitHub. In every file in `data/`, each item of a list has a line of its own, so two changes seldom meet. If the same line was changed in two places, nothing is lost. The agent gets a task that shows both.
-4. **It saves, and looks whether everything arrived.** If that doesn't work, it's tried again at [the agent's next look](agent.md#the-schedule), a few times a day, and with the next thing that's saved. If the agent can't put it right, [the admins hear about it](lists.md#trouble).
+4. **It saves, and looks whether everything arrived.** If that doesn't work, it's tried again at [the agent's next look](agent.md#the-schedule), a few times a day, and with the next thing that's saved. If the agent can't put it right, or it hasn't worked for a day, [the admins hear about it](lists.md#trouble).
 
 > **Open:** [What stops a save, and what doesn't?](open-questions.md#saving)
 

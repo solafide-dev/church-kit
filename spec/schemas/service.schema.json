@@ -8,7 +8,7 @@
   "`from.seen`, a mark for each line",
   "a service can begin with only its date"
  ],
- "x-kept": "data/services/<id>.json",
+ "x-kept": "data/services/<id>.json, or private/services/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [

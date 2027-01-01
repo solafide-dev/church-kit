@@ -12,7 +12,7 @@ set_up:
   - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own Gmail account", how: "Connect it in the agent's app."}
   - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat.", for: [send-message, read-replies]}
 settings:
-  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them."}
+  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them, with a colon after it: `Sermons: Is this okay? The Good Shepherd, March 8`."}
 check: {done_by: agent, asks: "Are we still connected, and which account is it?", answers: {account: {about: The account's name or its address., is: account}}}
 costs: {money: free}
 was: [email/built-in]

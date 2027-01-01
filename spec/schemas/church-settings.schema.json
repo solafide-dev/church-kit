@@ -105,6 +105,30 @@
    ],
    "default": "github"
   },
+  "kept": {
+   "type": "object",
+   "description": "Where the church's services and songs are kept. For people, it's [in `config/people.yaml`](church-files.md#roles), and a kind of the church's own says it itself.",
+   "propertyNames": {
+    "enum": [
+     "service",
+     "song"
+    ]
+   },
+   "additionalProperties": {
+    "description": "Where they are.",
+    "oneOf": [
+     {
+      "const": "repository",
+      "description": "In the church's private repository, in `data/`. That's so if nothing is written"
+     },
+     {
+      "const": "computer",
+      "description": "Only on this computer, in `private/`. If it breaks, they're gone, unless the church has a copy"
+     }
+    ]
+   },
+   "x-key": "`service` or `song`"
+  },
   "at_once": {
    "type": "integer",
    "description": "How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1.",

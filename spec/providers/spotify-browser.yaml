@@ -5,7 +5,7 @@ tools:
   post-audio:
     done_by: both
     parts:
-      - {name: prepare, done_by: code, about: "Makes a square copy of the Sermon Title Card, 1400 by 1400."}
+      - {name: prepare, done_by: code, about: "Makes a square copy of the Sermon Title Card, 1400 by 1400. If the sermon has none, this part is skipped, and the episode shows the picture of the podcast."}
       - {name: post, done_by: agent, takes: use-a-browser, about: Posts the episode.}
     link_form: "^https://open\\.spotify\\.com/episode/(?P<id>[A-Za-z0-9]+)"
     shows_within: 1h

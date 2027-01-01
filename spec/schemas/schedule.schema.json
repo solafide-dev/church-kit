@@ -11,7 +11,8 @@
  "x-also": [
   "Each task has `cron` or `at`, and not both.",
   "Each name is there once.",
-  "The task that every church needs is there: `what-is-open`."
+  "The task that every church needs is there: `what-is-open`.",
+  "The record in `about` is there, and it has a date."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -42,6 +43,10 @@
      "at": {
       "$ref": "common.schema.json#/$defs/moment",
       "description": "When it starts, if it starts once."
+     },
+     "about": {
+      "$ref": "common.schema.json#/$defs/record",
+      "description": "If the task belongs to one record with a date, like a retreat or a clip that goes out on a certain day: which one. If that date changes later, it's in `needs_you` that the task has to move, too."
      },
      "prompt": {
       "type": "string",
@@ -87,7 +92,8 @@
     {
      "name": "retreat-reminder",
      "at": "2026-05-01T09:00:00-05:00",
-     "prompt": "Run ChurchKit's flow retreat-reminder for the retreat on May 29. Use the skill churchkit-flows."
+     "about": "retreat/b41c7e02-9d35-4f68-8a17-5c0e2f9b6d34",
+     "prompt": "Run ChurchKit's flow retreat-reminder for retreat/b41c7e02-9d35-4f68-8a17-5c0e2f9b6d34. Use the skill churchkit-flows."
     }
    ]
   }

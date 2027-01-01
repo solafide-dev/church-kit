@@ -38,7 +38,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Prompt** | What the agent is told when a task on its schedule starts it | [The agent](agent.md#the-schedule) |
 | **Reminder** | A task that the agent puts on its own schedule when it wants to look again later | [Running](running.md#waiting) |
 | **Role** | What someone is at the church or takes care of, like elder. A flow can ask everyone who has it, and it can bring permissions | [People](people.md#roles) |
-| **Run** | One flow at work on one record. It has an id, like `7c31`. Most are short, a day or two. A run is over when it's done, or when someone stops it | [Flows](flows.md#where-a-step-can-be) |
+| **Run** | One flow at work on one record. It has an id, like `7c31`. Most are short, like one Sunday afternoon. A run is finished when it's done, and over when someone stops it | [Flows](flows.md#where-a-step-can-be) |
 | **Runbook** | The exact steps for doing something on a website. It comes with the provider | [When a tool needs an AI](agent-tasks.md#runbooks-and-notes) |
 | **Schema** | What can be written in a file, field by field | [What ChurchKit keeps](data.md#the-schemas) |
 | **Sermon Title Card** | The picture that stands for one sermon, like in front of its video. Each church says what it shows, and not every church has one | [The look](look.md) |
@@ -63,5 +63,5 @@ These were used before, and aren't anymore. If one of them shows up on a page, t
 | Service, for something like posting or messaging | Tool. A **service** is what a church holds on Sunday |
 | `go`, `next` | `churchkit flow status` and `churchkit flow do` |
 | Title, for what someone is at the church | Role. A **title** is what a sermon or a song is called |
-| Card or picture, for what stands for a sermon | Sermon Title Card. The tool `make-card` is `make-title-card` |
+| Picture, for what stands for a sermon | Sermon Title Card. Once a page or a message has said the full name, "the card" is fine after that. The tool `make-card` is `make-title-card` |
 | Owner | Admin. Whoever writes in the agent's main chat counts as one |

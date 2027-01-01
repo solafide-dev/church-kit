@@ -9,11 +9,16 @@ A flow says what a church wants. This page is about how it gets done: what a com
 - **A command is a thing, what to do with it, and one id at most.** Everything else has a full name, like `--step title-card`.
 - A running flow has an id, and every command about it takes that.
 - Every command about a flow answers with where the flow stands now, what needs the agent now, and the exact command for it.
-- Steps that are code run in the background, side by side where they can. Each one starts as soon as what it needs is there, also right after another one has finished. Nothing in the background ever starts something that's for the agent or for a person.
+- Steps that are code run in the background. Each one starts as soon as what it needs is there, also right after another one has finished. Nothing in the background ever starts something that's for the agent or for a person.
 - Every worker works in the same standard way. It logs its output to disk, and it has a status in one form.
 - Tools ask for that status. Nothing is concluded from a file that just happens to be there.
 - If a helper can do a task, it does it in the background. If not, it's for the agent.
 - Big files are deleted seven days after everything from a sermon has been posted, and earlier if the disk gets full. If ChurchKit may have the only copy, it asks first.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- Steps that are code run side by side where they can.
+- A worker that was cut off is started again once by itself. After that, the agent decides.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -52,8 +57,8 @@ sequenceDiagram
 
 ### What each command does
 
-1. **It looks whether there was a gap.** If something on the schedule should have started and didn't, or nothing has run for a while, it says so, and since when. After weeks away, the agent [asks once what still matters](agent.md#after-a-long-time), before anything from before is sent. There's no fixed number of days for that: the agent decides whether it's long enough to ask. Until it has asked, or has gone on with `churchkit outbox send`, nothing from before leaves the outbox.
-2. **It catches up.** If a worker was cut off, because the computer restarted, it saves what's finished and starts the rest over. It sees which steps have waited longer than their `help_after`. If it's been more than ten minutes, it brings in what was saved to the church's repository from outside, like by a person on GitHub.
+1. **It looks whether there was a gap.** That's so if a flow on the schedule should have started and didn't. One missed look at what's open is no gap. Then it says so, and since when, and what was in the outbox before that [is held](outbox.md#if-there-was-a-gap). The agent [asks once what still matters](agent.md#after-a-long-time), or lets it go on purpose, with a reason, if the gap doesn't matter. There's no fixed number of days for that: the agent decides whether to ask.
+2. **It catches up.** If a worker was cut off, because the computer restarted, it saves what's finished and starts the rest over, [once](#tries). It sees which steps have waited longer than their `help_after`. If it's been more than ten minutes, it brings in what was saved to the church's repository from outside, like by a person on GitHub.
 3. **It does its own thing,** like checking an agent task that's handed in.
 4. **It starts every step that's code and can run now.** If a flow is [on hold](flows.md#when-a-flow-is-on-hold), nothing of it that goes out is started.
 5. **It answers** with where the flow stands.
@@ -249,10 +254,10 @@ Keys and passwords are taken out of the log before it's written.
 | `working` | The worker is running | Nothing. It's left alone |
 | `waiting` | It looks for something that isn't there yet, and `looks_again` says when | The same |
 | `done` | The result is complete | It's checked against the contract and saved, and the next steps that are code start |
-| `not-yet` | There's nothing there yet, and the step has no `retry_every` | The step waits, and it's tried again when the agent comes back |
+| `not-yet` | There's nothing there yet, and the step has no `retry_every` | The step waits, and it's tried again when the agent comes back. Only a run that was started with [`--record new`](flows.md#which-record-it-works-on) is finished then |
 | `asks` | A person has to choose | The question is in `needs_you`. After the answer, a new worker starts with it |
 | `failed` | The tool ended with a problem, and says [which kind](tools.md#how-a-tool-can-end) | The agent sees what failed and why, and [decides](#tries) |
-| `stopped` | The worker ended without a result, because the computer restarted or something shut it down | It's done over |
+| `stopped` | The worker ended without a result, because the computer restarted or something shut it down | It's started again once by itself. If that happens again in the same step, the agent sees it, and [decides](#tries) |
 
 **The status is the only thing that counts.** A video file in the folder doesn't mean that the video is finished. It's finished when the status says `done` and the result passes the check. The worker writes `done` last, after everything else is in place.
 
@@ -270,9 +275,9 @@ A worker can also be running and stuck. Each tool says how long it can go withou
 
 ### Tries
 
-A worker that was cut off is started again by the next command. If a step ends with a problem, **the agent sees what failed, why, how often, and whether the tool says that trying again could help.** Then it decides: try it again, now or later, put right what's behind it, or [tell the admins](lists.md#trouble) what broke and what to do. There's no fixed number of tries.
+A worker that was cut off is started again by the next command, once. If it's cut off again in the same step, nothing starts it by itself anymore, and the step is in `needs_you`. Otherwise, a transcription that brings the computer down would do that again and again. Then, and if a step ends with a problem, **the agent sees what failed, why, how often, and whether the tool says that trying again could help.** Then it decides: try it again, now or later, put right what's behind it, or [tell the admins](lists.md#trouble) what broke and what to do. There's no fixed number of tries.
 
-A step that failed is tried again with `churchkit flow redo`, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If a provider is broken, the step hasn't failed. It waits, and goes on as soon as the provider works.
+A step that failed or was cut off twice is tried again with `churchkit flow redo`, with `--from agent` if the agent decides it on its own, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If a provider is broken, the step hasn't failed. It waits, and goes on as soon as the provider works.
 
 ### If it was sending something
 
@@ -290,7 +295,7 @@ Making a video twice only wastes time. Posting it twice is a real problem. So fo
 - Two steps that work on the same sermon can run at the same time. When one is saved, only the fields that it made are written, so the other one's aren't lost.
 - **The same field is never made twice at the same time,** even if two flows on one sermon both have a step for it. The second one waits, and takes what comes out.
 
-**If more steps are ready than can run in the background, the newest sermon comes first.** So bringing in 200 old ones doesn't hold up this Sunday's. What the agent does itself, it does in the order that it decides.
+**If more steps are ready than can run in the background, the newest sermon comes first.** So bringing in 200 old ones doesn't hold up this Sunday's. And what the sermon needs comes before what its clips need, so Sunday's video never waits behind three clips. In the outbox, it's the newest sermon first, too, and within one sermon, what has waited the longest. What the agent does itself, it does in the order that it decides.
 
 ## Two at the same time
 

@@ -56,9 +56,8 @@ tools:
   make-slides:
     done_by: both
     parts:
-      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Typst file in `files/`."}}, about: "Designs them. It's skipped if the church uses one design."}
+      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a file in `files/`."}}, about: "Designs them. It's skipped if the church uses one design."}
       - {name: draw, done_by: code, about: "Makes the slides, in the form that the tool gives, and checks that no slide has more words than people can read."}
-    installed: [{name: typst, gets_itself: true}]
   make-openlp: {done_by: code}
   make-website: {done_by: code}
   notify:

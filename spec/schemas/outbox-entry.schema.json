@@ -100,7 +100,7 @@
    "oneOf": [
     {
      "const": "waiting",
-     "description": "It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, its flow is on hold, or someone has been asked about it. `why` says which"
+     "description": "It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, it's a message about a post that isn't up yet, its flow is on hold, it's from before a gap, or someone has been asked about it. `why` says which"
     },
     {
      "const": "sending",
@@ -158,10 +158,18 @@
   },
   "waits_for": {
    "type": "array",
-   "description": "Links of other posts that it needs and that aren't there yet. It's sent once they are.",
+   "description": "What it needs and what isn't there yet: links of other posts, or for a message the steps that its own step requires. It's sent once all of it is there. A step is there when everything that it sends is.",
    "items": {
-    "$ref": "common.schema.json#/$defs/field",
-    "description": "One link."
+    "description": "A link or a step.",
+    "anyOf": [
+     {
+      "$ref": "common.schema.json#/$defs/step"
+     },
+     {
+      "$ref": "common.schema.json#/$defs/field"
+     }
+    ],
+    "x-write": "A field like `sermon.posts.main-channel.post-video.link`, or a step like `step.website`"
    },
    "minItems": 1,
    "uniqueItems": true
@@ -169,10 +177,6 @@
   "not_before": {
    "$ref": "common.schema.json#/$defs/when",
    "description": "If it has a day to go out: the first moment it may."
-  },
-  "over": {
-   "$ref": "common.schema.json#/$defs/when",
-   "description": "When it's too late, for one with `late: ask`: the end of the day of its service. Left out if it's never too late."
   },
   "approval": {
    "$ref": "source.schema.json#/properties/approval",
@@ -210,7 +214,7 @@
        },
        {
         "const": "too-late",
-        "description": "It's too late for its day"
+        "description": "Its words are about a day that has passed"
        },
        {
         "const": "no-link",
@@ -302,7 +306,7 @@
     },
     {
      "const": "ask",
-     "description": "Once it's over, hold it and ask whether it should still go out"
+     "description": "Hold it as soon as it's late, and ask whether it should still go out"
     }
    ]
   },

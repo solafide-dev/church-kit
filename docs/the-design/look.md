@@ -13,7 +13,11 @@ ChurchKit makes things that people see: the Sermon Title Card, slides, bulletins
 - What's made new each week has a collection that grows with every yes, and each week's yes is the only one. A design with a yes of its own is only for what code fills in with nobody looking.
 - Each church says what its Sermon Title Card shows, and not every church has one.
 - No picture shows Christ. That holds for every church, and for everything that's made from now on.
+
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
 - If an approved design doesn't work one week, it's held, and someone is asked.
+- What's made goes by the look that has its yes, and never by one that's still waiting for it.
 
 > **Open:** [What's still missing about the look?](open-questions.md#look)
 
@@ -34,11 +38,11 @@ It's all in `design/`.
 - **Only fonts whose files are there** can be drawn. Four come with ChurchKit: Figtree, EB Garamond, Bebas Neue and Anton.
 - **Every picture says where it's from:** made by the agent, the church's own, or found. One that was found needs a license that allows it.
 - **What a person fixed in their own words** stays in `language.md` the way they said it.
-- **A yes to a design** is kept in `data/agreed/`, like every other yes to something that the church has.
+- **A yes to a design** is kept in `data/agreed/`, like every other yes to something that the church has, with a copy of its files in `data/agreed/look/`. **What's made goes by that copy,** and not by what's in `design/` at the moment. So a new look can be saved before it has its yes, and nobody sees anything of it, also not on the website that GitHub makes. Only what's made to be looked at for that yes uses the new one, like the step `preview` in [the flow for a new look](flows.md#other-flows).
 
-`design.yaml` gets a schema, like every other file. What's in it isn't settled.
+`design.yaml` gets a schema, like every other file. What's in it isn't settled, and neither is with which commands the agent changes a color, a font or how a thing is made.
 
-> **Open:** [Which fields does `design.yaml` have?](open-questions.md#look-file)
+> **Open:** [Which fields does `design.yaml` have, and which commands set them?](open-questions.md#look-file)
 
 ## Made new each time, or designed once
 

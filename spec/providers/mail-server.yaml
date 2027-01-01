@@ -13,7 +13,7 @@ settings:
   address: {type: string, maxLength: 200, description: "The address that it sends from, like `office@example.org`."}
   server: {type: string, maxLength: 200, description: "The server's name, like `smtp.example.org`."}
   port: {type: integer, minimum: 1, maximum: 65535, default: 587, description: The server's port.}
-  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts."}
+  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, with a colon after it: `Sermons: Is this okay? The Good Shepherd, March 8`."}
 must_set: [address, server]
 check: {done_by: code, asks: "Does the server take the address and the password? Nothing is sent."}
 costs: {money: free}

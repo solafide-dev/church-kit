@@ -33,6 +33,11 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - If a flow is changed while a sermon is on it, the sermon follows the new version. What is done stays done, and a new step that posts skips a sermon that has already gone out.
 - `flow start` is for one record. For many, the agent lists them and starts the flow for each one.
 
+**These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
+
+- A flow isn't finished while it's on hold, or while something of it waits for a person's answer.
+- A finished flow that's started again on the same record goes on with the same id. One that was stopped begins anew.
+
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
 ## What a flow looks like
@@ -102,7 +107,7 @@ steps:
     requires: [sermon.title_card]
 
   - name: website
-    tool: github-pages.publish-website
+    tool: github-pages-action.publish-website
     requires: [sermon.summary]
 ```
 
@@ -221,10 +226,11 @@ tasks:
     prompt: You're responsible for ChurchKit's flow ask-for-title for tomorrow's sermon. Start it, do what needs you, and come back to it until it's done. Use the skill churchkit-flows.
   - name: retreat-reminder
     at: 2026-05-01T09:00:00-05:00
-    prompt: Run ChurchKit's flow retreat-reminder for the retreat on May 29. Use the skill churchkit-flows.
+    about: retreat/b41c7e02-9d35-4f68-8a17-5c0e2f9b6d34
+    prompt: Run ChurchKit's flow retreat-reminder for retreat/b41c7e02-9d35-4f68-8a17-5c0e2f9b6d34. Use the skill churchkit-flows.
 ```
 
-That file is a reference, and nothing runs because of it. [The agent does the scheduling](agent.md#the-schedule), and compares what it has with this.
+`about` is for a task that belongs to a record with a date. If the retreat moves, [ChurchKit says that the task has to move, too](agent.md#what-should-be-on-it). The file is a reference, and nothing runs because of it. [The agent does the scheduling](agent.md#the-schedule), and compares what it has with this.
 
 ### Which record it works on
 
@@ -235,9 +241,9 @@ If a task on the schedule started it, the command has [`--from schedule.sunday`]
 **The answer has the id of this run,** like `7c31`. Every other command about it takes that id: `churchkit flow status 7c31`. The run keeps it, also if it goes on after a correction. Without an id, `churchkit flow status` lists everything that's open.
 
 - **If there's none for that day,** one begins, because a sermon needs only an id and a date. If someone gave its title on Tuesday, it's there already. It's the same for services. Of a church's own kind, none begins that way.
-- **`--record new`** begins a sermon with what's given next to it, like `--title "The Good Shepherd"`. It's also for a flow whose first step brings the sermon in, like one that looks for new podcast episodes. Then nothing is given, and the run has no record until that step has found something. As long as it's still looking, a second `churchkit flow start` with `--record new` and nothing given begins no other run, and answers with that one. If there's nothing new, the run is finished.
+- **`--record new`** begins a sermon with what's given next to it, like `--title "The Good Shepherd"`. It's also for a flow whose first step brings the sermon in, like one that looks for new podcast episodes. Then nothing is given, and the run has no record until that step has found something. As long as it's still looking, a second `churchkit flow start` with `--record new` and nothing given begins no other run, and answers with that one. If there's nothing new, the run is finished. That's different from a flow that works on a sermon that's known already: there, [the step waits and looks again](#when-something-isnt-there-yet).
 
-**If the sermon is on that flow already,** nothing is begun a second time, and the answer says where that run stands. There's only one run of a flow on a record at a time. If that run is finished, or someone stopped it, it's over, and this is a new one with an id of its own. What the sermon has already stays, and what went out isn't sent again.
+**If the sermon is on that flow already,** nothing is begun a second time, and the answer says where that run stands. There's only one run of a flow on a record at a time. (Only [the church as a whole](#other-flows) gets a new one with each start.) If that run was finished, the same one goes on from there, with the same id. What's done stays done, and a message that was sent isn't sent again. If someone [stopped it](#taking-a-sermon-off-a-flow), it's over, and this is a new one with an id of its own. What the sermon has already stays then, too, and what went out isn't sent again.
 
 What a sermon already has isn't made again. If its summary is there but has no yes, and the flow asks for one, people are shown the summary that's there.
 
@@ -287,7 +293,7 @@ steps:
   - name: summary
     tool: churchkit.write-summary
   - name: website
-    tool: github-pages.publish-website
+    tool: github-pages-action.publish-website
     requires: [sermon.summary]
 ```
 
@@ -375,12 +381,12 @@ Sometimes a flow can't go on. Nobody answers, the recording doesn't come, or a s
 The agent looks at what was made, and says so if something seems wrong: "I think the transcript has the wrong name here." If it seems serious enough, it puts the flow on hold, with the reason. A person can do that, too.
 
 ```text
-churchkit flow hold 7c31 --reason "The transcript says Saul, and the preacher said Paul"
+churchkit flow hold 7c31 --from agent --reason "The transcript says Saul, and the preacher said Paul"
 ```
 
 - **Nothing of that flow goes out** until it's let go. What doesn't go out is still made.
 - **If the agent did it, the admins hear it right away:** [which flow, why, and what the agent is doing about it](lists.md#on-hold).
-- **What the agent put on hold, it can let go itself,** with `churchkit flow let-go 7c31`. It tells the same people what it found and what it did.
+- **What the agent put on hold, it can let go itself,** with `churchkit flow let-go 7c31 --from agent`. It tells the same people what it found and what it did. `--from agent` is how ChurchKit tells the two kinds of hold apart.
 - **What a person put on hold, only a person lets go:** an admin, or someone who [may run flows](people.md#permissions).
 - **If something was changed in the meantime** and its step has an `approval` line, the new version needs its yes, as always.
 
@@ -427,6 +433,7 @@ flowchart TD
   working -->|there's nothing to ask or to send| done
   working -->|a person has to answer,<br>or it isn't there yet| waiting
   waiting -->|a yes, or it's there now| done
+  waiting -->|a yes, and it's something to send| outbox
   waiting -->|someone cancels it| skipped
   waiting -->|it should be different| working
   working -->|there's something to send| outbox
@@ -473,7 +480,7 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 
 ## When a flow is finished
 
-**A flow is finished when every step is done or skipped, or what it posts is in the outbox and can't go out now.** A step that waits for someone's yes isn't done, so its flow stays open. That holds up no other flow. But waiting for a website is the outbox's work, and never the flow's. So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it, unless there's a step for that.
+**A flow is finished when every step is done or skipped, or what it posts is in the outbox and only waits there for a provider, a link or its day.** It isn't finished while it's [on hold](#when-a-flow-is-on-hold), or while something of it waits for a person's answer, like a yes, or whether a post that looks off should go out. That holds up no other flow. But waiting for a website is the outbox's work, and never the flow's. So a sermon doesn't stay open for three weeks because YouTube is down. The run says what's still on its way. The log gets a line, and nobody gets a message about it, unless there's a step for that.
 
 | What's in the outbox | Is that step finished? |
 | --- | --- |
@@ -481,12 +488,15 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 | It's being sent, or it was sent and ChurchKit still looks whether it's there | No, for as long as that provider says that something can take to show up |
 | Its provider is broken | Yes. When the provider works again, the flow stays finished, and the entry goes out with `churchkit outbox send` |
 | Its day hasn't come | Yes |
-| It needs the link of another post, or a person who [posts it by hand](provider-list.md#by-hand) | Yes |
-| Nobody can tell whether it's there, and someone was asked [what to do](lists.md#not-sure) | Yes |
+| It needs the link of another post, or it's a message about a post that's late, and they've [heard that it's late](approvals.md#telling-someone) | Yes |
+| Its flow is on hold | No |
+| It's held, because [something looks off](approvals.md#when-something-looks-off) or it's too late, and someone was asked | No, until they've answered |
+| Nobody can tell whether it's there, and someone was asked [what to do](lists.md#not-sure) | No, until they've answered |
+| A person [posts it by hand](provider-list.md#by-hand) | No, until they say that it's up |
 
 The same goes for a message that came up along the way, like that a new version is coming. So the agent is responsible for a flow until its last post and its last message are out, if nothing is in the way.
 
-**A message to a person isn't left for later like that.** A flow with the step [`tell-ada`](approvals.md#telling-someone) isn't finished before Ada Vale has been told, even if her mailbox can't be reached right now. If the message is about a post, the step says with `requires` what it waits for, like the link of the video. In a normal week, it goes out when the link is there, and she hears once. If the post can't go out because the website is down, she [hears now that it's ready and late](lists.md#late). Then she knows where things stand, and the flow can finish. When the post is up, she gets the message that the step has.
+**A message to a person isn't left for later like that.** A flow with the step [`tell-ada`](approvals.md#telling-someone) isn't finished before Ada Vale has been told, even if her mailbox can't be reached right now. If the message is about a post, the step says with `requires` what it waits for, like the link of the video. In a normal week, it goes out when the link is there, and she hears once. If the post can't go out because the website is down, she [hears now that it's ready and late](lists.md#late). Then she knows where things stand, and the flow can finish. The message that the step has waits in the outbox for what the step requires, [also if that's a step](outbox.md#what-an-entry-looks-like). When the post is up, she gets it.
 
 **As long as something of it is in the outbox, what's in there is kept right.** If someone corrects the title while the video still waits for YouTube, the words and the video are made again, and whoever the steps name is asked again, just as if the flow weren't finished. Nothing goes out with the old title. The run is `running` again until that's done, with the same id.
 
@@ -509,7 +519,7 @@ The same goes for a message that came up along the way, like that a new version 
 | The change | What happens to a sermon that's still on the flow |
 | --- | --- |
 | A new step | It's done |
-| A new step that sends | It's done, unless the sermon had already gone out everywhere else |
+| A new step that sends | It's done, unless the sermon has been posted already |
 | A step is gone | What it made stays. If it has something in the outbox, that's taken out. If something of it still waits for a yes, [it goes on waiting](#when-something-is-still-waiting) |
 | A step has another name | If the tool and the settings are the same, it's the same step |
 | A step has another tool | What's done stays done. The rest is done with the new one. If something is in the outbox for the old tool, it's taken out, unless it's being sent at that moment. Then that one counts, and the step isn't done with the new tool |
@@ -521,7 +531,7 @@ The same goes for a message that came up along the way, like that a new version 
 
 ### When something is still waiting
 
-Say an elder is looking at the Sermon Title Card, and someone takes the step `title-card` or its `approval` line out of the flow. **That isn't a yes to this card.** The question stays open, and the video still waits for it. One yes from whoever can approve it now is enough, and an admin always can. The step stays on that run until what it made has its yes, or an admin has let it go. So if John wants the card different, it's still done over.
+Say an elder is looking at the Sermon Title Card, and someone takes the step `title-card` or its `approval` line out of the flow. **That isn't a yes to this card.** The question stays open, and the video still waits for it. One yes from whoever can approve it now is enough, and an admin always can. If the line said [`rule: all`](approvals.md#how-the-yeses-are-counted), it still takes all of them. The step stays on that run until what it made has its yes, or an admin has let it go. So if John wants the card different, it's still done over.
 
 **The message that shows the change names it:** "The Sermon Title Card of The Good Shepherd is still waiting for John Carter." If an admin is asked about the change, they can answer that [it should go out without that yes](lists.md#change-waits). Otherwise, it goes on waiting.
 
@@ -529,7 +539,7 @@ Say an elder is looking at the Sermon Title Card, and someone takes the step `ti
 
 "Can you make the title larger?" The agent hands that in with `churchkit feedback add`, in that person's own words. They're kept with the card, [like everything that someone wants different](approvals.md#when-someone-wants-it-different). The step does it over, and the tool goes on from the version that's there. It doesn't begin a new one. If the step has an `approval` line, the new version needs a yes.
 
-- **If nobody wants it different,** like after a file was damaged, it's `churchkit flow redo 7c31 --step title-card`, with a `--reason`.
+- **If nobody wants it different,** like after a file was damaged, it's `churchkit flow redo 7c31 --step title-card`, with a `--reason`. If the agent does that on its own, it adds `--from agent`.
 - **If the flow is finished,** only that step is done. ChurchKit says what still shows the old version.
 - **A step that posts** isn't done again while the post is up. To change what's there, there's [`change-post`](tool-list.md#change-post). A person picks that, or a flow has it as a step, like one that adds the subtitles to a video that's up already. If the post was refused, the same entry in the outbox goes out again.
 - **A step that only code does** can't read what someone wants. If the office writes "The second hymn is wrong", the agent gets those words as a task and corrects what's behind them, here a line of the service. Then the bulletin is made again because of that.
@@ -546,7 +556,7 @@ If a church would rather hold the website until the video is up, it says so. The
 
 ```yaml as=flow.steps
 - name: website
-  tool: github-pages.publish-website
+  tool: github-pages-action.publish-website
   requires: [sermon.posts.main-channel.post-video.link]
 ```
 
@@ -601,19 +611,21 @@ title: The website in the new look
 works_on: church
 
 steps:
-  - name: website
+  - name: preview
     tool: churchkit.make-website
     approval:
       who: [role.admin]
 
   - name: publish
-    tool: github-pages.publish-website
-    requires: [church.sermon_website]
+    tool: github-pages-action.publish-website
+    requires: [step.preview]
 ```
+
+**The yes is for the design.** The step `preview` makes the website in the new look on this computer, and an admin sees it. With their yes, the new look is [the agreed one](look.md#whats-in-the-folder), and it's saved as that. GitHub makes the website only from the agreed look. So a new look can be saved along with everything else before its yes, and nothing of it goes online.
 
 There's one record for the church, and what the steps make is saved with it, like `church.sermon_website`. `make-website` also has to know the website's name and its address. The church has given those once, as [settings of the provider](tools.md#settings), so they aren't in the flow.
 
-Here, what was made the last time doesn't count as done: a sermon is made once, and what a church does as a whole comes around again. If a run is still open, nothing new is begun, and the answer says where that one stands.
+Here, what was made the last time doesn't count as done: a sermon is made once, and what a church does as a whole comes around again. So each start is a new run with an id of its own. If an older one is still open, it stays open, and neither one holds up the other.
 
 > **Open:** [What else could a church ask a flow for?](open-questions.md#later-wishes)
 
@@ -637,7 +649,7 @@ Sometimes a sermon will never be finished: the recording is lost, or nobody want
 
 - What was done stays.
 - What still waits in the outbox is taken out. Only something that's being sent at that moment can't be stopped.
-- Open questions are closed. A yes that still comes in counts for what that person saw, and starts nothing.
+- Open questions are closed, and everyone who was asked hears [that they don't have to answer](lists.md#not-needed-anymore). A yes that still comes in counts for what that person saw, and starts nothing.
 - Something that someone turned down, or hasn't said yes to, [stays held](approvals.md#what-cant-be-sent).
 
 **Then that run is over.** The log says who stopped it. If someone starts the flow for that sermon again, [that's a new run](#which-record-it-works-on).

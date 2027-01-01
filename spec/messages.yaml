@@ -1,6 +1,5 @@
 # What every message that ChurchKit writes has to say. The agent can put it in its own words, as long as everything to approve is in it
 # and each numbered answer keeps its number. What's in braces is filled in. A line whose blank is empty is left out.
-# by_agent: true   the agent says it by itself, before it runs a command. ChurchKit makes no question of it.
 # agent_decides: true   the agent decides when it's sent, with `churchkit message new --kind NAME`.
 # The subject is for a mailbox. Where there's none, like in a chat, it's left out.
 messages:
@@ -16,6 +15,7 @@ messages:
       - {says: "The number of one of the choices, if the step made several, like three Sermon Title Cards", meaning: yes, does: "With `--chose`: that one has its yes, and the others aren't used"}
       - {says: "One thing about one part of it, like \"The YouTube text is good, Facebook is too long\"", meaning: change, does: "It's handed in once for each part, with `--about`. The part that's good has its yes, and only the other one is done over"}
       - {says: "2, or what should be different", meaning: change, does: "Their words are kept with that version, and the step does it over"}
+      - {says: "For a clip: 2 or a plain no, with nothing about what should be different", meaning: no, does: "That clip is canceled, and [another part is picked](clips.md#when-someone-says-no-to-a-clip)"}
       - {says: "3, or a clear cancel", meaning: stop, does: "It's canceled. What can't be done without it is held, and someone is asked about that. They hear what was stopped"}
       - {says: "Yes, with the exact words that should be there", meaning: yes, does: "The words are put in, and that version has their yes"}
     words: |
@@ -30,7 +30,7 @@ messages:
       Reply with a number, or in your own words:
       {if there are several to choose from, each one has a number, and the other answers are counted on from there}
       1 - Yes. It's then used for {what comes next}
-      2 - No, try again. Tell me what should be different
+      2 - No, try again. Tell me what should be different {for a clip: "No. Tell me what should be different, or I'll pick another part"}
       3 - No, {what a cancel would stop, like "don't post this sermon"}
 
       This {field} doesn't go out without a yes.
@@ -68,6 +68,18 @@ messages:
       Now it says: {now}
 
       You don't have to do anything. If it isn't right, tell me.
+  - name: not-needed-anymore
+    subject: "You don't have to answer: {record}"
+    to: Everyone who was asked and hasn't answered
+    when: "Nobody has to answer anymore, because the flow was stopped, someone gave it another way, or the question goes to someone else now. Not after someone else's yes: then the others get no message"
+    words: |
+      You don't have to answer my question about the {field} for {record} anymore: {why}.
+  - name: not-needed-there
+    subject: "I've got it: {record}"
+    to: Whoever was asked for help
+    when: It turned up before they answered
+    words: |
+      The {field} for {record} is here now, so you don't have to do anything. Thanks!
   - name: answered-the-old-one
     subject: "A newer one is coming: {record}"
     to: Whoever answered
@@ -127,6 +139,23 @@ messages:
       3 - Nothing. Go on as planned
 
       This is out already, and stays: {what's posted, and where}.
+  - name: clips-at-all
+    agent_decides: true
+    subject: "Do you want clips from this sermon? {record}"
+    to: Whoever turned the clips down
+    when: Someone said a plain no to a clip for the second time at the same sermon
+    kind: choose
+    answers:
+      - {says: "1", meaning: found, does: "With `--chose 1`: another part is picked"}
+      - {says: "2, and what to look for", meaning: found, does: "With `--chose 2`: another part is picked, with their words"}
+      - {says: "3", meaning: found, does: "With `--chose 3`: no more clips are begun from this sermon. The ones that have their yes stay"}
+    words: |
+      That's the second clip from {record} that isn't right. Do you want clips from this sermon at all?
+
+      Reply with a number, or in your own words:
+      1 - Yes. Pick another part
+      2 - Yes, and I'll tell you what to look for
+      3 - No, no more clips from this one
   - name: stuck
     agent_decides: true
     subject: "This is stuck: {record}"
@@ -175,7 +204,25 @@ messages:
       - {says: "What's missing, or a part of it", meaning: found, does: "It's saved as given by that person. What's still missing is asked again"}
       - {says: "They don't have it", meaning: no, does: "The admins hear that the flow is stuck"}
     words: |
-      Hi {name}! This is the AI agent that helps {church}. For {record}, I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
+      Hi {name}! This is the AI agent that helps {church}. {words, the question that the step asks, like "What's the title of today's sermon, and which passage is it?"} It's for {record}. I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
+  - name: please-post
+    subject: "Could you post this? {record}"
+    to: Whoever the provider names under `who`
+    when: Something goes out by hand, like a clip on Instagram
+    kind: do
+    answers:
+      - {says: "1, with the link if they have it", meaning: yes, does: "It's saved that it's up, with the link if there is one"}
+      - {says: "2", meaning: later, does: "Nothing changes. The agent decides when to bring it up again"}
+      - {says: "3", meaning: stop, does: "It's taken out, and it isn't posted there"}
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. {what it is} for {record} is ready for {account}. Could you post it? The video and its cover are attached, and these are the words:
+
+      {the words}
+
+      Reply with a number, or in your own words:
+      1 - It's up. Send me the link if you can
+      2 - Later. Ask me again
+      3 - Don't post it
   - name: help
     subject: "I need a hand: {record}"
     to: Whoever the step names under `ask`. Without it, the admins
@@ -197,10 +244,11 @@ messages:
   - name: is-this-the-one
     subject: "Is this the right one? {record}"
     to: Whoever sent it
-    when: Someone sent a file or a detail without being asked
-    by_agent: true
+    when: Someone sent a file or a detail without being asked. In a chat where they're there, the agent just says it. If the answer comes later, like by email, it's kept as a question
+    agent_decides: true
+    kind: confirm
     answers:
-      - {says: "1", meaning: yes, does: "It's saved there"}
+      - {says: "1", meaning: yes, does: "The agent saves it there"}
       - {says: "2, and which one", meaning: change, does: "It's shown again, with the other one"}
       - {says: "3", meaning: no, does: "Nothing is done"}
     words: |
@@ -217,10 +265,11 @@ messages:
   - name: is-this-the-change
     subject: "Is this what you mean? {record}"
     to: Whoever asked for it
-    when: Someone asked for something to be changed or done
-    by_agent: true
+    when: Someone asked for something to be changed or done. In a chat where they're there, the agent just says it. If the answer comes later, like by email, it's kept as a question
+    agent_decides: true
+    kind: confirm
     answers:
-      - {says: "1", meaning: yes, does: "Exactly what was shown is done"}
+      - {says: "1", meaning: yes, does: "The agent runs the command, and exactly what was shown is done"}
       - {says: "2, and what's right", meaning: change, does: "The agent shows the new change to them"}
       - {says: "3", meaning: no, does: "Nothing is changed"}
     words: |
@@ -270,6 +319,16 @@ messages:
     when: An admin said no to something that someone asked for
     words: |
       Hi {name}! You asked me for this: "{words}" {who} said no to it, so I haven't done anything.
+  - name: stranger-sent-something
+    subject: "Someone I don't know sent a recording"
+    to: The admins
+    when: A recording came from an address that isn't saved for anyone
+    kind: confirm
+    answers:
+      - {says: "Who it is", meaning: found, does: "They're saved as a person, and the recording goes the usual way"}
+      - {says: "It's not for the church", meaning: no, does: "It's left where it is"}
+    words: |
+      A recording came in from {address}, and I don't know who that is. I haven't opened it. If it's for the church, tell me who sent it, and I'll go on from there.
   - name: which-one
     subject: "Which one is it? {record}"
     to: Whoever the step names under `ask`. Without it, the admins
@@ -329,11 +388,17 @@ messages:
     agent_decides: true
     subject: "{what broke} isn't working"
     to: The admins
-    when: Something broke, and the agent can't mend it itself. That's a provider, a program, a step, a file with a mistake, saving, a key that ends, a post that's wrong there, or ChurchKit itself. When to bring it up again is up to the agent
+    when: Something broke, and the agent can't mend it itself. That's a provider, a program, a step, a file with a mistake, saving, a post that's wrong there, or ChurchKit itself. When to bring it up again is up to the agent
     words: |
       {what broke} isn't working: {why}. This is waiting because of it: {what's waiting}. Everything else goes on.
 
       To fix it: {what to do}.
+  - name: key-ends
+    subject: "A key for {provider} ends on {day}"
+    to: The admins
+    when: Two weeks before
+    words: |
+      The key for {provider} ends on {day}. After that, {what stops}. It takes a new one: {what to do}.
   - name: code-needed
     agent_decides: true
     subject: "I need a code for {provider}"
@@ -357,7 +422,7 @@ messages:
     words: |
       I've put {flow} for {record} on hold, because {why}. Nothing of it goes out for now.
 
-      {what the agent is doing about it, like "I'm correcting the name in the transcript, and then I'll let it go again."}
+      {what the agent is doing about it, like "I've corrected the name in the transcript and in the summary. The words for YouTube are being written again, and after their yes I'll let it go."}
 
       If you see it differently, reply with a number, or in your own words:
       1 - Let it go out as it is
@@ -406,7 +471,7 @@ messages:
     words: |
       I noticed something about {record}: {notes}
 
-      {whether the flow is on hold because of it}. If it should be different, tell me.
+      {what the agent did about it, like correcting a misheard name, and where}. {whether the flow is on hold because of it}. If it should be different, tell me.
   - name: not-sure
     subject: "I can't tell whether it's posted: {record}"
     to: The admins
@@ -430,15 +495,16 @@ messages:
       - {says: "1", meaning: yes, does: "It's left, and the link is taken off the record"}
       - {says: "2", meaning: no, does: "It's put in the outbox again. ChurchKit looks once more before it's sent"}
     words: |
-      The post of {record} isn't on {provider} anymore. Did someone take it down on purpose?
+      The post of {record} isn't on {provider} anymore, and I didn't take it down. What should I do?
 
       Reply with a number, or in your own words:
-      1 - Yes. Leave it
-      2 - No. Post it again
+      1 - Leave it. It stays down
+      2 - Post it again
   - name: looks-off
+    agent_decides: true
     subject: "Should this go out? {record}"
     to: Whoever caused it, or an admin
-    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for what is too late for its day, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also when nothing has run for a while and several are waiting
+    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also after a gap, when several are waiting
     kind: held
     answers:
       - {says: "1", meaning: yes, does: "It's sent. The entry keeps [that they settled this](outbox.md#when-a-person-says-go-ahead)"}
@@ -503,7 +569,7 @@ messages:
     agent_decides: true
     subject: "What still matters?"
     to: The admins
-    when: Nothing has run for a while, or something on the schedule didn't start. The agent asks once, before anything from before is sent. There's no fixed number of days for it, and the agent decides whether it's long enough to ask. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off)
+    when: A flow on the schedule should have started and didn't. The agent asks once, before anything from before is sent. There's no fixed number of days for it, and the agent decides whether it's long enough to ask. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off)
     kind: held
     answers:
       - {says: "The numbers that still matter, like \"1 and 3\"", meaning: yes, does: "With `--chose 1 --chose 3`: those go on. What they didn't mention stays held"}
@@ -511,7 +577,7 @@ messages:
     words: |
       I haven't worked on this since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 
-      {a list with numbers, without clips: what's waiting to go out and the day it's from, which flows are still open and what they wait for, and what should have started and didn't}
+      {a list with numbers, without clips: what's waiting to go out and the day it's from, which flows are still open and what they wait for, and what should have started and didn't, with the day of each}
 
       Reply with the numbers that I should still do, or in your own words. The rest stays as it is until you say so.
   - name: key-got-out

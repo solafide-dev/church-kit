@@ -380,7 +380,7 @@ One post of a sermon or a clip, from the moment its words are written until it's
 
 One short part of a sermon, made to go out by itself.
 
-> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today. New: `posts` from the moment that the words are written, the id is a UUID, `ahead` on each clip.
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today. New: `posts` from the moment that the words are written, the id is a UUID.
 
 **Where it is:** `data/clips/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/clip.schema.json`
 
@@ -400,27 +400,26 @@ One short part of a sermon, made to go out by itself.
 }
 ```
 
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `id` * | A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has. *Only ChurchKit writes it.* | A UUID, like `6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. ChurchKit makes it |  |
-| `type` * | What kind of record this is. *Only ChurchKit writes it.* | `clip` |  |
-| `sermon` * | The id of the sermon it comes from. | The id of a record |  |
-| `title` * | Its own title. | Text, up to 200 characters |  |
-| `stretch` * | Which part of the sermon it is, in seconds of the sermon's transcript. It's one stretch, never two joined together. | [Fields of its own](#clip-stretch) |  |
-| `why` | Why this part was chosen, for the person who approves it. | Text, up to 2,000 characters |  |
-| `misheard` | What someone who didn't hear the sermon could take the wrong way, if there's something. | A list. Each one: text, up to 1,000 characters |  |
-| `timed_words` | The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text. | A list of phrases. A phrase is a list of lines, and a line is a list of words. Each word is `[start, end, "word"]`, in seconds from the start of the clip |  |
-| `preacher` | For a clip from video: where the preacher is in each shot, so that the frame can follow. | A list. [Each line has fields of its own](#clip-preacher) |  |
-| `notes` | Notes about it. They're never shown. | Text, up to 5,000 characters |  |
-| `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. Without it, the next task on the schedule that posts a clip can take it. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |  |
-| `ahead` | Whether it can go out before its sermon has its yeses, like a clip that invites people for Sunday. ChurchKit writes it when the clip is begun, if the flow says `ahead: true`. A person can change it. An agent can't by itself. | `true` or `false` | `false` |
-| `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |  |
-| `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `clip.posts.main-channel.post-short.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |  |
-| `sound` | Its sound: that part of the recording, at a set volume. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-sound) |  |
-| `heard` | What the transcriber hears when it listens to the clip by itself, word by word. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-heard) |  |
-| `video` | The finished clip, upright. *Its file is only on this computer.* | [Fields of its own](#clip-video) |  |
-| `cover` | The picture that's shown before it plays, upright. *Its file is only on this computer.* | [Fields of its own](#clip-cover) |  |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |  |
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `id` * | A UUID, made when the record begins. It says nothing about the record, so it never has to change. A record from before 0.12 keeps the id it has. *Only ChurchKit writes it.* | A UUID, like `6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. ChurchKit makes it |
+| `type` * | What kind of record this is. *Only ChurchKit writes it.* | `clip` |
+| `sermon` * | The id of the sermon it comes from. | The id of a record |
+| `title` * | Its own title. | Text, up to 200 characters |
+| `stretch` * | Which part of the sermon it is, in seconds of the sermon's transcript. It's one stretch, never two joined together. | [Fields of its own](#clip-stretch) |
+| `why` | Why this part was chosen, for the person who approves it. | Text, up to 2,000 characters |
+| `misheard` | What someone who didn't hear the sermon could take the wrong way, if there's something. | A list. Each one: text, up to 1,000 characters |
+| `timed_words` | The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text. | A list of phrases. A phrase is a list of lines, and a line is a list of words. Each word is `[start, end, "word"]`, in seconds from the start of the clip |
+| `preacher` | For a clip from video: where the preacher is in each shot, so that the frame can follow. | A list. [Each line has fields of its own](#clip-preacher) |
+| `notes` | Notes about it. They're never shown. | Text, up to 5,000 characters |
+| `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. Without it, the next task on the schedule that posts a clip can take it. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |
+| `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `clip.posts.main-channel.post-short.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |
+| `sound` | Its sound: that part of the recording, at a set volume. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-sound) |
+| `heard` | What the transcriber hears when it listens to the clip by itself, word by word. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-heard) |
+| `video` | The finished clip, upright. *Its file is only on this computer.* | [Fields of its own](#clip-video) |
+| `cover` | The picture that's shown before it plays, upright. *Its file is only on this computer.* | [Fields of its own](#clip-cover) |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |
 
 <a id="clip-stretch"></a>
 
@@ -495,7 +494,7 @@ One service of the church, in order: what's sung, read, prayed and said, and who
 
 > **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today. New: `from.seen`, a mark for each line, a service can begin with only its date.
 
-**Where it is:** `data/services/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/service.schema.json`
+**Where it is:** `data/services/<id>.json`, or `private/services/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/service.schema.json`
 
 ```json
 {
@@ -798,7 +797,7 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
 
 > **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
-**Where it is:** `data/songs/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/song.schema.json`
+**Where it is:** `data/songs/<id>.json`, or `private/songs/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/song.schema.json`
 
 ```json
 {

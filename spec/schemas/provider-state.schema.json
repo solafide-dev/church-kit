@@ -117,7 +117,7 @@
   },
   "keys_end": {
    "type": "object",
-   "description": "When a key ends, if it does. The agent decides when to bring it up.",
+   "description": "When a key ends, if it does. Two weeks before, the admins [hear it](lists.md#key-ends).",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/id",
     "description": "The key."

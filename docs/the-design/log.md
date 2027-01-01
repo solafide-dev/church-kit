@@ -12,7 +12,7 @@ ChurchKit keeps two things: what's true now, and how it got that way. The first 
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
-Everything that's asked, given, approved, changed and sent adds a line to the log. **Nothing in it is ever changed or removed.**
+Everything that's asked, given, approved, changed and sent adds a line to the log. **Nothing in it is ever removed, and it's only changed [in two cases](#whats-never-in-it).**
 
 ```json as=log-line
 {
@@ -24,7 +24,7 @@ Everything that's asked, given, approved, changed and sent adds a line to the lo
   "who": "person.john-carter",
   "by": "gmail",
   "words": "Much better, thanks",
-  "handed_in_by": "agent task 5b07",
+  "handed_in_by": "gmail 18e31c",
   "code": "a3e1",
   "run": "7c31",
   "churchkit": "0.12.0",

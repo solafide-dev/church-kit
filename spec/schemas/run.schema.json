@@ -48,7 +48,7 @@
     },
     {
      "const": "finished",
-     "description": "Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A step that waits for someone's yes isn't done"
+     "description": "Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on"
     },
     {
      "const": "stopped",
@@ -277,7 +277,7 @@
   },
   "finished": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "When it was finished. It's taken off if its steps run again after a correction."
+   "description": "When it was finished. It's taken off if its steps run again, after a correction or because the flow was started again."
   }
  },
  "examples": [
