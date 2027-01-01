@@ -12,9 +12,9 @@ This page shows how the parts fit together. Every other page explains one of the
 flowchart TB
   subgraph flow["<b>Flow</b>: what a church wants done, like Sunday's sermon"]
     direction TB
-    subgraph step["<b>Step</b>: one line of it, called title-card"]
+    subgraph step["<b>Step</b>: one line of it,<br>called title-card"]
       direction TB
-      subgraph tool["<b>Tool</b>: what gets done, and who does it. churchkit.make-title-card"]
+      subgraph tool["<b>Tool</b>: what gets done, and who<br>does it. churchkit.make-title-card"]
         direction TB
         p1["<b>Part</b>: design the card<br>an <b>agent task</b>"]
         p2["<b>Part</b>: draw it, and check that it can be read<br>code"]

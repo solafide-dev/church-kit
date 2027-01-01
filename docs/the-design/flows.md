@@ -433,7 +433,7 @@ flowchart TD
   outbox -->|it's there| done
   outbox -->|someone took it out| skipped
   working -->|it can't be done| failed
-  outbox -->|it's refused| failed
+  outbox --->|it's refused| failed
   failed -->|someone fixed it| ready
   failed -->|the same, if it sends| outbox
 ```
