@@ -1,6 +1,6 @@
 # Tools and providers
 
-Every step in a flow uses a **tool**: something that transcribes a recording, makes a picture, or posts a video. A **provider** is whoever does the work of that tool. The two always go together.
+Every step in a flow uses a **tool**: something that transcribes a recording, makes a Sermon Title Card, or posts a video. A **provider** is whoever does the work of that tool. The two always go together.
 
 **Decided on this page:**
 
@@ -13,7 +13,8 @@ Every step in a flow uses a **tool**: something that transcribes a recording, ma
 - If an update brings a name that a church already uses for something else, the church stays on its version until that's settled.
 - Inside a tool, there can be several parts. Some take the agent or a person. A tool can use other tools.
 - Approvals, the outbox and looking whether something is up already are ChurchKit's work, and not the provider's.
-- Every provider has a check. If the agent does it, it's asked something that only a real look can answer.
+- Every provider has a check. If the agent does it, a plain "Are we still connected?" is enough.
+- Setting up a provider ends with steps that show that it works, like a short test video that's deleted afterward. A flow gives the first post no special treatment.
 - What an agent did is always checked by code if it can be.
 - A church can build tools and providers of its own.
 
@@ -45,24 +46,29 @@ It doesn't matter whether a provider is on the internet or on the church's own c
 A **contract** says exactly what goes in and what comes out. ChurchKit checks both sides. `transcribe` always takes a recording and always gives back a transcript in the same form, no matter who does it.
 
 ```yaml as=contract
-name: make-picture
-title: Make the sermon's picture
-about: Makes the picture that goes with a sermon, from its details and in the church's look.
+name: make-title-card
+title: Make the Sermon Title Card
+about: Makes the Sermon Title Card from the sermon's details, in the church's look.
 works_on: [sermon]
 needs: [record.title]
 uses: [record.passage, record.speaker, record.date]
 reads: [look, church]
-gives: [record.picture]
-remade_with: [record.title, record.passage, record.speaker, record.date]
+gives: [record.title_card]
+remade_with: [record.title, shown]
+returns:
+  shown:
+    type: array
+    items: { $ref: "common.schema.json#/$defs/field" }
+    description: Which fields of the sermon are on this card.
 people_see_it: true
-question: Is this picture okay?
+question: Is this Sermon Title Card okay?
 ```
 
-- **`needs`** is what it can't work without. A step with this tool doesn't run before that's there.
+- **`needs`** is what it can't work without. A step with this tool doesn't run before that's there. What it can't work without only in one case is in `needs_when`, like the Sermon Title Card for a video from sound alone.
 - **`uses`** is what it takes along if it's there.
 - **`reads`** is what else it looks at, apart from the record: the church's look, its list of topics, all of its sermons.
 - **`gives`** is what's there when it's done. `may_give` is what it makes if it can, like a passage that it found in the transcript.
-- **`remade_with`** says which changes make its result [out of date](data.md#whats-out-of-date).
+- **`remade_with`** says which changes make its result [out of date](data.md#whats-out-of-date). `shown` stands for the fields that the tool says it showed. A card with only the title on it isn't made again because the passage was corrected.
 - **`rules`** is what always holds for whoever does it, like "Only what's in the transcript." They're in every agent task that's written from the contract, also in a church's own.
 
 [The contract, field by field](tool-files.md#contract), has the rest. [The list of tools](tool-list.md) has the contract of every tool that comes with ChurchKit.
@@ -78,6 +84,7 @@ question: Is this picture okay?
 | `church.sermon_website` | A field of the one record for the church, whatever the step works on |
 | `record.sermon.transcript` | A field of another record that this one points to |
 | `record.songs.*.song.parts` | The same for each one in a list: the words of every song in the service |
+| `record.media.timed_on.sermon_bounds` | `timed_on` stands for one copy of the sermon: the one that its transcript was made from |
 | `new.title` | A field of a record that the tool begins |
 | `record.posts.this.words` | `this` stands for the provider and the tool of the step. For `main-channel.post-video`, it's `sermon.posts.main-channel.post-video.words` |
 | `record.posts.{for}.words` | `{for}` stands for what the step's setting `for` says. If that's a list, it's one field for each. If the setting is left out, the line doesn't count |
@@ -104,11 +111,11 @@ flowchart TB
   subgraph flow["<b>Flow</b>: Sunday's sermon"]
     direction TB
     other["other steps"]
-    subgraph step["<b>Step</b>: picture"]
+    subgraph step["<b>Step</b>: title-card"]
       direction TB
-      subgraph tool["<b>Tool</b>: churchkit.make-picture"]
+      subgraph tool["<b>Tool</b>: churchkit.make-title-card"]
         direction TB
-        p1["<b>Part 1</b>: design the picture<br>an agent task"]
+        p1["<b>Part 1</b>: design the card<br>an agent task"]
         p2["<b>Part 2</b>: draw it, and check that it can be read<br>code"]
         p1 --> p2
       end
@@ -130,9 +137,9 @@ flowchart TB
 - **It remembers where it was.** After a restart, a tool goes on from the part it was at. It doesn't ask or post again.
 - **A tool can use other tools.** `folder.publish-website` uses `make-website`. A tool that's used that way gets its settings from the church's own file for that provider.
 - **A tool never asks for approval,** and doesn't know whether anyone will. That's up to the step.
-- **A tool never contacts anyone.** If it needs something from a person, it says so and ends, and [ChurchKit asks](approvals.md#asking-and-telling). That's true for `churchkit.ask` and `churchkit.notify` as well: they only say what a person is asked or told, and whom.
+- **A tool never contacts anyone.** If it needs something from a person, it says so and ends. [ChurchKit says whom to ask and how](approvals.md#asking-and-telling), and the agent sends it and brings the answer back. That's true for `churchkit.ask` and `churchkit.notify` as well: they only say what a person is asked or told, and whom.
 
-Not every part is always needed. If a church uses one design for all of its pictures, there's nothing to design, and that part is skipped.
+Not every part is always needed. If a church uses one design for all of its Sermon Title Cards, there's nothing to design, and that part is skipped.
 
 ## How a tool can end
 
@@ -140,23 +147,23 @@ Not every part is always needed. If a church uses one design for all of its pict
 | --- | --- | --- |
 | `done` | The result is complete. It can also say what it looked for and didn't find | Checks it against the contract and saves it |
 | `not-yet` | Nothing is there yet, like a recording that hasn't been uploaded | The step waits, and [looks again](flows.md#when-something-isnt-there-yet) |
-| `asks` | A person has to choose, like between two recordings that could both be right | [Asks](approvals.md#asking-which-one-it-is). The tool begins again with the answer |
+| `asks` | A person has to choose, like between two recordings that could both be right | [Says whom to ask](approvals.md#asking-which-one-it-is). The agent does, and the tool begins again with the answer |
 | `provider` | The provider isn't working: nobody can reach it, or it wants someone to sign in | Marks the provider as broken. What was going out waits in [the outbox](outbox.md) |
-| `refused` | The provider said no, like to a video that's too long | The step has failed, and the admin hears why |
-| `not-clear` | Nobody knows whether it was sent | Looks whether it's there before it does anything else |
-| `unusable` | What the agent made in the part before can't be used, like a design whose words don't fit | [The agent does that part again](agent-tasks.md#checking-the-answer), with what's wrong. After three times, the step has failed |
-| `data` | What it was given can't be used, like a silent recording | The step has failed, and the admin hears why |
-| `computer` | The disk is full, or a program is missing | Only the steps that need it wait. The admin hears what to do |
+| `refused` | The provider said no, like to a video that's too long | The step has failed |
+| `not-clear` | Nobody knows whether it was sent | Looks whether it's there before it does anything else. If nobody can tell, [a person decides](lists.md#not-sure): post it again, or leave it |
+| `unusable` | What the agent made in the part before can't be used, like a design whose words don't fit | [The agent does that part again](agent-tasks.md#checking-the-answer), with what's wrong |
+| `data` | What it was given can't be used, like a silent recording | The step has failed |
+| `computer` | The disk is full, or a program is missing | Only the steps that need it wait |
 | `churchkit` | ChurchKit itself has a bug | The step has failed. [The bug is kept](trouble.md#when-churchkit-is-wrong) so that it can be reported |
 | `own` | Something that the church built has a bug | The step has failed, and the agent can fix it |
 
-A problem that could go away, like a dropped connection, is tried again. A step gets three tries ([Running](running.md#when-a-worker-doesnt-finish)).
+**The agent sees what failed and why, and decides whether to try again** ([Running](running.md#when-a-worker-doesnt-finish)). A problem that could go away, like a dropped connection, is worth another try. If the agent can't fix it, the admins get [one plain message](lists.md#trouble): what broke, what's waiting because of it, and what to do.
 
 ### What a tool noticed
 
 A tool can also leave **notes**: things that a person should know, like "The recording is silent for 40 seconds near the start." What the agent wrote under `noticed` in an answer is a note too.
 
-A note stays with the run, together with the field that it's about. It's shown with every question about something that was made from that field. If nobody is asked about anything like that, whoever `problems` names in the church's settings gets [a message](lists.md#noticed) before it goes out. Nothing waits for that. If someone used the tool by itself, its notes are printed, and they're in the log.
+A note stays with the run, together with the field that it's about. It's shown with every question about something that was made from that field. The agent gets the notes, too. If something looks wrong to it, it [brings it up](lists.md#noticed), and if it looks wrong enough, it puts [the flow on hold](lists.md#on-hold). No note stops anything by itself. If someone used the tool by itself, its notes are printed, and they're in the log.
 
 ## Tools that send
 
@@ -164,26 +171,36 @@ Some things are the same for everything that goes out, whether it's a video or a
 
 ```mermaid
 flowchart TD
+  hold{"Is the flow on hold?"}
+  held(["It waits until<br>the flow is let go"])
   yes{"Is anything in it still<br>waiting for a yes?"}
   refuse(["Not started: whose yes<br>is missing"])
   up{"Is it up already?"}
   send["<b>The provider sends it</b>"]
   box(["In the outbox:<br>it goes out later"])
   look{"Is it there,<br>and is it right?"}
-  fix["Correct what's wrong, once"]
+  ask{"A person decides:<br>post it again, or leave it?"}
+  left(["It isn't sent again"])
+  fix["The agent sees what's wrong,<br>and decides"]
   link(["Done: the link is saved"])
-  told(["The admin hears<br>what's wrong"])
+  told(["The admins hear<br>what's wrong"])
 
+  hold -->|yes| held
+  hold -->|no| yes
   yes -->|yes| refuse
   yes -->|no| up
   up -->|yes| look
   up -->|no| send
+  up -->|nobody can tell| ask
   send -->|sent| look
   send -->|it can't be reached| box
   look -->|yes| link
   look -->|no| fix
-  fix --> look
-  look -->|still not right| told
+  look -->|nobody can tell| ask
+  ask -->|post it again| send
+  ask -->|leave it| left
+  fix -->|it puts it right| look
+  fix -->|it can't| told
 ```
 
 A provider only does the one thing in the middle, and tells ChurchKit how to look. It can't go around an approval or post something twice, because neither one is up to the provider.
@@ -199,7 +216,7 @@ YouTube in a browser and Facebook with a token are providers. "YouTube" isn't, b
 **A provider never tries a second way by itself.** If it can't do the work, it says so, and what was going out waits. If a church really needs a second way, there are two:
 
 - **It changes the provider under the same id.** `facebook` goes from the browser to a token. What's waiting in the outbox then goes out the new way. If the new one can't do something that the church uses, like posting a message without a video, ChurchKit lists those steps and what's waiting for them first.
-- **It builds a step of its own that tries one and then the other.** Whoever `problems` names hears each time that the second one was used, and why.
+- **It builds a step of its own that tries one and then the other.** The admins hear [each time that the second one was used, and why](lists.md#second-way-used).
 
 > **Open:** [Can a church have a second way for when the first one fails?](open-questions.md#second-way)
 
@@ -246,7 +263,7 @@ The agent may post a video in a browser, but YouTube's public pages can show tha
 
 It's only for looking **afterward.** Public pages don't show a draft, or a video that only people with the link can see. So before something is sent, and after a sending that broke off, the provider that posts looks itself. Only it can see everything.
 
-If only the agent can look, it gets a separate agent task that asks what's there, and doesn't say what it should find.
+If only the agent can look, it gets a separate agent task with a plain question: is it there, and what's its link?
 
 What the other one finds is a copy of its own in `sermon.media`, with its own address. An episode's sound file has one address at Spotify and another one in the podcast's feed, and the website needs the second one.
 
@@ -262,7 +279,7 @@ A key opens something without a person, like a token for the church's Facebook p
 
 Each provider says what its key is called, like `FACEBOOK_PAGE_TOKEN`. If a church sets up two pages, the second one needs a name of its own, and its file says so under `keys`.
 
-**How it gets there.** The agent makes the key in its own browser, if it can, and saves it with a command that doesn't print it. If a person has to make it, `churchkit provider add` says which file to put it in, or opens the page of the agent's own storage. Nobody types a key into the chat.
+**How it gets there.** The agent makes the key in its own browser, if it can, and saves it with a command that doesn't print it. If a person has to make it, `churchkit provider add` says which file to put it in, or opens the page of the agent's own storage. If the agent can't keep a key by itself, it can be posted in the chat to be copied. A password never.
 
 **Who uses it.** A tool's code never gets a key. ChurchKit uses it, and the provider says which kind it is:
 
@@ -276,13 +293,13 @@ Each provider says what its key is called, like `FACEBOOK_PAGE_TOKEN`. If a chur
 
 A key is never on a command line, and only goes to the addresses that the provider names in `reaches`.
 
-**When it ends.** If a key ends on a certain day, ChurchKit writes that down when it's set up, and tells the admin two weeks before. If one ever gets out, the admin hears right away that it has to be made new. Deleting the file isn't enough.
+**When it ends.** If a key ends on a certain day, ChurchKit writes that down when it's set up, and the agent decides when to bring it up. If one ever gets out, the admin hears right away that it has to be made new. Deleting the file isn't enough.
 
 > **Open:** [Where are keys kept, how do they get there, and who notices when one ends?](open-questions.md#keys)
 
 ## Is it working?
 
-ChurchKit keeps track of that for each configured provider, so nobody has to remember what's signed in where. It knows whether it works, when it last did, and when it was last checked. That's in [a file for each one](work-files.md#how-a-provider-is-doing), on each computer, because a sign-in can be there on one computer and missing on another.
+ChurchKit keeps track of that for each configured provider, so nobody has to remember what's signed in where. It knows whether it works, when it last did, and when it was last checked. That's in [a file for each one](work-files.md#how-a-provider-is-doing).
 
 ```mermaid
 flowchart TD
@@ -299,15 +316,16 @@ flowchart TD
   off -->|the church turns it on| new
 ```
 
-It only counts after its check has passed. Nobody can just say that it works.
+It only counts after its check has passed.
 
 - **If code does the work,** code checks it: it asks who's signed in.
-- **If the agent does the work,** it gets an agent task that takes a real look, like "Open the channel. Which one is it, and what's the title of the newest video?" The provider says what each answer has to match. The name has to be the `account`. The rest only shows that someone really looked. "Yes, it works" isn't an answer.
+- **If the agent does the work,** it gets an agent task with a plain question, like "Are we still connected, and which channel is it?" ChurchKit checks that the answer is filled in. The provider says if one has to match something: the channel's name has to be the `account`.
 
 **A check never posts or changes anything,** apart from a small file that it puts in a folder and takes away again. It's done:
 
 - before a flow, if the flow's own work needs that provider and code can do the check,
-- when something waits for a provider that's `broken`: once an hour at most if code does the check, and once a day if the agent has to,
+- before the outbox sends something with it,
+- when something waits for a provider that's `broken`, at the agent's [looks at what's open](agent.md#the-schedule), a few times a day,
 - once a week for the ones that haven't been used.
 
 **A tool can have a look of its own,** for the settings that it's used with: is the playlist there, or the folder for finished recordings? That's done when the setting is new or has changed, and once a week.
@@ -324,7 +342,8 @@ flowchart TD
   sign["Each thing in <b>set_up</b> is done,<br>like signing in"]
   check{"Does the check<br>pass?"}
   help["ChurchKit says what to do"]
-  ok(["It's ready to use in a flow.<br>The first post is the test"])
+  proof["The last steps show that it works,<br>like a short test video<br>that's deleted afterward"]
+  ok(["It's ready to use in a flow"])
 
   want --> show
   show --> pick
@@ -332,10 +351,13 @@ flowchart TD
   sign --> check
   check -->|no| help
   help --> check
-  check -->|yes| ok
+  check -->|yes| proof
+  proof --> ok
 ```
 
-Each provider lists what it takes, in order: a sign-in, a key, a program, something only a person can do, or a test. ChurchKit keeps the day that each one was last seen to be true, and what this church did that the instructions don't say, like which account it is.
+Where this comes in a church's setup [has to be talked over](open-questions.md#setup-order).
+
+Each provider lists what it takes, in order: a sign-in, a key, a program, or something only a person can do. The last ones [show that it works](#the-test). ChurchKit keeps the day that each one was last seen to be true, and what this church did that the instructions don't say, like which account it is.
 
 **If two would work,** the agent weighs them and the church chooses. What counts is what it costs, how steady it is when nobody is watching, and what a person has to do each week. A program with a key is steadier, but only a good choice if the agent can make the key, or can lead someone through it without much work.
 
@@ -345,13 +367,9 @@ Each provider lists what it takes, in order: a sign-in, a key, a program, someth
 
 ### The test
 
-Reading a website is no proof that posting there works. And a sermon that was posted well doesn't show that clips will be. So **the first thing that each tool posts is its test:**
+Reading a website is no proof that posting there works. And a video that was posted well doesn't show that clips will be. So **setting up a provider ends with something short that shows that it works,** for each tool that needs it. At YouTube, the agent posts a short video that's made for this, so that only people with the link can see it. It looks whether it's there with its title, words and subtitles, and deletes it. For a clip, it does the same with a short upright one. It's never one of the church's own sermons or clips.
 
-1. As soon as something waits for its test, [the admin is asked](lists.md#test-waits) whether that one may go. After a yes, the agent runs `churchkit outbox send c2d8 --test`. If the website can do it, it's posted so that only people with the link can see it.
-2. The admin [gets the link](lists.md#test), and says whether everything looks right.
-3. If it does, it's made public or taken down, whichever they want. If the provider can't do that, a person does it on the website. From then on, that tool sends by itself.
-
-Until then, the others wait in the outbox. So ten approved sermons can't go out before anyone has looked at the first one. A tool that has no test in the provider's list doesn't wait. A new way under the same id needs its own test.
+After that, posts just go out. A flow gives the first post of a new provider no special treatment. A new way under the same id needs its own test.
 
 > **Open:** [How does an agent set up a provider, and show that it works?](open-questions.md#test-post)
 
@@ -380,9 +398,7 @@ tools:
     target: -14
 ```
 
-If a setting is a table, like the words for "stand" and "sit" on a bulletin, it's filled in line by line. A church only writes the lines that it wants different. A list counts as a whole.
-
-If one computer needs something else, like another path for a folder, that's under `computers` in the same file, and wins over `settings`.
+If a setting is a table, like `per_post` of `write-posts`, it's filled in line by line. A church only writes the lines that it wants different. A list counts as a whole.
 
 `churchkit tool show write-posts` shows every setting that counts right now, and where each one comes from. A setting that the tool doesn't have is a mistake, and ChurchKit says so.
 
@@ -390,7 +406,7 @@ Changing one later takes the permission [`change-setting`](people.md#permissions
 
 Two settings are the same for many tools:
 
-- **`instructions`**, for every tool with an agent task in it: what this church always wants, in its own words, like "Never use the word *awesome*." It's added to the task, after the tool's own rules. It can't lift one of those, and the answer is checked the same way.
+- **`instructions`**, for every tool with an agent task in it: what this church always wants, in its own words, like "Never use the word *awesome*." It's added to the task, after the tool's own rules. It can change what's a matter of taste, like how many topics a summary has. It can't lift the rules on what a preacher said, like "Only what's in the transcript." The answer is checked the same way.
 - **`late`**, for every tool that sends: [what to do if it's late](outbox.md#when-its-late-and-when-its-there-already).
 
 A church that wants to say all of it in its own words can also [replace the whole text of a task](agent-tasks.md#a-churchs-own-text).
@@ -399,17 +415,17 @@ A church that wants to say all of it in its own words can also [replace the whol
 
 ## Using a tool by itself
 
-People ask for things that aren't in a flow: "Make me another picture for last week." The agent runs the tool:
+People ask for things that aren't in a flow: "Make me another title card for last week." The agent runs the tool:
 
 ```text
-churchkit tool use churchkit.make-picture --record sermon/2026-03-08
+churchkit tool use churchkit.make-title-card --record sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6
 ```
 
 It goes the same way as in a flow, and the command answers [in the same form](running.md#what-a-command-answers), with `tool` in the place of `flow`. The contract is checked, the work is done by a worker or as an agent task, and the person who asked is shown the result. It's kept in `data/versions/` until they say yes, and only then is it saved with the sermon. If the step that made this field has an `approval` line, it's that yes that counts. A tool that sends goes through the outbox.
 
-`churchkit feedback add sermon/2026-03-08 --field picture` says what someone wants different about what's there, and [the step that made it does it over](flows.md#doing-a-step-again), with everything that's set there.
+`churchkit feedback add sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field title_card` says what someone wants different about what's there, and [the step that made it does it over](flows.md#doing-a-step-again), with everything that's set there.
 
-**If no tool can do what someone asks,** the agent says so. It doesn't quietly do it by hand. If the owner says yes, it does it by hand once, writes that down with `churchkit log add`, and builds a tool if it will come up again.
+**If no tool can do what someone asks,** the agent says so. It doesn't quietly do it by hand. If an admin says yes, it does it by hand once, and writes that down with `churchkit log add`. What comes up again becomes a tool, and isn't done by hand over and over.
 
 > **Open:** [What does the agent do if no tool can do what someone asks?](open-questions.md#no-tool-fits)
 
@@ -449,15 +465,15 @@ custom/providers/church-form/
   read-answers.md    a tool that the agent does: its runbook
 custom/providers/our-pictures/
   provider.yaml
-  make-picture.design.md   a tool with two parts: the agent's
-  make-picture.draw.py     and the code's
+  make-title-card.design.md   a tool with two parts: the agent's
+  make-title-card.draw.py     and the code's
 ```
 
 A provider that offers `post-video` can be used in every flow right away. One can begin as nothing but a runbook: what the agent found out the first time it did it. A church that wants to wait for something that only the agent can see builds a tool whose answer is `not-yet` until it's so.
 
 Approvals, the outbox, workers, agent tasks and the log work the same as for all the others. An update never touches `custom/`.
 
-**A tool that sends has to say so.** ChurchKit can't stop a program that someone wrote to go around that. So everything in `custom/` is looked over before it's used, and [someone who may change settings says yes to it](people.md#how-a-change-waits-for-its-yes). A change to it takes a yes, too. Before that, the agent can try it with `churchkit tool use`, as long as it doesn't send.
+**A tool that sends has to say so,** and [someone who may change settings says yes to it](people.md#how-a-change-waits-for-its-yes) before it's used. A change to it takes a yes, too. ChurchKit can't stop a program that someone wrote to go around that. What sends nothing takes no yes: the agent can build it, use it and make it better. What it makes still gets the yes that a flow's step asks for.
 
 ### What the code gets, and what it hands back
 
@@ -466,7 +482,7 @@ A tool that's code is one Python function. The worker calls it. A tool with seve
 ```python
 def run(work):
     video = work.data["record.video"]             # a path, or the value itself
-    title = work.data["record.posts.this.title"]
+    title = work.data.get("record.posts.this.title") or work.data["record.title"]
     work.progress(10, "Sending the video")        # shows in the status
     answer = work.send("POST", "https://api.vimeo.com/me/videos", key="token", file=video)
     work.log(f"server said {answer.status}")      # goes to the worker's log
