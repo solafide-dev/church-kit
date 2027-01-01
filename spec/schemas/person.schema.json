@@ -119,12 +119,12 @@
    ],
    "reach": [
     {
-     "by": "muse-network",
-     "at": "John Carter"
-    },
-    {
      "by": "gmail",
      "at": "john@example.org"
+    },
+    {
+     "by": "muse-network",
+     "at": "John Carter"
     }
    ]
   },

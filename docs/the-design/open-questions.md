@@ -298,7 +298,7 @@ Some things have to come first. Nobody can approve a setting before there's an a
 
 **Proposed:** It's a talk about connections, wishes and suggested flows, plus what every agent has to get. The twelve steps on the page are how it could go. The repository and ChurchKit come first, then what the agent can do. ChurchKit knows how far it is, so it can stop at any point.
 
-*This one has to be talked over.* On [Setting up, and new versions](setup.md).
+*This one has to be talked over.* On [Setting up, and new versions](setup.md), [Tools and providers](tools.md).
 
 <a id="updates"></a>
 
@@ -444,9 +444,9 @@ Where details come from, cutting, clips, and hundreds of old sermons.
 
 Eight tools and three kinds of records are written down as they are today, and nobody has looked at how they fit with flows that go by data.
 
-**Ideas for later.** These were rules until December 2026. They aren't any more, and they're listed so that they don't get lost: an order of service written down from a document, a photo or words in the chat, where a line's label is the church's own words, exactly (`write-down-service`). That the words of a song, a prayer or a creed are never written from memory is no idea: it [still holds](safe.md). A saved order that others begin from (`begin-service`, and a command that saves one). Which service to read, by its day or its name (`read-service`). The sermon's title, passage and preacher taken from the service of that day, and a question if two services don't agree (`details-from-service`). What was really sung, and which songs haven't been sung for a while (`keep-what-was-sung`, and a way to look for them). A song that's here already is known again, and only certain songs are brought in, by title (`import-songs`). The bulletin's paper, hymn numbers and which hymnal, readings in full or only the reference, who leads, and when people stand, sit or kneel (`make-bulletin`). Notes for those who lead are never printed. Which arrangement of a song goes into the file for OpenLP (`make-openlp`).
+[The page on services](services.md#ideas-for-later) lists what's only an idea, each with its tool. That the words of a song, a prayer or a creed are never written from memory is no idea: it [holds](safe.md).
 
-*This one has to be talked over.* On [Lists](lists.md), [Smaller files, field by field](made-files.md), [Services, songs, bulletins and slides](services.md), [The list of tools](tool-list.md).
+*This one has to be talked over.* On [Smaller files, field by field](made-files.md), [Services, songs, bulletins and slides](services.md).
 
 <a id="look"></a>
 

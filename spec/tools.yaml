@@ -34,6 +34,9 @@ groups:
           want: {enum: [audio, video], default: audio, description: What to get if there's a choice. Sound is enough for a transcript.}
           since: {type: string, format: date, description: "Leave out everything from before this day. Without it, nothing is left out.", x-write: "A date, like `2026-01-01`"}
           limit: {type: integer, minimum: 1, default: 1, description: "The most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first."}
+        rules:
+          - The date of something that was posted, like an episode, is the day it was posted. If its own name or description says on which day it was preached, it's that one.
+          - If a sermon with the same title is there already, within a week of that day, ask whether it's the same one.
         returns:
           skipped: {type: array, items: {type: string}, description: "What wasn't brought in, each with the reason, like that it's here already or that it's still live."}
         was: [take-from-storage, import-archive, import-podcast, import-youtube, fetch-recording]
@@ -249,7 +252,7 @@ groups:
         was: [find-clips]
       - name: time-words
         title: Time a clip's words
-        about: Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment. If the recording isn't on this computer, it's gotten from where the sermon is posted.
+        about: Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment. If the recording isn't on this computer, it's gotten from where the sermon is posted. If it isn't posted anywhere either, the step stops there and [asks for the recording](approvals.md#when-a-step-needs-help), as for anything that's missing.
         works_on: [clip]
         needs: [record.stretch]
         uses: [record.sermon.recording, record.sermon.leveled, record.sermon.media]
@@ -600,7 +603,7 @@ groups:
         was: [make-website]
       - name: publish-website
         title: Publish the website
-        about: "Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online. If something that it shows is corrected later, it goes out again by itself, also after the flow is finished. A change to the church's look isn't put online by itself."
+        about: "Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. In a flow for the church as a whole, no sermon is named, so it needs no title and no date. If the flow has a step that makes the website, it puts that one online. If something that it shows is corrected later, it goes out again by itself, also after the flow is finished. A change to the church's look isn't put online by itself."
         works_on: [sermon, church]
         needs: [sermon.title, sermon.date]
         uses: [sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.media, sermon.title_card, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, church.sermon_website]
@@ -730,7 +733,7 @@ groups:
           people: {type: array, items: {type: object, additionalProperties: false, required: [name], properties: {name: {type: string}, roles: {type: array, items: {type: string}}, email: {type: string}}}, description: "Each one: the name, and the roles and the email address if they're there."}
       - name: post-report
         title: Tell the people who make ChurchKit
-        about: Posts a report on GitHub, or a comment under one, from the church's own account. It looks first whether someone has reported the same thing.
+        about: Posts a report on GitHub, from the church's own account. It looks first whether this one is up already, by its code.
         settings:
           report: {$ref: "common.schema.json#/$defs/code", description: "Which report, by its code."}
         must_set: [report]
@@ -742,13 +745,13 @@ groups:
         finds: find-report
       - name: find-report
         title: Find a report
-        about: Looks whether a report is up, by its code, or whether someone has reported the same thing.
+        about: Looks whether a report is up, by its code, or searches what others wrote.
         settings:
           report: {$ref: "common.schema.json#/$defs/code", description: "Which report, by its code."}
           words: {type: string, maxLength: 200, description: "To look for what others wrote: the words to look for."}
         returns:
           there: {enum: [true, false, null], description: "`true` if it's up, `false` if it isn't, and empty if nobody could look."}
-          links: {type: array, items: {$ref: "common.schema.json#/$defs/address"}, description: "Where it is, or where others wrote about the same thing."}
+          links: {type: array, items: {$ref: "common.schema.json#/$defs/address"}, description: "Where it is, or what others wrote."}
       - name: remove-report
         title: Take a report down
         about: "Takes a report down that the church doesn't want up anymore: it's closed, and its words are taken out."
@@ -816,10 +819,10 @@ gone:
   take-in: "`folder.ingest-recording`, with the setting `file`."
   hand-over: "The same. A step that needs the recording goes on as soon as it's there."
   plan: "A sermon can begin with only a date. It's a record like any other, and needs no tool."
-  service-from-a-person: "For now, it's only [an idea](open-questions.md#services). What someone gives is saved with `churchkit record new service` and `churchkit record set`."
-  service-from-saved-order: "For now, it's only [an idea](open-questions.md#services)."
-  details-from-service: "For now, it's only [an idea](open-questions.md#services). The flow says who gives the title."
-  keep-what-was-sung: "For now, it's only [an idea](open-questions.md#services)."
+  service-from-a-person: "For now, it's only [an idea](services.md#ideas-for-later). What someone gives is saved with `churchkit record new service` and `churchkit record set`."
+  service-from-saved-order: "For now, it's only [an idea](services.md#ideas-for-later)."
+  details-from-service: "For now, it's only [an idea](services.md#ideas-for-later). The flow says who gives the title."
+  keep-what-was-sung: "For now, it's only [an idea](services.md#ideas-for-later)."
 
 # Ways of before 0.12 that have no provider here, and why.
 gone_ways:

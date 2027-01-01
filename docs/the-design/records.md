@@ -986,8 +986,8 @@ Someone at the church: what they're called, their roles, what they may do, and h
   "also_called": ["Pastor John"],
   "roles": ["pastor", "elder"],
   "reach": [
-    {"by": "muse-network", "at": "John Carter"},
-    {"by": "gmail", "at": "john@example.org"}
+    {"by": "gmail", "at": "john@example.org"},
+    {"by": "muse-network", "at": "John Carter"}
   ]
 }
 ```

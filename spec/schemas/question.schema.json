@@ -82,7 +82,7 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about: each field that the step made on this record, and each one that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. If nothing has run for a while, it's the list of everything that's held, apart from clips.",
+   "description": "What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. If nothing has run for a while, it's the list of everything that's held, apart from clips.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -273,7 +273,7 @@
         "type": "string",
         "pattern": "^[a-z][a-z0-9_.-]*$",
         "description": "Which field.",
-        "x-write": "The field without the kind of record, like `passage`"
+        "x-write": "The field without the kind of record, like `reach`"
        },
        "now": {
         "description": "What it says now. Left out if it's empty.",

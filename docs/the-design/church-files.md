@@ -87,7 +87,7 @@ One step.
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
 | `retry_every` | If the tool finds nothing yet, like no recording: how long ChurchKit waits before it looks again, in the background, as long as the flow is open. If only the agent can look, the agent decides when. Without it, it's looked for again each time the agent comes back to the flow. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
-| `help_after` | If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. If the admins were the ones who were asked, they don't get a second message about it. Without it, the agent decides when to ask, and when to say that it's stuck. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
+| `help_after` | If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. If the admins were the ones who were asked, they don't get a second message about it. On a step that waits for a yes or an answer, the admins hear after this time that it's stuck. It's counted from when people were asked. Without it, the agent decides when to ask, and when to say that it's stuck. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
 | `ask` | Who is asked for help. Without it, the admins are. | [Fields of its own](church-files.md#who-is-asked) |
 | `approval` | Who has to say yes to what the step made before it's done. One yes covers all of it. Without it, nobody is asked. | [Fields of its own](#flow-steps-approval) |
 
@@ -102,7 +102,7 @@ Who has to say yes to what the step made before it's done. One yes covers all of
 | `who` * | Who is asked. If it's a role that several people have, all of them are asked at once. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` |  |
 | `rule` | How it's counted. | `how-many`: As many as `how_many` says<br>`all`: Everyone who is asked<br>`one-of-each`: One for each name in the list, and never the same person twice | `how-many` |
 | `how_many` | With the rule `how-many`: how many have to say yes. | A whole number, 1 or more | `1` |
-| `covers` | Fields that another step of this flow makes on the same record, and that this yes is for, too, like a clip's video together with its words. The message goes out when all of it is there, and shows all of it. Until the yes, nothing uses or sends any of it. The step that makes such a field has no `approval` of its own. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
+| `covers` | Fields that another step of this flow always makes on the same record, and that this yes is for, too, like a clip's video together with its words. Everything else that the other step made there comes along with it, like the clip's cover, whenever there is one. So that isn't named here. The message goes out when all of it is there, and shows all of it. Until the yes, nothing uses or sends any of it. The step that makes such a field has no `approval` of its own. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
 
 **What else is checked:**
 
@@ -114,7 +114,7 @@ Who has to say yes to what the step made before it's done. One yes covers all of
 - Every field that the words of a message name, like `{sermon.title}`, is one that the step needs, or it's under `requires`. If not, ChurchKit refuses the flow before it runs, and says which field is missing.
 - A step that makes a video from sound alone has something to show: the Sermon Title Card, or the fixed picture in its setting `picture`. If the flow has neither, ChurchKit says so before it runs. A film needs neither.
 - Everyone in `approval` and `ask` exists: a role from the church's list, or a person.
-- Every field in `covers` is made by another step of the same flow, for the same kind of record, and that step has no `approval`.
+- Every field in `covers` is one that another step of the same flow always makes, for the same kind of record, and that step has no `approval`. What that step only may make comes along, and isn't named.
 
 ## Who is asked
 
@@ -150,8 +150,8 @@ Every task that the agent should have on its own schedule. It's a reference: the
 tasks:
   - name: what-is-open
     cron: 0 8,12,17 * * *
-    prompt: Look at whatever ChurchKit has open, and do what needs you now. If there's nothing, say nothing. Use
-      the skill churchkit-flows.
+    prompt: Look at whatever ChurchKit has open, and at what came in by mail, and do what needs you now. If there's
+      nothing, say nothing. Use the skill churchkit-flows.
   - name: sunday
     cron: 0 15 * * 0
     prompt: You're responsible for ChurchKit's flow sunday for today's sermon. Start it, do what needs you, and

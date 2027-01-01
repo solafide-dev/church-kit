@@ -640,7 +640,9 @@
       "--by",
       "gmail",
       "--address",
-      "ADDRESS"
+      "ADDRESS",
+      "--message-id",
+      "ID"
      ]
     },
     {
@@ -663,7 +665,9 @@
       "--by",
       "gmail",
       "--address",
-      "ADDRESS"
+      "ADDRESS",
+      "--message-id",
+      "ID"
      ]
     },
     {
@@ -686,7 +690,9 @@
       "--by",
       "gmail",
       "--address",
-      "ADDRESS"
+      "ADDRESS",
+      "--message-id",
+      "ID"
      ]
     }
    ],

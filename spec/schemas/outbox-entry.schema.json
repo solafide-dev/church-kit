@@ -116,7 +116,7 @@
     },
     {
      "const": "unchecked",
-     "description": "The provider took it, and nobody can look whether it's there, like an email. It's finished"
+     "description": "Nobody can tell whether it's there. The provider took it and nobody can look, like with an email, or the sending broke off and a person said to leave it. It's finished"
     },
     {
      "const": "not-sure",
@@ -214,7 +214,7 @@
        },
        {
         "const": "no-link",
-        "description": "The post that it links to was canceled or taken down, so the link will never come"
+        "description": "The post that it links to was canceled, taken down or left without a link, so the link will never come"
        },
        {
         "const": "fewer-sermons",

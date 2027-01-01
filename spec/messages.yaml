@@ -1,6 +1,7 @@
 # What every message that ChurchKit writes has to say. The agent can put it in its own words, as long as everything to approve is in it
 # and each numbered answer keeps its number. What's in braces is filled in. A line whose blank is empty is left out.
 # by_agent: true   the agent says it by itself, before it runs a command. ChurchKit makes no question of it.
+# agent_decides: true   the agent decides when it's sent, with `churchkit message new --kind NAME`.
 # The subject is for a mailbox. Where there's none, like in a chat, it's left out.
 messages:
 
@@ -127,18 +128,19 @@ messages:
 
       This is out already, and stays: {what's posted, and where}.
   - name: stuck
+    agent_decides: true
     subject: "This is stuck: {record}"
     to: The admins
     when: A flow can't go on, because nobody has answered, too few people can be reached, or something doesn't come. It goes out once, after the step's `help_after` or when the agent decides. If the admins themselves were asked for what's missing, with [`help`](#help) or [`missing`](#missing), that was their message, and they don't get this one too. When to bring it up again is up to the agent
     kind: stuck
     answers:
       - {says: "1, and what's missing, or whom to ask", meaning: found, does: "It's saved, or that person is asked, and the flow goes on"}
-      - {says: "A yes, if that's what it waits for", meaning: yes, does: "It counts, because an admin can approve everything. If the message says whom it goes over, it's handed in with `--override`"}
+      - {says: "A yes, if that's what it waits for", meaning: yes, does: "It counts, because an admin can approve everything"}
       - {says: "What should be different", meaning: change, does: "The step does it over"}
       - {says: "2", meaning: later, does: "Nothing changes. The agent decides when to bring it up again, and it never drops it by itself"}
       - {says: "3", meaning: stop, does: "The flow is stopped"}
     words: |
-      This flow is stuck: {flow}, for {record}, because {why}. {who was asked, how and when}. {whom a yes goes over, like "John Carter and Paul Reed turned the last one down. If you say yes, that goes over both of them."} How do we proceed?
+      This flow is stuck: {flow}, for {record}, because {why}. {who was asked, how and when}. How do we proceed?
 
       Reply with a number, or in your own words:
       1 - Fix it. {what would help, like "Say yes or no yourself, or tell me whom else to ask"}
@@ -243,7 +245,7 @@ messages:
     kind: confirm
     answers:
       - {says: "1", meaning: yes, does: "It's done, and whoever asked for it [hears that](#request-done)"}
-      - {says: "2, and what's right", meaning: change, does: "What's right is handed in with it, like `--passage \"John 10:1-20\"`. The new change is shown to them, as the same question"}
+      - {says: "2, and what's right", meaning: change, does: "What's right is handed in with it, like `--reach gmail=grace.lee@example.org`. The new change is shown to them, as the same question"}
       - {says: "3", meaning: no, does: "Nothing is done, and whoever asked for it [hears that](#request-turned-down)"}
     words: |
       {who} asked me for something that isn't theirs to change: "{words}"
@@ -324,6 +326,7 @@ messages:
 
   # ---- when something is wrong
   - name: trouble
+    agent_decides: true
     subject: "{what broke} isn't working"
     to: The admins
     when: Something broke, and the agent can't mend it itself. That's a provider, a program, a step, a file with a mistake, saving, a key that ends, a post that's wrong there, or ChurchKit itself. When to bring it up again is up to the agent
@@ -332,6 +335,7 @@ messages:
 
       To fix it: {what to do}.
   - name: code-needed
+    agent_decides: true
     subject: "I need a code for {provider}"
     to: The admins
     when: A website asks for a code when the agent signs in, and the agent can't get it itself
@@ -372,6 +376,7 @@ messages:
     words: |
       Hi {name}! {what it is} for {record} is ready, and it isn't on {provider} yet: {why}. I'll write again when it's up.
   - name: no-clip-ready
+    agent_decides: true
     subject: "No clip to post today"
     to: The admins
     when: It's time to post a clip, and none is there that's approved and not out yet
@@ -394,6 +399,7 @@ messages:
       2 - Send a copy to {a folder that's set up}, then delete it here
       3 - Delete it
   - name: noticed
+    agent_decides: true
     subject: "I noticed something: {record}"
     to: The admins
     when: The agent looked at something that was made, and thinks that it's wrong
@@ -408,7 +414,7 @@ messages:
     kind: look
     answers:
       - {says: "1", meaning: yes, does: "The entry is `waiting` again, keeps [that a person said so](outbox.md#when-a-person-says-go-ahead), and is sent"}
-      - {says: "2", meaning: no, does: "The entry is closed, with `--link` if they give one"}
+      - {says: "2", meaning: no, does: "The entry is `unchecked`, and it isn't sent again. If they give a link, with `--link`, it's `there`"}
     words: |
       I don't know whether {record} is on {provider}. {what was tried, and what it showed}. I haven't posted it again.
 
@@ -494,9 +500,10 @@ messages:
       1 - Ask someone else. Tell me who
       2 - Nobody. I'll ask an admin each time
   - name: what-still-matters
+    agent_decides: true
     subject: "What still matters?"
     to: The admins
-    when: Something on the schedule didn't start, or nothing has run for a while. The agent asks once. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off)
+    when: Nothing has run for a while, or something on the schedule didn't start. The agent asks once, before anything from before is sent. There's no fixed number of days for it, and the agent decides whether it's long enough to ask. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off)
     kind: held
     answers:
       - {says: "The numbers that still matter, like \"1 and 3\"", meaning: yes, does: "With `--chose 1 --chose 3`: those go on. What they didn't mention stays held"}

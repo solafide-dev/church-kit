@@ -662,6 +662,8 @@ def lists_page() -> str:
            "**A message that asks something has a table:** each answer, what the agent hands in as `--meaning`, and what it does. Each of them belongs to [a kind of question](work-files.md#question). An answer that's none of these is `unclear`, and the person is asked once more. Every answer that's offered has a number, and keeps it, whatever words the agent uses. If one isn't offered this time, the others are counted anew, so there's never a gap. [The question's file](work-files.md#question) keeps what each number meant in that message. Without an answer, nothing happens. [The admins hear once that it's stuck](#stuck). A message without a table only tells something. A few are what the agent says by itself, before it runs a command, and ChurchKit keeps no question for those."]
     for m in M:
         out += ["", f"### {m['name']}", "", f"**When:** {m['when']}. **To:** {m['to'][0].lower() + m['to'][1:]}.", "", f"> **{m['subject']}**", ">", *("> " + line if line else ">" for line in m["words"].strip().split("\n"))]
+        if m.get("agent_decides"):
+            out += ["", f"**The agent decides when to send it,** with `churchkit message new --kind {m['name']}`." + (" If the step has `help_after`, ChurchKit makes it after that time." if m["name"] == "stuck" else "")]
         if m.get("same_as"):
             out += ["", f"It's the same question as in [`{m['same_as']}`](#{m['same_as']}), with the same answers."]
         if m.get("answers"):
@@ -784,9 +786,13 @@ def flow_problems(flow: dict) -> list[str]:
                     out.append(f"{step['name']} and {made[n]} both make {n}")
                 made[n] = step["name"]
     asked_here = {n for s in flow["steps"] if "approval" in s for key in ("gives", "may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind))} if not any("there's no tool" in o for o in out) else set()
+    only_may = {n: s["name"] for s in flow["steps"] for f in TOOLS.get(s["tool"].split(".")[1], {}).get("may_give", []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind))}
     for step in flow["steps"]:
         for f in step.get("approval", {}).get("covers", []):
-            if f not in made or made[f] == step["name"]:
+            if f not in made and only_may.get(f, step["name"]) != step["name"]:
+                always = [n for n, by in made.items() if by == only_may[f]]
+                out.append(f"{step['name']}: its approval covers {f}, which the step '{only_may[f]}' only may make. It comes along with what that step always makes" + (f", so name {' or '.join(always)}" if always else ""))
+            elif f not in made or made[f] == step["name"]:
                 out.append(f"{step['name']}: its approval covers {f}, and no other step makes it")
             elif f in asked_here:
                 out.append(f"{step['name']}: its approval covers {f}, and the step '{made[f]}' has an approval of its own")
@@ -1125,6 +1131,10 @@ def check_messages() -> None:
         numbered = len(re.findall(r"^[1-9] - ", m["words"], flags=re.M))
         if numbered and len(m.get("answers", [])) < numbered or not numbered and m["words"].rstrip().endswith("?") and not (m.get("answers") or m.get("same_as")):
             wrong.append(f"message {name}: it asks something, and the table doesn't say what each answer does")
+    decides = {name for name, m in held.items() if m.get("agent_decides")}
+    new = next(c["does"] for g in COMMANDS["groups"] for c in g["commands"] if c["use"].startswith("message new"))
+    if decides != (named := set(re.findall(r"`([a-z-]+)`", new)) & set(held)):
+        wrong.append(f"the command `message new` and the messages that the agent decides on don't name the same ones: {', '.join(sorted(decides ^ named))}")
 
 
 def check_links() -> int:

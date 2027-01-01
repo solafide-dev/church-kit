@@ -53,10 +53,6 @@
      "description": "Something new that works, for other churches to use. It has `does`, `helps` and its files"
     },
     {
-     "const": "comment",
-     "description": "Something about a report that's there already"
-    },
-    {
      "const": "security",
      "description": "A weakness. It has `happened`, and it goes to a private place"
     }
@@ -178,11 +174,6 @@
     "description": "A path."
    },
    "uniqueItems": true
-  },
-  "about": {
-   "type": "integer",
-   "description": "For a comment: the number of the report that's there already.",
-   "minimum": 1
   },
   "state": {
    "description": "Where it stands.",

@@ -128,6 +128,11 @@ Brings in recordings from one source, like a folder, Google Drive or a podcast. 
 | **Offered by** | [`churchkit`](provider-list.md#churchkit), [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder), [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
 | **Before 0.12** | `take-from-storage`, `import-archive`, `import-podcast`, `import-youtube`, `fetch-recording` |
 
+**What always holds for whoever does it:**
+
+- The date of something that was posted, like an episode, is the day it was posted. If its own name or description says on which day it was preached, it's that one.
+- If a sermon with the same title is there already, within a week of that day, ask whether it's the same one.
+
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `name_pattern` | If the names of the files say more than the date: how they're put together, with `{date}`, `{title}`, `{speaker}` and `{passage}`. Without it, only a date is read from a name. | Text | Nothing |
@@ -443,7 +448,7 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 
 ### time-words
 
-Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment. If the recording isn't on this computer, it's gotten from where the sermon is posted.
+Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment. If the recording isn't on this computer, it's gotten from where the sermon is posted. If it isn't posted anywhere either, the step stops there and [asks for the recording](approvals.md#when-a-step-needs-help), as for anything that's missing.
 
 | | |
 | --- | --- |
@@ -936,7 +941,7 @@ Makes the church's sermon website from everything that may be on it. Of a record
 
 ### publish-website
 
-Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online. If something that it shows is corrected later, it goes out again by itself, also after the flow is finished. A change to the church's look isn't put online by itself.
+Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. In a flow for the church as a whole, no sermon is named, so it needs no title and no date. If the flow has a step that makes the website, it puts that one online. If something that it shows is corrected later, it goes out again by itself, also after the flow is finished. A change to the church's look isn't put online by itself.
 
 | | |
 | --- | --- |
@@ -1149,7 +1154,7 @@ Reads a list of people that the church keeps somewhere else, to look someone up.
 
 ### post-report
 
-Posts a report on GitHub, or a comment under one, from the church's own account. It looks first whether someone has reported the same thing.
+Posts a report on GitHub, from the church's own account. It looks first whether this one is up already, by its code.
 
 | | |
 | --- | --- |
@@ -1169,7 +1174,7 @@ Posts a report on GitHub, or a comment under one, from the church's own account.
 
 ### find-report
 
-Looks whether a report is up, by its code, or whether someone has reported the same thing.
+Looks whether a report is up, by its code, or searches what others wrote.
 
 | | |
 | --- | --- |
@@ -1184,7 +1189,7 @@ Looks whether a report is up, by its code, or whether someone has reported the s
 | It hands back | What that is |
 | --- | --- |
 | `there` | `true` if it's up, `false` if it isn't, and empty if nobody could look. |
-| `links` | Where it is, or where others wrote about the same thing. |
+| `links` | Where it is, or what others wrote. |
 
 ### remove-report
 
@@ -1314,7 +1319,7 @@ These have no tool in their place:
 | `take-in` | `folder.ingest-recording`, with the setting `file`. |
 | `hand-over` | The same. A step that needs the recording goes on as soon as it's there. |
 | `plan` | A sermon can begin with only a date. It's a record like any other, and needs no tool. |
-| `service-from-a-person` | For now, it's only [an idea](open-questions.md#services). What someone gives is saved with `churchkit record new service` and `churchkit record set`. |
-| `service-from-saved-order` | For now, it's only [an idea](open-questions.md#services). |
-| `details-from-service` | For now, it's only [an idea](open-questions.md#services). The flow says who gives the title. |
-| `keep-what-was-sung` | For now, it's only [an idea](open-questions.md#services). |
+| `service-from-a-person` | For now, it's only [an idea](services.md#ideas-for-later). What someone gives is saved with `churchkit record new service` and `churchkit record set`. |
+| `service-from-saved-order` | For now, it's only [an idea](services.md#ideas-for-later). |
+| `details-from-service` | For now, it's only [an idea](services.md#ideas-for-later). The flow says who gives the title. |
+| `keep-what-was-sung` | For now, it's only [an idea](services.md#ideas-for-later). |

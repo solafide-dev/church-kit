@@ -72,7 +72,7 @@
     {
      "name": "what-is-open",
      "cron": "0 8,12,17 * * *",
-     "prompt": "Look at whatever ChurchKit has open, and do what needs you now. If there's nothing, say nothing. Use the skill churchkit-flows."
+     "prompt": "Look at whatever ChurchKit has open, and at what came in by mail, and do what needs you now. If there's nothing, say nothing. Use the skill churchkit-flows."
     },
     {
      "name": "sunday",
