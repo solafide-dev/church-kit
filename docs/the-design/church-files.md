@@ -2,7 +2,7 @@
 
 # What a church writes
 
-The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. The agent shows each change and asks. If whoever asked for it may not change flows, people or settings, [it waits for the yes of someone who may](people.md#how-a-change-waits-for-its-yes).
+The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. The agent shows each change and asks. If whoever asked for it may not change flows, people or settings, [whoever has that permission is asked](lists.md#may-they), and the admins if nobody has it. What's changed by hand in a file [waits for a yes, too](people.md#how-a-change-waits-for-its-yes).
 
 A field with a star has to be there. Where a field is open, it links to the question.
 
