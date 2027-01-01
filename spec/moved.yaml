@@ -98,7 +98,7 @@ settings:
 files:
   church.toml: "`config/church.yaml`. In it, `url` is `website`, `timezone` is `time_zone`, and `[work] at_once` is `at_once`"
   config/notify.toml: "Gone. The admins hear when something breaks. Each person is reached in their own way"
-  config/requests.toml: "Permissions, in `config/people.yaml` and on each person. If someone asks for what they may not do, whoever has that permission is asked, and the admins if nobody has it. `through` is gone: a request counts if it comes from an address that's saved for that person"
+  config/requests.toml: "Permissions, in `config/people.yaml` and on each person. If someone asks for what they may not do, the agent tells them so, and offers to pass it on. Only if they want that, whoever has that permission is asked, and the admins if nobody has it. `through` is gone: a request counts if it comes from an address that's saved for that person"
   config/who-may.toml: "Roles and their permissions, in `config/people.yaml`. `missing` is a step in a flow that asks, `approve` is on each step, and whoever has `change-setting` approves a design"
   config/people.toml: "`look_up_in` in `config/people.yaml`"
   config/data.toml: "`kept` in `config/church.yaml` for services and songs, and in `config/people.yaml` for people. A kind of the church's own says it itself"

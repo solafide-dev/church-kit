@@ -173,8 +173,8 @@ Every command about a flow answers with this, so the agent always has the newest
 | `tool` | If someone used a tool by itself, and not a flow: which one. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |  |
 | `record` | Which record it's about. Left out as long as the flow has none, because its first step still has to bring one. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |  |
 | `name` | What to call it when talking to people. Never its id. Left out as long as there's no record. | Text, up to 300 characters |  |
-| `state` | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, and neither is one of which something waits for a person's answer<br>`stopped`: Someone stopped it. It's over. Only a person has the flow started for this record again, and that's a new run |  |
-| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. | [Fields of its own](#what-a-flow-command-answers-on-hold) |  |
+| `state` | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, and neither is one of which something waits for a person's answer<br>`stopped`: Someone stopped it. If someone who may has the flow go on, it's this run that goes on |  |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. If that's taken back, it's here again. | [Fields of its own](#what-a-flow-command-answers-on-hold) |  |
 | `needs_you` * | What needs the agent now: steps to do, messages to send, and sign-ins. The agent decides what it does first. It's empty if there's nothing. | A list. [Each line has fields of its own](#what-a-flow-command-answers-needs-you) |  |
 | `task` | The agent task that the command just opened. | [Fields of its own](#what-a-flow-command-answers-task) |  |
 | `send` | Messages that the agent has to send now. Each one goes to one person. | A list. [Each line has fields of its own](#what-a-flow-command-answers-send) |  |
@@ -192,7 +192,7 @@ Every command about a flow answers with this, so the agent always has the newest
 
 ### What a flow command answers: `on_hold`
 
-If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off.
+If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. If that's taken back, it's here again.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -295,14 +295,14 @@ One flow at work.
 | `record` | Which record it works on. Left out as long as there's none. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `name` | What to call it when talking to people. Left out as long as there's no record. | Text, up to 300 characters |
 | `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider |
-| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. | [Fields of its own](#what-a-flow-command-answers-open-on-hold) |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. If that's taken back, it's here again. | [Fields of its own](#what-a-flow-command-answers-open-on-hold) |
 | `why` | What it's waiting for, in a sentence. | Text, up to 500 characters |
 
 <a id="what-a-flow-command-answers-open-on-hold"></a>
 
 #### What a flow command answers: open: `on_hold`
 
-If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off.
+If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. If that's taken back, it's here again.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -379,9 +379,9 @@ One flow at work on one record.
 | `flow` * | Which flow. | Small letters, digits and hyphens, like `main-channel` |
 | `flow_print` * | A mark of the flow as it was when the run last went on. That's how ChurchKit notices that the flow changed. | `sha256:` and 64 characters. ChurchKit works it out |
 | `record` | Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
-| `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, also if it was before, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on<br>`stopped`: Someone stopped it. It's over, and so is its hold, if it had one. What it made and what hasn't gone out doesn't go out. Only a person has the flow started for this record again, and that's a new run. If it was [stopped before it began](flows.md#stopping-a-flow-before-it-has-begun), it has no steps |
-| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. | [Fields of its own](#run-on-hold) |
-| `stopped` | If someone stopped it: when, and who. As long as this is the last run of its flow on this record, [neither the schedule nor the agent has it started again](flows.md#a-flow-that-was-stopped-stays-stopped), and whoever stopped it is asked. | [Fields of its own](#run-stopped) |
+| `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, also if it was before, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on<br>`stopped`: Someone stopped it. What it made and what hasn't gone out doesn't go out. If [someone who may](flows.md#a-flow-that-was-stopped-stays-stopped) has the flow go on, it's this run that goes on. If it was [stopped before it began](flows.md#stopping-a-flow-before-it-has-begun), it has no steps |
+| `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. If that's taken back, it's here again. | [Fields of its own](#run-on-hold) |
+| `stopped` | If someone stopped it: when, and who. As long as this is here, [neither the schedule nor the agent has it started again](flows.md#a-flow-that-was-stopped-stays-stopped). If something new comes in, like a recording, whoever stopped it is asked. It's taken off when the flow goes on. | [Fields of its own](#run-stopped) |
 | `started` * | How it began. If it was stopped before it began, that's the moment when it was stopped, and who said so. | [Fields of its own](#run-started) |
 | `changed` * | When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `steps` * | Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out each time, and never saved. | A table: the step's name, with [fields of its own](#run-steps) |
@@ -392,7 +392,7 @@ One flow at work on one record.
 
 ### Run: `on_hold`
 
-If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off.
+If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. If that's taken back, it's here again.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -404,7 +404,7 @@ If it's on hold: nothing of this flow goes out until it's let go, whoever or wha
 
 ### Run: `stopped`
 
-If someone stopped it: when, and who. As long as this is the last run of its flow on this record, [neither the schedule nor the agent has it started again](flows.md#a-flow-that-was-stopped-stays-stopped), and whoever stopped it is asked.
+If someone stopped it: when, and who. As long as this is here, [neither the schedule nor the agent has it started again](flows.md#a-flow-that-was-stopped-stays-stopped). If something new comes in, like a recording, whoever stopped it is asked. It's taken off when the flow goes on.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
@@ -773,7 +773,7 @@ One check.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon isn't out yet: it's neither on the website nor posted anywhere that people can see it<br>`sermon-not-to-be-posted`: Someone said not to post the sermon<br>`flow-stopped`: For a clip: its flow was stopped, and an admin wants this one clip to go out<br>`words-changed`: The clip changed after its yes, because a word in it, or the sermon's title, passage or speaker was corrected. Or the transcript says something else there now<br>`too-late`: Its words are about a day that has passed<br>`late`: Its tool says `late: ask`, and it couldn't go out on its day, or on the day that it was put in<br>`no-link`: The post that it links to was canceled, taken down or left without a link, so the link will never come. Or the sermon's page was canceled, and its words had the address<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins |
+| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon isn't out yet: it's neither on the website nor posted anywhere that people can see it<br>`sermon-not-to-be-posted`: Someone said not to post the sermon<br>`flow-stopped`: For a clip: its flow was stopped, and an admin wants this one clip to go out<br>`words-changed`: The clip changed after its yes, because a word in it, or the sermon's title, passage or speaker was corrected. Or the transcript says something else there now<br>`too-late`: Its words are about a day that has passed<br>`late`: Its tool says `late: ask`, and it couldn't go out on its day, or on the day that it was put in<br>`no-link`: The post that it links to was canceled, taken down or left without a link, so the link will never come. Or its words had the address of the sermon's page, and that was canceled, or no flow of the church puts sermons on the website<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins |
 | `rule` | For `rule`: its name. | Small letters, digits and hyphens, like `main-channel` |
 | `person` * | Who said so. | `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |

@@ -65,7 +65,7 @@ A sermon has a page when all of these are true:
 2. **It has a title and a date.**
 3. **There's something to play, or a transcript to read.**
 
-**So a sermon that isn't online yet stays off as long as its entry waits in the outbox,** [whatever it waits for](outbox.md#before-anything-is-sent). Another sermon that's published doesn't change that, and neither does a save, or whoever makes the website: GitHub or this computer. If the flow is stopped first, the entry is taken out, and `public` is never set.
+**So a sermon that isn't online yet stays off as long as its entry waits in the outbox,** [whatever it waits for](outbox.md#before-anything-is-sent). Another sermon that's published doesn't change that, and neither does a save, or whoever makes the website: GitHub or this computer. If the flow is stopped first, the entry is taken out, and `public` isn't set.
 
 - **What's online stays online,** also while a flow is on hold. A correction that needs no yes, to a sermon that's online already, can show at the next save or when another sermon is published, even while its flow is on hold, or its own entry still waits or was taken out.
 - **If it doesn't get online,** `public` is what it was before, and that's saved, too. That's so if the save or the website's repository doesn't work, if GitHub's run fails, or if the computer stopped in the middle and ChurchKit then sees that the page isn't there. The entry waits, or [has failed](outbox.md#the-life-of-an-entry). So no later save puts the page online.

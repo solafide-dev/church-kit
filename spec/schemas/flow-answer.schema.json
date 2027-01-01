@@ -57,7 +57,7 @@
     },
     {
      "const": "stopped",
-     "description": "Someone stopped it. It's over. Only a person has the flow started for this record again, and that's a new run"
+     "description": "Someone stopped it. If someone who may has the flow go on, it's this run that goes on"
     }
    ]
   },

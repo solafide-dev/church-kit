@@ -2,7 +2,7 @@
 
 # What a church writes
 
-The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. The agent shows each change and asks. If whoever asked for it may not change flows, people or settings, [whoever has that permission is asked](lists.md#may-they), and the admins if nobody has it. What's changed by hand in a file [waits for a yes, too](people.md#how-a-change-waits-for-its-yes).
+The files that a church has decided something in: its flows, its settings, and what it built itself. The agent sees and changes them with commands, which check a change before it's saved. The agent shows each change and asks. If whoever asked for it may not change flows, people or settings, the agent tells them so, and offers to pass it on. Only if they want that, [whoever has that permission is asked](lists.md#may-they), and the admins if nobody has it. What's changed by hand in a file [waits for a yes, too](people.md#how-a-change-waits-for-its-yes).
 
 A field with a star has to be there. Where a field is open, it links to the question.
 
@@ -220,7 +220,7 @@ reports: "yes"
 | `contact` | The church's own address and number, as everyone can see them on its website. They don't count as private. | [Fields of its own](#the-churchs-settings-contact) |  |
 | `bible` | The translation that the church reads from, like `BSB`. It's used where a tool has no setting of its own. | Text, up to 40 characters |  |
 | `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
-| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video, and the video and the sound of its clips. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` | `7d` |
+| `clean_up_after` | How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video, and the video and the sound of its clips. After a cancel, it's how long until an admin is asked about them. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` | `14d` |
 | `trusted` | Configured providers whose data counts as approved, like the church's planning program. | A list. Each one: the id of a configured provider, like `main-channel` |  |
 | `saves_with` | Which configured provider saves the church's work. | The id of a configured provider, like `main-channel` | `github` |
 | `kept` | Where the church's services and songs are kept. For people, it's [in `config/people.yaml`](church-files.md#roles), and a kind of the church's own says it itself. | A table: `service` or `song`, and then `repository`: In the church's private repository, in `data/`. That's so if nothing is written<br>`computer`: Only on this computer, in `private/`. If it breaks, they're gone, unless the church has a copy |  |

@@ -230,7 +230,7 @@
        },
        {
         "const": "no-link",
-        "description": "The post that it links to was canceled, taken down or left without a link, so the link will never come. Or the sermon's page was canceled, and its words had the address"
+        "description": "The post that it links to was canceled, taken down or left without a link, so the link will never come. Or its words had the address of the sermon's page, and that was canceled, or no flow of the church puts sermons on the website"
        },
        {
         "const": "fewer-sermons",

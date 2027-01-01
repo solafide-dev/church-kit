@@ -82,8 +82,8 @@
   },
   "clean_up_after": {
    "$ref": "common.schema.json#/$defs/duration",
-   "description": "How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video, and the video and the sound of its clips.",
-   "default": "7d"
+   "description": "How long the big files of a sermon stay on the computer after everything from it has been posted: the recording, the evened-out sound and the video, and the video and the sound of its clips. After a cancel, it's how long until an admin is asked about them.",
+   "default": "14d"
   },
   "trusted": {
    "type": "array",

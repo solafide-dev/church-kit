@@ -146,8 +146,8 @@ you to, add `--from schedule.NAME`, with the name of that task. If it's for a re
 someone handed in, add `--from agent` and `--for` with that person. The answer has `run`, the
 id of this run. Every other command about it takes that id. If it's going already, run
 `churchkit flow status RUN`. Without an id, that shows everything that's open. If someone
-stopped this flow for that record, nothing starts, and the answer has a question in `send`.
-Send it. Only a person has it started again.
+stopped this flow for that record, nothing starts. If a recording came in for it, the answer
+has a question in `send`. Send it. Only a person has it go on.
 
 Every command answers with JSON: where the flow stands now. The newest answer is the only
 one that counts.
@@ -217,13 +217,22 @@ This goes in `--meaning`:
   also a plain no to that one, with nothing about what should be different.
 - `stop`: they clearly said to cancel it. What that stops is what the message says. If they
   only mean one part, like one post, add `--about`. It stays canceled: never take it up
-  again yourself. Only whoever said it, or an admin, does. If someone says it in a chat, and
-  it's no answer to a question, see the next part.
+  again yourself. One post or one clip, only whoever said it, or an admin, takes up again. For
+  a whole flow, and if someone says it in a chat and it's no answer to a question, see the
+  next part.
 - `unclear`: anything else.
 
 ## If someone wants something stopped
 
-- **"Don't post this sermon."** First run
+- **If they may not decide it,** and it's no answer to a question that they were asked, tell
+  them so, and offer to pass it on to someone who may. If they want that, run the command
+  below with `--from` and that person: it stops nothing, and answers with the question to
+  send. If what they say sounds serious, put the flow on hold yourself, with `--from agent`.
+- **If someone doesn't want something posted, and they could also mean that it should be
+  changed,** run `churchkit flow hold RUN --reason WORDS --from PERSON`, so that nothing of it
+  goes out, and ask which one. Once it's clear, do that. If that doesn't stop the flow, let it
+  go afterward, with `--from` and that person.
+- **If it's clear that a sermon shouldn't be posted at all, in whatever words,** first run
   `churchkit record set RECORD --field not_to_be_posted --value true --from PERSON`. Then
   run `churchkit flow stop RUN --reason WORDS --from PERSON`, once for each flow that's
   running on it, or that's finished and still has something of it in the outbox. In this
@@ -236,17 +245,28 @@ This goes in `--meaning`:
 - **Something that's finished,** like a bulletin that's in the folder already. Run
   `churchkit flow stop` for its flow all the same. Say what's out and where, and ask whether
   it should be taken away. After a yes, take a file out of a folder yourself.
+- **If whoever canceled it, or someone else who may, changes their mind,** undo everything
+  that the cancel did, and don't make them say it again in other words. If the sermon wasn't
+  to be posted, first run
+  `churchkit record set RECORD --field not_to_be_posted --value false --from PERSON`. Then run
+  `churchkit flow start FLOW --record RECORD --from PERSON`, once for each flow that was
+  stopped with it. Each flow goes on from where it was. For one that hadn't begun, that only
+  takes the stop off: if its time has passed, run it again, and it begins. Say what's out
+  already, and what was taken down. If the flow was on hold before it was canceled, it's on
+  hold again. Say so right away, and why, and ask whether it should go on.
 - **One post, one clip or only the sermon's page,** also if it isn't made yet. Run
   `churchkit feedback add RECORD --field posts.PROVIDER.TOOL --meaning stop --their-words WORDS --from PERSON`.
-  "Not on Facebook" is for everything of that sermon that goes there: run it once for each
-  post that the church's flows name there. For a post that only clips have, like
-  `post-short`, RECORD is the sermon, and it counts for all of its clips. For one whole clip,
-  the field is `video`. For the sermon's page on the website, it's `public`. If they change
-  their mind, it's the same with `--meaning yes`.
+  If someone doesn't want a sermon on one of the church's pages at all, that's for everything
+  of it that goes there, its clips too. Hand it in once, for the whole page: RECORD is the
+  sermon, and the field is only `posts.PROVIDER`. For one whole clip, the field is `video`.
+  For the sermon's page on the website, it's `public`. If they change their mind, it's the
+  same with `--meaning yes`.
+- Afterward, tell them everything that it stopped, also what they may not have thought of, and
+  offer to bring back whatever they still want.
 
-If something is about to go out, like a post, a plain no could mean two things. Ask once:
-should something be changed, or should it not go out at all? Hand in `change` or `stop` after
-that.
+If you asked about something that's about to go out, like a post, a no could mean two things.
+If it isn't clear which, ask once: should something be changed, or should it not go out at
+all? Hand in `change` or `stop` after that.
 
 If someone brings you another person's answer, it counts. Add who brought it, with
 `--brought-by`.
@@ -493,7 +513,7 @@ churchkit tool use church-page.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-
 churchkit tool use main-channel.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680 --from schedule.post-a-clip
 ```
 
-- **Only `churchkit flow start` and `churchkit tool use` take `--from schedule.NAME`.** Nothing is confirmed first, and no permission is needed. Only a flow that [someone stopped for that record](flows.md#a-flow-that-was-stopped-stays-stopped) isn't started: the answer has a question to send instead.
+- **Only `churchkit flow start` and `churchkit tool use` take `--from schedule.NAME`.** Nothing is confirmed first, and no permission is needed. Only a flow that [someone stopped for that record](flows.md#a-flow-that-was-stopped-stays-stopped) isn't started, and nobody is asked.
 - **It counts only if** the task is on the list in `config/schedule.yaml`, and `churchkit schedule started` was run for it within the last 24 hours. Otherwise, the command refuses.
 - **Everything else holds as always.** What has no yes that it needs isn't sent, and nothing goes out twice without an approval.
 - **ChurchKit doesn't read the prompt** to find out what the task may do.

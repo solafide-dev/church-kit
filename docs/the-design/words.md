@@ -21,7 +21,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Fingerprint** | A mark that changes if anything in a file or a text changes | [What ChurchKit keeps](data.md#what-a-field-remembers) |
 | **Flow** | What a church wants done with one kind of record, as a list of steps | [Flows](flows.md) |
 | **Helper** | An AI that ChurchKit starts for one agent task: a new session of the agent itself, or an outside one | [When a tool needs an AI](agent-tasks.md#who-does-it-the-agent-or-a-helper) |
-| **Hold** | What stops a flow from sending anything, until someone lets it go or stops the flow. The agent puts a flow on hold if something looks wrong, and so can a person | [The agent](agent.md#when-something-looks-wrong) |
+| **Hold** | What stops a flow from sending anything, until someone lets it go. The agent puts a flow on hold if something looks wrong, and so can a person | [The agent](agent.md#when-something-looks-wrong) |
 | **In development** | What a page says at the top if it's about a part that isn't the core, like services or the website. It's gone over when its turn comes | [The whole picture](the-whole-picture.md#how-to-read-the-design) |
 | **Ingest** | Bringing in a recording from somewhere, and finding the sermon that it belongs to | [Recordings](recordings.md#how-a-recording-comes-in) |
 | **Kind** | What sort of record it is, like a sermon or a song | [What ChurchKit keeps](data.md#records-and-fields) |
@@ -38,7 +38,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Prompt** | What the agent is told when a task on its schedule starts it | [The agent](agent.md#the-schedule) |
 | **Reminder** | A task that the agent puts on its own schedule when it wants to look again later, or when something in the outbox has its time to go out. It runs once | [Running](running.md#waiting) |
 | **Role** | What someone is at the church or takes care of, like elder. A flow can ask everyone who has it, and it can bring permissions | [People](people.md#roles) |
-| **Run** | One flow at work on one record. It has an id, like `7c31`. Most are short, like one Sunday afternoon. A run is over when it's finished, or when someone stops it. A finished one can go on again, and a stopped one can't | [Flows](flows.md#where-a-step-can-be) |
+| **Run** | One flow at work on one record. It has an id, like `7c31`. Most are short, like one Sunday afternoon. A run is over when it's finished, or when someone stops it. Both can go on again, with the same id | [Flows](flows.md#where-a-step-can-be) |
 | **Runbook** | The exact steps for doing something on a website. It comes with the provider | [When a tool needs an AI](agent-tasks.md#runbooks-and-notes) |
 | **Schema** | What can be written in a file, field by field | [What ChurchKit keeps](data.md#the-schemas) |
 | **Sermon Title Card** | The picture that stands for one sermon, like in front of its video. Each church says what it shows, and not every church has one | [The look](look.md) |

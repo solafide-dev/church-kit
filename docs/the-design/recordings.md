@@ -10,7 +10,7 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 - The agent brings in a folder one file after the other, and asks if it gets stuck.
 - Each copy of a sermon has its own start, end and length. If nothing is cut, the start is 0 and the end is the last second.
 - The evened-out sound is a field of its own, `sermon.leveled`. The recording stays as it is.
-- The recording, the evened-out sound and the video are deleted seven days after everything has been posted. A church that wants copies sends them somewhere.
+- The recording, the evened-out sound and the video are deleted 14 days after everything has been posted. After a cancel, an admin is asked first. A church that wants copies sends them somewhere.
 - A video made from sound alone shows the Sermon Title Card, or one fixed picture that the church has saved. A film needs neither, and no church has to make videos.
 - A church with an unusual setup handles it with flows of its own. ChurchKit isn't built for every rare case.
 

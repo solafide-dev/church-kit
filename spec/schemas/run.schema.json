@@ -52,13 +52,13 @@
     },
     {
      "const": "stopped",
-     "description": "Someone stopped it. It's over, and so is its hold, if it had one. What it made and what hasn't gone out doesn't go out. Only a person has the flow started for this record again, and that's a new run. If it was [stopped before it began](flows.md#stopping-a-flow-before-it-has-begun), it has no steps"
+     "description": "Someone stopped it. What it made and what hasn't gone out doesn't go out. If [someone who may](flows.md#a-flow-that-was-stopped-stays-stopped) has the flow go on, it's this run that goes on. If it was [stopped before it began](flows.md#stopping-a-flow-before-it-has-begun), it has no steps"
     }
    ]
   },
   "on_hold": {
    "type": "object",
-   "description": "If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off.",
+   "description": "If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off. If that's taken back, it's here again.",
    "additionalProperties": false,
    "required": [
     "since",
@@ -87,7 +87,7 @@
   },
   "stopped": {
    "type": "object",
-   "description": "If someone stopped it: when, and who. As long as this is the last run of its flow on this record, [neither the schedule nor the agent has it started again](flows.md#a-flow-that-was-stopped-stays-stopped), and whoever stopped it is asked.",
+   "description": "If someone stopped it: when, and who. As long as this is here, [neither the schedule nor the agent has it started again](flows.md#a-flow-that-was-stopped-stays-stopped). If something new comes in, like a recording, whoever stopped it is asked. It's taken off when the flow goes on.",
    "additionalProperties": false,
    "required": [
     "at",

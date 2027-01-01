@@ -13,7 +13,7 @@ A flow says what a church wants. This page is about how it gets done: what a com
 - Every worker works in the same standard way. It logs its output to disk, and it has a status in one form.
 - Tools ask for that status. Nothing is concluded from a file that just happens to be there.
 - If a helper can do a task, it does it in the background. If not, it's for the agent.
-- Big files are deleted seven days after everything from a sermon has been posted, and earlier if the disk gets full. If ChurchKit may have the only copy, it asks first.
+- Big files are deleted 14 days after everything from a sermon has been posted, and earlier if the disk gets full. If ChurchKit may have the only copy, or if the sermon was canceled, it asks first.
 
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
@@ -331,16 +331,17 @@ Everything else can be worked out again. An agent that wakes up knowing nothing 
 
 ## What stays in `work/`
 
-Big files are only there for the work. **Seven days after everything from a sermon has been posted, clips included, ChurchKit deletes its recording, the evened-out sound and the video, and the video and the sound of each of its clips.** The transcript, the summary and the pictures stay, also the cover of a clip. A church can choose another time, with `clean_up_after` in [its settings](church-files.md#the-churchs-settings).
+Big files are only there for the work. **14 days after everything from a sermon has been posted, clips included, ChurchKit deletes its recording, the evened-out sound and the video, and the video and the sound of each of its clips.** The transcript, the summary and the pictures stay, also the cover of a clip. A church can choose another time, with `clean_up_after` in [its settings](church-files.md#the-churchs-settings). After a cancel, it's the same time, and an admin is asked then.
 
 - **If something is needed again later,** like the recording for a new clip, ChurchKit gets it from where it came from or from where it's posted.
 - **A church that wants to keep copies** sends them somewhere, like to Google Drive, with a step in its flow.
-- **If a sermon isn't anywhere else,** nothing of it is deleted. After the seven days, ChurchKit [tells an admin](lists.md#only-copy) that this could be the only copy, and asks what to do with it.
-- **If the disk gets full,** it cleans up earlier. Before a step that needs a lot of room, ChurchKit looks whether there's enough. If not, it deletes the files of sermons that are posted, the oldest first. If that isn't enough, the step waits, and the admin hears about it. An only copy is never deleted to make room.
+- **If a sermon isn't anywhere else,** nothing of it is deleted. After the 14 days, ChurchKit [tells an admin](lists.md#only-copy) that this could be the only copy, and asks what to do with it.
+- **If a sermon was canceled,** its big files stay, too, also if a part of it is out already, because the cancel can be taken back. ChurchKit [asks an admin](lists.md#only-copy) before it deletes them.
+- **If the disk gets full,** it cleans up earlier. Before a step that needs a lot of room, ChurchKit looks whether there's enough. If not, it deletes the files of sermons that are posted, the oldest first. If that isn't enough, the step waits, and the admin hears about it. An only copy is never deleted to make room, and neither are the files of a sermon that was canceled.
 
 | What | How long it stays |
 | --- | --- |
-| The recording, the longer one that it was cut from, the evened-out sound and the video. The video and the sound of each clip, also of one that was canceled | 7 days after everything from that sermon has been posted |
+| The recording, the longer one that it was cut from, the evened-out sound and the video. The video and the sound of each clip, also of one that was canceled | 14 days after everything from that sermon has been posted. If the sermon was canceled, until an admin has answered, who is asked 14 days after the cancel |
 | Anything that's waiting in the outbox | Until its entry is closed |
 | The copies that went along with a message, in `work/messages/` | As long as the big files of the sermon that it was about. If it was about none, 30 days after it was sent, or after its question is closed |
 | A recording that came in and isn't with a sermon yet | Until someone has said which one it's for, or that it isn't for the church |

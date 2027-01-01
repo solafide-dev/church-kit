@@ -18,8 +18,9 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - **What someone wants different is kept with the version that they saw,** whoever they said it to. A tool that does it over finds it there. It goes on from the last version, with the files that it was drawn from, and keeps everything that was changed since the last yes.
 - **When something looks off, ChurchKit holds it and asks.** It never drops it by itself, and never sends it anyway.
 - **The agent or a person can put a flow on hold,** and says why. Nothing of that flow goes out until someone lets it go.
+- **If someone who may not decide it asks that something isn't posted, or is canceled,** the agent tells them so, and offers to pass it on to someone who may. Their request alone stops nothing. If it sounds serious, the agent can put the flow on hold itself, and says why. Every other request that someone may not decide is passed on the same way, only if they want that.
 - **Every question that has answers to pick from lists them,** with numbers. People can always answer in their own words.
-- "No, cancel the post" is clear, and it's done. If someone only sounds as if they want to cancel, the agent asks first.
+- If it's clear that someone wants to cancel, the agent does it right away. If they could also mean that something should be changed, the agent asks which one, and nothing of it goes out until that's clear.
 - When someone wants a change, or something changes while people are being asked, everyone who was asked hears about it.
 - Anything but a plain yes isn't a yes. The agent brings back the exact words.
 - What comes from a source that the church trusts counts as approved.
@@ -43,11 +44,10 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - "Cancel it" on one stuck clip cancels only that clip, and not the whole flow.
 - If someone cancels a post, a message that was to tell someone about it isn't sent. Whoever canceled it hears who now isn't told.
 - A yes stays, also if whoever gave it loses the role before the others have answered.
-- If someone says not to send something, that stays with it until they or an admin take it back.
+- If someone says not to send one post or one clip, that stays with it until they or an admin take it back.
 - Someone can say that about one post, one clip or the sermon's page before it's made, with `churchkit feedback add` and `--meaning stop`.
-- "Not on Facebook" is for everything of that sermon that goes there, also for clips that are begun later.
-- If a post has the address of the sermon's page in it, and the page is canceled, the agent writes the words without it. The question shows them, and the yes is for those words.
-- If someone who may not decide it asks that something isn't posted, it's held until someone who may has answered.
+- If someone doesn't want a sermon on one of the church's pages at all, that's for everything of it that goes there, also for clips that are begun later.
+- If a post has the address of the sermon's page in it, and the page is canceled or the church has none, the agent writes the words without it. The question shows them, and the yes is for those words.
 - If an admin says whom to ask, that person is asked, and their yes counts, because an admin may decide it.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -240,7 +240,7 @@ Understanding a reply is the agent's work. A program never decides what someone 
 
 **What the message says has to be true when it goes out, so the step says what it waits for.** Here, that's the title, which the words name, and the website being online. If the words name a field that the step neither needs nor has under `requires`, ChurchKit refuses the flow before it runs, and says which one is missing.
 
-**To say where the sermon's page is,** the words have `{sermon.page}`, and the step requires `step.website`. It's filled in as the whole address, like `https://sermons.example.org/sermon/2026-03-08-the-good-shepherd/`. The words of a post can have `{sermon.page}`, too. They're written and approved right away, and whoever approves them sees that the address comes in there. Then the post waits in [the outbox](outbox.md) until the page is up, whether its step requires `step.website` or not, because the words need it. That's as it is for [the link of another post](flows.md#steps-after-one-that-sends), and the address is filled in when it's sent. So the flow doesn't stay open because the website waits. Before that, the page isn't there, and nobody can know its address. If someone cancels the page, the post is held, and [someone is asked](#when-something-looks-off) whether it should go out without the address. The agent writes the words without it, and the question shows them as they'd go out. The yes is for those words.
+**To say where the sermon's page is,** the words have `{sermon.page}`, and the step requires `step.website`. It's filled in as the whole address, like `https://sermons.example.org/sermon/2026-03-08-the-good-shepherd/`. The words of a post can have `{sermon.page}`, too. They're written and approved right away, and whoever approves them sees that the address comes in there. Then the post waits in [the outbox](outbox.md) until the page is up, whether its step requires `step.website` or not, because the words need it. That's as it is for [the link of another post](flows.md#steps-after-one-that-sends), and the address is filled in when it's sent. So the flow doesn't stay open because the website waits. Before that, the page isn't there, and nobody can know its address. If someone cancels the page, or if no flow of the church puts sermons on the website, the post is held, and [someone is asked](#when-something-looks-off) whether it should go out without the address. The agent writes the words without it, and the question shows them as they'd go out. The yes is for those words.
 
 Each person gets a message of their own. It goes through [the outbox](outbox.md), so that it's never sent twice. If one way to reach someone doesn't work, ChurchKit takes the next one, and the admins hear that and why.
 
@@ -267,7 +267,7 @@ Everything that needs an answer is a **question**. It has [a file of its own](#t
 | `help` | "The recording isn't there. Can you help?" | Whoever the step names under `ask`, and otherwise the admins |
 | `stuck` | "This flow is stuck. How do we proceed?" | The admins |
 | `choose` | "Which of these two is it?" | Whoever the step names under `ask`, and otherwise the admins |
-| `confirm` | "Is this what you mean?" or "Paul asked for this. Is it okay?" | Whoever asked for something, before it's done. Whoever has the permission for it, if someone asks for something that they may not do. If nobody has it, the admins. Whoever [stopped a flow](flows.md#a-flow-that-was-stopped-stays-stopped), if something would start it again |
+| `confirm` | "Is this what you mean?" or "Paul asked for this. Is it okay?" | Whoever asked for something, before it's done. Whoever has the permission for it, if someone asks for something that they may not do, and wants it passed on. If nobody has it, the admins. Whoever [stopped a flow](flows.md#a-flow-that-was-stopped-stays-stopped), if something new comes in for it, like a recording |
 
 There are [a few more](work-files.md#question), for a flow, a setting or a person that was changed by hand, something that looks off, something that a person posts by hand, and a post of which the agent can't tell whether it's there.
 
@@ -326,6 +326,7 @@ The agent hands in the reply word for word, and says whether it's a yes, a no or
 | "2", or "No, not this one" | **Try again** | The same, with whatever they said about it. If they said nothing, the new one is clearly different. For a clip, [another part is picked](#after-a-no) |
 | "The YouTube text is good, Facebook is too long" | **Yes** to one, **try again** for the other | Only the Facebook text is done over |
 | "3", or "Don't post this sermon at all" | **Cancel** | [The whole flow is stopped](#what-it-says) for this sermon, and they hear what that stopped |
+| A no that could also mean that something should be changed, like "Don't post that" | **Not clear yet** | [The agent asks](#after-a-no) which one. Nothing of it goes out until that's clear |
 | "Let me think about it", or "I'll look at it tonight" | **Later** | The question stays open. The agent decides when to bring it up again |
 | "John says it's fine" | **John's yes** | It counts, and the log says who brought it |
 | "Sure, send me the picture" | **Not an answer yet** | A yes to seeing something isn't a yes to it |
@@ -382,7 +383,7 @@ People mean one of three things, and each one is other work:
 **A no can mean "not like this" or "not at all."** What it means depends on where it's said:
 
 - **Something was made,** like a Sermon Title Card, a summary or a clip: it means "not like this", and the step tries again. That's true even if someone else has said yes. A plain no to a clip, with nothing about what should be different, means that [another part is picked](clips.md#when-someone-says-no-to-a-clip). If that happens a second time, the agent asks whether they want clips from this sermon at all.
-- **Something is about to go out,** like a post with [a last look](#on-a-step-that-sends) or a message to people: a plain "no" could be either one. So the agent asks once: "Should I change something, or not send it at all?"
+- **Something is about to go out,** like a post with [a last look](#on-a-step-that-sends) or a message to people: a no could be either one, whether it's an answer or said in a chat. If it isn't clear which, the agent asks once: "Should I change something, or not send it at all?" Nothing of it goes out until that's clear. In a chat, the agent puts the flow on hold for that, in that person's name.
 
 **A clear cancel is done right away.** "No, cancel the post" is its own confirmation, and so is picking that answer from the list. Nobody is asked again. The agent says what it stopped and what still goes out: "The YouTube video is canceled. The Facebook post still goes out at noon. Ada Vale was to hear when the video is up, and now she won't." How much is canceled is [what the answer says](#what-it-says).
 
@@ -390,7 +391,7 @@ People mean one of three things, and each one is other work:
 
 **What can't be done without it is skipped,** and nobody is asked about that. That's also so for a message that tells someone about it, in a step or in the outbox already. The answer to whoever canceled it says what else falls away, and who now isn't told. There's one exception: a finished post, or the website, that has every yes that it needs and only waited for the link of the canceled post, or for the address of the canceled page. It's held, and [someone is asked](#when-something-looks-off) whether it should go out without it.
 
-**Someone can change their mind about it.** Whoever canceled something, or an admin, [takes it up again](#where-a-no-is-kept): with a yes, or with what should be different. If the whole flow was stopped, that run is over, and someone has to [start it again](flows.md#taking-a-sermon-off-a-flow). That alone doesn't take "Don't post this sermon" back. Whoever said it, or an admin, has to say that, too.
+**Someone can change their mind about it.** If it was one post or one clip, whoever canceled it, or an admin, [takes it up again](#where-a-no-is-kept): with a yes, or with what should be different. If the whole flow was stopped, one sentence is enough, like "Actually, let's post it." [That takes back everything that the cancel did](flows.md#a-flow-that-was-stopped-stays-stopped), also that the sermon isn't to be posted, and the same flow goes on from where it was. Whoever stopped it can say it, someone else with the same role, anyone who may run flows, or an admin.
 
 **If it isn't clear, the agent asks first.** "Hmm, maybe not this one" could be a cancel or a wish for something else. A lot of work is behind a finished post, so it asks whether to cancel, and how much: only this post, or everything for this sermon.
 
@@ -414,7 +415,8 @@ If it's only the post, [that one is dropped](outbox.md#the-life-of-an-entry). If
 | --- | --- |
 | The whole sermon | In the sermon's own field, [`not_to_be_posted`](records.md#sermon) |
 | A clip, on every page | On the line of its video |
-| One post, with one provider, like "Not on Facebook" | On a line of that post, like `posts.church-page.post-story`. It's there also if that post has no words. "Not as a story" is only for that one. "Not on Facebook" is for everything of that sermon that goes there, so it's on the line of each. For a post that only clips have, like `posts.church-page.post-short`, it's on the sermon, and counts for each of its clips |
+| One post, with one provider, like "Not as a story" | On a line of that post, like `posts.church-page.post-story`. It's there also if that post has no words |
+| Everything of a sermon that goes to one page, like "Not on Facebook" | On the sermon, on a line for that page, like `posts.church-page`. It counts for each of its clips, too |
 | A sermon's page on the website | On the line of `public` |
 | A file in a folder | On its entry in the outbox, under `approval`, because nothing on the record says which folder. The entry stays as long as the no counts |
 
@@ -423,21 +425,19 @@ If it's only the post, [that one is dropped](outbox.md#the-life-of-an-entry). If
 **Someone can say it before there's anything to answer,** like "Not on Facebook this week", when the post isn't made yet and nobody was asked about it. It counts from then on. The agent hands it in with `churchkit feedback add` and `--meaning stop`, and with `--meaning yes` if they change their mind:
 
 ```text
-churchkit feedback add sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field posts.church-page.post-message --meaning stop --their-words "Not on Facebook this week" --from person.mark-jones
-churchkit feedback add sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field posts.church-page.post-short --meaning stop --their-words "Not on Facebook this week" --from person.mark-jones
-churchkit feedback add sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field posts.church-page.post-message --meaning yes --their-words "Facebook is fine after all" --from person.mark-jones
-churchkit feedback add sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field posts.church-page.post-short --meaning yes --their-words "Facebook is fine after all" --from person.mark-jones
+churchkit feedback add sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field posts.church-page --meaning stop --their-words "Not on Facebook this week" --from person.mark-jones
+churchkit feedback add sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field posts.church-page --meaning yes --their-words "Facebook is fine after all" --from person.mark-jones
 ```
 
-**"Not on Facebook" is for everything of that sermon that goes there.** So the agent runs the command once for each post that the church's flows name there. Here, that's the message on the page, and the clips as Reels. A post that only clips have is handed in on the sermon, too. Then it counts for each of its clips, also for one that's begun later.
+**If someone doesn't want a sermon on one of the church's pages at all, that's for everything of it that goes there.** So the no names only the page, and no single post. It counts for the message on the page, a video, and each of the sermon's clips, also one that's begun later, whichever tool posts it.
 
-For a whole clip, it's the clip's record, and the field is `video`. For only the sermon's page on the website, it's the sermon, and the field is `public`. That hides nothing: the rest of the sermon goes out. If the page is online already, [it's taken down another way](website.md#which-sermons-are-on-it). The steps that would make or send that post skip it, and the rest goes on. After the yes, they're done as if nothing had been said, also if the flow was finished in the meantime. That yes only takes the no back: what needs someone's approval still needs it. Saying no takes the permission `run-flow`, like taking something out of the outbox. If someone without it asks for that, [it's held until someone who may has answered](#whose-it-is-and-where-it-goes).
+For a whole clip, it's the clip's record, and the field is `video`. For only the sermon's page on the website, it's the sermon, and the field is `public`. That hides nothing: the rest of the sermon goes out. If the page is online already, [it's taken down another way](website.md#which-sermons-are-on-it). The steps that would make or send that post skip it, and the rest goes on. After the yes, they're done as if nothing had been said, also if the flow was finished in the meantime. That yes only takes the no back: what needs someone's approval still needs it. Saying no takes the permission `run-flow`, like taking something out of the outbox. If someone without it asks for that, [the agent offers to pass it on](#whose-it-is-and-where-it-goes), and that alone stops nothing.
 
-- **Only whoever said it, or an admin, takes it back.** They say yes to it, with `churchkit feedback add` and `--meaning yes`, or say what should be different, without `--meaning`. If it was taken out of the outbox, it's `churchkit outbox send c2d8` with `--from` and that person. The agent never does that by itself. Then it goes through [every check](outbox.md#before-anything-is-sent) again.
+- **Only whoever said it, or an admin, takes it back.** For a whole sermon, it's [everyone who may take a cancel back](flows.md#a-flow-that-was-stopped-stays-stopped). They say yes to it, with `churchkit feedback add` and `--meaning yes`, or say what should be different, without `--meaning`. If it was taken out of the outbox, it's `churchkit outbox send c2d8` with `--from` and that person. The agent never does that by itself. Then it goes through [every check](outbox.md#before-anything-is-sent) again.
 - **If the reason for a no goes away, the no stays.** Say a clip was held because its sermon wasn't out, and someone said "Don't send it." On Wednesday the sermon is out, and the clip still isn't posted.
 - **A plain no to something that was made is something else.** It means "try again", as above.
 - **A no to a website with [far fewer sermons](website.md#before-its-published) is for that version of the website only.** No sermon is canceled by it. It's kept with the question, which has a mark of the version that they were shown. Nobody is asked about that version again. If the next one still has far too few, they're asked about that one.
-- **Stopping a flow is no such no.** What it made [doesn't go out](flows.md#taking-a-sermon-off-a-flow) as long as it's stopped, and can go out if whoever stopped it, someone who may run flows, or an admin [has it started for that sermon again](flows.md#a-flow-that-was-stopped-stays-stopped). "Don't post this sermon" is one, and it stays then, too.
+- **Stopping a flow is no such no.** What it made [doesn't go out](flows.md#taking-a-sermon-off-a-flow) as long as it's stopped, and can go out if [someone who may has it go on](flows.md#a-flow-that-was-stopped-stays-stopped). That a sermon isn't to be posted is one, and it's taken back together with the stop.
 - **A message that's taken out** isn't sent. Its step is skipped, and nothing else is kept about it.
 
 ## How an answer finds its question
@@ -584,7 +584,7 @@ Sometimes everything has its yes, and something still doesn't look right. **Chur
 | It's time for a clip, and its sermon isn't out yet | "The sermon isn't out yet. Post the clip anyway?" |
 | Someone said not to post this sermon, and a clip of it has its yes, or another flow has a post of it | "You said not to post this sermon. Should its clip still go out?" |
 | The video that a post links to was canceled, so the link will never come | "The video was canceled. Should the post go out without the link?" |
-| The sermon's page was canceled, and the words of a post have its address | "The page was canceled. This is the post without its address. Should it go out like this?" |
+| The words of a post have the address of the sermon's page, and there won't be one: it was canceled, or no flow of the church puts sermons on the website | "There won't be a page for this sermon. This is the post without its address. Should it go out like this?" |
 | It's late, and its words are about a day that has passed. [The agent reads them and judges that](outbox.md#when-its-late-and-when-its-there-already) | "This is about last Sunday. Should it still go out?" |
 | It's late, and the church wants to be asked about that each time, with [`late: ask`](outbox.md#when-its-late-and-when-its-there-already) | "This was to go out on Wednesday. Should it still go out?" |
 | A clip changed after its yes, because a word, the title, the passage or the speaker was corrected | "This is what it says now. Is it still okay?" |
@@ -655,7 +655,7 @@ So Paul's "Yes" the next day finds its question, also in a chat that knows nothi
 
 If the person can also approve what they were shown, their yes is the approval too. Nobody is asked twice.
 
-**If someone asks for something that they may not do,** the command does nothing yet. It makes a question to whoever has the permission that it takes, or all of them if it takes several, and to the admins if nobody has. It answers with the message to send, in [the same form](#how-a-message-goes-out) as every other. Say Paul Reed writes: "Please add Grace Lee. She's new in the office, grace@example.org." The agent has shown him what it would do, and he said yes. But he doesn't have the permission `change-person`, and here, nobody but the admins has it:
+**If someone asks for something that they may not do,** it's denied. The agent tells them that they can't decide that, and offers to pass it on. Only if they want that, it runs the command, and that does nothing yet. It makes a question to whoever has the permission that it takes, or all of them if it takes several, and to the admins if nobody has. It answers with the message to send, in [the same form](#how-a-message-goes-out) as every other. Say Paul Reed writes: "Please add Grace Lee. She's new in the office, grace@example.org." The agent has shown him what it would do, and he said yes. But he doesn't have the permission `change-person`, and here, nobody but the admins has it. The agent tells him so, and he wants it passed on:
 
 ```text
 $ churchkit person add --name "Grace Lee" --role office --reach gmail=grace@example.org --from person.paul-reed --by gmail --address ADDRESS --message-id ID
@@ -699,9 +699,9 @@ It stays the same question. Ada sees the new change and says yes to that.
 
 ### Whose it is, and where it goes
 
-1. **May they do this?** Anyone whom ChurchKit knows can hand in a recording. Giving or changing anything else on a sermon without having been asked takes `change-sermon`, and it's the same for a service, a song and a clip. Changing a flow, a person or a setting, taking a new version, or posting something takes [a permission](people.md#permissions), too. If someone doesn't have it, nothing is done yet, and it isn't forgotten: the agent passes the wish on, and [whoever has that permission is asked](lists.md#may-they). If nobody has it, the admins are. One yes is enough. **If they ask that something isn't posted,** like a preacher who writes "Please don't post my sermon", it's held until there's an answer: everything of that sermon, or the clip or the post that they mean. After a no to their wish, it goes on.
+1. **May they do this?** Anyone whom ChurchKit knows can hand in a recording. Giving or changing anything else on a sermon without having been asked takes `change-sermon`, and it's the same for a service, a song and a clip. Changing a flow, a person or a setting, taking a new version, or posting something takes [a permission](people.md#permissions), too. If someone doesn't have it, it's denied: the agent tells them that they can't decide that, and offers to pass it on. Only if they want that, [whoever has that permission is asked](lists.md#may-they). If nobody has it, the admins are. One yes is enough. **If they ask that something isn't posted, or is canceled,** like a preacher who writes "Please don't post my sermon", it's the same, and his request alone stops nothing. If what he says sounds serious, the agent can [put the flow on hold](#when-a-flow-is-on-hold) itself, and says why.
 2. **Which sermon is it for?** A recording goes by [the same rules as everywhere](recordings.md#which-sermon-it-goes-to): the sermon that's waiting for one, a new one, or a question.
-3. **Is a flow working on that sermon?** Then it goes on, because what it needs is there now. If not, the agent starts the flow for it, with `churchkit flow start`, `--from agent`, and `--for` with the person who handed in the recording. That takes no permission, neither the agent's nor theirs, and the run says that the agent started it, and for whom. **If someone stopped that flow for this sermon,** the agent doesn't start it. [It asks whoever stopped it, or an admin](flows.md#a-flow-that-was-stopped-stays-stopped). If someone has said not to post this sermon, that stays so, and what the flow makes is held. If more than one flow could be meant, it asks.
+3. **Is a flow working on that sermon?** Then it goes on, because what it needs is there now. If not, the agent starts the flow for it, with `churchkit flow start`, `--from agent`, and `--for` with the person who handed in the recording. That takes no permission, neither the agent's nor theirs, and the run says that the agent started it, and for whom. **If someone stopped that flow for this sermon,** the agent doesn't start it. [It asks whoever stopped it, or an admin](flows.md#a-flow-that-was-stopped-stays-stopped). If someone has said not to post this sermon, that stays so until it's taken back, and what the flow makes is held. If more than one flow could be meant, it asks.
 
 If the field came from a step with an `approval` line, the new version needs that yes again. If the person who asked can't give it, ChurchKit asks whoever can.
 

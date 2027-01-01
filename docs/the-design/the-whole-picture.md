@@ -227,4 +227,6 @@ These pages say how ChurchKit works, in every detail. The code is checked agains
 | **In development** | It isn't the core. It's gone over when its turn comes, and until then, it says what it's for. It comes from how it is today, with the same changes in it |
 | **Proposed** or **Partly decided** | The same, for one file or one list under "Every detail" |
 
+What a person says in The Design is an example. It's never a command, and no code looks for those words. The agent works out what the person means, and asks if it isn't clear. A rule covers what it says and nothing more: don't build a bigger one from it.
+
 [Open questions](open-questions.md) has all of them in one place, and says which ones have to be talked over. [The words](words.md) says what each word means.

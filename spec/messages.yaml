@@ -109,13 +109,14 @@ messages:
       1 - The yes
       2 - The no
   - name: change-or-cancel
+    agent_decides: true
     subject: "Change it, or don't send it? {record}"
-    to: Whoever answered
-    when: Someone said no to something that's about to go out, and didn't say what they mean
+    to: Whoever said it
+    when: Someone doesn't want something to go out, as an answer or in a chat, and could also mean that it should be changed. Nothing of it goes out until they've answered. In a chat where they're there, the agent just says it. If the answer comes later, like by email, it's kept as a question
     kind: approval
     answers:
       - {says: "1, and what to change", meaning: change, does: "It's held, corrected, and shown again"}
-      - {says: "2", meaning: stop, does: "That post or that message is canceled, and nothing else. If it's in the outbox already, it's taken out. [It stays canceled](approvals.md#where-a-no-is-kept)"}
+      - {says: "2", meaning: stop, does: "What they were asked about is canceled, and nothing else. If that's a whole sermon, it's kept with it that it isn't to be posted, and [its flows are stopped](flows.md#taking-a-sermon-off-a-flow). If it's in the outbox already, it's taken out. [It stays canceled](approvals.md#where-a-no-is-kept)"}
     words: |
       Thanks, {name}. What should I do with {what it is} for {record}?
 
@@ -297,7 +298,7 @@ messages:
   - name: may-they
     subject: "Is this okay? {who} asked for something"
     to: Whoever has every permission that it takes. If nobody has all of them, the admins
-    when: Someone asked for something that takes a permission, and they don't have it. That's for a flow, a setting and a person, and for everything else that takes one. Nothing is changed before the yes. One yes is enough. If they asked that something isn't posted, [it's held until there's an answer](approvals.md#whose-it-is-and-where-it-goes)
+    when: Someone asked for something that takes a permission, they don't have it, and [they want it passed on](approvals.md#whose-it-is-and-where-it-goes). That's for a flow, a setting and a person, and for everything else that takes one. Nothing is changed before the yes. One yes is enough
     kind: confirm
     answers:
       - {says: "1", meaning: yes, does: "It's done, and whoever asked for it [hears that](#request-done). What was already waiting for someone's yes goes on waiting"}
@@ -311,7 +312,7 @@ messages:
 
       {what is still waiting for someone's yes because of what would be taken out, like "The Sermon Title Card of The Good Shepherd is still waiting for John Carter."}
 
-      {if they asked that something isn't posted: "Nothing of it goes out until you've answered."}
+      {if they asked that something isn't posted, or is canceled: whether the agent has put it on hold, or whether it goes on as planned until there's an answer}
 
       Reply with a number, or in your own words:
       1 - Yes, do it. {what is still waiting, like "The card"} goes on waiting
@@ -323,14 +324,14 @@ messages:
   - name: start-it-again
     subject: "Shall I start it again? {record}"
     to: Whoever stopped it. If they can't be asked, an admin
-    when: "The schedule or the agent would start a flow on a record [for which someone stopped it](flows.md#a-flow-that-was-stopped-stays-stopped), like on Saturday again, or because a recording came in. `flow start` makes it. It goes out once for each time that something would start it, and isn't sent again at every look while nobody has answered"
+    when: "Something new came in for a record [for which someone stopped a flow](flows.md#a-flow-that-was-stopped-stays-stopped), like a recording. `flow start` makes it. It's one question for everything that they stopped for that day, and isn't sent again at every look while nobody has answered. The schedule alone asks nothing"
     kind: confirm
     answers:
-      - {says: "1", meaning: yes, does: "The flow is started, as a new run. What's there from before can go out with it, and what someone said no to stays so"}
+      - {says: "1", meaning: yes, does: "[Everything that the cancel did is taken back](flows.md#a-flow-that-was-stopped-stays-stopped), also that the sermon isn't to be posted, if they had said that. Each flow goes on from where it was. What someone said no to apart from that stays so"}
       - {says: "2", meaning: no, does: "It stays stopped, and nothing of it goes out"}
       - {says: "\"Later\"", meaning: later, does: "It stays stopped, and the question stays open"}
     words: |
-      Hi {name}! {who, "You" if it was them} stopped {flow} for {record} on {day}. {why it would start now, like "Its recording has come in"}. Shall I start it again?
+      Hi {name}! {who, "You" if it was them} stopped {each flow that they stopped for that day} for {record} on {day}. {if they said not to post the sermon: that they said so, and that a yes takes that back, too} {what came in, like "Its recording has come in"}. Shall I start it again?
 
       Reply with a number, or in your own words:
       1 - Yes, start it again
@@ -448,7 +449,7 @@ messages:
     answers:
       - {says: "1", meaning: yes, does: "The flow is let go with `churchkit flow let-go`"}
       - {says: "2, and what should be different", meaning: change, does: "It's corrected, and gets every yes again that it needs. Then the flow is let go"}
-      - {says: "3", meaning: stop, does: "The flow is stopped, and that ends its hold. [Nothing that it made goes out anymore](flows.md#taking-a-sermon-off-a-flow)"}
+      - {says: "3", meaning: stop, does: "The flow is stopped, and [nothing that it made goes out anymore](flows.md#taking-a-sermon-off-a-flow). If that's taken back, it's on hold again"}
       - {says: "\"Leave it until I've looked\"", meaning: later, does: "The question stays open, and it's their hold from then on. The agent runs `churchkit flow hold` with `--from` and that person, and can't let it go by itself anymore"}
     words: |
       I've put {flow} for {record} on hold, because {why}. Nothing of it goes out for now.
@@ -479,16 +480,16 @@ messages:
     words: |
       I was going to post a clip today, and there's no approved one that can go out. {what's waiting for a yes, or is on hold and why, if there's something}
   - name: only-copy
-    subject: "This may be the only copy: {record}"
+    subject: "May I delete this recording? {record}"
     to: An admin
-    when: The time to clean up has come, and the recording isn't posted or saved anywhere else
+    when: The time to clean up has come, and the recording isn't posted or saved anywhere else. Or the sermon was canceled, also if a part of it is out
     kind: choose
     answers:
       - {says: "1", meaning: found, does: "With `--chose 1`: it's kept, and nobody asks again"}
       - {says: "2", meaning: found, does: "With `--chose 2`: it's copied there. It's deleted here once ChurchKit has seen the copy"}
       - {says: "3", meaning: found, does: "With `--chose 3`: it's deleted, and the log says who said so. Without this answer, it never is"}
     words: |
-      Hi {name}! I usually delete a recording a week after it's posted. {record} isn't posted anywhere, so what I have may be the only copy. If it's deleted, nobody can bring it back. It takes up {size}. I won't delete it unless you say so.
+      Hi {name}! I usually delete a recording 14 days after it's posted. {why I ask, like "The Good Shepherd isn't posted anywhere, so what I have may be the only copy. If it's deleted, nobody can bring it back." or "The Good Shepherd was canceled after its page was online, and the rest can only go out if I keep this."} It takes up {size}. I won't delete it unless you say so.
 
       Reply with a number, or in your own words:
       1 - Keep it
@@ -535,7 +536,7 @@ messages:
     agent_decides: true
     subject: "Should this go out? {record}"
     to: Whoever caused it, like the person who hid the sermon or said not to post it. That's also so if there are other reasons on top of it. If one person hid it and another one said not to post it, both are asked, and it takes both, or an admin's word. Otherwise, or if that person can't be asked, an admin
-    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. If its words have the address of the sermon's page, and the page was canceled, the agent writes them without it and hands them in with `--words`. If several things hold it, one message names all of them. Each clip has a message of its own, for every page that it would go to, also after a gap, when several are waiting. Then `churchkit message new --kind what-still-matters` makes them, together with [the list](#what-still-matters)
+    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. If its words have the address of the sermon's page, and the page was canceled or no flow of the church puts sermons on the website, the agent writes them without it and hands them in with `--words`. If several things hold it, one message names all of them. Each clip has a message of its own, for every page that it would go to, also after a gap, when several are waiting. Then `churchkit message new --kind what-still-matters` makes them, together with [the list](#what-still-matters)
     kind: held
     answers:
       - {says: "1", meaning: yes, does: "It's sent, a clip on every page that its flow names. If the message showed other words, like without the address of a page, it goes out with those, and this is their yes. Every reason that the message named is settled, and [that's kept](outbox.md#when-a-person-says-go-ahead)"}
@@ -544,7 +545,7 @@ messages:
     words: |
       Hi {name}! {what it is} for {record} is ready to go out, and I've held it: {why, with every reason if there are several, and for a clip, where it would go}.
 
-      {if its words had to change, like without the address of a page that was canceled: the words as they would go out}
+      {if its words had to change, like without the address of a page that won't come: the words as they would go out}
 
       Reply with a number, or in your own words:
       1 - Send it anyway
