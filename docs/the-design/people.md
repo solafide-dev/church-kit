@@ -9,6 +9,7 @@ ChurchKit asks people for a yes, or for something that's missing. To do that, it
 - **There are roles, and a person can have several.** A pastor who's an elder has both.
 - A flow asks `role.elder` or `person.john-carter`, and nothing else. `role.elder` is everyone with that role, whatever else they may do.
 - **What a person may do is on a short list of permissions.** Each one comes with a role, or is given to one person. A church can make a role of its own, like one for whoever takes care of the flows.
+- **Who can change a sermon's title or passage without having been asked for it: whoever the church allows.** Until the church gives that to someone, only the admins have it.
 - An admin has every permission.
 - **Whoever writes in the agent's main chat counts as an admin.** So a church is never without one.
 - An admin can always say yes.
@@ -18,7 +19,8 @@ ChurchKit asks people for a yes, or for something that's missing. To do that, it
 
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
-- The permissions are only for flows, people, settings, new versions, posting, and tools that send something.
+- Changing a service, a song or a clip without having been asked takes a permission, like changing a sermon does.
+- Handing in a recording takes none. Besides changing a record, the permissions are only for flows, people, settings, new versions, posting, and tools that send something.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design). Most of it is how ChurchKit works today, and nobody has gone over it for this design.
 
@@ -62,6 +64,7 @@ A role says what someone is at the church, or what they take care of: elder, pas
 roles:
   elder:
     called: Elder
+    may: [change-sermon]
   pastor:
     called: Pastor
   office:
@@ -72,7 +75,7 @@ roles:
 ```
 
 - **A person can have several roles.** A pastor who's an elder has both.
-- **A role can do two things.** A flow can ask everyone who has it, with `role.elder`. And it can bring [permissions](#permissions), under `may`. Here, an elder or a pastor has no permission because of that role alone.
+- **A role can do two things.** A flow can ask everyone who has it, with `role.elder`. And it can bring [permissions](#permissions), under `may`. Here, every elder can correct a sermon. A pastor has no permission because of that role alone.
 - **`role.elder` is everyone with that role,** whatever else they may do. One elder who also takes care of the flows is asked like every other elder, and that yes counts the same.
 - **`admin` is always there.** An admin has every permission, also one that a later version adds. A church doesn't write `admin` into the list, and can't change what it means.
 - **Everyone who has the role can answer,** and so can someone who became an elder after the question was asked. What counts is who can approve it now.
@@ -115,11 +118,12 @@ A **permission** is something that a person can be allowed to do. [The list of c
 | --- | --- |
 | `change-flow` | Add or change a flow, and when it runs |
 | `run-flow` | Start or stop a flow, put one on hold or let it go, have a step done again, or take something out before it's sent |
+| `change-sermon`, `change-service`, `change-song`, `change-clip` | Give or change something on such a record without having been asked for it, like a sermon's title or passage. A kind that the church adds gets its own, like `change-retreat` |
 | `post` | Post something outside a flow, or change or hide what's posted |
 | `change-setting` | Change settings and providers, the church's look, its own rules, and its own tools that send something. Take a new version |
 | `change-person` | Change people, roles and permissions |
 
-**Everything else takes none.** Anyone whom ChurchKit knows can hand in a recording, or say that a passage is wrong. [It's shown first](approvals.md#what-comes-in-without-being-asked), like everything. If it comes from someone who can't approve it, it still needs the yes that [the step asks for](approvals.md#when-a-person-gives-it).
+**Everything else takes none.** Anyone whom ChurchKit knows can hand in a recording. [It's shown first](approvals.md#what-comes-in-without-being-asked), like everything. If it comes from someone who can't approve it, it still needs the yes that [the step asks for](approvals.md#when-a-person-gives-it).
 
 **There are two ways to have one.** It comes with a role, or one person has it. Mark Jones is an elder, takes care of the flows, and can have something posted, too:
 
@@ -133,10 +137,10 @@ A **permission** is something that a person can be allowed to do. [The list of c
 }
 ```
 
-With the roles from above, he can change a flow, start or stop one, and post something outside a flow.
+With the roles from above, he can correct a sermon, change a flow, start or stop one, and post something outside a flow.
 
-- **What's given to nobody is up to the admins.** If no role and no person has `change-flow`, only an admin can have a flow changed.
-- **Whoever a step asks can answer,** with no permission at all.
+- **What's given to nobody is up to the admins.** If no role and no person has `change-sermon`, only an admin can have a title changed without having been asked. So setup asks the church who should be able to.
+- **Whoever a step asks can answer,** with no permission at all. If the flow asks the pastor for the title, that answer counts.
 - **An admin can always say yes,** no matter whom a step names. Only an admin can [go over someone's no](approvals.md#after-a-no), and has to say so on purpose.
 - **Nobody can give a permission that they don't have.** And nobody can change someone, or take them off, who may do more than they may. So whoever has `change-person` can't make themselves an admin. They can't change an admin's address either, and then answer as that admin.
 - **People can change their own address** without any permission, by a way that already worked.
@@ -181,8 +185,8 @@ flowchart TD
 Anyone can write to the agent's mailbox. That doesn't mean that the agent does what they say.
 
 - **An admin can ask for anything,** by any way that's saved for them. Whoever writes in the agent's main chat counts as one.
-- **Someone else can ask for what their permissions allow,** and for everything that takes none. Paul Reed is an elder and has no permission. He can write that a passage is wrong, and he can't have a flow changed.
-- **If someone asks for what they may not do,** nothing is done, and [an admin is asked](lists.md#may-they). The admin's yes is enough, and then it's done. A church that wants someone to be able to do it without that gives them the permission.
+- **Someone else can ask for what their permissions allow,** and for everything that takes none. Paul Reed is an elder, and here, elders have `change-sermon`. So he can write that a passage is wrong, and he can't have a flow changed.
+- **If someone asks for what they may not do,** nothing is done yet, and it isn't refused and forgotten either: the agent passes the wish on, and [an admin is asked](lists.md#may-they). The admin's yes is enough, and then it's done. A church that wants someone to be able to do it without that gives them the permission.
 - **Whatever is allowed is still confirmed first.** [Nothing is done](approvals.md#what-comes-in-without-being-asked) before the person has seen what would change.
 - **Only an admin can ask for these:** sending something private, spending money, or deleting something. Before anything is gone for good, the agent asks once. If ChurchKit asked about it already, like about [an only copy](lists.md#only-copy), "Delete it" is enough.
 

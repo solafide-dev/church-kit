@@ -531,7 +531,7 @@ The same goes for a message that came up along the way, like that a new version 
 
 ### When something is still waiting
 
-Say an elder is looking at the Sermon Title Card, and someone takes the step `title-card` or its `approval` line out of the flow. **That isn't a yes to this card.** The question stays open, and the video still waits for it. One yes from whoever can approve it now is enough, and an admin always can. If the line said [`rule: all`](approvals.md#how-the-yeses-are-counted), it still takes all of them. The step stays on that run until what it made has its yes, or an admin has let it go. So if John wants the card different, it's still done over.
+Say an elder is looking at the Sermon Title Card, and someone takes the step `title-card` or its `approval` line out of the flow. **That isn't a yes to this card.** The question stays open, and the video still waits for it. A yes from whoever can approve it now counts, and an admin always can. It still takes [as many as the line asked for](approvals.md#how-the-yeses-are-counted), and with `rule: all` all of them. The step stays on that run until what it made has its yes, or an admin has let it go. So if John wants the card different, it's still done over.
 
 **The message that shows the change names it:** "The Sermon Title Card of The Good Shepherd is still waiting for John Carter." If an admin is asked about the change, they can answer that [it should go out without that yes](lists.md#change-waits). Otherwise, it goes on waiting.
 

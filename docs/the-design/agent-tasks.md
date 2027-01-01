@@ -7,7 +7,7 @@ Some parts of a tool take judgment or a pair of hands: writing a summary, design
 - An agent task has a code and a folder. In it are the instructions in plain text, files for long text, and an answer file with every field there and still empty.
 - The instructions are exact: whole paths, what to do at each step, what the agent sees then, and what to do if it can't be finished.
 - The agent fills in the answer and runs one short command with the code.
-- Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong.
+- Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong, up to three times. Then the step has failed, and the admins hear why.
 - What the agent did is looked up afterward, if that's possible.
 - For a website, the instructions come with the provider. The agent can keep notes about how the website works, and never about what was posted.
 - The agent drives. A helper is started by ChurchKit for one task, is optional, and does what a flow gives it. What it can't do goes back to the agent.
@@ -15,7 +15,7 @@ Some parts of a tool take judgment or a pair of hands: writing a summary, design
 
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
-- After that, the agent decides what to do. There's no fixed number of tries for it.
+- If a helper's three answers don't fit, the agent gets the task, with three tries of its own.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -288,7 +288,7 @@ That doesn't count as an answer that didn't fit. It's handed back once for what 
 
 There are two checks, and they're different.
 
-**First, the form.** Is everything filled in, and does each field fit [its schema](data.md#the-schemas)? Code checks no more than that. If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. It decides whether to put it right, or to say that it can't be done. There's no fixed number of tries for the agent. A helper gets three, because no agent is there to decide. After that, the task is the agent's. An answer is used whole or not at all.
+**First, the form.** Is everything filled in, and does each field fit [its schema](data.md#the-schemas)? Code checks no more than that. If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. It puts that right, or says that it can't be done. That goes up to three times. If the third answer doesn't fit either, the step has failed, and [the admins hear why](lists.md#trouble). A helper gets three tries, too. After that, the task is the agent's, which has three of its own. An answer is used whole or not at all.
 
 **If the next part can't use it,** the task is opened again, too. Say the agent has designed a Sermon Title Card, and when code draws it, the title runs off the edge. The part that draws ends as [`unusable`](tools.md#how-a-tool-can-end) and says what's wrong. Then the agent gets the same task back with that, before any person sees the card. It counts as an answer that didn't fit. That's how it is for `make-title-card`, `make-clip`, `make-bulletin` and `make-slides`.
 
@@ -311,7 +311,7 @@ Work that's only words, like a summary, can't be looked up anywhere. That's what
 | `open` | It's written for a helper, and none has it yet |
 | `taken` | The agent or a helper has it, since when, and for how long it may. If it sends nothing, any chat of the agent can go on with it. If it sends something, nobody else gets it |
 | `done` | The answer fit, and it was used. If the next part can't use it, it's `taken` again |
-| `failed` | It couldn't be done. If a helper gave three answers that don't fit, the agent gets the task |
+| `failed` | It couldn't be done, or three answers didn't fit. If a helper had it, the agent gets the task. If the agent had it, the step has failed |
 | `withdrawn` | What it was based on changed, or its time ran out. An answer isn't used, and a new task takes its place |
 
 **If the agent disappears partway,** ChurchKit can't see that. It only sees that there's no answer. So each task has a time limit that the tool sets.

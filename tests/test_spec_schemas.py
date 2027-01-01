@@ -37,6 +37,8 @@ def run(**more) -> dict:
 @pytest.mark.parametrize("value", [
     ROLES,
     roles(deacon={"called": "Deacon", "may": []}),
+    roles(deacon={"called": "Deacon", "may": ["change-sermon"]}),  # whoever the church allows
+    roles(retreats={"called": "Retreats", "may": ["change-retreat"]}),  # a kind that the church added
     roles(helper={"called": "Helper", "may": ["post", "change-setting", "change-person"]}),
 ])
 def test_a_list_of_roles_fits(value):
@@ -53,7 +55,7 @@ def test_a_list_of_roles_fits(value):
     roles(deacon={"called": "Deacon", "may": "post"}),
     roles(deacon={"called": "Deacon", "may": True}),
     roles(deacon={"called": "Deacon", "may": ["everything"]}),
-    roles(deacon={"called": "Deacon", "may": ["change-sermon"]}),  # a record takes none
+    roles(deacon={"called": "Deacon", "may": ["sermon"]}),
     roles(deacon={"called": "Deacon", "may": ["override"]}),  # only an admin goes over a no
     roles(deacon={"called": "Deacon", "may": ["post", "post"]}),
 ])

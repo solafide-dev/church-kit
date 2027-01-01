@@ -339,7 +339,7 @@
   },
   "people": {
    "type": "array",
-   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts. With the rule `all`, all stays all: whoever gets the role is added, and whoever loses it is taken off.",
+   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. With the rule `all`, all stays all: whoever gets the role is added, and whoever loses it is taken off.",
    "items": {
     "$ref": "common.schema.json#/$defs/person"
    },

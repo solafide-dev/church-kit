@@ -353,7 +353,7 @@ Most people at a church never see ChurchKit. They see what the agent writes. So 
 
 - **People write as they would to a coworker.** "Post Sunday's sermon" is a whole request. The agent says in a sentence or two what it would do, and does it after the yes.
 - **It uses their words.** "The recording is still missing," and not "Step `recording` is waiting."
-- **If something is missing, it asks one clear question,** with answers to pick from where there are some. The title and the passage are asked for together. If the recording doesn't come, it asks someone for that.
+- **If something is missing, it asks one clear question,** with answers to pick from where there are some. What the flow needs, like the title, the passage and the preacher, is asked for together. If the recording doesn't come, it asks someone for that.
 - **It never guesses** a title, a name, a passage or a date. If someone says "Sunday", it's the coming one, and the agent says the date in its answer.
 - **If someone asks how things stand,** what they have to do comes first, then what goes out on which day, then what's stuck.
 - **It says what it couldn't do,** and what it didn't check.

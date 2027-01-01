@@ -62,8 +62,8 @@ KINDS = {k: SCHEMAS[k] for k in RECORDS if k in SCHEMAS}
 LINKS = {("clip", "sermon"): "sermon", ("sermon", "service"): "service", ("service", "songs", "*", "song"): "song"}
 
 
-# What a person can be allowed to do.
-FIXED_PERMISSIONS = set(SCHEMAS["common"]["$defs"]["permission"]["enum"])
+# What a person can be allowed to do. A kind of record has one of its own: `change-` and the kind.
+FIXED_PERMISSIONS = set(SCHEMAS["common"]["$defs"]["permission"]["anyOf"][0]["enum"])
 
 
 def look_up(ref: str) -> dict:
@@ -180,7 +180,7 @@ def refers(validator, kinds, value, schema):
             yield told(m)
     elif kinds == ["role"] and value not in World.roles:
         yield told(f"there's no role '{value}'")
-    elif kinds == ["permission"] and value not in FIXED_PERMISSIONS:
+    elif kinds == ["permission"] and value not in FIXED_PERMISSIONS and value.removeprefix("change-") not in ("sermon", "service", "song", "clip", "retreat"):
         yield told(f"there's no permission '{value}'")
     elif kinds == ["provider"] and value not in World.set_up and value not in ("spotify", "agent-session"):  # the second is still to be designed
         yield told(f"no configured provider '{value}'")
@@ -635,7 +635,7 @@ def table(head: list[str], rows) -> list[str]:
 
 def needed(permission: str) -> str:
     """What a command takes, with every permission in it marked as a name."""
-    return re.sub(r"(?<![`-])\b(" + "|".join(sorted(FIXED_PERMISSIONS, key=len, reverse=True)) + r")\b(?![`-])", r"`\1`", permission) or "None"
+    return re.sub(r"(?<![`-])\b(change-RECORD-KIND|" + "|".join(sorted(FIXED_PERMISSIONS | {f"change-{k}" for k in KINDS}, key=len, reverse=True)) + r")\b(?![`-])", r"`\1`", permission) or "None"
 
 
 def lists_page() -> str:
@@ -643,9 +643,9 @@ def lists_page() -> str:
     out = [MADE, "", "# Lists", "", "The commands, the files, the schedule, the skills, the example flows and the messages, what became of everything from before 0.12, and the small shapes that are used everywhere.", "",
            "> **Proposed.** All of these lists are a first draft, apart from how a command is made.", "", "## Commands", "", "Each one is typed after `churchkit`. `--help` after any of them says more. [Those about a flow](running.md#what-a-command-answers) answer with JSON, and with `--plain` in plain text. The others print something to be read, and with `--json` the data. Every command also takes `--church FOLDER`, to work with another church's folder, like a copy to try something on.", "",
            "**How they're made:** a thing, what to do with it, one id at most, and everything else with a full name. What the agent says has happened is in the past tense, like `task finished` and `message sent`.", "",
-           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, it was said in the agent's main chat, and that counts as an admin's. What the agent does on its own, with nobody asking for it, is `--from agent`. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, it doesn't count. What's said in the main chat, the agent itself with `--from agent`, and the schedule need none of the three.", "",
+           "**Who said it** is in `--from`, like `--from person.john-carter`. Without it, it was said in the agent's main chat, and that counts as an admin's. What the agent does on its own, with nobody asking for it, is `--from agent`. If it came in a message, three more flags say from where: `--by` is the way, like `gmail`, `--address` is the address or the name that it came from there, and `--message-id` is the id of the message. All of them go with every command. A command that changes something for someone who wrote a message does nothing without them, or if the address isn't one that's saved for that person. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, it doesn't count. What's said in the main chat, the agent itself with `--from agent`, and the schedule need none of the three.", "",
            "**If it was time for it,** `flow start` and `tool use` take `--from schedule.NAME`, like `--from schedule.post-a-clip`. [The schedule](agent.md#when-the-schedule-starts-something) says when that counts.", "",
-           "**The permission** is what that person has to have. An admin has all of them. [People](people.md#permissions) says who has which.", "",
+           "**The permission** is what that person has to have. `change-RECORD-KIND` stands for the kind of the record, like `change-sermon`. An admin has all of them. [People](people.md#permissions) says who has which.", "",
            "**If a command changes something that someone asked for,** the agent shows them first what it is now and what it would be, because its instructions say so. [The command then does it](approvals.md#what-comes-in-without-being-asked)."]
     for g in COMMANDS["groups"]:
         out += ["", f"### {g['title']}"] + table(["Command", "What it does", "Permission", "Before 0.12"], ((f"`{c['use']}`", c["does"], needed(c.get("permission", "")), code(c["was"]) if c.get("was") else "New") for c in g["commands"]))

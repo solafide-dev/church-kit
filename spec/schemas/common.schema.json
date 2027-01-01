@@ -123,18 +123,25 @@
   },
   "permission": {
    "type": "string",
-   "enum": [
-    "change-flow",
-    "run-flow",
-    "change-person",
-    "change-setting",
-    "post"
+   "anyOf": [
+    {
+     "enum": [
+      "change-flow",
+      "run-flow",
+      "change-person",
+      "change-setting",
+      "post"
+     ]
+    },
+    {
+     "pattern": "^change-[a-z0-9]+(-[a-z0-9]+)*$"
+    }
    ],
    "description": "Something that a person can be allowed to do. An admin can do all of it, and everything else.",
    "x-refers-to": [
     "permission"
    ],
-   "x-write": "One of `change-flow`, `run-flow`, `change-person`, `change-setting` and `post`. [Permissions](people.md#permissions) says what each one allows"
+   "x-write": "A [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon`"
   },
   "record": {
    "type": "string",

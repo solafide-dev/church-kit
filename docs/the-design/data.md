@@ -232,7 +232,7 @@ needs: [title, date]
 told_apart_by: [date, title]
 ```
 
-After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, and `churchkit record new retreat` as a command. Approvals and the log work too. A tool that works on any kind of record, like `notify` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `title_card` and `goes_out` from a sermon. The website doesn't show it.
+After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, `churchkit record new retreat` as a command, and `change-retreat` as [a permission](people.md#permissions). Approvals and the log work too. A tool that works on any kind of record, like `notify` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `title_card` and `goes_out` from a sermon. The website doesn't show it.
 
 **Where records are kept can be set.** For people, it's `kept` in [`config/people.yaml`](church-files.md#roles), for services and songs `kept` in [the church's settings](church-files.md#the-churchs-settings), and a kind of the church's own says it itself. If such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy.
 

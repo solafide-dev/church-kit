@@ -998,7 +998,7 @@ Someone at the church: what they're called, their roles, what they may do, and h
 | `name` * | Their name, as it appears next to anything they approve. | Text, up to 200 characters |  |
 | `also_called` | Other names the church uses, so that "Pastor John" on a sermon is known to be this person. [Open](open-questions.md#speaker-person) | A list. Each one: text, up to 200 characters |  |
 | `roles` | Their roles at the church. Someone can have several. | A list. Each one: a role from the church's list, like `elder` |  |
-| `may` | Permissions that this person has besides the ones that come with their roles. | A list. Each one: one of `change-flow`, `run-flow`, `change-person`, `change-setting` and `post`. [Permissions](people.md#permissions) says what each one allows |  |
+| `may` | Permissions that this person has besides the ones that come with their roles. | A list. Each one: a [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon` |  |
 | `reach` | How to reach them. The first way in the list is tried first. | A list. [Each line has fields of its own](#person-reach) |  |
 | `every_way` | Whether to ask by every way at the same time. It's still one question. | `true` or `false` | `false` |
 
@@ -1017,6 +1017,7 @@ One way.
 
 - In the repository, they're only saved if it's private.
 - A way is listed once. For a second address, use the one they read.
+- A permission like `change-retreat` is for a kind of record that's there.
 - Every role is on the church's list.
 
 ## The church as a record

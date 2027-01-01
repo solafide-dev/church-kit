@@ -275,7 +275,7 @@ A worker can also be running and stuck. Each tool says how long it can go withou
 
 ### Tries
 
-A worker that was cut off is started again by the next command, once. If it's cut off again in the same step, nothing starts it by itself anymore, and the step is in `needs_you`. Otherwise, a transcription that brings the computer down would do that again and again. Then, and if a step ends with a problem, **the agent sees what failed, why, how often, and whether the tool says that trying again could help.** Then it decides: try it again, now or later, put right what's behind it, or [tell the admins](lists.md#trouble) what broke and what to do. There's no fixed number of tries.
+A worker that was cut off is started again by the next command, once. If it's cut off again in the same step, nothing starts it by itself anymore, and the step is in `needs_you`. Otherwise, a transcription that brings the computer down would do that again and again. Then, and if a step ends with a problem, **the agent sees what failed, why, how often, and whether the tool says that trying again could help.** Then it decides: try it again, now or later, put right what's behind it, or [tell the admins](lists.md#trouble) what broke and what to do. There's no fixed number of tries for that. Only [an answer that doesn't fit](agent-tasks.md#checking-the-answer) goes back three times at most.
 
 A step that failed or was cut off twice is tried again with `churchkit flow redo`, with `--from agent` if the agent decides it on its own, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If a provider is broken, the step hasn't failed. It waits, and goes on as soon as the provider works.
 

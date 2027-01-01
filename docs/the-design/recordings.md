@@ -17,6 +17,7 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
 - A date or someone's word says which sermon a recording belongs to. Without either, the agent asks.
+- Something that was posted, like an episode, has the day it was posted as its date. If its own name or description says when it was preached, it's that day. Nobody is asked.
 
 > **Carried over.** The rest is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: `find-sermon` as a tool of its own, and that corrected words come back after a new transcript.
 >
@@ -90,7 +91,7 @@ What someone or something has given first stays. If one step finds several at th
 - **A description on YouTube or a podcast** that begins like `John Smith - Matthew 12:15-21` gives the speaker and the passage.
 - **A sermon can have no speaker.** Then nothing names anyone: not the Sermon Title Card, the summary, the posts or the website.
 
-The title and the passage are asked for together, at the start of the flow, by [a step that says who gives them](approvals.md#asking-for-something-thats-missing). If the recording doesn't come, [the agent asks someone for help](approvals.md#when-a-step-needs-help).
+What the flow needs, like the title, the passage and the preacher, is asked for together, at the start of the flow, by [a step that says who gives them](approvals.md#asking-for-something-thats-missing). If the recording doesn't come, [the agent asks someone for help](approvals.md#when-a-step-needs-help).
 
 ## Several copies, one clock
 

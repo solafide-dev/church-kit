@@ -38,8 +38,8 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - The agent can put ChurchKit's messages in its own words, as long as everything to approve is in them.
 - If someone brings another person's yes, it counts, and the log says who brought it.
 - After a yes, the others who were asked get no message. If something changes later that had someone's yes, they hear that.
-- Title and passage are asked for together, at the start.
-- After the yes to a change that someone asked for, one command does it.
+- What the flow needs from a person, like the title, the passage and the preacher, is asked for together, at the start.
+- After the yes to a change that someone asked for, one command does it. If they wrote by email or over Muse Network, that command needs the message that it came in, and ChurchKit holds its address to the ones that are saved for them.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -126,7 +126,7 @@ If the answers don't come, [the admins hear that the flow is stuck](#when-nobody
 ### How the yeses are counted
 
 - **Each person counts once.** Someone who's both an elder and an admin gives one of the two yeses, not both.
-- **It takes that many different people.** If the line or a role changes after people were asked, a yes from whoever can approve it now counts. With the rule `all`, all stays all, also after a role changed: it takes everyone who has the role. Someone who gets it in the meantime is asked, too, and someone who doesn't have it anymore isn't needed.
+- **It takes that many different people.** If the line or a role changes after people were asked, a yes from whoever can approve it now counts. The number stays: where two were needed, it still takes two. With the rule `all`, all stays all, also after a role changed: it takes everyone who has the role. Someone who gets it in the meantime is asked, too, and someone who doesn't have it anymore isn't needed.
 - **What counts is the last clear answer of each person.**
 - **One no holds it,** however many yeses there are.
 - **When there are enough, it's settled.** The others get no message about that.
@@ -492,7 +492,7 @@ The admin sees everything exactly as it will go out: the title, the words, the p
 
 **If someone was asked about something and hasn't said yes, nothing can send it.** Not this flow, not another one, and not a request in a chat. The tool says whose yes is missing. It doesn't send anyone a message about it.
 
-**It stays held if the flow or the step is gone.** Taking a sermon off its flow isn't a yes. Taking the `approval` line out of the flow isn't one either: [what's waiting goes on waiting](flows.md#when-something-is-still-waiting). A yes from whoever can approve it now lets it go. If no line names anyone for it anymore, that's an admin.
+**It stays held if the flow or the step is gone.** Taking a sermon off its flow isn't a yes. Taking the `approval` line out of the flow isn't one either: [what's waiting goes on waiting](flows.md#when-something-is-still-waiting). A yes from whoever can approve it now lets it go, or as many as the step asked for. If no line names anyone for it anymore, that's an admin.
 
 If someone asks "Why isn't the sermon posted yet?", the agent looks and answers. A question isn't a request to post it.
 
@@ -578,7 +578,7 @@ So Paul's "Yes" the next day finds its question, also in a chat that knows nothi
 
 **If they say "Not quite,"** the agent shows the new change and asks again. Nothing is saved before they've said yes to what they see.
 
-- **By email or Muse Network,** the command has to say where the request came from, and name the message that it was in if that provider's messages have an id. If only the agent can read that mailbox, it's the agent's word, and the log says so.
+- **By email or Muse Network,** the command has to say where the request came from, and name the message that it was in if that provider's messages have an id. ChurchKit holds the address to the ones that are saved for that person. Without that, or if it's another address, the command does nothing. If only the agent can read that mailbox, it's the agent's word, and the log says so.
 - **Whether the agent really asked,** ChurchKit can't see. That's up to the agent, and [what it's told](agent.md#asking-before-doing).
 
 If the person can also approve what they were shown, their yes is the approval too. Nobody is asked twice.
@@ -627,7 +627,7 @@ It stays the same question. Ada sees the new change and says yes to that.
 
 ### Whose it is, and where it goes
 
-1. **May they do this?** Anyone whom ChurchKit knows can hand in a recording or a detail for a sermon. Changing a flow, a person or a setting, taking a new version, or posting something takes [a permission](people.md#permissions). If someone doesn't have it, nothing is done, and [an admin is asked](lists.md#may-they). The admin's yes is enough.
+1. **May they do this?** Anyone whom ChurchKit knows can hand in a recording. Giving or changing anything else on a sermon without having been asked takes `change-sermon`, and it's the same for a service, a song and a clip. Changing a flow, a person or a setting, taking a new version, or posting something takes [a permission](people.md#permissions), too. If someone doesn't have it, nothing is done yet, and it isn't forgotten: the agent passes the wish on, and [an admin is asked](lists.md#may-they). The admin's yes is enough.
 2. **Which sermon is it for?** A recording goes by [the same rules as everywhere](recordings.md#which-sermon-it-goes-to): the sermon that's waiting for one, a new one, or a question.
 3. **Is a flow working on that sermon?** Then it goes on, because what it needs is there now. If not, the agent starts the flow for it. If more than one could be meant, it asks.
 
@@ -660,7 +660,7 @@ Some things only a person can give, like the title of next week's sermon. **The 
     words: "What's the title of Sunday's sermon, and which passage is it?"
 ```
 
-This step needs nothing, so it runs as soon as the flow starts, and title and passage are asked for together. If a flow has no step that makes or asks for something that another step needs, and the sermon doesn't have it, the flow gets stuck there, and the admins hear that. `churchkit flow show` says so before it starts.
+This step needs nothing, so it runs as soon as the flow starts, and everything in `for` is asked for together. That's whatever this flow needs from a person, like the title, the passage and the preacher. If a flow has no step that makes or asks for something that another step needs, and the sermon doesn't have it, the flow gets stuck there, and the admins hear that. `churchkit flow show` says so before it starts.
 
 - **One message asks for everything in `for`** that isn't there yet.
 - **An answer can have several things in it.** "It's called The Good Shepherd, on John 10." The command that hands the answer in has a place for each thing that was asked for. What's filled in is saved as given by that person.

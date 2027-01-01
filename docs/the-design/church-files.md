@@ -263,6 +263,8 @@ The church's roles, what each one may do, and where its people are kept.
 roles:
   elder:
     called: Elder
+    may:
+      - change-sermon
   pastor:
     called: Pastor
   office:
@@ -289,12 +291,13 @@ One role.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `called` * | How the church writes it, like "Elder". | Text, up to 80 characters |
-| `may` | What everyone with this role may do. Without it, the role only says who's asked. | A list. Each one: one of `change-flow`, `run-flow`, `change-person`, `change-setting` and `post`. [Permissions](people.md#permissions) says what each one allows |
+| `may` | What everyone with this role may do. Without it, the role only says who's asked. | A list. Each one: a [permission](people.md#permissions), like `run-flow`, or `change-` and a kind of record, like `change-sermon` |
 
 **What else is checked:**
 
 - `admin` isn't written here. It's always there, and has every permission.
 - A role that a flow, a setting or a person names, and that isn't on this list, is a mistake.
+- A permission like `change-retreat` is for a kind of record that's there.
 
 ## The agent
 

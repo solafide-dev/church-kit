@@ -80,7 +80,7 @@
     },
     {
      "const": "failed",
-     "description": "It couldn't be done. A task whose helper gave three answers that don't fit goes to the agent"
+     "description": "It couldn't be done, or three answers didn't fit. If a helper had it, the agent gets it. If the agent had it, the step has failed, and the admins hear why"
     },
     {
      "const": "withdrawn",
@@ -104,7 +104,7 @@
   },
   "tries": {
    "type": "integer",
-   "description": "How many answers didn't fit, or couldn't be used by the next part. The agent sees what didn't fit, and decides. A helper gets three tries.",
+   "description": "How many answers didn't fit, or couldn't be used by the next part. Each time, the agent or the helper gets the task back with what's wrong. After the third, the task has failed.",
    "minimum": 0
   },
   "based_on": {

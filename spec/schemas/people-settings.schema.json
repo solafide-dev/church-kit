@@ -9,7 +9,8 @@
  "x-writer": "The church",
  "x-also": [
   "`admin` isn't written here. It's always there, and has every permission.",
-  "A role that a flow, a setting or a person names, and that isn't on this list, is a mistake."
+  "A role that a flow, a setting or a person names, and that isn't on this list, is a mistake.",
+  "A permission like `change-retreat` is for a kind of record that's there."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -80,7 +81,10 @@
   {
    "roles": {
     "elder": {
-     "called": "Elder"
+     "called": "Elder",
+     "may": [
+      "change-sermon"
+     ]
     },
     "pastor": {
      "called": "Pastor"

@@ -155,7 +155,7 @@ Not every part is always needed. If a church uses one design for all of its Serm
 | `provider` | The provider isn't working: nobody can reach it, or it wants someone to sign in | Marks the provider as broken. What was going out waits in [the outbox](outbox.md) |
 | `refused` | The provider said no, like to a video that's too long | The step has failed |
 | `not-clear` | Nobody knows whether it was sent | Looks whether it's there before it does anything else. If nobody can tell, [a person decides](lists.md#not-sure): post it again, or leave it |
-| `unusable` | What the agent made in the part before can't be used, like a design whose words don't fit | [The agent does that part again](agent-tasks.md#checking-the-answer), with what's wrong |
+| `unusable` | What the agent made in the part before can't be used, like a design whose words don't fit | [The agent does that part again](agent-tasks.md#checking-the-answer), with what's wrong. It counts as an answer that didn't fit, and after three of those, the step has failed |
 | `data` | What it was given can't be used, like a silent recording | The step has failed |
 | `computer` | The disk is full, or a program is missing | Only the steps that need it wait |
 | `churchkit` | ChurchKit itself has a bug | The step has failed. [The bug is kept](trouble.md#when-churchkit-is-wrong) so that it can be reported |
