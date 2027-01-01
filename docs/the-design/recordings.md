@@ -58,9 +58,9 @@ If nothing brings it, a person is asked: [with a step that does that](approvals.
 **In a flow, the step takes only the recording of the sermon that the flow is about.** If it sees one that belongs to another sermon, and that one has none yet, it says so, and the agent asks whether to go on with that sermon. If the flow was started with [`--record new`](flows.md#which-record-it-works-on), the step takes one that's new, and begins its sermon. By itself, or in a flow for the church as a whole, the tool takes the next one that's new, or as many as the setting `limit` says. How ChurchKit decides is always the same:
 
 1. **It's here already:** it's skipped.
-2. **It belongs to one sermon that has no recording yet:** it goes there.
+2. **It belongs to one sermon that has no recording yet:** it goes there. That's so for an empty one [whose flow was stopped](flows.md#which-record-it-works-on), too.
 3. **It belongs to none:** it begins a new sermon.
-4. **ChurchKit can't tell:** it asks, and lists the ones that it could be.
+4. **ChurchKit can't tell:** it asks, and lists the ones that it could be, also an empty one whose flow was stopped.
 
 What it goes by, in this order:
 

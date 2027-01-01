@@ -52,7 +52,7 @@
     },
     {
      "const": "stopped",
-     "description": "Someone stopped it. It's over, and so is its hold, if it had one. What it made and what hasn't gone out doesn't go out. Only a person has the flow started for this record again, and that's a new run"
+     "description": "Someone stopped it. It's over, and so is its hold, if it had one. What it made and what hasn't gone out doesn't go out. Only a person has the flow started for this record again, and that's a new run. If it was [stopped before it began](flows.md#stopping-a-flow-before-it-has-begun), it has no steps"
     }
    ]
   },
@@ -106,7 +106,7 @@
   },
   "started": {
    "type": "object",
-   "description": "How it began.",
+   "description": "How it began. If it was stopped before it began, that's the moment when it was stopped, and who said so.",
    "additionalProperties": false,
    "if": {
     "properties": {

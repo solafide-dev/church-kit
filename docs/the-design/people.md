@@ -121,7 +121,7 @@ A **permission** is something that a person can be allowed to do. [The list of c
 | Permission | What it allows |
 | --- | --- |
 | `change-flow` | Add or change a flow, and when it runs |
-| `run-flow` | Start or stop a flow, put one on hold or let it go, have a step done again, or take something out before it's sent, also one post or one clip that isn't made yet |
+| `run-flow` | Start or stop a flow, put one on hold or let it go, have a step done again, or take something out before it's sent, also one post, one clip or a sermon's page that isn't made yet |
 | `change-sermon`, `change-service`, `change-song`, `change-clip` | Give or change something on such a record without having been asked for it, like a sermon's title or passage. A kind that the church adds gets its own, like `change-retreat` |
 | `post` | Post something outside a flow, or change or hide what's posted. Take a sermon off the website, or bring it back |
 | `change-setting` | Change settings and providers, the church's look, its own rules, and its own tools that send something. Take a new version |

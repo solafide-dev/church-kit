@@ -85,7 +85,7 @@ Nobody has to type a UUID. In a command, any of these will do:
 | `sermon/2026-03-08` | The sermon of that day |
 | `sermon/6f1c` | The one whose id begins like that. It takes at least 4 characters |
 | `"sermon/The Good Shepherd"` | The one with that title |
-| `sermon/latest` | The newest sermon whose day isn't in the future |
+| `sermon/latest` | The newest sermon whose day isn't in the future, without an empty one [whose flow was stopped](flows.md#which-record-it-works-on) |
 | `sermon/today` | The one whose `date` is today, by the church's time zone |
 | `sermon/next-sunday` | The one of the first Sunday after today. It works for every weekday |
 | `sermon/last-sunday` | The one of the last Sunday before today. It works for every weekday |

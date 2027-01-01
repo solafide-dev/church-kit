@@ -158,7 +158,7 @@
   },
   "waits_for": {
    "type": "array",
-   "description": "What it needs and what isn't there yet: links of other posts, or for a message the steps that its own step requires. For a post with the address of the sermon's page, it's `step.website`. It's sent once all of it is there. A step is there when everything that it sends is.",
+   "description": "What it needs and what isn't there yet: links of other posts, or for a message the steps that its own step requires. For a post with the address of the sermon's page, it's `step.website`, or `sermon.page` if its step doesn't require that one. `sermon.page` is there when the page is up. It's sent once all of it is there. A step is there when everything that it sends is.",
    "items": {
     "description": "A link or a step.",
     "anyOf": [
@@ -230,7 +230,7 @@
        },
        {
         "const": "no-link",
-        "description": "The post that it links to was canceled, taken down or left without a link, so the link will never come"
+        "description": "The post that it links to was canceled, taken down or left without a link, so the link will never come. Or the sermon's page was canceled, and its words had the address"
        },
        {
         "const": "fewer-sermons",

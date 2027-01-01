@@ -324,7 +324,7 @@ Writes the words for each post, and a title for each one that has a title, all o
 - What was taught is said as it was taught. Don't correct it, soften it or remark on it.
 - The passage is named and not quoted.
 - If nobody is named as the preacher, nobody is named.
-- The address of the sermon's page on the website can be in the words as `{sermon.page}`, if the step that sends the post requires `step.website`. It's filled in as the whole address when the post is sent, and it's never made up.
+- The address of the sermon's page on the website can be in the words as `{sermon.page}`. Then the post waits until the page is up, whether the step that sends it requires `step.website` or not. It's filled in as the whole address when the post is sent, and it's never made up.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |

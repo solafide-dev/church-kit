@@ -104,7 +104,7 @@ These steps can also be part of Sunday's flow. Then that flow stays open until t
 
 **At the second plain no,** the agent asks [whether they want clips from this sermon at all](lists.md#clips-at-all), before another part is picked.
 
-**If someone cancels the words for one page,** only that post is canceled. "Not on Facebook" doesn't stop the clip on YouTube. The whole clip is canceled if someone cancels its video, or all of its posts. Then no step works on it anymore, an open question about it is closed, and everyone who was asked hears that. The other clips go on. [It can be taken up again](approvals.md#after-a-no).
+**If someone cancels the words for one page,** only that post is canceled. "Not on Facebook" doesn't stop the clip on YouTube. If it's said about the sermon, [it's for each of its clips](approvals.md#where-a-no-is-kept), also for one that's begun later. The whole clip is canceled if someone cancels its video, or all of its posts. Then no step works on it anymore, an open question about it is closed, and everyone who was asked hears that. The other clips go on. [It can be taken up again](approvals.md#after-a-no).
 
 **If the recording isn't on this computer anymore,** ChurchKit gets the part that it needs from wherever the sermon is posted. It asks nobody, as long as it's posted somewhere.
 

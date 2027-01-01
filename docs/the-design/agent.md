@@ -217,17 +217,32 @@ This goes in `--meaning`:
   also a plain no to that one, with nothing about what should be different.
 - `stop`: they clearly said to cancel it. What that stops is what the message says. If they
   only mean one part, like one post, add `--about`. It stays canceled: never take it up
-  again yourself. Only whoever said it, or an admin, does. If someone says in a chat that a sermon
-  shouldn't be posted, and it's no answer to a question, it takes two steps. First run
-  `churchkit record set RECORD --field not_to_be_posted --value true --from PERSON`. Then
-  run `churchkit flow stop RUN --reason WORDS --from PERSON` for the flow that's running on
-  it, or that's finished and still has something of it in the outbox. In this order, nothing
-  goes out in between. If they only mean one post or one clip, like "Not on Facebook this
-  week", it's one step, also if it isn't made yet:
-  `churchkit feedback add RECORD --field posts.PROVIDER.TOOL --meaning stop --their-words WORDS --from PERSON`.
-  For a whole clip, the field is `video`. If they change their mind, it's the same with
-  `--meaning yes`.
+  again yourself. Only whoever said it, or an admin, does. If someone says it in a chat, and
+  it's no answer to a question, see the next part.
 - `unclear`: anything else.
+
+## If someone wants something stopped
+
+- **"Don't post this sermon."** First run
+  `churchkit record set RECORD --field not_to_be_posted --value true --from PERSON`. Then
+  run `churchkit flow stop RUN --reason WORDS --from PERSON`, once for each flow that's
+  running on it, or that's finished and still has something of it in the outbox. In this
+  order, nothing goes out in between.
+- **"Cancel this week."** Run
+  `churchkit flow stop FLOW --record RECORD --reason WORDS --from PERSON`, once for each flow
+  that the schedule starts for that day's sermon or service, also if it hasn't begun. If
+  there's more than one, and their words don't say how much they mean, ask. If it was an
+  answer, that stopped only the flow that asked, so do this for the others.
+- **Something that's finished,** like a bulletin that's in the folder already. Run
+  `churchkit flow stop` for its flow all the same. Say what's out and where, and ask whether
+  it should be taken away. After a yes, take a file out of a folder yourself.
+- **One post, one clip or only the sermon's page,** also if it isn't made yet. Run
+  `churchkit feedback add RECORD --field posts.PROVIDER.TOOL --meaning stop --their-words WORDS --from PERSON`.
+  "Not on Facebook" is for everything of that sermon that goes there: run it once for each
+  post that the church's flows name there. For a post that only clips have, like
+  `post-short`, RECORD is the sermon, and it counts for all of its clips. For one whole clip,
+  the field is `video`. For the sermon's page on the website, it's `public`. If they change
+  their mind, it's the same with `--meaning yes`.
 
 If something is about to go out, like a post, a plain no could mean two things. Ask once:
 should something be changed, or should it not go out at all? Hand in `change` or `stop` after
