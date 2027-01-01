@@ -209,6 +209,10 @@
         "description": "The clip's sermon still waits for a yes"
        },
        {
+        "const": "sermon-not-to-be-posted",
+        "description": "Someone said not to post the clip's sermon, and the clip is from another flow"
+       },
+       {
         "const": "words-changed",
         "description": "The clip's words changed in the transcript"
        },

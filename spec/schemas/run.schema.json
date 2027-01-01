@@ -85,6 +85,30 @@
     }
    }
   },
+  "stopped": {
+   "type": "object",
+   "description": "If someone stopped it: when, who, and whether the sermon isn't to be posted.",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "by"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When."
+    },
+    "by": {
+     "$ref": "common.schema.json#/$defs/person",
+     "description": "Who said so."
+    },
+    "not_to_be_posted": {
+     "type": "boolean",
+     "description": "Whether they answered \"No, don't post this sermon\". Then a clip of it that's from another flow is held, and they're asked whether it should go out anyway. It doesn't count anymore once this flow is started for the sermon again.",
+     "default": false
+    }
+   }
+  },
   "started": {
    "type": "object",
    "description": "How it began.",

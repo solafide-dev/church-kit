@@ -40,6 +40,7 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - After a yes, the others who were asked get no message. If something changes later that had someone's yes, they hear that.
 - What the flow needs from a person, like the title, the passage and the preacher, is asked for together, at the start.
 - After the yes to a change that someone asked for, one command does it. If they wrote by email or over Muse Network, that command needs the message that it came in, and ChurchKit holds its address to the ones that are saved for them.
+- "Cancel it" on one stuck clip cancels only that clip, and not the whole flow.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -288,7 +289,7 @@ The last answer always says exactly what would be canceled, so picking it is eno
 
 | What it's about | The last answer | What it does |
 | --- | --- | --- |
-| Something that was made for the record that the flow works on, like a sermon's card, its summary or the words of its posts | "No, don't post this sermon" | [The whole flow is stopped](flows.md#taking-a-sermon-off-a-flow) for this sermon, and nothing of it goes out |
+| Something that was made for the record that the flow works on, like a sermon's card, its summary or the words of its posts | "No, don't post this sermon" | [The whole flow is stopped](flows.md#taking-a-sermon-off-a-flow) for this sermon, and nothing of it goes out. A clip of it that's from another flow is held, and [they're asked about it](#when-something-looks-off) |
 | A clip | "No, don't use this clip" | That clip is canceled, and [the others go on](clips.md#when-someone-says-no-to-a-clip) |
 | One post, with [a last look](#on-a-step-that-sends) | "No, don't send this post" | Only that post is canceled, and the rest goes on |
 
@@ -527,13 +528,14 @@ Sometimes everything has its yes, and something still doesn't look right. **Chur
 | --- | --- |
 | Someone hid the sermon, and a clip of it is still on its way | "You hid this sermon. Should Wednesday's clip still go out?" |
 | It's time for a clip, and its sermon is still waiting for a yes | "The sermon isn't out yet. Post the clip anyway?" |
+| Someone said "No, don't post this sermon", and a clip of it from another flow has its yes | "You said not to post this sermon. Should its clip still go out?" |
 | The video that a post links to was canceled, so the link will never come | "The video was canceled. Should the post go out without the link?" |
 | It's late, and its words are about a day that has passed. [The agent reads them and judges that](outbox.md#when-its-late-and-when-its-there-already) | "This is about last Sunday. Should it still go out?" |
 | The words of a clip changed in the transcript after its yes | "This is what it says now. Is it still okay?" |
 | The new website has fewer than half as many sermons as the one that's up | "It would go from 370 sermons to 150. Is that right?" |
 | It breaks [a rule that the church wrote](flows.md#a-churchs-own-rules) | "This sermon has no passage, and your rule says that every sermon has one. Send it anyway?" |
 
-Whoever caused it is asked, like the person who hid the sermon, and otherwise an admin. The answers have numbers, like in every question. Everything else goes on in the meantime.
+Whoever caused it is asked, like the person who hid the sermon or said not to post it, and otherwise an admin. The answers have numbers, like in every question. Everything else goes on in the meantime.
 
 - **Each clip has a question of its own,** even if three of them wait for the same sermon. So an answer can only mean one clip.
 - **If the reason goes away first,** because the sermon gets its yes, the question is closed. The clip goes out then, unless its words are about a day that has passed.

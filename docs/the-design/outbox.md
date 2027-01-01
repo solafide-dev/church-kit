@@ -24,6 +24,7 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 
 - The newest sermon goes out first, and within one sermon, what has waited the longest. So old sermons never hold up this Sunday's.
 - Something is too late only if its words are about a day that has passed. The agent judges that.
+- If someone said not to post a sermon, a clip of it from another flow is held, and the agent asks whether it should go out anyway. That's how it is for a sermon that someone hid.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -137,7 +138,7 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 2. **Is a flow on hold that it belongs to?** That's the flow that put it in, and every flow that made something that it sends. ChurchKit sees that in [the run](work-files.md#run), under `made`. For a clip, it's also every flow that works on its sermon. So it makes no difference whether a step sends it, a task on the schedule, or the agent with `churchkit tool use`. It waits until [someone lets that flow go](approvals.md#when-a-flow-is-on-hold).
 3. **Did someone hide it?** If a person set `public` to `false`, whatever is still on its way for that sermon or its clips is held, and [that person is asked](approvals.md#when-something-looks-off).
 4. **For a clip: is it still supposed to go there?** If a person took this place out of the clip's [`goes_to`](records.md#clip), the post is taken out.
-5. **For a clip: is its sermon ready?** If anything of the sermon is still waiting for a yes, the clip is held, and [someone is asked](approvals.md#when-something-looks-off), each time. A clip whose words [changed in the transcript](clips.md#when-the-sermon-changes) is always held.
+5. **For a clip: is its sermon ready?** If anything of the sermon is still waiting for a yes, the clip is held, and [someone is asked](approvals.md#when-something-looks-off), each time. It's the same if someone said ["No, don't post this sermon"](approvals.md#what-it-says), and the clip is from another flow and has its yes. ChurchKit sees that in the run that was stopped, under [`stopped`](work-files.md#run). Once someone starts that flow for the sermon again, it doesn't count anymore. A clip whose words [changed in the transcript](clips.md#when-the-sermon-changes) is always held.
 6. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes). If it's late, the agent reads its words first. If they're about a day that has passed, [it's held](#when-its-late-and-when-its-there-already), and someone is asked.
 7. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?** Then it's held, and someone is asked. For the website, there are [a few more](website.md#before-its-published).
 8. **Is the provider working, and is every link there that it needs?** If a link will never come, because someone canceled that post, it's held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link.

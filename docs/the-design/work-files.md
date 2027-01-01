@@ -381,6 +381,7 @@ One flow at work on one record.
 | `record` | Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, also if it was before, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on<br>`stopped`: Someone stopped it. It's over: if the flow starts for this record again, that's a new run |
 | `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. | [Fields of its own](#run-on-hold) |
+| `stopped` | If someone stopped it: when, who, and whether the sermon isn't to be posted. | [Fields of its own](#run-stopped) |
 | `started` * | How it began. | [Fields of its own](#run-started) |
 | `changed` * | When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `steps` * | Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out each time, and never saved. | A table: the step's name, with [fields of its own](#run-steps) |
@@ -398,6 +399,18 @@ If it's on hold: nothing of this flow goes out until it's let go, whoever or wha
 | `since` * | Since when. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. | `agent`, or a person like `person.ada-vale` |
 | `why` * | Why, in a sentence for a person. | Text, up to 1,000 characters |
+
+<a id="run-stopped"></a>
+
+### Run: `stopped`
+
+If someone stopped it: when, who, and whether the sermon isn't to be posted.
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
+| `by` * | Who said so. | `person.` and their id, like `person.john-carter` |  |
+| `not_to_be_posted` | Whether they answered "No, don't post this sermon". Then a clip of it that's from another flow is held, and they're asked whether it should go out anyway. It doesn't count anymore once this flow is started for the sermon again. | `true` or `false` | `false` |
 
 <a id="run-started"></a>
 
@@ -760,7 +773,7 @@ One check.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon still waits for a yes<br>`words-changed`: The clip's words changed in the transcript<br>`too-late`: Its words are about a day that has passed<br>`no-link`: The post that it links to was canceled, taken down or left without a link, so the link will never come<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins |
+| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon still waits for a yes<br>`sermon-not-to-be-posted`: Someone said not to post the clip's sermon, and the clip is from another flow<br>`words-changed`: The clip's words changed in the transcript<br>`too-late`: Its words are about a day that has passed<br>`no-link`: The post that it links to was canceled, taken down or left without a link, so the link will never come<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins |
 | `rule` | For `rule`: its name. | Small letters, digits and hyphens, like `main-channel` |
 | `person` * | Who said so. | `person.` and their id, like `person.john-carter` |
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |

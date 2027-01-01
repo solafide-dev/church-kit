@@ -512,7 +512,7 @@ messages:
     agent_decides: true
     subject: "Should this go out? {record}"
     to: Whoever caused it, or an admin
-    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also after a gap, when several are waiting
+    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. And it's for a clip from another flow that has its yes, after someone said not to post its sermon. Each clip has a message of its own, also after a gap, when several are waiting
     kind: held
     answers:
       - {says: "1", meaning: yes, does: "It's sent. The entry keeps [that they settled this](outbox.md#when-a-person-says-go-ahead)"}

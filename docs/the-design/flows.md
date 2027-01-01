@@ -37,6 +37,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 
 - A flow isn't finished while it's on hold, or while something of it waits for a person's answer.
 - A finished flow that's started again on the same record goes on with the same id. One that was stopped begins anew.
+- A finished flow can be put on hold, too. Then it isn't finished until it's let go.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -656,6 +657,7 @@ Sometimes a sermon will never be finished: the recording is lost, or nobody want
 - What still waits in the outbox is taken out. Only something that's being sent at that moment can't be stopped.
 - Open questions are closed, and everyone who was asked hears [that they don't have to answer](lists.md#not-needed-anymore). A yes that still comes in counts for what that person saw, and starts nothing.
 - Something that someone turned down, or hasn't said yes to, [stays held](approvals.md#what-cant-be-sent).
+- If they said "No, don't post this sermon", a clip of it from another flow is held as well, and [they're asked about it](approvals.md#when-something-looks-off).
 
 **Then that run is over.** The log says who stopped it. If someone starts the flow for that sermon again, [that's a new run](#which-record-it-works-on).
 

@@ -29,6 +29,7 @@ This page explains what an agent has to be able to do, how it drives a flow, wha
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
 - If the agent can't watch for an answer, it decides when to look again.
+- That a saved date has no task yet is only noticed for the church's own kinds of record, like a retreat.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 

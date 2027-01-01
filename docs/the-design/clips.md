@@ -151,6 +151,8 @@ If there's no film, the clip is made from the sound: the words light up as they'
 
 **If it's time for a clip and its sermon is still waiting for a yes,** the clip is held, and [someone is asked](approvals.md#when-something-looks-off) whether to post it anyway. That's so each time, and no setting turns it off. One yes posts that clip. Each clip has its own question. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved.
 
+**It's the same if someone said "No, don't post this sermon",** and a clip of it that's from another flow has its yes. That clip is held, and whoever said it is asked whether it should go out anyway. A clip that the stopped flow made itself doesn't go out, like everything else of that flow.
+
 ### Posting them on their days
 
 **Posting a clip on Monday, Wednesday and Friday isn't a step of the flow.** It's a task on [the agent's schedule](agent.md#the-schedule):
@@ -162,7 +164,11 @@ tasks:
     prompt: Pick one clip that's ready, and post it on the church's Facebook page, church-page, and on YouTube, main-channel. If there's none, tell the admins. Use the skill churchkit-using-tools.
 ```
 
-The agent looks for the clips that are ready for each of them, and picks one of them. **A clip is ready for a provider** if it has every yes it needs, and its flow named that provider, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for it. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid, or that are canceled, as a whole or for that page. So are those with a day of their own in [`goes_out`](flows.md#when-it-goes-out-and-where-it-goes), and those that are [on hold](flows.md#when-a-flow-is-on-hold): a clip whose own flow is, or a flow that works on its sermon. Then it posts that one with each provider that it's ready for, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
+The agent looks for the clips that are ready for each of them, and picks one of them. **A clip is ready for a provider** if it has every yes it needs, and its flow named that provider, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for it. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid there, or that are canceled, as a whole or for that page. So are those with a day of their own in [`goes_out`](flows.md#when-it-goes-out-and-where-it-goes), and those that are [on hold](flows.md#when-a-flow-is-on-hold): a clip whose own flow is, or a flow that works on its sermon. And so are those of a flow that was stopped with "No, don't post this sermon".
+
+**A clip isn't left out because of its sermon.** If that still waits for a yes, if someone hid it, or if someone said not to post it, its clip from another flow is on the list, with a note that says so. If the agent picks it, the outbox [holds it, and someone is asked](outbox.md#before-anything-is-sent). Otherwise, nobody would hear of it. Which clip it picks is up to the agent.
+
+Then the agent posts the one that it picked with each provider that it's ready for, and says that [the schedule started it](agent.md#when-the-schedule-starts-something):
 
 ```text
 churchkit record find clip --ready-to-post church-page
