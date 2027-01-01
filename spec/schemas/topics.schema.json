@@ -5,7 +5,7 @@
  "description": "The topics that sermons are sorted by, in groups. A topic that a sermon has and that isn't on this list is only pointed out.",
  "x-status": "today",
  "x-format": "json",
- "x-writer": "The church, and ChurchKit if the church lets it add one",
+ "x-writer": "The church, and ChurchKit, unless the church has turned that off with `new_topics`",
  "x-kept": "data/topics.json",
  "x-also": [
   "No topic is on the list twice."

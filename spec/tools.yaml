@@ -35,10 +35,12 @@ groups:
           limit: {type: integer, minimum: 1, default: 1, description: "If the tool is used by itself, or in a flow for the church as a whole: the most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. A flow that began with `--record new` always takes one, and that's the oldest new one, whatever this says."}
         rules:
           - What the source itself says, like an episode's title and its description, is taken without any setting. Of a file's name, only the date counts, unless `name_pattern` says more.
+          - What the step names under `exclude` isn't taken, and doesn't have to fit. That's for the stream of a whole service, whose title, description and picture are the service's.
           - The date of something that was posted, like an episode, is the day it was posted. If its own name or description says on which day it was preached, it's that one.
           - If a sermon with the same title is there already, within a week of that day, ask whether it's the same one.
         returns:
           skipped: {type: array, items: {type: string}, description: "What wasn't brought in, each with the reason, like that it's here already or that it's still live."}
+        question: Is this the right recording?
         was: [take-from-storage, import-archive, import-podcast, import-youtube, fetch-recording]
       - name: cut-recording
         title: Cut the recording to the sermon
@@ -48,6 +50,7 @@ groups:
         uses: [record.transcript, record.sections]
         changes: [record.recording, record.media.timed_on.sermon_bounds, record.transcript, record.sections]
         remade_with: [record.media.timed_on.sermon_bounds]
+        question: Is the recording cut in the right places?
         settings:
           lead_in: {type: number, minimum: 0, default: 0, description: How many seconds to keep before the sermon starts.}
           lead_out: {type: number, minimum: 0, default: 0, description: How many seconds to keep after it ends.}
@@ -102,6 +105,7 @@ groups:
         settings:
           language: {type: string, pattern: "^[a-z]{2,3}$", x-write: "A language code, like `en`", description: "The language that's spoken. Without it, it's the church's."}
           much: {type: number, minimum: 0, maximum: 100, default: 5, description: "If a sermon is transcribed again: how many words in 100 have to be different before what was written from the transcript is written again. 100 different words in one place are always enough."}
+        question: Is this transcript okay?
         was: [transcribe]
       - name: make-subtitles
         title: Make subtitles
@@ -113,6 +117,7 @@ groups:
           format: {enum: [srt, vtt], default: srt, description: The kind of file. Almost every website takes `srt`.}
           line_length: {type: integer, minimum: 20, maximum: 80, default: 42, description: The most characters on a line.}
           lines: {type: integer, minimum: 1, maximum: 3, default: 2, description: The most lines at one time.}
+        question: Are these subtitles okay?
         was: [make-subtitles]
       - name: write-summary
         title: Read the transcript and write a summary
@@ -148,7 +153,7 @@ groups:
         about: Writes the words for each post, and a title for each one that has a title, all of them at one time. It says nothing that the preacher didn't say.
         works_on: [sermon]
         needs: [record.title]
-        uses: [record.summary, record.transcript, record.speaker, record.passage, record.sections]
+        uses: [record.summary, record.transcript, record.speaker, record.passage, record.sections, record.page]
         gives: ["record.posts.{for}.words"]
         may_give: ["record.posts.{for}.title"]
         remade_with: [record.title, record.passage, record.speaker, record.summary, record.recording.fingerprint]
@@ -164,6 +169,7 @@ groups:
           - What was taught is said as it was taught. Don't correct it, soften it or remark on it.
           - The passage is named and not quoted.
           - If nobody is named as the preacher, nobody is named.
+          - The address of the sermon's page on the website can be in the words if the step requires `step.website`. It's the whole address, and it's never made up.
         people_see_it: true
         question: Are these posts okay?
         was: [write-posts]
@@ -202,6 +208,7 @@ groups:
         remade_with: [record.recording.fingerprint]
         settings:
           at: {type: number, minimum: 0, default: 3, description: "How many seconds into the video."}
+        question: Is this picture okay as the Sermon Title Card?
         was: [grab-frame]
       - name: make-video
         title: Make the video
@@ -559,7 +566,7 @@ groups:
         finds: read-post
       - name: hide-post
         title: Hide a post
-        about: Hides a post, or takes it down. One of `of` and `copy` says which one. Who can see it from then on is kept under `seen_by`, with the post, or with that copy in `sermon.media`. If it's deleted, its link is taken off the record, or its copy off `sermon.media`, and the log keeps it.
+        about: "Hides a post, or takes it down. One of `of` and `copy` says which one. Who can see it from then on is kept under `seen_by`, with the post, or with that copy in `sermon.media`. If it's deleted, its link is taken off the record, or its copy off `sermon.media`, and the log keeps it. For a post, that's [a no that stays](approvals.md#where-a-no-is-kept): nothing posts it again."
         works_on: [any]
         uses: [sermon.media, "record.posts.{of}.id_there"]
         adds: [sermon.media]
@@ -675,7 +682,7 @@ groups:
         remade_with: []
         settings:
           to: {$ref: "common.schema.json#/$defs/anyone", description: Who hears it.}
-          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. If one isn't, ChurchKit refuses the flow before it runs, and says which one is missing. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there. It waits in the outbox for that, also if what the step requires is a step."}
+          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. `{sermon.page}` is filled in as the whole address of the sermon's page on the website, and the step requires `step.website` for it. If one is missing, ChurchKit refuses the flow before it runs, and says which one. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there. It waits in the outbox for that, also if what the step requires is a step."}
           subject: {type: string, maxLength: 200, description: "The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words."}
           files: {type: array, items: {anyOf: [{$ref: "common.schema.json#/$defs/field"}, {type: string, pattern: "^(data|work)/", description: A path.}], x-write: "A field like `service.bulletin`, or a path in the church's folder"}, description: "Files that go with it. The message waits for each field that's named."}
         must_set: [to, words]
@@ -723,6 +730,7 @@ groups:
           from: {type: array, minItems: 1, uniqueItems: true, items: {$ref: "common.schema.json#/$defs/field"}, x-write: "Fields like `sermon.transcript`", description: "The fields that it works from. They're sent along, and the step waits until they're there."}
           for: {type: array, minItems: 1, uniqueItems: true, items: {$ref: "common.schema.json#/$defs/field"}, x-write: "Fields like `sermon.own.sign`", description: "The fields that the answer fills in. Each one is checked against its schema. If it doesn't fit, it goes back to the agent."}
         must_set: [instructions, from, for]
+        question: Is this okay?
       - name: read-replies
         title: Read the replies
         about: "Reads what came in since the last time, all at once: the replies to ChurchKit's own messages, and what people whom ChurchKit knows wrote without being asked. A file that came along is saved in `work/`. If a stranger sent a recording, it says only that one came. Everything else from an address that nobody knows is left where it is, and nothing of it is kept."

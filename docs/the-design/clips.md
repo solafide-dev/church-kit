@@ -149,7 +149,7 @@ If there's no film, the clip is made from the sound: the words light up as they'
 - **For Instagram,** a person posts it. That was decided. The provider for it is [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and asks them to post it. If they don't answer, the admins hear once that it's stuck. When they say that it's up, it's saved, with the link if they send one.
 - **A story has no words and is gone after a day.** Facebook doesn't show stories to people who aren't signed in, so ChurchKit can't look whether one is there.
 
-**If it's time for a clip and its sermon isn't out yet,** the clip is held, and [someone is asked](outbox.md#before-anything-is-sent) whether to post it anyway. That's so each time, and no setting turns it off. One yes posts that clip. Each clip has its own question. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved.
+**If it's time for a clip and its sermon isn't out yet,** the clip is held, and [someone is asked](outbox.md#before-anything-is-sent) whether to post it anyway. That's so each time, and no setting turns it off. One yes posts that clip, on every page that its flow names. Each clip has its own question. Otherwise, a clip could be the first thing that people see of a sermon that the pastor hasn't approved.
 
 **It's also held if someone said not to post the sermon, or hid it.** [The outbox](outbox.md#before-anything-is-sent) has the whole list of what's checked before a clip goes out, whatever sends it.
 
@@ -164,7 +164,7 @@ tasks:
     prompt: Put each clip that's ready and has a day of its own into the outbox. Then pick one that has none, and post it on the church's Facebook page, church-page, and on YouTube, main-channel. If there's none, tell the admins. Use the skill churchkit-using-tools.
 ```
 
-The agent looks for the clips that are ready for each of them, and picks one of them. **A clip is ready for a provider** if it has every yes it needs, and its flow named that provider, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for it. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid there, or that are canceled, as a whole or for that page. So are those that are [on hold](flows.md#when-a-flow-is-on-hold): a clip whose own flow is, or a flow that works on its sermon. And so are those whose own flow was stopped, if someone has said not to post their sermon.
+The agent looks for the clips that are ready for each of them, and picks one of them. **A clip is ready for a provider** if it has every yes it needs, and its flow named that provider, like under `for` of the step `posts`. So a clip never goes somewhere with no words, because nobody wrote any for it. Left out are the ones that are posted there already, that are in the outbox for that page, that someone hid there, or that are canceled, as a whole or for that page. "Don't send it" counts as that, and so does taking a clip out of the outbox: [nothing picks it up again](approvals.md#where-a-no-is-kept) until whoever said it, or an admin, takes it back. So are those that are [on hold](flows.md#when-a-flow-is-on-hold): a clip whose own flow is, or a flow that works on its sermon. And so are those whose own flow [was stopped](flows.md#taking-a-sermon-off-a-flow), whatever it was stopped for. If someone asks for one of those, ChurchKit says so.
 
 **A clip isn't left out because of its sermon.** If that isn't out yet, if someone hid it, or if someone said not to post it, its clip is on the list, with a note that says so. If the agent picks it, the outbox [holds it, and someone is asked](outbox.md#before-anything-is-sent). Otherwise, nobody would hear of it. Which clip it picks is up to the agent.
 
@@ -179,6 +179,8 @@ churchkit tool use church-page.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-
 churchkit tool use main-channel.post-short --record clip/0b7d52c1-6a0e-4f3b-8c55-21e9d4a7f680 --from schedule.post-a-clip
 ```
 
+**Before a clip goes out, the agent reads the words of its posts,** if they were [written on an earlier day](outbox.md#when-its-late-and-when-its-there-already). Most clips wait for some days, so that's usual. Words like "This Sunday we heard" don't fit three weeks later. If they still hold, the agent sends that entry. If they don't, someone is asked.
+
 - **If Facebook is down on Monday,** Monday's clip waits in the outbox, and Wednesday takes the next one. When Facebook works again, both go out.
 - **No clip needs a day.** One that isn't approved in time simply isn't the next one.
 - **If there's none,** the admins hear that there's [no clip to post today](lists.md#no-clip-ready), with `churchkit message new --kind no-clip-ready`.
@@ -192,7 +194,7 @@ A clip keeps the words that it was chosen with. Each time something is done with
 | --- | --- |
 | The same words at the same time | Nothing |
 | The same words at another time | The clip is timed again |
-| A word that someone corrected with `churchkit transcript correct` | It's corrected in the clip too, and the clip is made again, also if its flow is finished. If it had its yes already, it's held, and whoever approved it, or an admin, [is asked](lists.md#clip-changed) whether it's still okay. One that's posted isn't changed by itself |
-| Other words, and nobody corrected them on purpose | It isn't posted. Whoever approved it, or an admin, [is asked to look at it](lists.md#clip-changed) |
+| A word that someone corrected with `churchkit transcript correct` | It's corrected in the clip too, and the clip is made again, also if its flow is finished. If it had its yes already, it's held, and whoever the step's `approval` line names [is asked](lists.md#clip-changed) whether it's still okay, with as many yeses as it says. Without such a line, it's whoever approved it, or an admin. One that's posted isn't changed by itself |
+| Other words, and nobody corrected them on purpose | It isn't posted. The same people [are asked to look at it](lists.md#clip-changed) |
 | Another title, passage or speaker of the sermon | The closing screen and the words of its posts are made again, also if the flow is finished and the clip only waits for its day. If it had its yes already, it's held, and the same people [are asked](lists.md#clip-changed). One that's posted isn't changed by itself |
 | Someone hid the sermon | What's still on its way is held, and that person is asked whether it should go out. The ones that are up stay up until someone takes them down |

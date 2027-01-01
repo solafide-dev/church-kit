@@ -19,6 +19,7 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 - A date or someone's word says which sermon a recording belongs to. Without either, the agent asks.
 - Something that was posted, like an episode, has the day it was posted as its date. If its own name or description says when it was preached, it's that day. Nobody is asked.
 - A copy in `sermon.media` has the id of the provider that brought it in or posted it.
+- The step that brings in the stream of a whole service leaves out its title, its description and its picture, with `exclude`.
 
 > **Carried over.** The rest comes from how it is today, with the names of this design. We haven't gone over it for The Design yet. These parts of it were changed, so don't take them for how the program works now:
 >
@@ -64,7 +65,7 @@ If nothing brings it, a person is asked: [with a step that does that](approvals.
 What it goes by, in this order:
 
 - **What someone said** when they handed it over, after [they've confirmed it](approvals.md#what-comes-in-without-being-asked).
-- **A date in the name of the file,** or the day that the source gives. That has to be the sermon's day. If the source gives a title, that has to fit too.
+- **A date in the name of the file,** or the day that the source gives. That has to be the sermon's day. If the source gives a title, that has to fit too, unless the step [leaves it out](#the-sermon-in-a-recording-of-the-whole-service).
 - **For something that was posted, like an episode,** the day it was posted is the date, in the church's time zone. If its own name or description has the day it was preached, that one counts. Nobody is asked. But if a sermon with the same title is there already, within a week of that day, the agent asks whether it's the same one. Nothing is joined, and nothing is there twice, without someone's word. A church that wants to see the date first puts [an `approval` line](approvals.md#one-line-on-a-step) on the step that brings the episode in.
 - **If there's no date, and nobody has said which one it is, the agent asks.** The day that a file was put there doesn't decide it.
 
@@ -98,7 +99,7 @@ What someone or something has given first stays. If one step finds several at th
 | **Speaker** | A person. The name of the file. The Sermon Title Card, if someone at the church made it. The website it was posted on. The church's usual preacher, if the tool has that setting |
 
 - **The name of a file only counts for more than its date** if the church has said how its files are named, with `name_pattern`. Otherwise, a sermon would be called "Sunday service". When old recordings come in, a file whose name doesn't fit the pattern still counts if it begins with a date.
-- **The title and the description of an episode or a video** come from where it was posted, and that takes no setting. `name_pattern` is only for the names of files.
+- **The title and the description of an episode or a video** come from where it was posted, and that takes no setting. `name_pattern` is only for the names of files. The stream of a whole service is the exception: its title is the service's, so [the step leaves it out](#the-sermon-in-a-recording-of-the-whole-service).
 - **A description on YouTube or a podcast** that begins like `John Smith - Matthew 12:15-21` gives the speaker and the passage.
 - **A sermon can have no speaker.** Then nothing names anyone: not the Sermon Title Card, the summary, the posts or the website.
 
@@ -173,6 +174,18 @@ ChurchKit never does it by itself, not even after an update. When someone asks f
 ## The sermon in a recording of the whole service
 
 A church that records the whole service has a sermon somewhere in the middle.
+
+**What a livestream says about itself is about the service, and not about the sermon.** Its title is "Sunday Worship, March 8", and its picture is the service's. So the step that brings it in leaves those out, with `exclude`:
+
+```yaml as=flow.steps
+- name: stream
+  tool: youtube-public.ingest-recording
+  settings:
+    want: video
+  exclude: [sermon.title, sermon.description, sermon.title_card]
+```
+
+Nothing is filled in from them, and ChurchKit doesn't ask whether the stream is the right one because its title is another one. The title comes from whoever the flow asks, and the Sermon Title Card from the step that makes it. ChurchKit can't know that by itself: where the sermon is in a copy is only known after `find-sermon`, and the title would be there long before. The stream's date is taken, because it's the sermon's day too.
 
 ```mermaid
 flowchart TD

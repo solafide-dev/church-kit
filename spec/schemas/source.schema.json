@@ -138,7 +138,7 @@
   },
   "approval": {
    "type": "object",
-   "description": "Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it.",
+   "description": "Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it. [A no is kept here, too](approvals.md#where-a-no-is-kept), also if nobody had been asked.",
    "additionalProperties": false,
    "required": [
     "state",
@@ -163,13 +163,13 @@
       },
       {
        "const": "canceled",
-       "description": "Someone doesn't want it at all. A later yes, or a wish for something different, takes it up again"
+       "description": "Someone doesn't want it at all, or doesn't want it sent. Nothing sends it, and nothing picks it up again. Only whoever said it, or an admin, takes that back: with a yes, or with what should be different"
       }
      ]
     },
     "by": {
      "type": "array",
-     "description": "Everyone whose yes counts for it.",
+     "description": "Everyone whose yes counts for it. With `canceled`, whoever said no.",
      "items": {
       "$ref": "common.schema.json#/$defs/person_or_system"
      },

@@ -9,11 +9,15 @@ Some rules hold for every tool, every flow, the agent and every helper, no matte
 - Nothing is built that breaks the first one.
 - If someone writes that they're in trouble, the agent gives no spiritual counsel, and always tells the admins.
 - It stays free: nothing is ever picked that costs money unless the church chose it.
-- People, and how they're reached, are kept in the church's private repository. Nothing from a person's record goes on the website, into a public repository or into a report. Who preached a sermon is on its page.
+- People, and how they're reached, are kept in the church's private repository.
 - Keys never go into a log or into the repository. Names and addresses may, because the repository is private.
 - An admin may do everything that anyone at the church may.
 - Reports go out only after the church has said yes to them.
 - From a sermon, ChurchKit's own tools write summaries, posts and clips, and nothing else.
+
+**This follows from that, and can still be turned down:**
+
+- Nothing from a person's record goes on the website, into a public repository or into a report. Who preached a sermon is on its page.
 
 The rest comes from how ChurchKit works today, and nobody has gone over it yet. **These parts of it were changed, so don't take them for how the program works now:**
 
@@ -63,7 +67,7 @@ These are the `rules` in the [contracts](tools.md#the-contract) of the tools tha
 - **If nobody is named as the preacher, nobody is named.** There's no "by" with nothing after it, and no "our pastor".
 - **The words under a clip promise no more than the clip says.**
 - **Announcements, greetings and prayers aren't in a summary.** How long it is, and how the church's texts sound, is up to the church. The agent [asks at setup](setup.md#the-first-setup), and shows an example.
-- **Topics come from [the church's list](records.md#the-churchs-topics).** If none fits, the agent can suggest a new one, unless the church doesn't want that.
+- **Topics come from [the church's list](records.md#the-churchs-topics).** If none fits, the agent can add a new one to it, in the group "Other", unless the church has turned that off with [`new_topics`](tool-list.md#write-summary).
 
 ChurchKit has no tool for devotionals, questions for small groups or a recap by email.
 

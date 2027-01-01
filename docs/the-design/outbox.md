@@ -25,11 +25,16 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 - The newest sermon goes out first, and within one sermon, what has waited the longest. So old sermons never hold up this Sunday's.
 - Something is too late only if its words are about a day that has passed. The agent judges that.
 - If someone said not to post a sermon, nothing of it goes out from any flow. What has its yes already, or comes from another flow, is held, and they're asked whether it should go out anyway. That's how it is for a sermon that someone hid. It stays that way until they or an admin take it off.
-- A clip's sermon is out once it's on the website or posted anywhere. The livestream of that Sunday doesn't count. Where no flow posts sermons, nobody is asked about a clip because of that.
+- It's the same for one clip, one post or one file: if someone says not to send it, or has it taken out, that's kept with it, and nothing picks it up again. Only whoever said it, or an admin, takes that back.
+- If someone who may not decide it asks that something isn't posted, it's held until someone who may has answered.
+- If a flow is stopped, what it made and hasn't gone out doesn't go out, whatever it was stopped for.
+- A clip's sermon is out once it's on the website or posted anywhere that people can see it. The livestream of that Sunday doesn't count. Where no flow posts sermons, nobody is asked about a clip because of that.
 - A sermon that isn't on the website yet stays off as long as its entry waits. If it's online already, a correction that needs no yes can show there at the next save, even while its flow is on hold.
 - What a run from before a gap would send is held, too, even if its video was only finished after that.
 - Something is late only if it has a day of its own, or if its words are about one. Where a church has set `late: ask`, it's also late if it couldn't go out on the day that it was put in.
-- After a gap, each thing is let go by the answer about it.
+- After a gap, each thing is let go by the answer about it. If there's a second gap before that, everything from before it is held that nobody has let go.
+- A yes to a clip that was held is for every page that its flow names. If several things hold it, one message names all of them.
+- The agent reads the words of a post before it goes out, if they were written on an earlier day.
 - If something is held that people were asked to post by hand, they hear that they don't have to, and are asked again if it may go out after all.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -78,7 +83,7 @@ flowchart TD
 
   waiting -->|it's its turn| sending
   sending -->|the provider took it| sent
-  sending -->|the provider can't be reached| waiting
+  sending -->|the provider can't be reached,<br>or it's held before a person<br>has posted it by hand| waiting
   sent -->|ChurchKit looked, and it's there| there
   sent -->|nobody can look| unchecked
   sent -->|it never shows up| failed
@@ -93,18 +98,18 @@ flowchart TD
 
 | State | What it means | What happens next |
 | --- | --- | --- |
-| `waiting` | It hasn't been sent: the provider can't be reached, it needs the link of another post that isn't up yet, it's a message about a post that isn't up yet, a flow that it belongs to is on hold, it's [from before a gap](#if-there-was-a-gap), or someone has been asked about it | It's sent as soon as nothing is in the way |
+| `waiting` | It hasn't been sent: the provider can't be reached, [its day](flows.md#when-it-goes-out-and-where-it-goes) isn't there yet, it needs the link of another post that isn't up yet, it's a message about a post that isn't up yet, something in it is being made again or lacks a yes again, the agent hasn't [read its words](#when-its-late-and-when-its-there-already) yet, a flow that it belongs to is on hold, it's [from before a gap](#if-there-was-a-gap), or someone has been asked about it | It's sent as soon as nothing is in the way |
 | `sending` | A worker or the agent is doing it now | If it ends without an answer, or [its time is up](agent-tasks.md#where-a-task-can-be), it's `not-sure` |
 | `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and they're tried again at [the agent's next look](agent.md#a-few-looks-a-day) |
 | `there` | ChurchKit found it, with everything on it, and those who are meant to can see it | It's finished. The link is saved. If something about it is wrong and can't be corrected, the admins hear what |
 | `unchecked` | Nobody can tell whether it's there. The provider took it and nobody can look, like with an email, or the sending broke off and a person said to leave it | It's finished, and ChurchKit says that it couldn't check. A post that would have linked to it is held, and [someone is asked](approvals.md#when-something-looks-off) |
 | `not-sure` | The sending broke off, so it could have gone out or not | ChurchKit looks before it does anything else. If it can't tell, the agent says [what it tried and what it doesn't know](lists.md#not-sure), and a person picks. "Post it again" makes it `waiting` again. "Leave it" makes it `unchecked`, or `there` if they give the link. Without an answer, nothing happens |
 | `failed` | The provider refused it, like a video that's too long, or took it and never showed it | The admins hear why. A sermon's page that never got online [isn't marked as online](website.md#which-sermons-are-on-it). When it's fixed, `churchkit outbox send CODE` sends this same entry again |
-| `dropped` | Someone took it out | Nothing. The log says who did, and why |
+| `dropped` | It was taken out | Nothing. The log says who did that, and why. If someone said not to send it, [that's a no, and it stays](approvals.md#where-a-no-is-kept) |
 
 **What's waiting keeps its files.** The video stays on the computer as long as its entry is open. On a new computer, it's made again from the same versions, and the yes still counts. If that isn't possible, because the recording is gone, the entry has failed, and the admins hear why.
 
-**A finished entry stays for 30 days.** So ChurchKit still knows which file in a folder it put there, and can replace it with a corrected one. After that, the log has the rest.
+**A finished entry stays for 30 days.** So ChurchKit still knows which file in a folder it put there, and can replace it with a corrected one. After that, the log has the rest. Only the entry of a file that someone said not to send stays longer: [as long as that no counts](approvals.md#where-a-no-is-kept). `churchkit outbox list` shows it apart from what waits, because nothing about it is stuck.
 
 ## What an entry looks like
 
@@ -144,24 +149,24 @@ ChurchKit checks all of it every time, even if the entry has been waiting for we
 
 **The thing itself**
 
-1. **Is anything in it waiting for a yes, or did someone say no?** That goes all the way down: a no to the Sermon Title Card also holds the video that was made with it. A yes stays good while an entry waits. If a field was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out. If a field is being made again, the entry waits for it. It stays held [if the flow or the step is gone](approvals.md#what-cant-be-sent). What nobody was asked about goes out.
-2. **For a clip: was it changed after its yes?** That's so if a word in it was corrected in the transcript, or the sermon's title, passage or speaker. Then [the clip is made again](clips.md#when-the-sermon-changes) and held, and whoever approved it, or an admin, [is asked](lists.md#clip-changed) whether it's still okay. Their answer is the new yes. If the transcript says something else there and nobody corrected that on purpose, the clip is always held and asked about, also if it never needed a yes.
+1. **Is anything in it waiting for a yes, or did someone say no?** That goes all the way down: a no to the Sermon Title Card also holds the video that was made with it. A yes stays good while an entry waits. If a field was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out. If a field is being made again, the entry waits for it. **If someone said not to send it, or had it taken out of the outbox, [that no is kept with it](approvals.md#where-a-no-is-kept), and nothing sends it, not even as a new entry.** It stays held [if the flow or the step is gone](approvals.md#what-cant-be-sent). What nobody was asked about goes out.
+2. **For a clip: was it changed after its yes?** That's so if a word in it was corrected in the transcript, or the sermon's title, passage or speaker. Then [the clip is made again](clips.md#when-the-sermon-changes) and held, and people [are asked](lists.md#clip-changed) whether it's still okay. If the step that asked about it has an `approval` line, that's whoever the line names, and it takes as many yeses as the line says. Without one, it's whoever approved it, or an admin. Their answer is the new yes. If the transcript says something else there and nobody corrected that on purpose, the clip is always held and asked about, also if it never needed a yes.
 3. **For a clip: is it still supposed to go there?** If a person took this place out of the clip's [`goes_to`](records.md#clip), the post is taken out.
 
 **Its sermon**
 
-4. **Did someone say not to post this sermon?** That belongs to the sermon, and not to one run of a flow. It's kept there, in [`not_to_be_posted`](records.md#sermon), whoever said it and however: as [an answer](approvals.md#what-it-says), or [in a chat](flows.md#taking-a-sermon-off-a-flow). Then nothing of that sermon goes out from any flow. What only the stopped flow still had in the outbox is taken out. Everything else of it is held, like a clip that has its yes or a post of another flow, and whoever said it [is asked](approvals.md#when-something-looks-off) about each one. If a flow is started for the sermon again, or a recording comes in, that changes nothing. Only whoever said it, or an admin, takes it off.
+4. **Did someone say not to post this sermon?** That belongs to the sermon, and not to one run of a flow. It's kept there, in [`not_to_be_posted`](records.md#sermon), whoever said it and however: as [an answer](approvals.md#what-it-says), or [in a chat](flows.md#taking-a-sermon-off-a-flow). Then nothing of that sermon goes out from any flow. What only the stopped flow still had in the outbox is taken out. Everything else of it is held, like a clip that has its yes or a post of another flow, and whoever said it [is asked](approvals.md#when-something-looks-off) about each one. If a flow is started for the sermon again, or a recording comes in, that changes nothing. Only whoever said it, or an admin, takes it off. **If someone asks for that who may not decide it,** the sermon is held the same way until [whoever may has answered](approvals.md#whose-it-is-and-where-it-goes). That's also so for one clip or one post.
 5. **Did someone hide it?** If a person set `public` to `false`, whatever is still on its way for that sermon or its clips is held, and [that person is asked](approvals.md#when-something-looks-off).
-6. **For a clip: is its sermon out?** It's out once it's on the website or posted anywhere, by ChurchKit or by a person. If it's neither, the clip is held, and [someone is asked](approvals.md#when-something-looks-off), each time and whatever the reason is: the sermon still waits for a yes, it isn't made yet, or something holds it. The livestream of that Sunday doesn't count as the sermon being out. At a church where no flow posts sermons or puts them on the website, nobody is asked because of this. If number 4 or 5 holds the clip, nobody is asked about this one on top of it.
+6. **For a clip: is its sermon out?** It's out once it's on the website or posted anywhere that people can see it, by ChurchKit or by a person. A post counts if its `seen_by` is `everyone`. So one that only the church can see doesn't count, and neither does one that was hidden since. If it's neither, the clip is held, and [someone is asked](approvals.md#when-something-looks-off), each time and whatever the reason is: the sermon still waits for a yes, it isn't made yet, or something holds it. The livestream of that Sunday doesn't count as the sermon being out. At a church where no flow posts sermons or puts them on the website, nobody is asked because of this. If something else on this list holds the clip, too, [one message names all the reasons](#when-a-person-says-go-ahead).
 
 **The flows that work on it**
 
-7. **Is a flow on hold that it belongs to?** That's the flow that put it in, and every flow that made something that it sends. ChurchKit sees that in [the run](work-files.md#run), under `made`. For a clip, it's also every flow that works on its sermon. It waits until [someone lets that flow go](approvals.md#when-a-flow-is-on-hold). Until then, people are asked for a yes that's missing (1 and 2), and about nothing else on this list.
+7. **Is a flow that it belongs to on hold, or was it stopped?** That's the flow that put it in, and every flow that made something that it sends. ChurchKit sees that in [the run](work-files.md#run), under `made`. For a clip, it's also every flow that works on its sermon. While one is on hold, it waits until [someone lets that flow go](approvals.md#when-a-flow-is-on-hold). Until then, people are asked for a yes that's missing (1 and 2), and about nothing else on this list. **If it was stopped,** whatever for, what it made doesn't go out, unless a flow that wasn't stopped has put it in. If someone asks for it, like for a clip, ChurchKit says that its flow was stopped, and why. It can go out once [that flow is started for the sermon again](flows.md#taking-a-sermon-off-a-flow). A flow that was stopped isn't on hold anymore.
 8. **Is it from [before a gap](#if-there-was-a-gap)?** Then it's held until someone has answered about it, or the agent has let the gap go.
 
 **The moment, the rules and the way there**
 
-9. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes), and waits for it. If it has waited since an earlier day, the agent reads its words first. If they're about a day that has passed, [it's held](#when-its-late-and-when-its-there-already), and someone is asked. If its tool says `late: ask`, it's held as soon as it's late.
+9. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes), and waits for it. If its words were written on an earlier day, the agent reads them first, whenever it was put into the outbox. If they're about a day that has passed, [it's held](#when-its-late-and-when-its-there-already), and someone is asked. If its tool says `late: ask`, it's held as soon as it's late.
 10. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?** Then it's held, and someone is asked. For the website, there are [a few more](website.md#before-its-published).
 11. **Is the provider working, and is every link there that it needs?** If a link will never come, because someone canceled that post, [a message about it is taken out](approvals.md#after-a-no). A post is held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link.
 12. **Is it there already?** [How ChurchKit looks](#is-it-there-already) is further down.
@@ -181,13 +186,19 @@ If a flow on the schedule should have started and didn't, the agent was away. [E
 
 [Since when, and what didn't start](work-files.md#whats-known-about-the-schedule), is in `data/schedule.json`. What's put in from now on isn't held, with one exception: **a run from before the gap.** Its code may finish its work, like a video that was being made. What it then would send is held like everything else from before, and what it would ask waits, too, until a person has said that this run still matters or the agent has let the gap go. If someone runs `churchkit flow start` for it again, it's not from before anymore.
 
+**If there's a second gap while the first one isn't over,** `seen` moves to the last one. Everything from before that is held that nobody has let go: what's left from the first gap, and what came in between the two. What someone has let go stays let go. The agent asks again what still matters, with one list for all of it.
+
 ### When a person says "go ahead"
 
 If one of these checks holds something back, [someone is asked](approvals.md#when-something-looks-off). When they say "Send it anyway," the entry keeps that in `go_ahead`: which check, who, when, and for which versions. From then on, that check is skipped. The others aren't, and if a version changes, it's asked about again. It counts for this one entry only. So if it's about a sermon that isn't to be posted, everything else of that sermon stays held.
 
+- **For a clip, it's for the clip,** on every page that its flow names. Each of its entries keeps it, also one that's put in later. So nobody is asked once for Facebook and once for YouTube.
+- **If several things hold it, one message names all of them,** and "Send it anyway" settles each one that it named. So whoever said "Post it anyway" about a hidden sermon isn't asked right after that whether the sermon is out. If the reasons aren't all the same person's to settle, an admin is asked, because an admin may settle every one.
+- **"Don't send it" is a no,** and [it stays](approvals.md#where-a-no-is-kept), also if the reason goes away.
+
 It's the same if nobody could tell whether something is there, and a person said: "Post it again." Then it's sent without another look. That's used up as soon as the sending begins. If it breaks off again, ChurchKit has to look again, or the video could be there twice.
 
-**A yes can't be skipped like that.** For number 1, it takes the yes itself, or an override by an admin. For number 7, someone has to let the flow go. For number 8, the answer after the gap is enough, and nothing about it is in `go_ahead`.
+**A yes can't be skipped like that.** For number 1, it takes the yes itself, or an override by an admin, and a no has to be taken back. For number 2, it takes the new yes. For number 7, someone has to let the flow go, or start it again if it was stopped. For number 8, the answer after the gap is enough, and nothing about it is in `go_ahead`.
 
 ### What always goes ahead
 
@@ -240,7 +251,7 @@ A church can change this for each tool, in the settings.
 
 **Something is late** only if it has [a day of its own](flows.md#when-it-goes-out-and-where-it-goes), in `goes_out`, and couldn't go out on it, or if its words are about a day, like "Join us tomorrow." Sunday's video that waits for YouTube is never late in this sense, however long that takes. It goes out when YouTube is back. Only if the church has set `late: ask` for that tool, it's late from the next day on, and someone is asked. Whoever should hear of it is still told [that it isn't up yet](approvals.md#telling-someone).
 
-**It's too late only if its words are about a day that has passed.** That the sermon was weeks ago doesn't make it too late. No program can tell what words are about, so the agent judges that, before it's sent: `churchkit outbox send` leaves what was put in on an earlier day, or had its day earlier, and has words of its own. It lists that. The agent reads those words. If they're about no day, or still hold, it sends that one, with `churchkit outbox send c2d8`. If they don't, it has someone asked, with `churchkit message new --kind looks-off --about outbox/c2d8`.
+**It's too late only if its words are about a day that has passed.** That the sermon was weeks ago doesn't make it too late. No program can tell what words are about, so the agent judges that, before it's sent. **It goes by the day that the words were written, and not by the age of the entry:** a post whose words had their yes on Saturday can be put in on Monday, and say "Join us tomorrow." So everything whose words were written on an earlier day is left for the agent first, whether a step puts it in, `churchkit tool use`, or `churchkit outbox send` finds it there. For a message, that's the day that it was put in. A page of the website and a file aren't read first: they go out in their newest version. ChurchKit lists what has to be read, and the agent reads it. If the words are about no day, or still hold, it sends that one, with `churchkit outbox send c2d8`. If they don't, it has someone asked, with `churchkit message new --kind looks-off --about outbox/c2d8`. If it still waits on another day, the agent reads them again.
 
 **Nothing is dropped because it's late.** ChurchKit [holds it and asks](approvals.md#when-something-looks-off). Something with [a day of its own](flows.md#when-it-goes-out-and-where-it-goes), in `goes_out`, that couldn't go out on that day goes out when the provider is back, unless its words are about a day that has passed.
 
@@ -276,9 +287,9 @@ An email can't be replaced. If a bulletin that went out by email is corrected on
 
 - **To change a post that's up,** the agent uses `change-post`, with the new words. That's only done if a person picked it, or if a flow has it as a step. They're kept with the entry, and they're in the record once the change is up. If the old ones came from a step with an `approval` line, the new ones need that yes first.
 - **To hide a post,** there's `hide-post`. Who can see it from then on is kept in `seen_by`, with the post or with that copy in `sermon.media`. ChurchKit goes by that, and doesn't hide the last place where a sermon can be played, unless someone says so. Then the agent sets `last_one`. An admin can also have a post deleted. Then it's gone for good, so the agent asks once before it does that.
-- **If someone removed a post on the website itself,** ChurchKit notices the next time it looks, and asks what to do. It doesn't post it again by itself.
+- **If someone removed a post on the website itself,** ChurchKit notices the next time it looks, and asks what to do. It doesn't post it again by itself. If they say to leave it, or if someone had a post deleted, that's a no to that post, and [it stays](approvals.md#where-a-no-is-kept).
 - **To send something again on purpose,** someone says so. The old post is taken off the record first, with `churchkit record unset`, and the log keeps it.
-- **To take something out before it goes,** there's `churchkit outbox drop c2d8`, with a `--reason`. Its step is skipped. A message that was to tell someone about it is taken out, too, and the command says [who now isn't told](approvals.md#after-a-no). A post that would have linked to it is held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link. Taking a sermon off its flow does the same for everything that only this flow still has in the outbox.
+- **To take something out before it goes,** there's `churchkit outbox drop c2d8`, with a `--reason`. Its step is skipped, and [it stays out](approvals.md#where-a-no-is-kept): no flow, no task and no request in a chat puts it in again. If whoever said that, or an admin, wants it sent after all, it's `churchkit outbox send c2d8`, with `--from` and that person. For anybody else, the agent too, that's refused. A message that was to tell someone about it is taken out, too, and the command says [who now isn't told](approvals.md#after-a-no). A post that would have linked to it is held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link. Taking a sermon off its flow does the same for everything that only this flow still has in the outbox.
 
 > **Open:** [What if a post is changed or removed on the website?](open-questions.md#posts-changed-there)
 
@@ -310,7 +321,7 @@ flowchart TD
 [Who does it](agent-tasks.md#who-does-it-the-agent-or-a-helper) is decided the same way as in a flow. In ChurchKit's examples, it's the agent itself or a new session of it. An outside helper can do it, too, if the church sets it up that way.
 
 - **A provider that's broken is checked first,** if something waits for it. Otherwise, nobody would notice that YouTube is back. That's done in those looks, and always before something is sent.
-- **If someone says that it's fixed,** nobody waits for the next look. The agent runs `churchkit provider check main-channel`, and if it passes, everything that waited for it goes out. What has waited since an earlier day and has words of its own, the agent [reads first](#when-its-late-and-when-its-there-already).
+- **If someone says that it's fixed,** nobody waits for the next look. The agent runs `churchkit provider check main-channel`, and if it passes, everything that waited for it goes out. If its words were written on an earlier day, the agent [reads them first](#when-its-late-and-when-its-there-already).
 - **If something in the outbox has a time to go out,** like Wednesday at noon, the agent sets itself a reminder: a task on its schedule that runs once, a few minutes after noon, and sends it. ChurchKit says so in `needs_you` when it's put in, and again if someone moves it. It isn't in `config/schedule.yaml`.
 
 When a link comes in late, whatever waited for it in the outbox is sent next. No flow has to be open for that. A page on the website gets its video then, even weeks later.
@@ -334,4 +345,4 @@ One church runs on one computer. If someone copies the church's folder, like to 
 1. **Nothing goes out without an entry,** except a question and the church's own saved work.
 2. **Nothing goes out twice without an approval,** and nothing is sent again on a guess.
 3. **One provider that's down never holds up another.**
-4. **Nothing disappears quietly.** What's too late or looks wrong is held, and someone is asked. Only a person takes something out.
+4. **Nothing disappears quietly.** What's too late or looks wrong is held, and someone is asked. Only a person takes something out, and then it stays out until they or an admin say otherwise.

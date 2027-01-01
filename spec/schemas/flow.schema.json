@@ -14,7 +14,8 @@
   "Every step in `requires` is in the same flow, and no two steps wait for each other.",
   "What a tool needs is made by a step, is on the record already, or is asked for by a step with `churchkit.ask`. If ChurchKit sees none of these, `churchkit flow show` says so. The flow can still start. It gets stuck there, and the admins hear it.",
   "No two steps always make the same field.",
-  "Every field that the words of a message name, like `{sermon.title}`, is one that the step needs, or it's under `requires`. If not, ChurchKit refuses the flow before it runs, and says which field is missing.",
+  "Every field that the words of a message name, like `{sermon.title}`, is one that the step needs, or it's under `requires`, or a step that's under `requires` always makes it, like `step.website` the sermon's page. If not, ChurchKit refuses the flow before it runs, and says which field is missing.",
+  "Every field in `exclude` is one that the step's tool makes if it can. What it always makes can't be left out.",
   "A step that makes a video from sound alone has something to show: the Sermon Title Card, or the fixed picture in its setting `picture`. If the flow has neither, ChurchKit says so before it runs. A film needs neither.",
   "Everyone in `approval` and `ask` exists: a role from the church's list, or a person.",
   "Every field in `covers` is one that another step of the same flow always makes, for the same kind of record, and that step has no `approval`. What that step only may make comes along, and isn't named."
@@ -89,6 +90,16 @@
        ],
        "x-write": "A field like `sermon.subtitles`, or a step like `step.songs`"
       },
+      "minItems": 1,
+      "uniqueItems": true
+     },
+     "exclude": {
+      "type": "array",
+      "description": "What this step doesn't take, out of what its tool could fill in, like the title of a livestream, which is the service's and not the sermon's. It isn't filled in from here, and nothing is compared with it.",
+      "items": {
+       "$ref": "common.schema.json#/$defs/field"
+      },
+      "x-write": "Fields like `sermon.title`",
       "minItems": 1,
       "uniqueItems": true
      },

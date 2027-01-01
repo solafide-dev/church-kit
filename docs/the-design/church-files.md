@@ -85,6 +85,7 @@ One step.
 | `tool` * | Who does it, and what. If the tool works on records that belong to this one, like a sermon's clips, the step does its work once for each of them. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
+| `exclude` | What this step doesn't take, out of what its tool could fill in, like the title of a livestream, which is the service's and not the sermon's. It isn't filled in from here, and nothing is compared with it. | Fields like `sermon.title` |
 | `retry_every` | If the tool finds nothing yet, like no recording: how long ChurchKit waits before it looks again, in the background, as long as the flow is open. If only the agent can look, the agent decides when. Without it, it's looked for again each time the agent comes back to the flow. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
 | `help_after` | If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. If the admins were the ones who were asked, they don't get a second message about it. On a step that waits for a yes or an answer, the admins hear after this time that it's stuck. It's counted from when people were asked. Without it, the agent decides when to ask, and when to say that it's stuck. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
 | `ask` | Who is asked for help. Without it, the admins are. | [Fields of its own](church-files.md#who-is-asked) |
@@ -110,7 +111,8 @@ Who has to say yes to what the step made before it's done. One yes covers all of
 - Every step in `requires` is in the same flow, and no two steps wait for each other.
 - What a tool needs is made by a step, is on the record already, or is asked for by a step with `churchkit.ask`. If ChurchKit sees none of these, `churchkit flow show` says so. The flow can still start. It gets stuck there, and the admins hear it.
 - No two steps always make the same field.
-- Every field that the words of a message name, like `{sermon.title}`, is one that the step needs, or it's under `requires`. If not, ChurchKit refuses the flow before it runs, and says which field is missing.
+- Every field that the words of a message name, like `{sermon.title}`, is one that the step needs, or it's under `requires`, or a step that's under `requires` always makes it, like `step.website` the sermon's page. If not, ChurchKit refuses the flow before it runs, and says which field is missing.
+- Every field in `exclude` is one that the step's tool makes if it can. What it always makes can't be left out.
 - A step that makes a video from sound alone has something to show: the Sermon Title Card, or the fixed picture in its setting `picture`. If the flow has neither, ChurchKit says so before it runs. A film needs neither.
 - Everyone in `approval` and `ask` exists: a role from the church's list, or a person.
 - Every field in `covers` is one that another step of the same flow always makes, for the same kind of record, and that step has no `approval`. What that step only may make comes along, and isn't named.

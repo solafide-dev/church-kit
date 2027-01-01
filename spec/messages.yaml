@@ -115,7 +115,7 @@ messages:
     kind: approval
     answers:
       - {says: "1, and what to change", meaning: change, does: "It's held, corrected, and shown again"}
-      - {says: "2", meaning: stop, does: "That post or that message is canceled, and nothing else. If it's in the outbox already, it's taken out"}
+      - {says: "2", meaning: stop, does: "That post or that message is canceled, and nothing else. If it's in the outbox already, it's taken out. [It stays canceled](approvals.md#where-a-no-is-kept)"}
     words: |
       Thanks, {name}. What should I do with {what it is} for {record}?
 
@@ -128,7 +128,7 @@ messages:
     when: It sounds as if someone wants to cancel something, and it isn't clear whether they do, or how much
     kind: choose
     answers:
-      - {says: "1", meaning: found, does: "With `--chose 1`: only that one is taken out"}
+      - {says: "1", meaning: found, does: "With `--chose 1`: only that one is canceled, and taken out if it's in the outbox. [It stays canceled](approvals.md#where-a-no-is-kept)"}
       - {says: "2", meaning: found, does: "With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is taken out. For a sermon, it counts as \"Don't post this sermon\""}
       - {says: "3", meaning: found, does: "With `--chose 3`: nothing is canceled, and what they were asked before is still open"}
     words: |
@@ -164,11 +164,12 @@ messages:
     when: A flow can't go on, because nobody has answered, too few people can be reached, or something doesn't come. It goes out once, after the step's `help_after` or when the agent decides. If the admins themselves were asked for what's missing, with [`help`](#help) or [`missing`](#missing), that was their message, and they don't get this one too. When to bring it up again is up to the agent
     kind: stuck
     answers:
-      - {says: "1, and what's missing, or whom to ask", meaning: found, does: "It's saved, or that person is asked, and the flow goes on"}
+      - {says: "1, and what's missing", meaning: found, does: "It's saved, and the flow goes on"}
+      - {says: "1, and whom to ask", meaning: found, does: "With `--ask`: [that person is asked](approvals.md#when-nobody-answers), and their yes counts"}
       - {says: "A yes, if that's what it waits for", meaning: yes, does: "It counts, because an admin can approve everything"}
       - {says: "What should be different", meaning: change, does: "The step does it over"}
       - {says: "2", meaning: later, does: "Nothing changes. The agent decides when to bring it up again, and it never drops it by itself"}
-      - {says: "3", meaning: stop, does: "What the answer says is canceled: the flow is stopped. If it's about one of several records, like one clip, only that one is canceled, and the others go on"}
+      - {says: "3", meaning: stop, does: "What the answer says is canceled: [the flow is stopped](flows.md#taking-a-sermon-off-a-flow), and nothing that it made goes out anymore. If it's about one of several records, like one clip, only that one is canceled, and the others go on"}
     words: |
       This flow is stuck: {flow}, for {record, and if the step works on several, which one}, because {why}. {who was asked, how and when}. How do we proceed?
 
@@ -215,7 +216,7 @@ messages:
     answers:
       - {says: "1, with the link if they have it", meaning: yes, does: "It's saved that it's up, with the link if there is one. If others were asked, too, they hear that it's done"}
       - {says: "2", meaning: later, does: "Nothing changes. The agent decides when to bring it up again"}
-      - {says: "3", meaning: stop, does: "It's taken out, and it isn't posted there"}
+      - {says: "3", meaning: stop, does: "It's taken out, and canceled for that page. [It stays canceled](approvals.md#where-a-no-is-kept), and nobody is asked to post it again"}
     words: |
       Hi {name}! This is the AI agent that helps {church}. {what it is} for {record} is ready for {account}. Could you post it? The video and its cover are attached, and these are the words:
 
@@ -295,7 +296,7 @@ messages:
   - name: may-they
     subject: "Is this okay? {who} asked for something"
     to: Whoever has every permission that it takes. If nobody has all of them, the admins
-    when: Someone asked for something that takes a permission, and they don't have it. That's for a flow, a setting and a person, and for everything else that takes one. Nothing is changed before the yes. One yes is enough
+    when: Someone asked for something that takes a permission, and they don't have it. That's for a flow, a setting and a person, and for everything else that takes one. Nothing is changed before the yes. One yes is enough. If they asked that something isn't posted, [it's held until there's an answer](approvals.md#whose-it-is-and-where-it-goes)
     kind: confirm
     answers:
       - {says: "1", meaning: yes, does: "It's done, and whoever asked for it [hears that](#request-done). What was already waiting for someone's yes goes on waiting"}
@@ -308,6 +309,8 @@ messages:
       This is what it would do: {what would change, as it is now and as it would be}
 
       {what is still waiting for someone's yes because of what would be taken out, like "The Sermon Title Card of The Good Shepherd is still waiting for John Carter."}
+
+      {if they asked that something isn't posted: "Nothing of it goes out until you've answered."}
 
       Reply with a number, or in your own words:
       1 - Yes, do it. {what is still waiting, like "The card"} goes on waiting
@@ -427,7 +430,7 @@ messages:
     answers:
       - {says: "1", meaning: yes, does: "The flow is let go with `churchkit flow let-go`"}
       - {says: "2, and what should be different", meaning: change, does: "It's corrected, and gets every yes again that it needs. Then the flow is let go"}
-      - {says: "3", meaning: stop, does: "The flow is stopped"}
+      - {says: "3", meaning: stop, does: "The flow is stopped, and that ends its hold. [Nothing that it made goes out anymore](flows.md#taking-a-sermon-off-a-flow)"}
       - {says: "\"Leave it until I've looked\"", meaning: later, does: "The question stays open, and it's their hold from then on. The agent runs `churchkit flow hold` with `--from` and that person, and can't let it go by itself anymore"}
     words: |
       I've put {flow} for {record} on hold, because {why}. Nothing of it goes out for now.
@@ -489,7 +492,7 @@ messages:
     kind: look
     answers:
       - {says: "1", meaning: yes, does: "The entry is `waiting` again, keeps [that a person said so](outbox.md#when-a-person-says-go-ahead), and is sent"}
-      - {says: "2", meaning: no, does: "The entry is `unchecked`, and it isn't sent again. If they give a link, with `--link`, it's `there`"}
+      - {says: "2", meaning: no, does: "The entry is `unchecked`, and it isn't sent again. [That stays so](approvals.md#where-a-no-is-kept). If they give a link, with `--link`, it's `there`"}
     words: |
       I don't know whether {record} is on {provider}. {what was tried, and what it showed}. I haven't posted it again.
 
@@ -502,7 +505,7 @@ messages:
     when: A post isn't there anymore
     kind: look
     answers:
-      - {says: "1, or a clear no", meaning: no, does: "It's left down, and the link is taken off the record"}
+      - {says: "1, or a clear no", meaning: no, does: "It's left down, and the link is taken off the record. That's a no to this post, and [it stays](approvals.md#where-a-no-is-kept): nothing posts it again"}
       - {says: "2", meaning: yes, does: "It's put in the outbox again. ChurchKit looks once more before it's sent"}
     words: |
       The post of {record} isn't on {provider} anymore, and I didn't take it down. What should I do?
@@ -513,15 +516,15 @@ messages:
   - name: looks-off
     agent_decides: true
     subject: "Should this go out? {record}"
-    to: Whoever caused it, like the person who hid the sermon or said not to post it. Otherwise, an admin
-    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also after a gap, when several are waiting. Then `churchkit message new --kind what-still-matters` makes them, together with [the list](#what-still-matters)
+    to: Whoever caused it, like the person who hid the sermon or said not to post it. Otherwise, an admin. If there are several reasons, and not all of them are the same person's to settle, an admin
+    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. If several things hold it, one message names all of them. Each clip has a message of its own, for every page that it would go to, also after a gap, when several are waiting. Then `churchkit message new --kind what-still-matters` makes them, together with [the list](#what-still-matters)
     kind: held
     answers:
-      - {says: "1", meaning: yes, does: "It's sent. The entry keeps [that they settled this](outbox.md#when-a-person-says-go-ahead)"}
+      - {says: "1", meaning: yes, does: "It's sent, a clip on every page that its flow names. Every reason that the message named is settled, and [that's kept](outbox.md#when-a-person-says-go-ahead)"}
       - {says: "2, and what to fix", meaning: change, does: "It's corrected, and gets every yes again that it needs"}
-      - {says: "3", meaning: stop, does: "It's taken out of the outbox"}
+      - {says: "3", meaning: stop, does: "It's canceled, and taken out of the outbox. A clip is canceled on every page. [It stays canceled](approvals.md#where-a-no-is-kept): nothing picks it up again, also if the reason goes away"}
     words: |
-      Hi {name}! {what it is} for {record} is ready to go out, and I've held it: {why}.
+      Hi {name}! {what it is} for {record} is ready to go out, and I've held it: {why, with every reason if there are several, and for a clip, where it would go}.
 
       Reply with a number, or in your own words:
       1 - Send it anyway
@@ -529,11 +532,11 @@ messages:
       3 - Don't send it
   - name: clip-changed
     subject: "Please look at a clip: {record}"
-    to: Whoever approved it, or an admin
+    to: Whoever the step's `approval` line names, and it takes as many yeses as it says. Without such a line, whoever approved it, or an admin
     when: A clip that has its yes and hasn't gone out was changed, because a word in it was corrected, or the sermon's title, passage or speaker. Or the transcript says something else there now, and nobody corrected it on purpose
     kind: held
     answers:
-      - {says: "1", meaning: yes, does: "The yes counts for what it says now, and it can go out. The entry keeps that"}
+      - {says: "1", meaning: yes, does: "The yes counts for what it says now. When there are enough, the clip can go out"}
       - {says: "2, and what should be different", meaning: change, does: "The clip is made again, and shown"}
       - {says: "3", meaning: stop, does: "The clip is canceled"}
     words: |
@@ -567,7 +570,7 @@ messages:
     when: A flow or a setting names a role that nobody has
     kind: missing
     answers:
-      - {says: "1, and whom to ask", meaning: found, does: "The flow or the setting is changed, and shown first"}
+      - {says: "1, and whom to ask", meaning: found, does: "With `--ask`: they're asked this time, and their yes counts. The flow or the setting is changed, too, and shown first"}
       - {says: "2", meaning: no, does: "It stays, and an admin is asked each time"}
     words: |
       {what} asks for a yes from {role}, and nobody has that role anymore. Whom should I ask instead?
@@ -583,7 +586,7 @@ messages:
     kind: held
     answers:
       - {says: "The numbers that still matter, like \"1 and 3\"", meaning: yes, does: "With `--chose 1 --chose 3`: those are let go, and go on. What they didn't mention stays held"}
-      - {says: "None of it", meaning: no, does: "The flows are stopped, and what waits in the outbox is taken out"}
+      - {says: "None of it", meaning: no, does: "The flows are stopped, and what waits in the outbox is taken out. [That stays so](approvals.md#where-a-no-is-kept)"}
     words: |
       I haven't worked on this since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 

@@ -52,13 +52,13 @@
     },
     {
      "const": "stopped",
-     "description": "Someone stopped it. It's over: if the flow starts for this record again, that's a new run"
+     "description": "Someone stopped it. It's over, and so is its hold, if it had one. What it made and what hasn't gone out doesn't go out. If the flow starts for this record again, that's a new run"
     }
    ]
   },
   "on_hold": {
    "type": "object",
-   "description": "If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made.",
+   "description": "If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. If the flow is stopped, this is taken off.",
    "additionalProperties": false,
    "required": [
     "since",

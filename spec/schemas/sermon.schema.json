@@ -200,7 +200,7 @@
   },
   "page": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`.",
+   "description": "The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. In the words of a message or a post, [it's the whole address](approvals.md#telling-someone).",
    "x-given": "churchkit"
   },
   "note": {
@@ -219,7 +219,7 @@
   },
   "not_to_be_posted": {
    "type": "boolean",
-   "description": "Whether someone said not to post this sermon, as an answer or in a chat. Then [nothing of it goes out](outbox.md#before-anything-is-sent) from any flow. What has its yes already, or comes from another flow, is held, and whoever said it is asked. Who that was is under `sources`. It stays if a flow is started for the sermon again, or a recording comes in. Only whoever said it, or an admin, takes it off.",
+   "description": "Whether someone said not to post this sermon, as an answer or in a chat. Then [nothing of it goes out](outbox.md#before-anything-is-sent) from any flow. What has its yes already, or comes from another flow, is held, and whoever said it is asked. Who that was is under `sources`. While someone who may not decide it asks for it, and nobody has answered yet, it's held the same way. It stays if a flow is started for the sermon again, or a recording comes in. Only whoever said it, or an admin, takes it off.",
    "default": false
   },
   "goes_out": {
@@ -579,7 +579,7 @@
   },
   "sources": {
    "type": "object",
-   "description": "For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id.",
+   "description": "For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. A post that someone said not to send has a line as well, like `posts.church-page.post-story`.",
    "propertyNames": {
     "type": "string",
     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)*$"

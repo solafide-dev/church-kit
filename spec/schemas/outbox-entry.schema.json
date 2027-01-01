@@ -100,7 +100,7 @@
    "oneOf": [
     {
      "const": "waiting",
-     "description": "It hasn't been sent: the provider can't be reached, it needs a link that isn't there yet, it's a message about a post that isn't up yet, a flow that it belongs to is on hold, it's from before a gap, or someone has been asked about it. `why` says which"
+     "description": "It hasn't been sent: the provider can't be reached, its day isn't there yet, it needs a link that isn't there yet, it's a message about a post that isn't up yet, something in it is being made again or lacks a yes again, the agent hasn't read its words yet, a flow that it belongs to is on hold, it's from before a gap, or someone has been asked about it. `why` says which"
     },
     {
      "const": "sending",
@@ -128,7 +128,7 @@
     },
     {
      "const": "dropped",
-     "description": "Someone took it out"
+     "description": "It was taken out, because someone said not to send it, or because its flow was stopped or changed. If someone said not to send it, [that's a no, and it stays](approvals.md#where-a-no-is-kept)"
     }
    ]
   },
@@ -180,12 +180,12 @@
   },
   "approval": {
    "$ref": "source.schema.json#/properties/approval",
-   "description": "If the step that sends has an `approval` line: the yes that it has. It only comes into the outbox with it. It's for exactly the versions in `sends`."
+   "description": "If the step that sends has an `approval` line: the yes that it has. It only comes into the outbox with it. It's for exactly the versions in `sends`. For a file in a folder that someone said not to send, it's that no, with `canceled` and who said it. Nothing on the record names the folder, so it's kept here, and this entry stays as long as the no counts."
   },
   "go_ahead": {
    "type": "array",
    "minItems": 1,
-   "description": "What a person has settled about it, like \"Send it anyway\". That check is skipped, only that one, and only as long as the entry sends exactly these versions.",
+   "description": "What a person has settled about it, like \"Send it anyway\". That check is skipped, and only as long as the entry sends exactly these versions. If one message named several reasons, there's a line for each. What someone settled about a clip is in each of the clip's entries, also in one that's put in later.",
    "items": {
     "type": "object",
     "description": "One check.",
@@ -206,7 +206,7 @@
        },
        {
         "const": "sermon-not-ready",
-        "description": "The clip's sermon isn't out yet: it's neither on the website nor posted anywhere"
+        "description": "The clip's sermon isn't out yet: it's neither on the website nor posted anywhere that people can see it"
        },
        {
         "const": "sermon-not-to-be-posted",
@@ -219,6 +219,10 @@
        {
         "const": "too-late",
         "description": "Its words are about a day that has passed"
+       },
+       {
+        "const": "late",
+        "description": "Its tool says `late: ask`, and it couldn't go out on its day, or on the day that it was put in"
        },
        {
         "const": "no-link",

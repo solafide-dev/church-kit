@@ -339,7 +339,7 @@
   },
   "people": {
    "type": "array",
-   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. A yes that was given stays, also if that person loses the role later. With the rule `all`, it takes everyone here. Someone who gets the role later isn't needed, and neither is someone who doesn't have it anymore.",
+   "description": "Everyone whom the rule named when the question was asked. Whoever an admin said to ask instead is in `asked`, and not here. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. A yes that was given stays, also if that person loses the role later. With the rule `all`, it takes everyone here. Someone who gets the role later isn't needed, and neither is someone who doesn't have it anymore.",
    "items": {
     "$ref": "common.schema.json#/$defs/person_or_system"
    },
@@ -422,7 +422,7 @@
       "oneOf": [
        {
         "const": "first",
-        "description": "They're the ones that the rule names"
+        "description": "The rule names them, or an admin said to ask them"
        },
        {
         "const": "again",

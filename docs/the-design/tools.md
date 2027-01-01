@@ -9,8 +9,6 @@ Every step in a flow uses a **tool**: something that transcribes a recording, ma
 - Something is a provider if a church would ever choose it.
 - A church sets up a provider with an id, and can set up the same one twice. Each one is a file of its own, in `config/providers/`.
 - One provider is one way. It never tries a second way by itself.
-- The id stays if the way changes. A provider can take more than the contract gives, and never needs more.
-- If an update brings a name that a church already uses for something else, the church stays on its version until that's settled.
 - Inside a tool, there can be several parts. Some take the agent or a person. A tool can use other tools.
 - Approvals, the outbox and looking whether something is up already are ChurchKit's work, and not the provider's.
 - Every provider has a check.
@@ -21,6 +19,8 @@ Every step in a flow uses a **tool**: something that transcribes a recording, ma
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
 - If the agent checks a provider, a plain "Are we still connected?" is enough.
+- The id stays if the way changes. A provider can take more than the contract gives, and never needs more.
+- If an update brings a name that a church already uses for something else, the church stays on its version until that's settled.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -71,7 +71,7 @@ question: Is this Sermon Title Card okay?
 - **`needs`** is what it can't work without. A step with this tool doesn't run before that's there. What it can't work without only in one case is in `needs_when`, like the Sermon Title Card for a video from sound alone.
 - **`uses`** is what it takes along if it's there.
 - **`reads`** is what else it looks at, apart from the record: the church's look, its list of topics, all of its sermons.
-- **`gives`** is what's there when it's done. `may_give` is what it makes if it can, like a passage that it found in the transcript.
+- **`gives`** is what's there when it's done. `may_give` is what it makes if it can, like a passage that it found in the transcript. A step can leave something of that out, with `exclude`.
 - **`remade_with`** says which changes make its result [out of date](data.md#whats-out-of-date). `shown` stands for the fields that the tool says it showed. A card with only the title on it isn't made again because the passage was corrected.
 - **`rules`** is what always holds for whoever does it, like "Only what's in the transcript." They're in every agent task that's written from the contract, also in a church's own.
 

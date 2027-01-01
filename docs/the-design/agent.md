@@ -214,7 +214,8 @@ This goes in `--meaning`:
   give what you asked for. If the message says that another one is picked after a no, it's
   also a plain no to that one, with nothing about what should be different.
 - `stop`: they clearly said to cancel it. What that stops is what the message says. If they
-  only mean one part, like one post, add `--about`. If someone says in a chat that a sermon
+  only mean one part, like one post, add `--about`. It stays canceled: never take it up
+  again yourself. Only whoever said it, or an admin, does. If someone says in a chat that a sermon
   shouldn't be posted, and it's no answer to a question, it takes two steps. First run
   `churchkit record set RECORD --field not_to_be_posted --value true --from PERSON`. Then
   run `churchkit flow stop RUN --reason WORDS --from PERSON` for the flow that's running on
@@ -499,7 +500,7 @@ Each clip that waits has [a message of its own](lists.md#looks-off), and the sam
 
 **The list is kept in the file of that question,** with a line under `about` for each thing, like `run/7c31`, `outbox/c2d8`, or `schedule/sunday` with its day. In the message, they're numbered in the same order. As long as its line is open, it's held.
 
-An admin says what still matters, and that goes on. Each thing is let go by the answer about it, and so is each clip. What they didn't mention stays held until someone says what should become of it. When nothing from before is held anymore, [the gap is over](outbox.md#if-there-was-a-gap). If they say that none of it matters, the flows are stopped, and what waits in the outbox is taken out. What begins from now on isn't held: today's sermon goes its usual way.
+An admin says what still matters, and that goes on. Each thing is let go by the answer about it, and so is each clip. What they didn't mention stays held until someone says what should become of it. When nothing from before is held anymore, [the gap is over](outbox.md#if-there-was-a-gap). If they say that none of it matters, the flows are stopped, and what waits in the outbox is taken out, and [stays out](approvals.md#where-a-no-is-kept). If the agent was away a second time before all of that was answered, [it asks again](outbox.md#if-there-was-a-gap), with one list for everything from before the last time. What begins from now on isn't held: today's sermon goes its usual way.
 
 **Runs that are taken up again go on side by side.** None of them waits for another one, and none ends another. Which one the agent does first is up to it, and an old sermon never holds up this Sunday's.
 

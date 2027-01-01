@@ -140,7 +140,7 @@ Next to its value, each field keeps where it came from. They're all under [`sour
 - **Who or what made it:** a person, the agent, a helper, or a tool. `hand` means that someone changed the file, and ChurchKit doesn't know who.
 - **What it was made from.** That's how ChurchKit knows [what's out of date](#whats-out-of-date).
 - **What it was drawn from,** if it has a design, and **what people wanted different** since the last yes. [Approvals](approvals.md#when-someone-wants-it-different) shows how that's used.
-- **Where its yes stands,** if its step has an `approval` line. That's there from the moment the field is saved, so there's never a time when it looks as if nobody had to be asked. `yes` counts for that version and no other. `asked`, `change` and `canceled` mean that nothing can send it.
+- **Where its yes stands,** if its step has an `approval` line. That's there from the moment the field is saved, so there's never a time when it looks as if nobody had to be asked. `yes` counts for that version and no other. `asked`, `change` and `canceled` mean that nothing can send it. `canceled` can be there without an `approval` line, too: it's [where a no is kept](approvals.md#where-a-no-is-kept).
 
 The title and the words of each post have a line of their own, like `posts.main-channel.post-video.words`. So one post can have its yes while another one is done over, and saving a link changes neither. Each copy in `sermon.media` has its own line, too.
 
@@ -198,7 +198,7 @@ A change can come in three ways while a flow is running:
 | --- | --- | --- |
 | The title | The Sermon Title Card and the video with it, the words for posts, the page on the website | The transcript, the summary |
 | The passage or the preacher | The Sermon Title Card and the video with it, if the card shows it. The words for posts, the page on the website | The transcript. The summary, but the agent looks whether it names the preacher |
-| One word in the transcript | The subtitles, the page on the website | The summary |
+| One word in the transcript | The subtitles, the page on the website | The summary, and where the sermon starts and ends: `find-sermon` isn't done again |
 | The recording: a new one | Everything but the Sermon Title Card | The Sermon Title Card |
 | The recording: it was cut | The evened-out sound, the video, the subtitles, the page on the website | The transcript and the summary. The times in the transcript are moved |
 | The summary | The words for posts, the page on the website | The Sermon Title Card |

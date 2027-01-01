@@ -106,10 +106,10 @@ One sermon that a church preached, or is going to preach.
 | `title_card` | The Sermon Title Card. Each church says what it shows, and not every church has one. It has either `file` or `link`. *It's in a file of its own.* | [Fields of its own](#sermon-title-card) |  |
 | `ai_content` | Whether the recording itself was made or changed with AI, like a test sermon with an AI voice. It's said where a website asks for it. | `true` or `false` | `false` |
 | `service` | The order of service of that day, if the church keeps one. [Open](open-questions.md#links) | The id of a record |  |
-| `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
+| `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. In the words of a message or a post, [it's the whole address](approvals.md#telling-someone). *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
 | `note` | A note to show under the transcript, like "The recording ends early." | Text, up to 500 characters |  |
 | `public` | Whether the website shows it. ChurchKit sets it to `true` when the website's entry for this sermon goes out, and not before. If it then doesn't get online, it's what it was before. If a person sets it to `false`, the sermon is hidden: its page is gone, whatever is still on its way is held, and that person is asked. If a person says `true`, that puts its entry into the outbox, and no more. [Open](open-questions.md#when-shown) | `true` or `false` |  |
-| `not_to_be_posted` | Whether someone said not to post this sermon, as an answer or in a chat. Then [nothing of it goes out](outbox.md#before-anything-is-sent) from any flow. What has its yes already, or comes from another flow, is held, and whoever said it is asked. Who that was is under `sources`. It stays if a flow is started for the sermon again, or a recording comes in. Only whoever said it, or an admin, takes it off. | `true` or `false` | `false` |
+| `not_to_be_posted` | Whether someone said not to post this sermon, as an answer or in a chat. Then [nothing of it goes out](outbox.md#before-anything-is-sent) from any flow. What has its yes already, or comes from another flow, is held, and whoever said it is asked. Who that was is under `sources`. While someone who may not decide it asks for it, and nobody has answered yet, it's held the same way. It stays if a flow is started for the sermon again, or a recording comes in. Only whoever said it, or an admin, takes it off. | `true` or `false` | `false` |
 | `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |  |
 | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder, the one that the work is done with. | A list. [Each line has fields of its own](#sermon-media) |  |
 | `transcript` | What was said, with times. The sentences are in [a file of their own](#transcript). *It's in a file of its own.* | [Fields of its own](#sermon-transcript) |  |
@@ -121,7 +121,7 @@ One sermon that a church preached, or is going to preach.
 | `subtitles` | A file with the subtitles, made from the transcript. *Its file is only on this computer.* | [Fields of its own](#sermon-subtitles) |  |
 | `filed` | That the original was moved to the folder for finished recordings. *Only ChurchKit writes it.* | [Fields of its own](#sermon-filed) |  |
 | `passed_over` | Parts that were proposed as clips and that nobody wanted, so that they aren't proposed again. *Only ChurchKit writes it.* | A list. [Each line has fields of its own](#sermon-passed-over) |  |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |  |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. A post that someone said not to send has a line as well, like `posts.church-page.post-story`. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |  |
 
 <a id="sermon-sections"></a>
 
@@ -422,7 +422,7 @@ One short part of a sermon, made to go out by itself.
 | `heard` | What the transcriber hears when it listens to the clip by itself, word by word. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-heard) |
 | `video` | The finished clip, upright. *Its file is only on this computer.* | [Fields of its own](#clip-video) |
 | `cover` | The picture that's shown before it plays, upright. *Its file is only on this computer.* | [Fields of its own](#clip-cover) |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. A post that someone said not to send has a line as well, like `posts.church-page.post-story`. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |
 
 <a id="clip-stretch"></a>
 
@@ -1061,7 +1061,7 @@ The sermon website that was made last.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `folder` * | Where the finished website is, in `work/`. | Text, up to 300 characters |
+| `folder` | Where the finished website is, in `work/`. Left out if GitHub made it, because nothing of it is on this computer then. | Text, up to 300 characters |
 | `made` * | When it was made. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `sermons` * | How many sermons are on it. | A whole number, 0 or more |
 | `print` * | A mark of everything that's on it. | `sha256:` and 64 characters. ChurchKit works it out |
@@ -1112,7 +1112,7 @@ What each field remembers next to its value: which version it is, who or what ma
 | `made_from` | What it was made from. Everything in the contract's `remade_with` is always here. If one of these is something else now, this version is out of date. | A table: the field, like `sermon.transcript`, or a word like `look`, and then the version. For another record, or for something inside a field, it's a mark of what it said |  |
 | `source_files` | If it was drawn from a design: the files of that design. They're kept in `data/versions/`, so that the next version can go on from them. | A list. Each one: text, up to 500 characters |  |
 | `wanted` | What people wanted different since the last version that had its yes, the oldest first. When a new version has its yes, this is empty again, and the log keeps it. | A list. [Each line has fields of its own](#where-a-field-came-from-wanted) |  |
-| `approval` | Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it. | [Fields of its own](#where-a-field-came-from-approval) |  |
+| `approval` | Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it. [A no is kept here, too](approvals.md#where-a-no-is-kept), also if nobody had been asked. | [Fields of its own](#where-a-field-came-from-approval) |  |
 
 <a id="where-a-field-came-from-wanted"></a>
 
@@ -1130,12 +1130,12 @@ What one person wanted.
 
 ### Where a field came from: `approval`
 
-Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it.
+Where its yes stands. If the step has an `approval` line, it's here from the moment that the field is saved. If it isn't here, nobody has to say yes to it. [A no is kept here, too](approvals.md#where-a-no-is-kept), also if nobody had been asked.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `state` * | Where it stands. | `asked`: It needs a yes, and people are being asked<br>`yes`: It has every yes it needs<br>`change`: Someone wants it to be different<br>`canceled`: Someone doesn't want it at all. A later yes, or a wish for something different, takes it up again |
-| `by` | Everyone whose yes counts for it. | A list. Each one: `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |
+| `state` * | Where it stands. | `asked`: It needs a yes, and people are being asked<br>`yes`: It has every yes it needs<br>`change`: Someone wants it to be different<br>`canceled`: Someone doesn't want it at all, or doesn't want it sent. Nothing sends it, and nothing picks it up again. Only whoever said it, or an admin, takes that back: with a yes, or with what should be different |
+| `by` | Everyone whose yes counts for it. With `canceled`, whoever said no. | A list. Each one: `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `version` * | The version that they were shown. | A whole number from 1 |
 | `at` * | When this last changed. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `question` | The question. The log has everyone's words. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
@@ -1150,7 +1150,7 @@ The topics that sermons are sorted by, in groups. A topic that a sermon has and 
 
 > **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet.
 
-**Where it is:** `data/topics.json`. **Who writes it:** The church, and ChurchKit if the church lets it add one. **Its schema:** `spec/schemas/topics.schema.json`
+**Where it is:** `data/topics.json`. **Who writes it:** The church, and ChurchKit, unless the church has turned that off with `new_topics`. **Its schema:** `spec/schemas/topics.schema.json`
 
 ```json
 [

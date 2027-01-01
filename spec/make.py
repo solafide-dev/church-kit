@@ -473,11 +473,12 @@ def tool_page() -> str:
                 out.append("| **What the provider does** | " + "<br>".join(f"`{n}`: {cell(v['about'])} It hands back {', '.join(f'`{r}`: {cell(as_said(h['description']))}' for r, h in v['returns'].items())}" for n, v in t["provider_does"].items()) + " |")
             if t.get("reads"):
                 out.append(f"| **Also reads** | {', '.join(as_said(READS[r]) for r in t['reads'])} |")
-            if t.get("gives") or t.get("may_give"):
+            makes = bool(t.get("gives") or t.get("may_give"))
+            if makes or "remade_with" in t or t.get("needs"):
                 again = t.get("remade_with", t.get("needs", []))
                 also = {**READS, "named": "Whatever its settings name", "shown": "The fields that it says it showed"}
                 fields_, words_ = [a for a in again if a not in also], [as_said(also[a]) for a in again if a in also]
-                out.append(f"| **Made again if one of these changes** | {', '.join(([code(fields_)] if fields_ else []) + words_) if again else 'Never by itself'} |")
+                out.append(f"| **{'Made' if makes else 'Done'} again if one of these changes** | {', '.join(([code(fields_)] if fields_ else []) + words_) if again else 'Never by itself'} |")
             if t.get("another_after_no"):
                 out.append("| **After a plain no to one of them** | Another one is picked in its place |")
             if t.get("sends"):
@@ -665,7 +666,7 @@ def lists_page() -> str:
     for m in M:
         out += ["", f"### {m['name']}", "", f"**When:** {m['when']}. **To:** {m['to'][0].lower() + m['to'][1:]}.", "", f"> **{m['subject']}**", ">", *("> " + line if line else ">" for line in m["words"].strip().split("\n"))]
         if m.get("agent_decides"):
-            out += ["", f"**The agent decides when to send it,** with `churchkit message new --kind {m['name']}`." + {"stuck": " If the step has `help_after`, ChurchKit makes it after that time.", "help": " If the step has `help_after`, ChurchKit makes it after that time.", "looks-off": " That's for something that's late. In the other cases, ChurchKit makes it."}.get(m["name"], "")]
+            out += ["", f"**The agent decides when to send it,** with `churchkit message new --kind {m['name']}`." + {"stuck": " If the step has `help_after`, ChurchKit makes it after that time.", "help": " If the step has `help_after`, ChurchKit makes it after that time.", "looks-off": " That's for something whose words are about a day that has passed. In the other cases, ChurchKit makes it."}.get(m["name"], "")]
         if m.get("same_as"):
             out += ["", f"It's the same question as in [`{m['same_as']}`](#{m['same_as']}), with the same answers."]
         if m.get("answers"):
@@ -782,6 +783,8 @@ def flow_problems(flow: dict) -> list[str]:
         for key in contract.get("must_set", []):
             if key not in step.get("settings", {}) and key not in World.given.get(step["tool"], ()):
                 out.append(f"{step['name']}: '{key}' has to be given")
+        could = {n for f in contract.get("may_give", []) for n in spread(f, step, kind)}
+        out.extend(f"{step['name']}: it leaves out {f}, which {step['tool']} doesn't make, or always makes" for f in step.get("exclude", []) if f not in could)
         for f in [] if brings_new else contract.get("gives", []):
             for n in spread(f, step, kind):
                 if n in made:
@@ -800,7 +803,7 @@ def flow_problems(flow: dict) -> list[str]:
                 out.append(f"{step['name']}: its approval covers {f}, and the step '{made[f]}' has an approval of its own")
             elif f.split(".")[0] != works_with_kind(step["tool"], flow_kind):
                 out.append(f"{step['name']}: its approval covers {f}, which is on another kind of record")
-    may = {n for s in flow["steps"] for key in ("may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind))}
+    may = {n for s in flow["steps"] for key in ("may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind)) if n not in s.get("exclude", [])}
     asked_for = {f for s in flow["steps"] if s["tool"] == "churchkit.ask" for f in s.get("settings", {}).get("for", [])}
     for step in flow["steps"]:
         kind = works_with_kind(step["tool"], flow_kind)
@@ -817,6 +820,7 @@ def flow_problems(flow: dict) -> list[str]:
                 if n not in made and n not in asked_for and n not in step.get("requires", []):
                     out.append(f"{step['name']} needs {n} in one case ({', '.join(f'{k}: {v}' for k, v in case.items())}), and nothing makes it")
         has = {n for f in TOOLS[step["tool"].split(".")[1]].get("needs", []) for n in spread(f, step, kind)} | set(step.get("requires", []))
+        has |= {n for n, by in made.items() if f"step.{by}" in step.get("requires", [])}
         for key in ("words", "subject"):
             for n in re.findall(r"\{([a-z][a-z-]*(?:\.[a-z0-9_-]+)+)\}", str(step.get("settings", {}).get(key, ""))):
                 if n not in has:

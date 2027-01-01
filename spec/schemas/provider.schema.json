@@ -169,7 +169,7 @@
      },
      "brings": {
       "type": "array",
-      "description": "Fields in the contract's `may_give` that this provider always has, like the day on which a podcast episode was posted. ChurchKit doesn't ask a person for those while the step is still to come.",
+      "description": "Fields in the contract's `may_give` that this provider always has, like the day on which a podcast episode was posted. ChurchKit doesn't ask a person for those while the step is still to come, unless the step leaves them out with `exclude`.",
       "items": {
        "type": "string",
        "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",

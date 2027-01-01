@@ -365,7 +365,8 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 200,
-   "description": "What people are asked if the step has an `approval` line."
+   "description": "What people are asked if the step has an `approval` line. The message begins with it.",
+   "default": "Is this okay?"
   },
   "finds": {
    "$ref": "common.schema.json#/$defs/id",

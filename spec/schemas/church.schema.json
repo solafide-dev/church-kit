@@ -29,7 +29,6 @@
    "description": "The sermon website that was made last.",
    "additionalProperties": false,
    "required": [
-    "folder",
     "made",
     "sermons",
     "print"
@@ -40,7 +39,7 @@
      "minLength": 1,
      "pattern": "\\S",
      "maxLength": 300,
-     "description": "Where the finished website is, in `work/`."
+     "description": "Where the finished website is, in `work/`. Left out if GitHub made it, because nothing of it is on this computer then."
     },
     "made": {
      "$ref": "common.schema.json#/$defs/when",

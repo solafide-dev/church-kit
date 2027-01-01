@@ -43,7 +43,7 @@
   },
   "gap": {
    "type": "object",
-   "description": "If a flow on the schedule should have started and didn't. Everything that was in the outbox before `seen` is held for as long as this is here, and so is what a run that was open before then would send or ask. Each thing is let go by the answer about it. This is taken off when nothing from before is left that's held, or when the agent lets the gap go with a reason.",
+   "description": "If a flow on the schedule should have started and didn't. Everything that was in the outbox before `seen` is held for as long as this is here, and so is what a run that was open before then would send or ask. Each thing is let go by the answer about it. This is taken off when nothing from before is left that's held, or when the agent lets the gap go with a reason. If there's another gap before that, this one goes on: `seen` moves to the new one, and what didn't start is added to `missed`. What someone has let go already stays let go.",
    "additionalProperties": false,
    "required": [
     "seen",
@@ -52,7 +52,7 @@
    "properties": {
     "seen": {
      "$ref": "common.schema.json#/$defs/when",
-     "description": "When ChurchKit noticed it, with a command or in a worker. What's put in the outbox after that isn't held, unless it's from a run that was open before then, and that nobody has started again or said to go on with."
+     "description": "When ChurchKit noticed it, with a command or in a worker. If there was more than one gap, it's the last one. What's put in the outbox after that isn't held, unless it's from a run that was open before then, and that nobody has started again or said to go on with."
     },
     "missed": {
      "type": "array",

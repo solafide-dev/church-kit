@@ -190,7 +190,7 @@ Three more are only there after a command that has something to hand over:
 
 The agent sees all of it and decides what it does first. Each entry says what it is:
 
-- **A step:** an agent task. Only one that uses the browser is there at a time. Whatever else takes the agent is here too, like something for its schedule, or a save that it has to do. So is a new version whose changes the agent hasn't dealt with. That's there whatever command it runs, until [it has done its part](setup.md#what-the-agent-has-to-do).
+- **A step:** an agent task. Only one that uses the browser is there at a time. Whatever else takes the agent is here too, like something for its schedule, or a save that it has to do. So is something in the outbox whose words were written on an earlier day, for the agent to [read before it goes out](outbox.md#when-its-late-and-when-its-there-already), and a new version whose changes the agent hasn't dealt with. That's there whatever command it runs, until [it has done its part](setup.md#what-the-agent-has-to-do).
 - **A message:** a question to send, or someone who should be told something. It's there as soon as there's something to ask or to tell, at any hour. People take the longest, so the sooner it's sent, the better. What someone answered is here as well, if ChurchKit can read the mailbox by itself. The words are filled in, and the agent only says what they mean.
 - **A sign-in:** a provider where the agent has to sign in again, or get a code.
 

@@ -2,7 +2,7 @@
 examples:
   - {name: sunday, works_on: sermon, what: "This week's sermon: it asks for the title, and goes from the recording in a folder to the Sermon Title Card, the posts and the website", was: [weekly, sunday, from-drive]}
   - {name: from-a-file, works_on: sermon, what: "One recording that someone hands over, with nothing else known about it", was: [from-a-file]}
-  - {name: live-stream, works_on: sermon, what: "The whole service was streamed. The sermon is found in it, cut out and posted by itself, and the stream is hidden", was: [live-stream]}
+  - {name: live-stream, works_on: sermon, what: "The whole service was streamed. The sermon is found in it, cut out and posted by itself, and the stream is hidden. The stream's title, description and picture are the service's, so the step that brings it in leaves them out: `exclude: [sermon.title, sermon.description, sermon.title_card]`", was: [live-stream]}
   - {name: ask-for-title, works_on: sermon, what: "On Saturday evening, it asks for the title and the passage if they aren't there yet"}
   - {name: podcast, works_on: sermon, what: "Every morning, it takes the next new episode of the church's podcast: a transcript, a summary and a page, and it can go to YouTube too", was: [website, podcast-to-video]}
   - {name: archive, works_on: sermon, what: "One old recording: a transcript, a summary and a page. For a whole folder, a short script starts it once for each", was: [archive]}
