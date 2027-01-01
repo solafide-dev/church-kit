@@ -1,6 +1,6 @@
 # What ChurchKit keeps
 
-Everything in ChurchKit happens to data. A flow works on a sermon, a tool reads one field and writes another, and a person says yes to one version of one field. This page explains how that data is put together. The exact fields are in [Records, field by field](records.md).
+Everything in ChurchKit happens to data. A flow works on a sermon, a tool reads one field and writes another, and a person says yes to what a step made, in the version that they saw. This page explains how that data is put together. The exact fields are in [Records, field by field](records.md).
 
 **Decided on this page:**
 
@@ -11,7 +11,6 @@ Everything in ChurchKit happens to data. A flow works on a sermon, a tool reads 
 - A yes is kept with the field, for exactly the version that someone saw.
 - What a person gave beats what a tool made.
 - Every kind of data has a JSON Schema, and everything that's written is checked against it.
-- What's configured is in YAML, with comments. What ChurchKit writes is in JSON.
 - **Agents have commands to see and to change everything that's configured:** each flow, setting, provider and person. A change is checked before it's saved. No agent has to write one into a file.
 - The church's repository is private, and its people are kept there too.
 - A church can add kinds and fields of its own.
@@ -23,13 +22,13 @@ Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design
 
 ## Records and fields
 
-A **record** is one sermon, one service, one song, one clip or one person. A **field** is one thing on it, like its title or its picture.
+A **record** is one sermon, one service, one song, one clip or one person. A **field** is one thing on it, like its title or its Sermon Title Card.
 
 ```mermaid
 flowchart TD
   rec["<b>Record</b><br>sermon/6f1c2a9e-…"]
   t["<b>Field</b><br>sermon.title"]
-  p["<b>Field</b><br>sermon.picture"]
+  p["<b>Field</b><br>sermon.title_card"]
   s["<b>Field</b><br>sermon.summary"]
   f["what it says<br>which version it is<br>who or what made it, and from what<br>who said yes to it"]
 
@@ -39,13 +38,12 @@ flowchart TD
   p --> f
 ```
 
-There are seven kinds of record:
+There are six kinds of record:
 
 | Kind | What it is | Told apart by |
 | --- | --- | --- |
 | `sermon` | One sermon that was preached, or is going to be | Its date and its title |
 | `service` | One service, with its order | Its date and its name |
-| `saved-order` | An order of service that others are begun from | Its name |
 | `song` | One song in the church's library | Its title, and where it was read from |
 | `clip` | One short part of a sermon | Its sermon and its title |
 | `person` | Someone at the church | Their name |
@@ -78,7 +76,7 @@ Every name says what kind of thing it is, and then which one. So a name in a flo
 
 Every sermon, service, song and clip gets a **UUID** when it begins, like `6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6`. So does a record of a church's own kind. It never changes, and it says nothing about the record. A sermon can get another title or be moved to another day, and its files, the log and every link to it still fit.
 
-**What a flow names has a readable id instead:** a person like `person.john-carter`, a provider like `main-channel`, and a saved order like `communion-sunday`.
+**What a flow names has a readable id instead:** a person like `person.john-carter`, or a provider like `main-channel`.
 
 Nobody has to type a UUID. In a command, any of these will do:
 
@@ -101,7 +99,7 @@ If several fit, ChurchKit lists them and does nothing. Wherever it prints an id,
 
 An id from before 0.12 stays the way it is. ChurchKit never reads anything out of an id, so the two kinds can be next to each other.
 
-**To look through the records,** there's `churchkit record find`. It takes words and fields, like `churchkit record find sermon --passage Romans`, and prints the id of each one. `churchkit record find song --not-sung-since 2025-12-01` lists the songs that haven't been sung since that day.
+**To look through the records,** there's `churchkit record find`. It takes words and fields, like `churchkit record find sermon --passage Romans`, and prints the id of each one.
 
 ## Where each field is kept
 
@@ -117,23 +115,23 @@ Every field has one place. [Records, field by field](records.md) says which one 
 
 ## What a field remembers
 
-Next to its value, each field keeps where it came from. They're all under [`sources`](records.md#where-a-field-came-from). This is what `sermon.picture` remembers:
+Next to its value, each field keeps where it came from. They're all under [`sources`](records.md#where-a-field-came-from). This is what `sermon.title_card` remembers:
 
-```json as=sermon.sources.picture
+```json as=sermon.sources.title_card
 {
   "version": 2,
   "by": "agent",
-  "tool": "churchkit.make-picture",
+  "tool": "churchkit.make-title-card",
   "churchkit": "0.12.0",
-  "at": "2026-03-08T17:52:00Z",
-  "made_from": { "sermon.title": 1, "sermon.passage": 1, "sermon.speaker": 1, "sermon.date": 1 },
-  "source_files": ["data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/picture/2/card.typ"],
+  "at": "2026-03-08T21:58:40Z",
+  "made_from": { "sermon.title": 1, "sermon.passage": 1, "sermon.speaker": 1 },
+  "source_files": ["data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/title_card/2/card.typ"],
   "approval": {
     "state": "yes",
-    "by": ["person.ada-vale"],
+    "by": ["person.john-carter"],
     "version": 2,
-    "at": "2026-03-08T18:05:12Z",
-    "question": "91c0"
+    "at": "2026-03-08T22:05:12Z",
+    "question": "a3e1"
   }
 }
 ```
@@ -169,7 +167,7 @@ If a tool looked for something and it wasn't there, the field stays empty and re
 4. **Everything that's written is checked.** Each field has a [schema](#the-schemas) that says what can be written in it. A result that doesn't fit isn't saved.
 5. **Only ChurchKit writes:** a command, or a worker when it's finished, and only one of them at a time. Tools and agents hand in results, and ChurchKit saves them.
 6. **A field is saved before the step that made it is marked as done.** If the computer stops in between, the field is there, and the step isn't done twice.
-7. **Once a post is up, only `change-post` changes its words here.** It brings the new ones along, and they're in the record once the change is up. Otherwise, the record would say something else than the website.
+7. **Once a post is up, only `change-post` changes its words here.** A person picks that, or a flow has it as a step. It brings the new ones along, and they're in the record once the change is up. Otherwise, the record would say something else than the website.
 
 ### When a tool finds something that a person already gave
 
@@ -193,16 +191,17 @@ A result is out of date if something it was made from has changed since. The too
 A change can come in three ways while a flow is running:
 
 - **Someone tells the agent,** in its chat, by email or over Muse Network. The agent [shows what would change](approvals.md#what-comes-in-without-being-asked), and changes it after the yes.
-- **It's in the answer to a question.** Someone is shown the picture and writes "The passage is wrong, it's John 10:1-21." The agent corrects the passage, and the picture is made again because of that.
+- **It's in the answer to a question.** Someone is shown the Sermon Title Card and writes "The passage is wrong, it's John 10:1-21." The agent corrects the passage, and the card is made again because it shows the passage.
 - **It changed at its source,** like the order of service in the church's planning program, when a flow reads it again.
 
 | What changed | What's made again | What isn't |
 | --- | --- | --- |
-| The title | The picture, the words for posts, the video, the page on the website | The transcript, the summary |
+| The title | The Sermon Title Card and the video with it, the words for posts, the page on the website | The transcript, the summary |
+| The passage or the preacher | The Sermon Title Card and the video with it, if the card shows it. The words for posts, the page on the website | The transcript, the summary |
 | One word in the transcript | The subtitles, the page on the website | The summary |
-| The recording: a new one | Everything but the picture | The picture |
+| The recording: a new one | Everything but the Sermon Title Card | The Sermon Title Card |
 | The recording: it was cut | The evened-out sound, the video, the subtitles, the page on the website | The transcript and the summary. The times in the transcript are moved |
-| The summary | The words for posts, the page on the website | The picture |
+| The summary | The words for posts, the page on the website | The Sermon Title Card |
 | A field of another record that a contract names, like the sermon's title for a clip | The clip, and its words | |
 
 - **What a step changes itself never makes its own work out of date.** `cut-recording` moves the start and the end of the sermon while it's cutting. It isn't done again because of that. If a person moves them later, it is.
@@ -233,7 +232,7 @@ needs: [title, date]
 told_apart_by: [date, title]
 ```
 
-After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, `churchkit record new retreat` as a command, and `change-retreat` as [a permission](people.md#permissions). Approvals and the log work too. A tool that works on any kind of record, like `notify` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `picture`, `goes_out` and `goes_to` from a sermon. The website doesn't show it.
+After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, and `churchkit record new retreat` as a command. Approvals and the log work too. A tool that works on any kind of record, like `notify` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `title_card` and `goes_out` from a sermon. The website doesn't show it.
 
 If the church says that such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy.
 
@@ -272,7 +271,7 @@ A church has one folder. All of this is in it.
 | Files that ChurchKit doesn't know | The church's own, like a workflow in `.github/` | Yes |
 | Everything else | ChurchKit itself. [An update](setup.md#new-versions) replaces it | Yes, together with the data, when it's updated |
 
-[All of the files](lists.md#files) are in the lists. One is outside the folder: [which computer this is](outbox.md#only-one-computer-sends).
+[All of the files](lists.md#files) are in the lists. One is outside the folder: [which church folders are in use on this computer](work-files.md#this-computer). A copy of a church's folder isn't on that list, and never sends anything.
 
 **The name of a file and the name in it are the same.** `config/providers/main-channel.yaml` has the `id` `main-channel`, and `custom/kinds/retreat.yaml` the `name` `retreat`. If they differ, the file isn't used, and ChurchKit says so.
 
@@ -284,10 +283,10 @@ A church has one folder. All of this is in it.
 
 ChurchKit saves right after each thing that it sends, when a flow is over, when the agent has waited and there's nothing new, and when someone asks. If saving takes the agent, it's one task at the end and not one after each thing. Everything in the table that says yes goes along, and nothing else.
 
-1. **It checks what changed.** If a file has a key, a password, an email address or a phone number where none belongs, it isn't saved, and ChurchKit says which file. The others are saved. [What's private](safe.md#what-counts-as-private) has the list.
+1. **It checks what changed.** If a file has a key or a password in it, it isn't saved, and ChurchKit says which file. The others are saved. Names and addresses keep nothing back, because the repository is private. [What's private](safe.md#what-counts-as-private) has the list.
 2. **It leaves out what's too big.** A recording is never saved, and neither is any other file over 10 MB. Once it's in the history of a repository, it's there for good.
-3. **It brings in what others saved.** In every file in `data/`, each item of a list has a line of its own, so two changes seldom meet. If the same line was changed in two places, nothing is lost. The agent gets a task that shows both.
-4. **It saves, and looks whether everything arrived.** If that doesn't work, it's tried again each morning, and with the next thing that's saved. If it hasn't worked for a day, the admin hears about it.
+3. **It brings in what others saved,** like a person on GitHub. In every file in `data/`, each item of a list has a line of its own, so two changes seldom meet. If the same line was changed in two places, nothing is lost. The agent gets a task that shows both.
+4. **It saves, and looks whether everything arrived.** If that doesn't work, it's tried again at [the agent's next look](agent.md#the-schedule), a few times a day, and with the next thing that's saved. If the agent can't put it right, [the admins hear about it](lists.md#trouble).
 
 > **Open:** [What stops a save, and what doesn't?](open-questions.md#saving)
 
@@ -295,7 +294,7 @@ ChurchKit saves right after each thing that it sends, when a flow is over, when 
 
 ## The schemas
 
-Every kind of file that ChurchKit reads or writes has a **JSON Schema**, no matter if the file is YAML or JSON. It says which fields there are, what each one is for, and exactly what can be written in it. They're in `spec/schemas/`, and the tables in the section "Every detail" are made from them.
+What's configured is in YAML, with comments. What ChurchKit writes is in JSON. Every kind of file that ChurchKit reads or writes has a **JSON Schema**, no matter if the file is YAML or JSON. It says which fields there are, what each one is for, and exactly what can be written in it. They're in `spec/schemas/`, and the tables in the section "Every detail" are made from them.
 
 The same schemas check everything that's written: by a tool, by the agent, or by a person who opened a file by hand.
 
@@ -303,7 +302,7 @@ A schema can't know whether `role.eldar` is a role that this church has. So a se
 
 **Not every mistake holds something back.** A field that doesn't fit its schema isn't saved. A topic that isn't on the list, or a passage from a book that isn't one of the 66, is only pointed out, because it may be right.
 
-**If the data is newer than ChurchKit,** because another computer was updated first, it writes nothing and says to update.
+**If the data is newer than ChurchKit,** it writes nothing and says to update.
 
 **YAML is read strictly.** `10:30` is a time and not a number, and only `true` and `false` are true and false. The word `yes` is just a word.
 
@@ -314,7 +313,7 @@ People and agents can open these files. ChurchKit finds out in two ways:
 - **`churchkit check`** reads everything, says what's wrong and in which file, and changes nothing. It also runs before each save.
 - **A file that's broken only stops what needs it.** One sermon with a missing comma doesn't stop the others. Until it's fixed, the website shows that sermon's last version that could be read.
 
-**A flow, a setting, a person or something in `custom/`** that was changed by hand doesn't count until [someone who may](people.md#permissions) has said yes to the change. Until then, [the version that was agreed to](people.md#how-a-change-waits-for-its-yes) is used. Something new isn't used at all until then.
+**A flow, a setting or a person** that was changed by hand doesn't count until [someone who may](people.md#permissions) has said yes to the change. Until then, [the version that was agreed to](people.md#how-a-change-waits-for-its-yes) is used. Something new isn't used at all until then. In `custom/`, it's the same for a skill, a rule, and a provider that sends something. Everything else there sends nothing, and needs no yes.
 
 **A field of a record** that was changed by hand is the next version of that field, and nobody's word: ChurchKit can't tell who did it. If its step has an `approval` line, it needs that yes. ChurchKit says so the next time anything runs. A person's word comes in with `churchkit record set`.
 
