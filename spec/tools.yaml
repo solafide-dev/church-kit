@@ -628,7 +628,7 @@ groups:
     tools:
       - name: put-file
         title: Put a file somewhere
-        about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`. If it's late, only the newest version of that one file is sent. Another week's file is sent too.
+        about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`. If what it put there is corrected later, the new version takes its place by itself. If it's late, only the newest version of that one file is sent. Another week's file is sent too.
         works_on: [any]
         needs: ["{what}"]
         remade_with: ["{what}"]

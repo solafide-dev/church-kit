@@ -973,7 +973,7 @@ Tells the program that makes the church's main website to run again, so that new
 
 ### put-file
 
-Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`. If it's late, only the newest version of that one file is sent. Another week's file is sent too.
+Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`. If what it put there is corrected later, the new version takes its place by itself. If it's late, only the newest version of that one file is sent. Another week's file is sent too.
 
 | | |
 | --- | --- |
