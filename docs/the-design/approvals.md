@@ -91,7 +91,8 @@ A clip's video comes from one step, and the words that are posted with it from a
 
 These are two steps of [the flow for clips](clips.md#from-the-sermon-to-the-clip). Its other steps choose the part, cut the sound, and find when each word is said, which both of these need.
 
-- **The message goes out when both are there,** and shows both. Until the yes, nothing uses or sends either one.
+- **The yes is for everything that the other step made.** `make-clip` can make a cover, too, the picture that's shown before the clip plays. If there's one, it's in the message, and the yes is also for that. `covers` names only the video, because that's what the step always makes.
+- **The message goes out when all of it is there,** and shows all of it. Until the yes, nothing uses or sends any of it.
 - **If only the words are wrong,** only they are written again, and the next message shows both.
 - **The step `clip` has no `approval` line of its own.** Otherwise, it would be two messages.
 - **Three clips are still three messages,** because `covers` is always about the same record.
@@ -227,7 +228,15 @@ Each person gets a message of their own. It goes through [the outbox](outbox.md)
 
 **If it's about a post that can't go out, because that website is down,** they hear now [that it's ready, and that it's late](lists.md#late). The flow doesn't stay open for that, because they know where things stand. When the post is up, they get the message that the step has. If nothing is down, they hear once, when it's up.
 
-Outside a flow, the agent tells someone something with `churchkit message new`.
+Outside a flow, the agent tells someone something with `churchkit message new --to person.ada-vale --words WORDS`.
+
+**Some of ChurchKit's messages go out when the agent decides,** like that [a flow is stuck](lists.md#stuck), that [something looks wrong](lists.md#noticed), or that [it needs a code](lists.md#code-needed). It's the same command, with `--kind`:
+
+```text
+churchkit message new --kind stuck --about run/7c31 --step title-card --words "Nobody has answered about the Sermon Title Card"
+```
+
+ChurchKit fills in what it knows, like who was asked and when, and answers with the message to send, in [the same form](#how-a-message-goes-out) as every other. Its numbered answers are in it, and it belongs to that run, so what an admin answers goes back to the right flow.
 
 ## The question
 
@@ -351,7 +360,7 @@ People mean one of three things, and each one is other work:
 
 **A clear cancel is done right away.** "No, cancel the post" is its own confirmation, and so is picking that answer from the list. Nobody is asked again. The agent says what it stopped and what still goes out: "The YouTube video is canceled. The Facebook post still goes out at noon."
 
-**Someone can change their mind about it.** `churchkit feedback add` takes what was canceled up again, with what should be different. So does a yes from whoever canceled it, or an override by an admin.
+**Someone can change their mind about it.** `churchkit feedback add` takes what was canceled up again, with what should be different. So does a yes from whoever canceled it, or an override by an admin. If the whole flow was stopped, that run is over, and someone has to [start it again](flows.md#taking-a-sermon-off-a-flow).
 
 **If it isn't clear, the agent asks first.** "Hmm, maybe not this one" could be a cancel or a wish for something else. A lot of work is behind a finished post, so it asks whether to cancel, and how much: only this post, or everything for this sermon.
 
@@ -423,7 +432,7 @@ As long as the yeses that are needed aren't there, the step isn't done. If two a
 
 **Silence is never a yes.** Everything that doesn't need the field goes on.
 
-**If nobody answers, the admins get one message:** "[This flow is stuck](lists.md#stuck) because nobody has answered about the Sermon Title Card. How do we proceed?" It goes out once. A church can write on the step how long that takes, like `help_after: 1d`. If it doesn't, the agent decides when it has waited long enough.
+**If nobody answers, the admins get one message:** "[This flow is stuck](lists.md#stuck) because nobody has answered about the Sermon Title Card. How do we proceed?" It goes out once. A church can write on the step how long that takes, like `help_after: 1d`. If it doesn't, the agent decides when it has waited long enough, and [sends it](#telling-someone).
 
 | The admin says | What happens |
 | --- | --- |
@@ -488,7 +497,7 @@ What nobody was asked about goes out.
 
 The agent looks at what was made, and brings it up if something seems wrong to it, like a name that was misheard in the transcript. If it seems wrong enough, it puts the flow on hold and says why, with `churchkit flow hold 7c31 --reason WORDS`. A person can have that done, too. **Nothing of that flow goes out until someone lets it go.** What doesn't go out is still made.
 
-- **The admins hear right away** [which flow is on hold, and why](lists.md#on-hold).
+- **If the agent did it, the admins hear right away** [which flow is on hold, and why](lists.md#on-hold).
 - **What the agent held, it can let go itself,** with `churchkit flow let-go 7c31`. It tells the same people [what it found and what it did](lists.md#let-go).
 - **What a person held, only a person lets go:** an admin, or someone with the permission [`run-flow`](people.md#permissions).
 - **What was changed in the meantime needs its yes again,** as always.

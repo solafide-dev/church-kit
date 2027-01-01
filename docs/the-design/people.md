@@ -30,8 +30,8 @@ Each person has a record, like `data/people/john-carter.json`:
   "also_called": ["Pastor John"],
   "roles": ["pastor", "elder"],
   "reach": [
-    { "by": "muse-network", "at": "John Carter" },
-    { "by": "gmail", "at": "john@example.org" }
+    { "by": "gmail", "at": "john@example.org" },
+    { "by": "muse-network", "at": "John Carter" }
   ]
 }
 ```

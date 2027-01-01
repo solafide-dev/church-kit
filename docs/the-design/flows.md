@@ -212,7 +212,7 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 tasks:
   - name: what-is-open
     cron: "0 8,12,17 * * *"
-    prompt: Look at whatever ChurchKit has open, and do what needs you now. If there's nothing, say nothing. Use the skill churchkit-flows.
+    prompt: Look at whatever ChurchKit has open, and at what came in by mail, and do what needs you now. If there's nothing, say nothing. Use the skill churchkit-flows.
   - name: sunday
     cron: "0 15 * * 0"
     prompt: You're responsible for ChurchKit's flow sunday for today's sermon. Start it, do what needs you, and come back to it until it's done. Use the skill churchkit-flows.
@@ -355,7 +355,7 @@ Sunday's flow starts at three, and the recording isn't in the folder yet. That i
 
 - **`retry_every`** is how long it waits before it looks again. If code does the looking, that's done [in the background](running.md#a-step-that-looks-again), with nobody there.
 - **If only the agent can look,** like in a browser, each look costs a part of what the church pays for its AI. So the agent decides [when it looks again](running.md#waiting).
-- **`help_after`** is when a person is asked for help, once. It goes on looking in the meantime. If that person doesn't answer either, [the flow is stuck](#when-a-flow-is-stuck). Without it, the agent decides when to ask.
+- **`help_after`** is when a person is asked for help, once. It goes on looking in the meantime. If that person doesn't answer either, [the flow is stuck](#when-a-flow-is-stuck). On a step that waits for a yes or an answer, it's when the admins hear that it's stuck. Without it, the agent decides when to ask.
 - **`ask`** says who. Without it, it's the admins.
 
 The person can [send the file, say that it's there now, say "later", or cancel this week](approvals.md#when-a-step-needs-help).
@@ -364,7 +364,7 @@ The person can [send the file, say that it's there now, say "later", or cancel t
 
 Sometimes a flow can't go on. Nobody answers, the recording doesn't come, or a step needs something that no step makes and nobody was asked for. **It doesn't end because of that.** What doesn't depend on it goes on, and so does every other flow.
 
-- **The admins hear it once:** [this flow is stuck, why, and how do we proceed?](lists.md#stuck) That's when nobody has answered by the time in `help_after`. If the step has no such time, the agent decides when. If the admins were the ones who were asked for help, that was their message, and no second one follows.
+- **The admins hear it once:** [this flow is stuck, why, and how do we proceed?](lists.md#stuck) That's when nobody has answered by the time in `help_after`, counted from when they were asked. If the step has no such time, the agent decides when, and [sends that message](approvals.md#telling-someone). If the admins were the ones who were asked for help, that was their message, and no second one follows.
 - **They can fix it, say "later", or cancel it.** To fix it, they give what's missing, say whom else to ask, or say the yes themselves.
 - **After "later", the agent decides** when to bring it up again. It never drops a flow by itself, and it never offers to.
 
@@ -394,7 +394,7 @@ ChurchKit reads the whole flow before it does anything. It doesn't start if:
 - a tool can't work on this kind of record, or on one that belongs to it. A tool that begins records, like `ingest-recording`, can also be in a flow for the church as a whole,
 - two steps have the same name, or always make the same field,
 - the words of a message name a field, like `{sermon.title}`, that the step neither needs nor requires,
-- an `approval` line covers a field that no other step makes, or whose step has an `approval` line of its own,
+- an `approval` line covers a field that no other step always makes, or whose step has an `approval` line of its own,
 - a step needs something that no step makes and that [only ChurchKit writes](records.md), like the evened-out sound,
 - two steps wait for each other.
 
@@ -425,8 +425,9 @@ flowchart TD
   notyet -->|everything it needs is there| ready
   ready -->|someone starts it| working
   working -->|there's nothing to ask or to send| done
-  working -->|a person has to answer| waiting
-  waiting -->|a yes| done
+  working -->|a person has to answer,<br>or it isn't there yet| waiting
+  waiting -->|a yes, or it's there now| done
+  waiting -->|someone cancels it| skipped
   waiting -->|it should be different| working
   working -->|there's something to send| outbox
   outbox -->|it's there| done

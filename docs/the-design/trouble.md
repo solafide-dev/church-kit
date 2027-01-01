@@ -73,7 +73,7 @@ flowchart TD
 | The computer is gone | A new one starts from the church's repository | An admin sets it up |
 | Saving to the repository doesn't work | Everything goes on, and it's tried again | The admins, after a day |
 | Something on the schedule didn't start | A flow that was missed isn't made up by itself. The agent asks once whether it still matters | The admins |
-| Nothing has run for a while | The agent asks once [what still matters](agent.md#after-a-long-time). There's no fixed number of days. What they don't mention stays held | The admins |
+| Nothing has run for a while | The agent asks once [what still matters](agent.md#after-a-long-time), before anything from before is sent. There's no fixed number of days: it decides whether it's long enough to ask. What they don't mention stays held | The admins |
 | A flow or a setting was changed and has a mistake | Goes on with the version that was agreed to, and says which line of the new one is wrong. It only stops if the agreed one doesn't work anymore | Whoever changed it, and the admins |
 | A record's file can't be read | Leaves out what needs it. The website shows its last version that could be read | The admins |
 | Something the church built has a bug | Stops that step | The agent, who can fix it, and the admins |
@@ -195,7 +195,7 @@ Each part has a flag of its own in `churchkit report send`, like `--ran` for wha
 
 **What's left out.** The agent takes out names, addresses and keys, and whatever else belongs only to this church, like phone numbers, links or the words of a sermon. Then it posts.
 
-**Once and not twice.** A report goes through [the outbox](outbox.md), with the tool `post-report`. ChurchKit first looks with `find-report` whether someone has reported the same thing. If so, it goes there as a comment. Each report has a code in its last line, so that it's found again if posting it broke off.
+**Once and not twice.** A report goes through [the outbox](outbox.md), with the tool `post-report`. Each report has a code in its last line. So if posting it broke off, ChurchKit finds it again with `find-report`, and it isn't there twice.
 
 **If the agent can't sign in at GitHub,** a person gets a link that opens GitHub with the report filled in, and only has to press the button.
 

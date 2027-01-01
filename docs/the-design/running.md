@@ -52,7 +52,7 @@ sequenceDiagram
 
 ### What each command does
 
-1. **It looks whether there was a gap.** If something on the schedule should have started and didn't, or nothing has run for a while, it says so, and since when. Then nothing from before is sent until the agent has looked at it. The agent decides whether to go on or to [ask once what still matters](agent.md#after-a-long-time). There's no fixed number of days for that.
+1. **It looks whether there was a gap.** If something on the schedule should have started and didn't, or nothing has run for a while, it says so, and since when. After weeks away, the agent [asks once what still matters](agent.md#after-a-long-time), before anything from before is sent. There's no fixed number of days for that: the agent decides whether it's long enough to ask. Until it has asked, or has gone on with `churchkit outbox send`, nothing from before leaves the outbox.
 2. **It catches up.** If a worker was cut off, because the computer restarted, it saves what's finished and starts the rest over. It sees which steps have waited longer than their `help_after`. If it's been more than ten minutes, it brings in what was saved to the church's repository from outside, like by a person on GitHub.
 3. **It does its own thing,** like checking an agent task that's handed in.
 4. **It starts every step that's code and can run now.** If a flow is [on hold](flows.md#when-a-flow-is-on-hold), nothing of it that goes out is started.
@@ -107,7 +107,7 @@ Each of these commands answers with the same JSON object. It's always the newest
       "by": "gmail",
       "at": "2026-03-08T16:06:31-05:00",
       "answer_comes_to": "you",
-      "when_answered": ["churchkit", "message", "answered", "5e1c", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "gmail", "--address", "ADDRESS"]
+      "when_answered": ["churchkit", "message", "answered", "5e1c", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "gmail", "--address", "ADDRESS", "--message-id", "ID"]
     },
     {
       "message": "5e1d",
@@ -117,7 +117,7 @@ Each of these commands answers with the same JSON object. It's always the newest
       "by": "gmail",
       "at": "2026-03-08T16:06:40-05:00",
       "answer_comes_to": "you",
-      "when_answered": ["churchkit", "message", "answered", "5e1d", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "gmail", "--address", "ADDRESS"]
+      "when_answered": ["churchkit", "message", "answered", "5e1d", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "gmail", "--address", "ADDRESS", "--message-id", "ID"]
     },
     {
       "message": "5e1e",
@@ -127,7 +127,7 @@ Each of these commands answers with the same JSON object. It's always the newest
       "by": "gmail",
       "at": "2026-03-08T16:06:49-05:00",
       "answer_comes_to": "you",
-      "when_answered": ["churchkit", "message", "answered", "5e1e", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "gmail", "--address", "ADDRESS"]
+      "when_answered": ["churchkit", "message", "answered", "5e1e", "--meaning", "MEANING", "--their-words", "WORDS", "--by", "gmail", "--address", "ADDRESS", "--message-id", "ID"]
     }
   ],
   "steps": [
@@ -184,7 +184,7 @@ Three more are only there after a command that has something to hand over:
 
 The agent sees all of it and decides what it does first. Each entry says what it is:
 
-- **A step:** an agent task. Only one that uses the browser is there at a time. Whatever else takes the agent is here too, like something for its schedule, or a save that it has to do. Only one thing holds up everything else: a new version whose changes the agent hasn't dealt with.
+- **A step:** an agent task. Only one that uses the browser is there at a time. Whatever else takes the agent is here too, like something for its schedule, or a save that it has to do. So is a new version whose changes the agent hasn't dealt with. That's there whatever command it runs, until [it has done its part](setup.md#what-the-agent-has-to-do).
 - **A message:** a question to send, or someone who should be told something. It's there as soon as there's something to ask or to tell, at any hour. People take the longest, so the sooner it's sent, the better. What someone answered is here as well, if ChurchKit can read the mailbox by itself. The words are filled in, and the agent only says what they mean.
 - **A sign-in:** a provider where the agent has to sign in again, or get a code.
 
@@ -272,7 +272,7 @@ A worker can also be running and stuck. Each tool says how long it can go withou
 
 A worker that was cut off is started again by the next command. If a step ends with a problem, **the agent sees what failed, why, how often, and whether the tool says that trying again could help.** Then it decides: try it again, now or later, put right what's behind it, or [tell the admins](lists.md#trouble) what broke and what to do. There's no fixed number of tries.
 
-A step that failed is tried again with `churchkit flow redo`, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If it failed because a provider was broken, it's tried again as soon as the provider works.
+A step that failed is tried again with `churchkit flow redo`, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If a provider is broken, the step hasn't failed. It waits, and goes on as soon as the provider works.
 
 ### If it was sending something
 

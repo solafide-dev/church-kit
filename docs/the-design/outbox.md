@@ -74,6 +74,7 @@ flowchart TD
   sending -->|it broke off partway| unsure
   unsure -->|it's there| there
   unsure -->|it isn't there, or a person says<br>to post it again| waiting
+  unsure -->|a person says to leave it| unchecked
   sending -->|the provider refused it| failed
   failed -->|it's fixed| waiting
   waiting -->|someone took it out| dropped
@@ -85,8 +86,8 @@ flowchart TD
 | `sending` | A worker or the agent is doing it now | If it ends without an answer, or [its time is up](agent-tasks.md#where-a-task-can-be), it's `not-sure` |
 | `sent` | The provider said it took it | ChurchKit looks for it there, and for everything that belongs to it. If the video is up and its subtitles couldn't be added, it stays at `sent`, and they're tried again at [the agent's next look](agent.md#a-few-looks-a-day) |
 | `there` | ChurchKit found it, with everything on it, and those who are meant to can see it | It's finished. The link is saved. If something about it is wrong and can't be corrected, the admins hear what |
-| `unchecked` | The provider took it, and nobody can look, like at an email | It's finished, and ChurchKit says that it couldn't check |
-| `not-sure` | The sending broke off, so it could have gone out or not | ChurchKit looks before it does anything else. If it can't tell, the agent says [what it tried and what it doesn't know](lists.md#not-sure), and a person picks. "Post it again" makes it `waiting` again, "Leave it" closes the entry, and without an answer, nothing happens |
+| `unchecked` | Nobody can tell whether it's there. The provider took it and nobody can look, like with an email, or the sending broke off and a person said to leave it | It's finished, and ChurchKit says that it couldn't check. A post that would have linked to it is held, and [someone is asked](approvals.md#when-something-looks-off) |
+| `not-sure` | The sending broke off, so it could have gone out or not | ChurchKit looks before it does anything else. If it can't tell, the agent says [what it tried and what it doesn't know](lists.md#not-sure), and a person picks. "Post it again" makes it `waiting` again. "Leave it" makes it `unchecked`, or `there` if they give the link. Without an answer, nothing happens |
 | `failed` | The provider refused it, like a video that's too long, or took it and never showed it | The admins hear why. When it's fixed, `churchkit outbox send CODE` sends this same entry again |
 | `dropped` | Someone took it out | Nothing. The log says who did, and why |
 
@@ -135,6 +136,8 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 7. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?** Then it's held, and someone is asked. For the website, there are [a few more](website.md#before-its-published).
 8. **Is the provider working, and is every link there that it needs?** If a link will never come, because someone canceled that post, it's held, and [someone is asked](approvals.md#when-something-looks-off) whether it should go out without the link.
 9. **Is it there already?**
+
+**If nothing has run for a while,** nothing from before leaves the outbox until the agent has [asked once what still matters](agent.md#after-a-long-time), or has gone on because it wasn't long.
 
 ### When a person says "go ahead"
 

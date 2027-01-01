@@ -293,7 +293,7 @@ There are two checks, and they're different.
 | What it finds | What happens |
 | --- | --- |
 | **Right.** The video is there with the right title and words, and people can see it | The step is done |
-| **Wrong.** The title is cut off | It's corrected, once, if the provider can change a post. If it's still wrong, the post stays the way it is, and [the admins hear what's wrong](lists.md#trouble) |
+| **Wrong.** The title is cut off | The agent sees what's wrong, and decides. It can correct it there, if the provider can change a post. If it can't be put right, the post stays the way it is, and [the admins hear what's wrong](lists.md#trouble) |
 | **Couldn't look.** The website doesn't let ChurchKit see it, or it was an email | The step is done, its entry in the outbox is closed as `unchecked`, and it says that nobody could look. It's never counted as right |
 
 Work that's only words, like a summary, can't be looked up anywhere. That's what approvals are for.
