@@ -208,7 +208,7 @@ A change can come in three ways while a flow is running:
 - **What a step changes itself never makes its own work out of date.** `cut-recording` moves the start and the end of the sermon while it's cutting. It isn't done again because of that. If a person moves them later, it is.
 - **A post is never sent again by itself.** ChurchKit says that it shows the old version, and how to change it. The website isn't a post: it's [sent again by itself](outbox.md#when-its-late-and-when-its-there-already).
 - **What a person gave is never made again.** If it may no longer fit, ChurchKit says so.
-- **It only happens while a flow is running, or while something of it is still in the outbox.** [Flows](flows.md#when-a-flow-is-finished) explains what happens after that.
+- **It only happens while a flow is running, or while something of it is still in the outbox,** or a clip that has its yes [still waits to go out](clips.md#when-the-sermon-changes). [Flows](flows.md#when-a-flow-is-finished) explains what happens after that.
 
 ## A church's own kinds and fields
 

@@ -326,7 +326,7 @@
    "default": false
   },
   "late": {
-   "description": "If it sends: what to do when it's late. That's only so if it has a day of its own, or if its words are about one. A church can change this.",
+   "description": "If it sends: what to do when it's late. That's only so if it has a day of its own, or if its words are about one. With `ask`, it's also late if it couldn't go out on the day that it was put into the outbox. A church can change this.",
    "oneOf": [
     {
      "const": "send",

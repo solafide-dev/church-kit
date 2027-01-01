@@ -12,7 +12,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 One sermon that a church preached, or is going to preach.
 
-> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet. New: `page`, `leveled`, `passed_over`, `posts` from the moment that the words are written, `sources`, in place of the history inside each record.
+> **Carried over.** This comes from how it is today, and what a decision has changed is in it already. We haven't gone over the rest for The Design yet. New: `page`, `leveled`, `passed_over`, `not_to_be_posted`, `posts` from the moment that the words are written, `sources`, in place of the history inside each record.
 
 **Where it is:** `data/sermons/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/sermon.schema.json`
 
@@ -108,7 +108,8 @@ One sermon that a church preached, or is going to preach.
 | `service` | The order of service of that day, if the church keeps one. [Open](open-questions.md#links) | The id of a record |  |
 | `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
 | `note` | A note to show under the transcript, like "The recording ends early." | Text, up to 500 characters |  |
-| `public` | Whether the website shows it. ChurchKit sets it to `true` when the website's entry for this sermon goes out, and not before. If a person sets it to `false`, the sermon is hidden: its page is gone, whatever is still on its way is held, and that person is asked. If a person says `true`, that puts its entry into the outbox, and no more. [Open](open-questions.md#when-shown) | `true` or `false` |  |
+| `public` | Whether the website shows it. ChurchKit sets it to `true` when the website's entry for this sermon goes out, and not before. If it then doesn't get online, it's what it was before. If a person sets it to `false`, the sermon is hidden: its page is gone, whatever is still on its way is held, and that person is asked. If a person says `true`, that puts its entry into the outbox, and no more. [Open](open-questions.md#when-shown) | `true` or `false` |  |
+| `not_to_be_posted` | Whether someone said not to post this sermon, as an answer or in a chat. Then [nothing of it goes out](outbox.md#before-anything-is-sent) from any flow. What has its yes already, or comes from another flow, is held, and whoever said it is asked. Who that was is under `sources`. It stays if a flow is started for the sermon again, or a recording comes in. Only whoever said it, or an admin, takes it off. | `true` or `false` | `false` |
 | `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |  |
 | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder, the one that the work is done with. | A list. [Each line has fields of its own](#sermon-media) |  |
 | `transcript` | What was said, with times. The sentences are in [a file of their own](#transcript). *It's in a file of its own.* | [Fields of its own](#sermon-transcript) |  |
@@ -120,7 +121,7 @@ One sermon that a church preached, or is going to preach.
 | `subtitles` | A file with the subtitles, made from the transcript. *Its file is only on this computer.* | [Fields of its own](#sermon-subtitles) |  |
 | `filed` | That the original was moved to the folder for finished recordings. *Only ChurchKit writes it.* | [Fields of its own](#sermon-filed) |  |
 | `passed_over` | Parts that were proposed as clips and that nobody wanted, so that they aren't proposed again. *Only ChurchKit writes it.* | A list. [Each line has fields of its own](#sermon-passed-over) |  |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |  |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |  |
 
 <a id="sermon-sections"></a>
 
@@ -414,14 +415,14 @@ One short part of a sermon, made to go out by itself.
 | `timed_words` | The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text. | A list of phrases. A phrase is a list of lines, and a line is a list of words. Each word is `[start, end, "word"]`, in seconds from the start of the clip |
 | `preacher` | For a clip from video: where the preacher is in each shot, so that the frame can follow. | A list. [Each line has fields of its own](#clip-preacher) |
 | `notes` | Notes about it. They're never shown. | Text, up to 5,000 characters |
-| `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. A clip that has it waits for that day, and no task on the schedule that picks a clip takes it. Without it, the next such task can take it. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
+| `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. The task on the schedule that posts clips puts a clip that has it into the outbox, and it waits there for that day. Without it, the next such task can take it for the same day. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
 | `goes_to` | Where it's posted, if that isn't everywhere the flow says. A step that posts it anywhere else is skipped. | A list. Each one: the id of a configured provider like `main-channel`, or one of its tools like `church-page.post-story` |
 | `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `clip.posts.main-channel.post-short.link`. | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |
 | `sound` | Its sound: that part of the recording, at a set volume. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-sound) |
 | `heard` | What the transcriber hears when it listens to the clip by itself, word by word. *Its file is only on this computer.* *Only ChurchKit writes it.* | [Fields of its own](#clip-heard) |
 | `video` | The finished clip, upright. *Its file is only on this computer.* | [Fields of its own](#clip-video) |
 | `cover` | The picture that's shown before it plays, upright. *Its file is only on this computer.* | [Fields of its own](#clip-cover) |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |
 
 <a id="clip-stretch"></a>
 
@@ -562,7 +563,7 @@ One service of the church, in order: what's sung, read, prayed and said, and who
 | `song_words` | The words of the service's songs, and whose they are, by the song's title. | A table: the song's title, with [fields of its own](#order-of-service-song-words) |
 | `bulletin` | The printed order of service, as a PDF. *Its file is only on this computer.* | [Fields of its own](#order-of-service-bulletin) |
 | `presentation` | The slides, in the form that the tool gives. *Its file is only on this computer.* | [Fields of its own](#order-of-service-presentation) |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |
 
 <a id="order-of-service-from"></a>
 
@@ -850,7 +851,7 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
 | `copies` | Where it was read from. | A list. [Each line has fields of its own](#song-copies) |
 | `apart` | Songs that look like this one, but that a person said are different. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 | `openlp` | The song as a file that OpenLP can read. *Its file is only on this computer.* | [Fields of its own](#song-openlp) |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |
 
 <a id="song-authors"></a>
 
@@ -1050,7 +1051,7 @@ The one record for what ChurchKit makes for the church as a whole. What the chur
 | `id` * | Always `church`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `church` |
 | `sermon_website` | The sermon website that was made last. *Only ChurchKit writes it.* | [Fields of its own](#the-church-as-a-record-sermon-website) |
-| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`, with [fields of its own](records.md#where-a-field-came-from) |
+| `sources` | For each field, where it came from. The title and the words of each post have a line of their own, and so has each copy in `media`, by its id. *Only ChurchKit writes it.* [Open](open-questions.md#typed-by-hand) | A table: the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`, with [fields of its own](records.md#where-a-field-came-from) |
 
 <a id="the-church-as-a-record-sermon-website"></a>
 

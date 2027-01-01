@@ -128,7 +128,7 @@ flow_keys:
   ask: "`churchkit.ask`, a step that says who gives it"
   missing: "`churchkit.ask`, a step that says who gives it"
   expects: "Gone. A sermon that lacks something waits for it, and the others go on"
-  ahead: "Gone. If it's time for a clip and its sermon still waits for a yes, someone is asked, each time"
+  ahead: "Gone. If it's time for a clip and its sermon isn't out yet, someone is asked, each time"
   "[steps.<id>]": "A line in the list `steps`, with a `name`"
   tool: "`tool`, with the provider in front of it: `whisper.transcribe`"
   pause: "`approval`, on the step that makes what's approved. The question comes from the tool"

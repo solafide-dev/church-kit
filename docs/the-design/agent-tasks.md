@@ -258,8 +258,8 @@ Then the instructions have two more things in them: the version from before, and
 
 ```text
 This is version 3. Go on from version 2, and don't begin a new one. It was drawn from:
-  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/title_card/2/card.typ
-  /home/agent/church/data/versions/sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6/title_card/2/art.jpg
+  /home/agent/church/data/versions/sermon/d83b5f16-4a2e-47c9-b0f8-6c1e95a7d240/title_card/2/card.typ
+  /home/agent/church/data/versions/sermon/d83b5f16-4a2e-47c9-b0f8-6c1e95a7d240/title_card/2/art.jpg
 
 People wanted this. All of it counts, and what was changed already stays:
   John Carter, about version 1: "Can you use a lighter background?"

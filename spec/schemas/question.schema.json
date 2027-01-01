@@ -52,7 +52,7 @@
     },
     {
      "const": "held",
-     "description": "Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. After a gap, `about` is the list of everything that's held, apart from clips: each clip has a question of its own"
+     "description": "Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. After a gap, `about` is the list of everything that's held, apart from clips: each clip has a question of its own, and both are made at the same time"
     },
     {
      "const": "look",
@@ -82,7 +82,7 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. After a gap, it's the list of everything that's held, apart from clips.",
+   "description": "What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. After a gap, it's the list of everything that's held, apart from clips, and each line lets go what it's about.",
    "items": {
     "type": "object",
     "description": "One thing.",

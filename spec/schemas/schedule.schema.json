@@ -46,7 +46,7 @@
      },
      "about": {
       "$ref": "common.schema.json#/$defs/record",
-      "description": "If the task belongs to one record with a date, like a retreat or a clip that goes out on a certain day: which one. That's how ChurchKit knows that the record has its task. If that date changes later, it's in `needs_you` that the task has to move, too."
+      "description": "If the task belongs to one record with a date, like a retreat: which one. That's how ChurchKit knows that the record has its task. If that date changes later, it's in `needs_you` that the task has to move, too. A clip that goes out on a certain day needs no task of its own: [the one that posts clips](clips.md#posting-them-on-their-days) puts it into the outbox for that day."
      },
      "prompt": {
       "type": "string",

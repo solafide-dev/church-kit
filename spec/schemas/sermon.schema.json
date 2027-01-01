@@ -8,6 +8,7 @@
   "`page`",
   "`leveled`",
   "`passed_over`",
+  "`not_to_be_posted`",
   "`posts` from the moment that the words are written",
   "`sources`, in place of the history inside each record"
  ],
@@ -211,10 +212,15 @@
   },
   "public": {
    "type": "boolean",
-   "description": "Whether the website shows it. ChurchKit sets it to `true` when the website's entry for this sermon goes out, and not before. If a person sets it to `false`, the sermon is hidden: its page is gone, whatever is still on its way is held, and that person is asked. If a person says `true`, that puts its entry into the outbox, and no more.",
+   "description": "Whether the website shows it. ChurchKit sets it to `true` when the website's entry for this sermon goes out, and not before. If it then doesn't get online, it's what it was before. If a person sets it to `false`, the sermon is hidden: its page is gone, whatever is still on its way is held, and that person is asked. If a person says `true`, that puts its entry into the outbox, and no more.",
    "x-open": [
     "when-shown"
    ]
+  },
+  "not_to_be_posted": {
+   "type": "boolean",
+   "description": "Whether someone said not to post this sermon, as an answer or in a chat. Then [nothing of it goes out](outbox.md#before-anything-is-sent) from any flow. What has its yes already, or comes from another flow, is held, and whoever said it is asked. Who that was is under `sources`. It stays if a flow is started for the sermon again, or a recording comes in. Only whoever said it, or an admin, takes it off.",
+   "default": false
   },
   "goes_out": {
    "$ref": "common.schema.json#/$defs/moment",
@@ -581,7 +587,7 @@
    "additionalProperties": {
     "$ref": "source.schema.json"
    },
-   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`",
+   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`",
    "x-given": "churchkit",
    "x-open": [
     "typed-by-hand"

@@ -203,7 +203,7 @@ All of it is in the church's own private repository, so another computer or anot
 ## What is always true
 
 1. **ChurchKit knows what can be done now, and the agent decides what it does first.** Nobody has to work out the order.
-2. **Nothing goes out while something in it is waiting for someone's yes,** whether a flow sends it or someone asks for it in a chat. And nothing of a flow goes out while it's on hold.
+2. **Nothing goes out while something in it is waiting for someone's yes,** whether a flow sends it or someone asks for it in a chat. And nothing of a flow goes out while it's on hold. [One list](outbox.md#before-anything-is-sent) says everything that's looked at before.
 3. **Every tool has a contract,** and code checks what goes in and what comes out.
 4. **A yes covers what that person saw,** and nothing else.
 5. **What a person gave is never replaced** by a tool or an AI.

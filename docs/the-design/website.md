@@ -65,12 +65,12 @@ A sermon has a page when all of these are true:
 2. **It has a title and a date.**
 3. **There's something to play, or a transcript to read.**
 
-**So a sermon that isn't online yet stays off as long as its entry waits in the outbox,** whatever it waits for: a yes, a link, a flow that's on hold, [a gap](outbox.md#if-there-was-a-gap), or an answer about a rule of the church's own. Another sermon that's published doesn't change that, and neither does a save, or whoever makes the website: GitHub or this computer. If the flow is stopped first, the entry is taken out, and `public` is never set.
+**So a sermon that isn't online yet stays off as long as its entry waits in the outbox,** [whatever it waits for](outbox.md#before-anything-is-sent). Another sermon that's published doesn't change that, and neither does a save, or whoever makes the website: GitHub or this computer. If the flow is stopped first, the entry is taken out, and `public` is never set.
 
 - **What's online stays online,** also while a flow is on hold. A correction that needs no yes, to a sermon that's online already, can show at the next save or when another sermon is published, even while its flow is on hold or its own entry still waits.
-- **If it can't be sent,** because the save or the website's repository doesn't work, `public` is what it was before, and the entry waits.
-- **To take one down,** someone says so: `churchkit record set sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field public --value false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
-- **If a person says `true`,** like to bring one back, that puts its entry into the outbox, and no more. It's checked like every other, and `public` is true once it has gone out. If someone had hidden the sermon, that check [is settled by this word](outbox.md#when-a-person-says-go-ahead).
+- **If it doesn't get online,** `public` is what it was before, and that's saved, too. That's so if the save or the website's repository doesn't work, if GitHub's run fails, or if the computer stopped in the middle and ChurchKit then sees that the page isn't there. The entry waits, or [has failed](outbox.md#the-life-of-an-entry). So no later save puts the page online.
+- **To take one down,** someone says so: `churchkit record set sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6 --field public --value false`. That takes the permission [`post`](people.md#permissions), like for everything that's published, and so does bringing it back. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** What's still on its way, like a clip, is held, and [whoever hid it is asked](approvals.md#when-something-looks-off). Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
+- **If a person says `true`,** like to bring one back, that puts its entry into the outbox, and no more. It's checked like every other, and `public` is true once it has gone out. If someone had hidden the sermon, that check [is settled by this word](outbox.md#when-a-person-says-go-ahead). If someone said not to post the sermon, they're asked.
 - **Once a sermon has a page, it keeps it,** so that links go on working, even if a new summary is waiting for a yes. The page shows the last version that was approved. So a changed value whose yes is missing isn't shown.
 
 > **Open:** [Which sermons are on the website, and how much of each one?](open-questions.md#when-shown)
@@ -129,6 +129,8 @@ The website isn't put online if:
 - what's in the website's repository isn't a website that ChurchKit made. It could be the church's own files, saved there by mistake, and the only copy,
 - the repository is the church's own private one,
 - it was made without its search, with `quick`, for a look on this computer.
+
+With GitHub, its own run holds a website that has far fewer sermons. How ChurchKit hears that and asks [isn't settled](open-questions.md#website-who).
 
 For the last three, nobody is asked whether it should go out anyway. It's refused, and the admins hear [what to put right](lists.md#trouble).
 

@@ -647,7 +647,7 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `who` | Who posts it. Each of them is asked, and one who says that it's up is enough. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | It has to be given |
+| `who` | Who posts it. Each of them is asked, and one who says that it's up is enough. The others hear that it's done, because it's still in their hands. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | It has to be given |
 
 **How it's checked:** code looks. Can everyone under `who` be reached in a way that brings an answer back?
 
@@ -1169,9 +1169,9 @@ Only for `ingest-recording` with this provider:
 
 - For the key, `churchkit setup run website` has to allow deploy keys in the whole organization. That turns every older one there on again, so it lists them first.
 - The step saves the work, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up.
-- If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved.
+- If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved. `sermon.public` is what it was before, and that's saved, too.
 - With this one, saving is publishing. Nobody looks at exactly that website before it's online. GitHub makes it from the agreed look, in `data/agreed/look/`. So a new look that has no yes yet can be saved, and isn't online. A sermon that wasn't online before and whose entry is held isn't online either, because `sermon.public` isn't set yet.
-- GitHub's run doesn't put a website online that has far fewer sermons than the one that's up. Someone is asked first.
+- GitHub's run doesn't put a website online that has far fewer sermons than the one that's up. Someone is asked first. How GitHub's run says that to ChurchKit, and hears of the answer, [isn't settled](open-questions.md#website-who).
 - Nobody can read the key back, so it can't be tried from the church's computer.
 
 ## church-website-key

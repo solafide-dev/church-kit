@@ -16,7 +16,7 @@ messages:
       - {says: "One thing about one part of it, like \"The YouTube text is good, Facebook is too long\"", meaning: change, does: "It's handed in once for each part, with `--about`. The part that's good has its yes, and only the other one is done over"}
       - {says: "2, or what should be different", meaning: change, does: "Their words are kept with that version, and the step does it over"}
       - {says: "If the message says that another one is picked after a no, like for a clip: 2 or a plain no, with nothing about what should be different", meaning: no, does: "That clip is canceled, and [another part is picked](clips.md#when-someone-says-no-to-a-clip)"}
-      - {says: "3, or a clear cancel", meaning: stop, does: "[Exactly what that answer says](approvals.md#what-it-says) is canceled. \"Don't post this sermon\" stops the whole flow for it, and nothing of it goes out. One that names only a clip or a post cancels only that, and if they name one post of several, it's handed in with `--about`. What can't be done without it is skipped, and nobody is asked about that, [apart from a finished post that would have linked to it](approvals.md#after-a-no). They hear what was stopped, what else falls away with it, and who now isn't told"}
+      - {says: "3, or a clear cancel", meaning: stop, does: "[Exactly what that answer says](approvals.md#what-it-says) is canceled. \"Don't post this sermon\" stops the whole flow for it, and that it isn't to be posted is kept with the sermon. So [nothing of it goes out from any flow](outbox.md#before-anything-is-sent). One that names only a clip or a post cancels only that, and if they name one post of several, it's handed in with `--about`. What can't be done without it is skipped, and nobody is asked about that, [apart from a finished post that would have linked to it](approvals.md#after-a-no). They hear what was stopped, what else falls away with it, and who now isn't told. If something of it is out already, like the sermon's page on the website, they hear where, and [are asked whether it should be taken down](#changed-their-mind)"}
       - {says: "\"Let me think about it\", or \"Later\"", meaning: later, does: "Nothing changes, and the question stays open. The agent decides when to bring it up again"}
       - {says: "Yes, with the exact words that should be there", meaning: yes, does: "The words are put in, and that version has their yes"}
     words: |
@@ -72,7 +72,7 @@ messages:
   - name: not-needed-anymore
     subject: "You don't have to answer: {record}"
     to: Everyone who was asked and hasn't answered
-    when: "Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message"
+    when: "Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message. There's one exception: if several people were asked to [post something by hand](#please-post) and one says that it's up, the others hear that it's done"
     words: |
       You don't have to answer my question about the {field} for {record} anymore: {why}.
   - name: not-needed-there
@@ -129,7 +129,7 @@ messages:
     kind: choose
     answers:
       - {says: "1", meaning: found, does: "With `--chose 1`: only that one is taken out"}
-      - {says: "2", meaning: found, does: "With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is taken out"}
+      - {says: "2", meaning: found, does: "With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is taken out. For a sermon, it counts as \"Don't post this sermon\""}
       - {says: "3", meaning: found, does: "With `--chose 3`: nothing is canceled, and what they were asked before is still open"}
     words: |
       Just to be sure, {name}. What should I cancel for {record}?
@@ -178,12 +178,12 @@ messages:
       3 - Cancel it. {what that stops}
   - name: changed-their-mind
     subject: "It's already up: {record}"
-    to: Whoever wants it different, and an admin
-    when: Someone says no, or wants a change, after it went out
+    to: Whoever wants it different, and an admin. If someone said not to post the sermon, only they
+    when: Someone says no, or wants a change, after it went out. Or someone said not to post a sermon, and something of it is out already, like its page on the website
     kind: held
     answers:
       - {says: "1, and what it should say", meaning: change, does: "`change-post` brings the new words. It takes someone who has the permission `post`"}
-      - {says: "2", meaning: stop, does: "`hide-post` hides it. That takes the same permission"}
+      - {says: "2", meaning: stop, does: "`hide-post` hides it. For a sermon's page on the website, it's `record set` with `--field public --value false`. Both take the same permission"}
       - {says: "3", meaning: no, does: "It stays the way it is"}
     words: |
       {who} wrote about the {field} for {record}: "{words}"
@@ -213,7 +213,7 @@ messages:
     when: Something goes out by hand, like a clip on Instagram
     kind: do
     answers:
-      - {says: "1, with the link if they have it", meaning: yes, does: "It's saved that it's up, with the link if there is one"}
+      - {says: "1, with the link if they have it", meaning: yes, does: "It's saved that it's up, with the link if there is one. If others were asked, too, they hear that it's done"}
       - {says: "2", meaning: later, does: "Nothing changes. The agent decides when to bring it up again"}
       - {says: "3", meaning: stop, does: "It's taken out, and it isn't posted there"}
     words: |
@@ -428,6 +428,7 @@ messages:
       - {says: "1", meaning: yes, does: "The flow is let go with `churchkit flow let-go`"}
       - {says: "2, and what should be different", meaning: change, does: "It's corrected, and gets every yes again that it needs. Then the flow is let go"}
       - {says: "3", meaning: stop, does: "The flow is stopped"}
+      - {says: "\"Leave it until I've looked\"", meaning: later, does: "The question stays open, and it's their hold from then on. The agent runs `churchkit flow hold` with `--from` and that person, and can't let it go by itself anymore"}
     words: |
       I've put {flow} for {record} on hold, because {why}. Nothing of it goes out for now.
 
@@ -446,14 +447,14 @@ messages:
   - name: late
     subject: "It's ready, and it's late: {record}"
     to: Whoever the flow tells about a post
-    when: A step `churchkit.notify` tells someone about a post, and that can't go out because its provider is down. When the post is up, they get the message that the step has
+    when: A step `churchkit.notify` tells someone about a post, and that can't go out because its provider is down, or because it waits for the link of another one that can't go out. When the post is up, they get the message that the step has
     words: |
       Hi {name}! {what it is} for {record} is ready, and it isn't on {provider} yet: {why}. I'll write again when it's up.
   - name: no-clip-ready
     agent_decides: true
     subject: "No clip to post today"
     to: The admins
-    when: "It's time to post a clip, and [none is ready](clips.md#posting-them-on-their-days): none that has its yes is left, or those that are left are on hold or have a day of their own"
+    when: "It's time to post a clip, and [none is ready](clips.md#posting-them-on-their-days): none that has its yes is left, or those that are left are on hold or have a day of their own, and wait for it in the outbox"
     words: |
       I was going to post a clip today, and there's no approved one that can go out. {what's waiting for a yes, or is on hold and why, if there's something}
   - name: only-copy
@@ -512,8 +513,8 @@ messages:
   - name: looks-off
     agent_decides: true
     subject: "Should this go out? {record}"
-    to: Whoever caused it, or an admin
-    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. And it's for a clip from another flow that has its yes, after someone said not to post its sermon. Each clip has a message of its own, also after a gap, when several are waiting
+    to: Whoever caused it, like the person who hid the sermon or said not to post it. Otherwise, an admin
+    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also after a gap, when several are waiting. Then `churchkit message new --kind what-still-matters` makes them, together with [the list](#what-still-matters)
     kind: held
     answers:
       - {says: "1", meaning: yes, does: "It's sent. The entry keeps [that they settled this](outbox.md#when-a-person-says-go-ahead)"}
@@ -529,14 +530,14 @@ messages:
   - name: clip-changed
     subject: "Please look at a clip: {record}"
     to: Whoever approved it, or an admin
-    when: The transcript now says something else in a clip that has its yes and hasn't gone out
+    when: A clip that has its yes and hasn't gone out was changed, because a word in it was corrected, or the sermon's title, passage or speaker. Or the transcript says something else there now, and nobody corrected it on purpose
     kind: held
     answers:
       - {says: "1", meaning: yes, does: "The yes counts for what it says now, and it can go out. The entry keeps that"}
       - {says: "2, and what should be different", meaning: change, does: "The clip is made again, and shown"}
       - {says: "3", meaning: stop, does: "The clip is canceled"}
     words: |
-      The words in the clip {record} changed. It said: "{before}" Now it says: "{now}"
+      The clip {record} changed, because {why}. It said: "{before}" Now it says: "{now}"
 
       It isn't going out until someone has looked. Is it still okay?
 
@@ -578,10 +579,10 @@ messages:
     agent_decides: true
     subject: "What still matters?"
     to: The admins
-    when: A flow on the schedule should have started and didn't. The agent asks once, before anything from before is sent. There's no fixed number of days for it, and the agent decides whether it's long enough to ask. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off)
+    when: A flow on the schedule should have started and didn't. The agent asks once, before anything from before is sent. There's no fixed number of days for it, and the agent decides whether it's long enough to ask. Clips aren't in it. Each clip that waits has [a message of its own](#looks-off), and the same command makes those, too
     kind: held
     answers:
-      - {says: "The numbers that still matter, like \"1 and 3\"", meaning: yes, does: "With `--chose 1 --chose 3`: those go on. What they didn't mention stays held"}
+      - {says: "The numbers that still matter, like \"1 and 3\"", meaning: yes, does: "With `--chose 1 --chose 3`: those are let go, and go on. What they didn't mention stays held"}
       - {says: "None of it", meaning: no, does: "The flows are stopped, and what waits in the outbox is taken out"}
     words: |
       I haven't worked on this since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.

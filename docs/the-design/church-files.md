@@ -180,7 +180,7 @@ One task.
 | `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
 | `cron` | When it starts, if it starts again and again. | Cron with five fields, like `0 15 * * 0` for Sundays at three |
 | `at` | When it starts, if it starts once. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |
-| `about` | If the task belongs to one record with a date, like a retreat or a clip that goes out on a certain day: which one. That's how ChurchKit knows that the record has its task. If that date changes later, it's in `needs_you` that the task has to move, too. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
+| `about` | If the task belongs to one record with a date, like a retreat: which one. That's how ChurchKit knows that the record has its task. If that date changes later, it's in `needs_you` that the task has to move, too. A clip that goes out on a certain day needs no task of its own: [the one that posts clips](clips.md#posting-them-on-their-days) puts it into the outbox for that day. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `prompt` * | What the agent is told when it starts. It has to make sense to an agent that knows nothing else yet. | Text, up to 2,000 characters |
 
 **What else is checked:**

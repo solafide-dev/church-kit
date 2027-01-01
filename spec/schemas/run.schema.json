@@ -73,7 +73,7 @@
     "by": {
      "type": "string",
      "pattern": "^(agent|system|person\\.[a-z0-9]+(-[a-z0-9]+)*)$",
-     "description": "Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows.",
+     "description": "Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. If a person wants it held that the agent holds already, that person stands here from then on.",
      "x-write": "`agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins)"
     },
     "why": {
@@ -87,7 +87,7 @@
   },
   "stopped": {
    "type": "object",
-   "description": "If someone stopped it: when, who, and whether the sermon isn't to be posted.",
+   "description": "If someone stopped it: when, and who.",
    "additionalProperties": false,
    "required": [
     "at",
@@ -101,11 +101,6 @@
     "by": {
      "$ref": "common.schema.json#/$defs/person_or_system",
      "description": "Who said so."
-    },
-    "not_to_be_posted": {
-     "type": "boolean",
-     "description": "Whether they answered \"No, don't post this sermon\". Then a clip of it that's from another flow is held, and they're asked whether it should go out anyway. It doesn't count anymore once this flow is started for the sermon again.",
-     "default": false
     }
    }
   },

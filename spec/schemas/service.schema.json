@@ -399,7 +399,7 @@
    "additionalProperties": {
     "$ref": "source.schema.json"
    },
-   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`",
+   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`",
    "x-given": "churchkit",
    "x-open": [
     "typed-by-hand"

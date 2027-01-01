@@ -4,7 +4,7 @@ ChurchKit asks people for a yes, or for something that's missing. To do that, it
 
 **Decided on this page:**
 
-- People and how they're reached are kept in the church's private repository. Nothing about a person goes on the website, into a public repository or into a report.
+- People and how they're reached are kept in the church's private repository. Nothing from a person's record goes on the website, into a public repository or into a report. Who preached a sermon is on its page.
 - Whoever ChurchKit has to contact has to be saved in it, by default in the private repository. It sends no mailing lists.
 - **There are roles, and a person can have several.** A pastor who's an elder has both.
 - A flow asks `role.elder` or `person.john-carter`, and nothing else. `role.elder` is everyone with that role, whatever else they may do.
@@ -21,7 +21,7 @@ ChurchKit asks people for a yes, or for something that's missing. To do that, it
 
 - Changing a service, a song or a clip without having been asked takes a permission, like changing a sermon does.
 - Handing in a recording takes none. Besides changing a record, the permissions are only for flows, people, settings, new versions, posting, and tools that send something.
-- After a yes, nobody gets a message that it's settled. That's also so for the other way, if someone was asked by two at the same time.
+- After a yes, nobody gets a message that it's settled, unless several people were asked to post something by hand. That's also so for the other way, if someone was asked by two at the same time.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -122,7 +122,7 @@ A **permission** is something that a person can be allowed to do. [The list of c
 | `change-flow` | Add or change a flow, and when it runs |
 | `run-flow` | Start or stop a flow, put one on hold or let it go, have a step done again, or take something out before it's sent |
 | `change-sermon`, `change-service`, `change-song`, `change-clip` | Give or change something on such a record without having been asked for it, like a sermon's title or passage. A kind that the church adds gets its own, like `change-retreat` |
-| `post` | Post something outside a flow, or change or hide what's posted |
+| `post` | Post something outside a flow, or change or hide what's posted. Take a sermon off the website, or bring it back |
 | `change-setting` | Change settings and providers, the church's look, its own rules, and its own tools that send something. Take a new version |
 | `change-person` | Change people, roles and permissions |
 

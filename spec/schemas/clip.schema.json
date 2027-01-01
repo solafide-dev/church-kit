@@ -189,7 +189,7 @@
   },
   "goes_out": {
    "$ref": "common.schema.json#/$defs/moment",
-   "description": "When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. A clip that has it waits for that day, and no task on the schedule that picks a clip takes it. Without it, the next such task can take it."
+   "description": "When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. The task on the schedule that posts clips puts a clip that has it into the outbox, and it waits there for that day. Without it, the next such task can take it for the same day."
   },
   "goes_to": {
    "type": "array",
@@ -306,7 +306,7 @@
    "additionalProperties": {
     "$ref": "source.schema.json"
    },
-   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.stream`",
+   "x-key": "the field, like `summary`, `posts.main-channel.post-video.words` or `media.youtube-public`",
    "x-given": "churchkit",
    "x-open": [
     "typed-by-hand"

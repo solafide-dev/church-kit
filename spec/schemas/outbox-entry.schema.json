@@ -206,15 +206,15 @@
        },
        {
         "const": "sermon-not-ready",
-        "description": "The clip's sermon still waits for a yes"
+        "description": "The clip's sermon isn't out yet: it's neither on the website nor posted anywhere"
        },
        {
         "const": "sermon-not-to-be-posted",
-        "description": "Someone said not to post the clip's sermon, and the clip is from another flow"
+        "description": "Someone said not to post the sermon"
        },
        {
         "const": "words-changed",
-        "description": "The clip's words changed in the transcript"
+        "description": "The clip changed after its yes, because a word in it, or the sermon's title, passage or speaker was corrected. Or the transcript says something else there now"
        },
        {
         "const": "too-late",
@@ -310,7 +310,7 @@
     },
     {
      "const": "ask",
-     "description": "Hold it as soon as it's late, and ask whether it should still go out"
+     "description": "Hold it as soon as it's late, and ask whether it should still go out. Without a day of its own, it's late if it couldn't go out on the day that it was put in"
     }
    ]
   },

@@ -11,7 +11,7 @@ tools:
       - {name: understand, done_by: agent, takes: think, about: "Hands the answer in: is it up, and is there a link?"}
 account: What it's for, like "Instagram".
 settings:
-  who: {$ref: "common.schema.json#/$defs/anyone", description: "Who posts it. Each of them is asked, and one who says that it's up is enough."}
+  who: {$ref: "common.schema.json#/$defs/anyone", description: "Who posts it. Each of them is asked, and one who says that it's up is enough. The others hear that it's done, because it's still in their hands."}
 must_set: [who]
 check: {done_by: code, asks: "Can everyone under `who` be reached in a way that brings an answer back?"}
 costs: {money: free}

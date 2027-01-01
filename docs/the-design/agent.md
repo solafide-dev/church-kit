@@ -111,7 +111,7 @@ The agent looks at what was made, and not only at whether it's done. If it think
 **If it's wrong enough, it puts the flow on hold,** with `churchkit flow hold` and the reason. Nothing of that flow goes out until it's let go. What doesn't go out is still made. The admins hear [why, and what the agent is doing about it](lists.md#on-hold).
 
 - **What the agent held, it can let go itself,** with `churchkit flow let-go` and `--from agent`. It tells the same people what it found and what it did.
-- **A person who may run flows can put one on hold, too.** What a person held, only a person lets go.
+- **A person who may run flows can put one on hold, too.** What a person held, only a person lets go. That's also so if a person wants it held that the agent held first.
 - **What was changed meanwhile needs its yes again,** like always.
 
 Say an elder has said yes to the words for YouTube. Then the agent notices that the transcript has "Saul" where the preacher said "Paul", and that the same name is in those words. It puts the flow on hold, and corrects that by itself:
@@ -214,7 +214,11 @@ This goes in `--meaning`:
   give what you asked for. If the message says that another one is picked after a no, it's
   also a plain no to that one, with nothing about what should be different.
 - `stop`: they clearly said to cancel it. What that stops is what the message says. If they
-  only mean one part, like one post, add `--about`.
+  only mean one part, like one post, add `--about`. If someone says in a chat that a sermon
+  shouldn't be posted, and it's no answer to a question, it takes two steps. First run
+  `churchkit record set RECORD --field not_to_be_posted --value true --from PERSON`. Then
+  run `churchkit flow stop RUN --reason WORDS --from PERSON` for the flow that's running on
+  it. In this order, nothing goes out in between.
 - `unclear`: anything else.
 
 If something is about to go out, like a post, a plain no could mean two things. Ask once:
@@ -407,7 +411,7 @@ ChurchKit doesn't know when it's Sunday. The agent's own schedule does, and it s
 | --- | --- | --- |
 | **[A few looks a day](#a-few-looks-a-day),** `what-is-open` | At times that the church sets, like 8, 12 and 5 | Look at whatever ChurchKit has open, and at what came in by mail, and do what needs you now. If there's nothing, say nothing |
 | **The church's own,** like `sunday` or [`post-a-clip`](clips.md#posting-them-on-their-days) | Whenever the church wants, like Sundays at three | You're responsible for ChurchKit's flow sunday for today's sermon. Start it, do what needs you, and come back to it until it's done |
-| **A reminder** | Once, when the agent decided to look again later, or when [something has its time to go out](outbox.md#who-empties-it) | What `come_back` said, or what goes out then |
+| **A reminder** | Once, when the agent decided to look again later, or when [something in the outbox has its time to go out](outbox.md#who-empties-it) | What `come_back` said, or what goes out then |
 
 **A task is a name, a time and a prompt.** The prompt gives the agent the responsibility for something, in words. It has to make sense to an agent that knows nothing else yet, and it names the skill.
 
@@ -491,11 +495,11 @@ Say the agent was gone for two months. Eight Sundays didn't happen, videos are w
 - which flows were still open, and what they were waiting for,
 - what should have started and didn't, with the day.
 
-Each clip that waits has [a message of its own](lists.md#looks-off). So does [what doesn't work anymore](lists.md#trouble), like a sign-in.
+Each clip that waits has [a message of its own](lists.md#looks-off), and the same command makes those, too. So does [what doesn't work anymore](lists.md#trouble), like a sign-in.
 
 **The list is kept in the file of that question,** with a line under `about` for each thing, like `run/7c31`, `outbox/c2d8`, or `schedule/sunday` with its day. In the message, they're numbered in the same order. As long as its line is open, it's held.
 
-An admin says what still matters, and that goes on. What they didn't mention stays held until someone says what should become of it. If they say that none of it matters, the flows are stopped, and what waits in the outbox is taken out. What begins from now on isn't held: today's sermon goes its usual way.
+An admin says what still matters, and that goes on. Each thing is let go by the answer about it, and so is each clip. What they didn't mention stays held until someone says what should become of it. When nothing from before is held anymore, [the gap is over](outbox.md#if-there-was-a-gap). If they say that none of it matters, the flows are stopped, and what waits in the outbox is taken out. What begins from now on isn't held: today's sermon goes its usual way.
 
 **Runs that are taken up again go on side by side.** None of them waits for another one, and none ends another. Which one the agent does first is up to it, and an old sermon never holds up this Sunday's.
 

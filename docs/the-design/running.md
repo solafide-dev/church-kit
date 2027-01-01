@@ -54,7 +54,7 @@ sequenceDiagram
 
 **A worker does one thing in the background.** It's a program that does one part of one tool, puts what came out in a folder of its own, and ends. It never talks to the agent or to a person, unless it runs [a helper](#helpers) whose task is exactly that.
 
-**When a worker is finished, it saves what came out,** the same way a command would. If another step that's code can run now, it starts a worker for that one. So the sound, the transcript and the subtitles get done with nobody there, side by side where they can. It goes on like that until everything that's left takes the agent or a person.
+**When a worker is finished, it saves what came out,** the same way a command would. It looks first [whether there was a gap](#what-each-command-does), like a command does. So a laptop that was closed for three weeks in the middle of a transcript puts nothing online when it's opened. If another step that's code can run now, it starts a worker for that one. So the sound, the transcript and the subtitles get done with nobody there, side by side where they can. It goes on like that until everything that's left takes the agent or a person.
 
 ### What each command does
 

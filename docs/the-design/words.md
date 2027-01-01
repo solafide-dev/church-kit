@@ -25,7 +25,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **In development** | What a page says at the top if it's about a part that isn't the core, like services or the website. It's gone over when its turn comes | [The whole picture](the-whole-picture.md#how-to-read-the-design) |
 | **Ingest** | Bringing in a recording from somewhere, and finding the sermon that it belongs to | [Recordings](recordings.md#how-a-recording-comes-in) |
 | **Kind** | What sort of record it is, like a sermon or a song | [What ChurchKit keeps](data.md#records-and-fields) |
-| **Log** | Everything that happened, in order. Nothing in it changes, unless something has to go away for good | [The log](log.md) |
+| **Log** | Everything that happened, in order. Nothing in it changes, unless something has to go away for good, or a key or a password got in | [The log](log.md) |
 | **Makers** | The people who make ChurchKit. In the log, `makers` is a change that came from them | [When something breaks](trouble.md#when-churchkit-is-wrong) |
 | **Message** | What one person is asked or told. Each one has an id | [Approvals](approvals.md#how-a-message-goes-out) |
 | **`needs_you`** | What a command says needs the agent now: steps to do, messages to send, and sign-ins | [Running](running.md#what-a-command-answers) |
@@ -36,7 +36,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Question** | Something that ChurchKit asked people. Each of them gets a message | [Approvals](approvals.md#the-question) |
 | **Record** | One sermon, service, song, clip or person | [What ChurchKit keeps](data.md) |
 | **Prompt** | What the agent is told when a task on its schedule starts it | [The agent](agent.md#the-schedule) |
-| **Reminder** | A task that the agent puts on its own schedule when it wants to look again later | [Running](running.md#waiting) |
+| **Reminder** | A task that the agent puts on its own schedule when it wants to look again later, or when something in the outbox has its time to go out. It runs once | [Running](running.md#waiting) |
 | **Role** | What someone is at the church or takes care of, like elder. A flow can ask everyone who has it, and it can bring permissions | [People](people.md#roles) |
 | **Run** | One flow at work on one record. It has an id, like `7c31`. Most are short, like one Sunday afternoon. A run is finished when it's done, and over when someone stops it | [Flows](flows.md#where-a-step-can-be) |
 | **Runbook** | The exact steps for doing something on a website. It comes with the provider | [When a tool needs an AI](agent-tasks.md#runbooks-and-notes) |

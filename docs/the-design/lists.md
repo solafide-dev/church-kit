@@ -31,8 +31,8 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `flow do RUN --step STEP [--record RECORD]` | Opens what the agent has to do for a step, and hands it over: an agent task, or messages to send. If the step works on several records, like the clips of a sermon, `--record` says which one. | None | `do` |
 | `flow wait [RUN] [--at-most DURATION]` | Answers as soon as there's something for the agent, or when the flow is over. Without an id, it's about every flow and every question that's open. It never takes longer than `--at-most`, or than `waits` in `config/agent.yaml`. | None | New |
 | `flow redo RUN --step STEP [--record RECORD] --reason WORDS [--from PERSON]` | Does a step over when nobody wants it different, like after a file was damaged. If the step works on several records, like the clips of a sermon, `--record` says which one. If someone wants it different, it's `feedback add`. | `run-flow`, or none for the agent itself | `do` |
-| `flow stop RUN --reason WORDS [--from PERSON]` | Ends a running flow, and takes what it still has in the outbox out of it | `run-flow` | `leave` |
-| `flow hold RUN --reason WORDS [--from PERSON]` | Puts a flow on hold, also one that's finished, like one whose clips still wait for their day. Nothing of it goes out until it's let go, [whoever or whatever would send it](flows.md#when-a-flow-is-on-hold). If it works on a sermon, no clip of that sermon goes out either. What doesn't go out is still made. If the agent does it on its own, it's `--from agent`, and the admins hear it. | `run-flow`, or none for the agent itself | New |
+| `flow stop RUN --reason WORDS [--from PERSON]` | Ends a running flow, and takes what it still has in the outbox out of it. If someone said not to post this sermon, the agent [notes that on the sermon first](flows.md#taking-a-sermon-off-a-flow), with `record set`, and then runs this. | `run-flow` | `leave` |
+| `flow hold RUN --reason WORDS [--from PERSON]` | Puts a flow on hold, also one that's finished, like one whose clips still wait for their day. Nothing of it goes out until it's let go, [whoever or whatever would send it](flows.md#when-a-flow-is-on-hold). If it works on a sermon, no clip of that sermon goes out either. What doesn't go out is still made. If the agent does it on its own, it's `--from agent`, and the admins hear it. If the agent holds it already and a person wants it held, this with `--from` and that person makes it theirs. | `run-flow`, or none for the agent itself | New |
 | `flow let-go RUN [--reason WORDS] [--from PERSON]` | Lets a flow go that's on hold. What the agent held, it can let go itself, with `--from agent`, and it tells the same people what it found and did. What a person held, only a person lets go. | `run-flow`, or none for what the agent held itself | New |
 | `flow write FLOW --file PATH [--from PERSON]` | Adds a flow, or puts a whole new version in its place, from a file. It's checked first. The agent shows the change and asks, and then runs this. | `change-flow` | New |
 | `flow set FLOW [--step STEP] --field FIELD --value VALUE [--from PERSON]` | Changes one thing in a flow, or in one of its steps. `flow unset` takes it out. Both are checked first. | `change-flow` | New |
@@ -53,7 +53,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `message sent MESSAGE [--message-id ID] [--words WORDS]` | Says that the agent has sent a message. `--message-id` is the id that it has there, if there is one. If the agent put it in its own words, `--words` is exactly what it sent. | None | New |
 | `message failed MESSAGE --reason WORDS` | Says that a message couldn't be sent. ChurchKit takes the next way to reach that person, and the admins hear that and why. | None | New |
 | `message answered MESSAGE --meaning MEANING --their-words WORDS [--from PERSON] [--brought-by PERSON] [--message-id ID] [--about FIELD] [--chose NUMBER] [--FIELD VALUE] [--override]` | Hands in what someone answered, word for word. Without `--about`, it's about all of it. If they said something different about one field, like the words for one page, it's run once for each, with `--about`. `--meaning` is one of `yes`, `no`, `change`, `found`, `now`, `later`, `stop` and `unclear`. Without `--from`, it's the person whom the message went to. If it was said in the main chat and nobody said who it was, it's `--from system`. If someone else brought their answer, `--brought-by` says who. It counts, and the log says so. If they were asked for something, like a title, each thing has a place of its own: `--title "The Good Shepherd"`. `--chose` says which number they took, and can be there several times. `later` fits every question: nothing changes, and it stays open. `stop` cancels exactly what the message says, or with `--about` only that one. The answer says what else falls away with it, and who now isn't told. If something that they were shown has changed since, the answer says so. If someone says "Not quite" to a request, what's right goes in the same way: `--meaning change --reach gmail=grace.lee@example.org`. After a no, `--override` decides it. | admin, and only with `--override` | `answer`, `pass` |
-| `message new [--to PERSON] [--kind KIND] [--about THING] [--step STEP] [--record RECORD] [--words WORDS]` | Writes to someone in the way they're reached, and answers with what to send. Without `--kind`, it only tells them something, and it needs `--to` and `--words`. With `--kind`, it's one of [the messages](#messages) that the agent decides on: `help`, `stuck`, `noticed`, `trouble`, `code-needed`, `no-clip-ready`, `looks-off` for something that's too late, `clips-at-all`, `what-still-matters`, `is-this-the-one` or `is-this-the-change`. `help` goes to whoever the step names under `ask`. `clips-at-all` goes to whoever turned the clips down, with `--to`, and the last two to whoever asked for something. The others go to the admins. ChurchKit fills in what it knows, and `--words` is what only the agent knows, like why. `--about` says what it belongs to: a run like `run/7c31`, a record, a provider, or an entry like `outbox/c2d8`. If one step of a run is stuck, `--step` says which, and `--record` which record, if the step works on several. What's answered is then about that one only. If the message asks something, its numbered answers are in it, and the answer comes back with `message answered`. If the same question is open already, that one is brought up again. | None | `ask`, `tell` |
+| `message new [--to PERSON] [--kind KIND] [--about THING] [--step STEP] [--record RECORD] [--words WORDS]` | Writes to someone in the way they're reached, and answers with what to send. Without `--kind`, it only tells them something, and it needs `--to` and `--words`. With `--kind`, it's one of [the messages](#messages) that the agent decides on: `help`, `stuck`, `noticed`, `trouble`, `code-needed`, `no-clip-ready`, `looks-off` for something that's too late, `clips-at-all`, `what-still-matters`, `is-this-the-one` or `is-this-the-change`. `help` goes to whoever the step names under `ask`. `what-still-matters` also makes a `looks-off` for each clip that waits. `clips-at-all` goes to whoever turned the clips down, with `--to`, and the last two to whoever asked for something. The others go to the admins. ChurchKit fills in what it knows, and `--words` is what only the agent knows, like why. `--about` says what it belongs to: a run like `run/7c31`, a record, a provider, or an entry like `outbox/c2d8`. If one step of a run is stuck, `--step` says which, and `--record` which record, if the step works on several. What's answered is then about that one only. If the message asks something, its numbered answers are in it, and the answer comes back with `message answered`. If the same question is open already, that one is brought up again. | None | `ask`, `tell` |
 | `worker show WORKER [--log]` | Shows something that's running in the background, and how far it is. With `--log`, what it printed. `worker list` shows all of them. | None | New |
 
 ### The church's data
@@ -62,9 +62,9 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | --- | --- | --- | --- |
 | `record new KIND [--FIELD VALUE] [--from PERSON] [--message-id ID]` | Begins a record, like next week's sermon. The agent [shows it first](approvals.md#what-comes-in-without-being-asked) and asks. | `change-RECORD-KIND`, or none for the agent itself | `start` |
 | `record show RECORD [--field FIELD]` | Shows a record: every field, who gave it, who said yes, and where it was posted | None | `show` |
-| `record set RECORD --field FIELD --value VALUE [--file PATH] [--comment WORDS] [--from PERSON] [--message-id ID]` | Saves what a person said. The agent [shows what would change](approvals.md#what-comes-in-without-being-asked) and asks, and then runs this. `--comment` says what was mended, and why. It stays with the field. A file is given with `--file` in the place of `--value`. If the words are the agent's, even if it only improved someone's, it's `--from agent`. That never takes the place of what a person gave. Part of a field has its name after a dot, like `lines.4.title`. | `change-RECORD-KIND`, or none for the agent itself | `set` |
-| `record unset RECORD --field FIELD [--from PERSON] [--message-id ID]` | Takes a field off, so that a step can make it. The agent shows it first and asks. | `change-RECORD-KIND`, or none for the agent itself | `unset` |
-| `record find KIND [--words WORDS] [--FIELD VALUE] [--missing FIELD] [--ready-to-post PROVIDER] [--made-before VERSION]` | Looks for records. `--missing` finds those that lack a field, `--ready-to-post` those that have every yes they need and whose flow named that provider, so their words for it are there, without the ones that are posted there or in the outbox for it already, or hidden there, or canceled as a whole or for that provider, or that have a day of their own in `goes_out`, or whose flow or whose sermon's flow is on hold, or whose own flow was stopped with "No, don't post this sermon", and `--made-before` those that an older ChurchKit made. A clip isn't left out because its sermon waits for a yes, was hidden or isn't to be posted. The list says so next to it, and [someone is asked](clips.md#posting-them-on-their-days) before it goes out. | None | `find`, `songs`, `clips` |
+| `record set RECORD --field FIELD --value VALUE [--file PATH] [--comment WORDS] [--from PERSON] [--message-id ID]` | Saves what a person said. The agent [shows what would change](approvals.md#what-comes-in-without-being-asked) and asks, and then runs this. `--comment` says what was mended, and why. It stays with the field. A file is given with `--file` in the place of `--value`. If the words are the agent's, even if it only improved someone's, it's `--from agent`. That never takes the place of what a person gave. A sermon's `public` and `not_to_be_posted` the agent never sets by itself. Part of a field has its name after a dot, like `lines.4.title`. | `change-RECORD-KIND`, or none for the agent itself. For a sermon's `public`, it's `post`. For its `not_to_be_posted`, it's `run-flow`, and to take that off, admin, or none for whoever said it | `set` |
+| `record unset RECORD --field FIELD [--from PERSON] [--message-id ID]` | Takes a field off, so that a step can make it. The agent shows it first and asks. What a person gave, the agent never takes off by itself. For a sermon's `public` and `not_to_be_posted`, it takes what `record set` takes. | `change-RECORD-KIND`, or none for the agent itself | `unset` |
+| `record find KIND [--words WORDS] [--FIELD VALUE] [--missing FIELD] [--ready-to-post PROVIDER] [--made-before VERSION]` | Looks for records. `--missing` finds those that lack a field, `--ready-to-post` those that have every yes they need and whose flow named that provider, so their words for it are there, without the ones that are posted there or in the outbox for it already, or hidden there, or canceled as a whole or for that provider, or whose flow or whose sermon's flow is on hold, or whose own flow was stopped while someone has said not to post their sermon, and `--made-before` those that an older ChurchKit made. One with a day of its own in `goes_out` is on the list with that day. A clip isn't left out because its sermon isn't out yet, was hidden or isn't to be posted. The list says so next to it, and [someone is asked](outbox.md#before-anything-is-sent) before it goes out. | None | `find`, `songs`, `clips` |
 | `feedback add RECORD --field FIELD --their-words WORDS [--from PERSON] [--message-id ID]` | Says what someone wants different about something that was made. It's kept with that version, and the step that made it does it over. | `change-RECORD-KIND`, or none if they were asked about it | New |
 | `log show [--about THING] [--since DATE]` | Shows what happened, with all of it or with one record, field or person | None | `show` |
 | `log add --about THING --words WORDS` | Adds a note to the log | None | `note` |
@@ -91,7 +91,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `outbox list` | Lists what's waiting to be sent, and why | None | New |
 | `outbox show ENTRY` | Shows one thing that's waiting, exactly as it will go out | None | New |
 | `outbox send [ENTRY]` | Sends what can be sent now. What code or a helper can send goes out in the background. For the rest, it hands over the messages, or opens one agent task. With an id, it's that one, also if it failed and is fixed now. What was there before [a gap](outbox.md#if-there-was-a-gap), or comes from a run from before it, is held: this leaves it, and says so. It also leaves what has waited since an earlier day and has words of its own, and lists it, so that the agent [reads those words first](outbox.md#when-its-late-and-when-its-there-already). With its id, that one is sent. | None | New |
-| `outbox let-go --reason WORDS [--from PERSON]` | Lets go what's held because of [a gap](outbox.md#if-there-was-a-gap), if the gap doesn't matter. The agent does that on purpose, with `--from agent`, and the log keeps the reason. If it does matter, the agent asks with `message new --kind what-still-matters`, and the answer lets go what was picked. | `run-flow`, or none for the agent itself | New |
+| `outbox let-go --reason WORDS [--from PERSON]` | Lets go what's held because of [a gap](outbox.md#if-there-was-a-gap), if the gap doesn't matter. The agent does that on purpose, with `--from agent`, and the log keeps the reason. If it does matter, the agent asks with `message new --kind what-still-matters`, and each thing is let go by the answer about it. | `run-flow`, or none for the agent itself | New |
 | `outbox drop ENTRY --reason WORDS [--from PERSON]` | Takes something out before it goes | `run-flow` | New |
 
 ### People and what they may do
@@ -100,7 +100,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | --- | --- | --- | --- |
 | `person list [--asked] [--picture]` | Shows who's who. With `--asked`, who's asked what, for all flows and all changes. With `--picture`, it draws it. | None | `people`, `who`, `map` |
 | `person show PERSON` | Shows one person: their roles, how they're reached, and everything they may do, with where it comes from | None | New |
-| `person add --name NAME [--role ROLE] [--reach WAY=ADDRESS] [--from PERSON]` | Writes someone down. Their id is made from the name. `--role` and `--reach` can be there several times. | `change-person` | `people` |
+| `person add --name NAME [--role ROLE] [--reach WAY=ADDRESS] [--from PERSON]` | Writes someone down. Their id is made from the name. `--role` and `--reach` can be there several times. | `change-person`, and everything that the new person would get | `people` |
 | `person change PERSON [--name NAME] [--add-role ROLE] [--remove-role ROLE] [--add-permission PERMISSION] [--remove-permission PERMISSION] [--add-reach WAY=ADDRESS] [--remove-reach WAY] [--first-reach WAY] [--every-way VALUE] [--add-called NAME] [--remove-called NAME] [--from PERSON]` | Changes someone. `--first-reach` says which way is tried first, and the others stay in their order. `--every-way` is `true` or `false`: whether they're asked by every way at the same time. `--add-called` adds another name that the church uses for them, like "Pastor John". Nobody can give what they don't have themselves. | `change-person`, and everything that the other person may do or would get. None for someone's own address, by a way that already worked | New |
 | `person remove PERSON [--from PERSON]` | Takes someone off. | `change-person`, and everything that the other person may do | New |
 | `person import --file PATH [--from PERSON]` | Brings in a list of people from a table | `change-person` | `people` |
@@ -277,7 +277,7 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | --- | --- |
 | `church-sermon` | `flows`, `questions` and `outbox` |
 | `church-flows` | `writing-flows` |
-| `church-reminders` | `writing-flows`. A reminder is a flow with one step |
+| `church-reminders` | `writing-flows`. Reminding people is a flow with one step |
 | `church-corrections` | `correcting` |
 | `church-people` | `people` |
 | `church-connections` | `providers` |
@@ -355,7 +355,7 @@ What everything that ChurchKit writes to people has to say. The agent can put it
 | One thing about one part of it, like "The YouTube text is good, Facebook is too long" | `change` | It's handed in once for each part, with `--about`. The part that's good has its yes, and only the other one is done over |
 | 2, or what should be different | `change` | Their words are kept with that version, and the step does it over |
 | If the message says that another one is picked after a no, like for a clip: 2 or a plain no, with nothing about what should be different | `no` | That clip is canceled, and [another part is picked](clips.md#when-someone-says-no-to-a-clip) |
-| 3, or a clear cancel | `stop` | [Exactly what that answer says](approvals.md#what-it-says) is canceled. "Don't post this sermon" stops the whole flow for it, and nothing of it goes out. One that names only a clip or a post cancels only that, and if they name one post of several, it's handed in with `--about`. What can't be done without it is skipped, and nobody is asked about that, [apart from a finished post that would have linked to it](approvals.md#after-a-no). They hear what was stopped, what else falls away with it, and who now isn't told |
+| 3, or a clear cancel | `stop` | [Exactly what that answer says](approvals.md#what-it-says) is canceled. "Don't post this sermon" stops the whole flow for it, and that it isn't to be posted is kept with the sermon. So [nothing of it goes out from any flow](outbox.md#before-anything-is-sent). One that names only a clip or a post cancels only that, and if they name one post of several, it's handed in with `--about`. What can't be done without it is skipped, and nobody is asked about that, [apart from a finished post that would have linked to it](approvals.md#after-a-no). They hear what was stopped, what else falls away with it, and who now isn't told. If something of it is out already, like the sermon's page on the website, they hear where, and [are asked whether it should be taken down](#changed-their-mind) |
 | "Let me think about it", or "Later" | `later` | Nothing changes, and the question stays open. The agent decides when to bring it up again |
 | Yes, with the exact words that should be there | `yes` | The words are put in, and that version has their yes |
 
@@ -404,7 +404,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### not-needed-anymore
 
-**When:** Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message. **To:** everyone who was asked and hasn't answered.
+**When:** Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message. There's one exception: if several people were asked to [post something by hand](#please-post) and one says that it's up, the others hear that it's done. **To:** everyone who was asked and hasn't answered.
 
 > **You don't have to answer: {record}**
 >
@@ -494,7 +494,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 | They say | Meaning | What it does |
 | --- | --- | --- |
 | 1 | `found` | With `--chose 1`: only that one is taken out |
-| 2 | `found` | With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is taken out |
+| 2 | `found` | With `--chose 2`: the flow is stopped, and everything of it that hasn't gone out is taken out. For a sermon, it counts as "Don't post this sermon" |
 | 3 | `found` | With `--chose 3`: nothing is canceled, and what they were asked before is still open |
 
 ### clips-at-all
@@ -547,7 +547,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### changed-their-mind
 
-**When:** Someone says no, or wants a change, after it went out. **To:** whoever wants it different, and an admin.
+**When:** Someone says no, or wants a change, after it went out. Or someone said not to post a sermon, and something of it is out already, like its page on the website. **To:** whoever wants it different, and an admin. If someone said not to post the sermon, only they.
 
 > **It's already up: {record}**
 >
@@ -565,7 +565,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 | They say | Meaning | What it does |
 | --- | --- | --- |
 | 1, and what it should say | `change` | `change-post` brings the new words. It takes someone who has the permission `post` |
-| 2 | `stop` | `hide-post` hides it. That takes the same permission |
+| 2 | `stop` | `hide-post` hides it. For a sermon's page on the website, it's `record set` with `--field public --value false`. Both take the same permission |
 | 3 | `no` | It stays the way it is |
 
 ### missing
@@ -603,7 +603,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| 1, with the link if they have it | `yes` | It's saved that it's up, with the link if there is one |
+| 1, with the link if they have it | `yes` | It's saved that it's up, with the link if there is one. If others were asked, too, they hear that it's done |
 | 2 | `later` | Nothing changes. The agent decides when to bring it up again |
 | 3 | `stop` | It's taken out, and it isn't posted there |
 
@@ -877,6 +877,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 | 1 | `yes` | The flow is let go with `churchkit flow let-go` |
 | 2, and what should be different | `change` | It's corrected, and gets every yes again that it needs. Then the flow is let go |
 | 3 | `stop` | The flow is stopped |
+| "Leave it until I've looked" | `later` | The question stays open, and it's their hold from then on. The agent runs `churchkit flow hold` with `--from` and that person, and can't let it go by itself anymore |
 
 ### let-go
 
@@ -888,7 +889,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### late
 
-**When:** A step `churchkit.notify` tells someone about a post, and that can't go out because its provider is down. When the post is up, they get the message that the step has. **To:** whoever the flow tells about a post.
+**When:** A step `churchkit.notify` tells someone about a post, and that can't go out because its provider is down, or because it waits for the link of another one that can't go out. When the post is up, they get the message that the step has. **To:** whoever the flow tells about a post.
 
 > **It's ready, and it's late: {record}**
 >
@@ -896,7 +897,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### no-clip-ready
 
-**When:** It's time to post a clip, and [none is ready](clips.md#posting-them-on-their-days): none that has its yes is left, or those that are left are on hold or have a day of their own. **To:** the admins.
+**When:** It's time to post a clip, and [none is ready](clips.md#posting-them-on-their-days): none that has its yes is left, or those that are left are on hold or have a day of their own, and wait for it in the outbox. **To:** the admins.
 
 > **No clip to post today**
 >
@@ -977,7 +978,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### looks-off
 
-**When:** Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. And it's for a clip from another flow that has its yes, after someone said not to post its sermon. Each clip has a message of its own, also after a gap, when several are waiting. **To:** whoever caused it, or an admin.
+**When:** Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for something that's late and whose words are about a day that has passed, which the agent judges, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also after a gap, when several are waiting. Then `churchkit message new --kind what-still-matters` makes them, together with [the list](#what-still-matters). **To:** whoever caused it, like the person who hid the sermon or said not to post it. Otherwise, an admin.
 
 > **Should this go out? {record}**
 >
@@ -1000,11 +1001,11 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### clip-changed
 
-**When:** The transcript now says something else in a clip that has its yes and hasn't gone out. **To:** whoever approved it, or an admin.
+**When:** A clip that has its yes and hasn't gone out was changed, because a word in it was corrected, or the sermon's title, passage or speaker. Or the transcript says something else there now, and nobody corrected it on purpose. **To:** whoever approved it, or an admin.
 
 > **Please look at a clip: {record}**
 >
-> The words in the clip {record} changed. It said: "{before}" Now it says: "{now}"
+> The clip {record} changed, because {why}. It said: "{before}" Now it says: "{now}"
 >
 > It isn't going out until someone has looked. Is it still okay?
 >
@@ -1063,7 +1064,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### what-still-matters
 
-**When:** A flow on the schedule should have started and didn't. The agent asks once, before anything from before is sent. There's no fixed number of days for it, and the agent decides whether it's long enough to ask. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off). **To:** the admins.
+**When:** A flow on the schedule should have started and didn't. The agent asks once, before anything from before is sent. There's no fixed number of days for it, and the agent decides whether it's long enough to ask. Clips aren't in it. Each clip that waits has [a message of its own](#looks-off), and the same command makes those, too. **To:** the admins.
 
 > **What still matters?**
 >
@@ -1079,7 +1080,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| The numbers that still matter, like "1 and 3" | `yes` | With `--chose 1 --chose 3`: those go on. What they didn't mention stays held |
+| The numbers that still matter, like "1 and 3" | `yes` | With `--chose 1 --chose 3`: those are let go, and go on. What they didn't mention stays held |
 | None of it | `no` | The flows are stopped, and what waits in the outbox is taken out |
 
 ### key-got-out
@@ -1239,7 +1240,7 @@ Every setting that isn't here kept its name.
 | `ask` | `churchkit.ask`, a step that says who gives it |
 | `missing` | `churchkit.ask`, a step that says who gives it |
 | `expects` | Gone. A sermon that lacks something waits for it, and the others go on |
-| `ahead` | Gone. If it's time for a clip and its sermon still waits for a yes, someone is asked, each time |
+| `ahead` | Gone. If it's time for a clip and its sermon isn't out yet, someone is asked, each time |
 | `[steps.<id>]` | A line in the list `steps`, with a `name` |
 | `tool` | `tool`, with the provider in front of it: `whisper.transcribe` |
 | `pause` | `approval`, on the step that makes what's approved. The question comes from the tool |

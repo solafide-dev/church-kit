@@ -20,7 +20,7 @@ skills:
 gone:
   church-sermon: "`flows`, `questions` and `outbox`"
   church-flows: "`writing-flows`"
-  church-reminders: "`writing-flows`. A reminder is a flow with one step"
+  church-reminders: "`writing-flows`. Reminding people is a flow with one step"
   church-corrections: "`correcting`"
   church-people: "`people`"
   church-connections: "`providers`"

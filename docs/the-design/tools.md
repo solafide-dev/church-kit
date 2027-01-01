@@ -175,8 +175,8 @@ Some things are the same for everything that goes out, whether it's a video or a
 
 ```mermaid
 flowchart TD
-  hold{"Is a flow on hold<br>that it belongs to?"}
-  held(["It waits until<br>the flow is let go"])
+  hold{"Does anything hold it,<br>like a flow on hold?"}
+  held(["It waits until<br>that's settled"])
   yes{"Is anything in it still<br>waiting for a yes?"}
   refuse(["Not started: whose yes<br>is missing"])
   up{"Is it up already?"}
@@ -206,6 +206,8 @@ flowchart TD
   fix -->|it puts it right| look
   fix -->|it can't| told
 ```
+
+Everything that can hold it is on [one list](outbox.md#before-anything-is-sent).
 
 A provider only does the one thing in the middle, and tells ChurchKit how to look. It can't go around an approval or post something twice, because neither one is up to the provider.
 

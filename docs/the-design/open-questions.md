@@ -328,11 +328,11 @@ Nearly every file gets a new form. Nothing may be posted twice, and nobody shoul
 
 ### How are reports sent?
 
-What goes into a report, and that the church is asked once, was settled before. How it's posted wasn't.
+What goes into a report, and that the church is asked once, was settled before. If the agent can't sign in, a person gets a link that opens GitHub with everything filled in: that was settled, too (36). How it's posted otherwise wasn't.
 
 **Decided before:** One question at setup, the church's own account, discussions for what's built and issues for what's broken (36).
 
-**Proposed:** Through the outbox, with a provider of their own that can also find a report and take it down, so that none is ever posted twice. If the agent can't sign in, a person gets a link that opens GitHub with everything filled in.
+**Proposed:** Through the outbox, with a provider of their own that can also find a report and take it down, so that none is ever posted twice.
 
 *A yes is enough.* On [When something breaks](trouble.md), [What ChurchKit writes while it works](work-files.md).
 
@@ -422,13 +422,13 @@ These have been talked about, and put off. Until they come up again, it stays as
 
 ### Who publishes the website: the church's computer, or GitHub?
 
-Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet.
+Today, GitHub makes the website by itself whenever something it shows is saved. If that fails, only GitHub knows. If the church's computer did it, it would be a step with a real result. But a church should also be able to edit its website without the agent, and where the sermon website ends and a website made with Rafters begins isn't clear yet. And if the new website has far fewer sermons, GitHub's run holds it, but nothing says yet how ChurchKit hears that and asks, or how GitHub hears of the yes.
 
 **Decided before:** "Shelve this and let's leave it how it is for now but revisit it later." And: "Website edits outside of the bot should be allowed" (148). The first is from (83).
 
 **Proposed:** GitHub goes on doing it, with the provider `github-pages-action`. It's looked at again together with Rafters.
 
-*This one has to be talked over.* On [The website](website.md).
+*This one has to be talked over.* On [The list of providers](provider-list.md), [The website](website.md).
 
 <a id="log-of-kept-here"></a>
 

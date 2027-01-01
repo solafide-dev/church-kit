@@ -197,7 +197,7 @@ If it's on hold: nothing of this flow goes out until it's let go, whoever or wha
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `since` * | Since when. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. | `agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins) |
+| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. If a person wants it held that the agent holds already, that person stands here from then on. | `agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `why` * | Why, in a sentence for a person. | Text, up to 1,000 characters |
 
 <a id="what-a-flow-command-answers-needs-you"></a>
@@ -307,7 +307,7 @@ If it's on hold: nothing of this flow goes out until it's let go, whoever or wha
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `since` * | Since when. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. | `agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins) |
+| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. If a person wants it held that the agent holds already, that person stands here from then on. | `agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `why` * | Why, in a sentence for a person. | Text, up to 1,000 characters |
 
 <a id="what-a-flow-command-answers-come-back"></a>
@@ -381,7 +381,7 @@ One flow at work on one record.
 | `record` | Which record it works on. Left out as long as there's none: the flow was started with `--record new`, and its first step hasn't brought one yet. | Its kind, a slash and its id, like `sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6` |
 | `state` * | Where it stands. | `running`: Something is being done, or could be<br>`waiting`: Everything that's left waits for a person, a day, a file or a provider<br>`finished`: Every step is done or skipped, or what it sends is in the outbox and waits there for a day, a link or a provider. A flow that's on hold isn't finished, also if it was before, and neither is one of which something waits for a person's answer. If the flow is started for this record again, this run goes on<br>`stopped`: Someone stopped it. It's over: if the flow starts for this record again, that's a new run |
 | `on_hold` | If it's on hold: nothing of this flow goes out until it's let go, whoever or whatever would send it, and no clip of the sermon that it works on. What doesn't go out is still made. | [Fields of its own](#run-on-hold) |
-| `stopped` | If someone stopped it: when, who, and whether the sermon isn't to be posted. | [Fields of its own](#run-stopped) |
+| `stopped` | If someone stopped it: when, and who. | [Fields of its own](#run-stopped) |
 | `started` * | How it began. | [Fields of its own](#run-started) |
 | `changed` * | When something about it last changed: a step, an answer, or something of it in the outbox. The file is written each time, so whoever watches it knows. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `steps` * | Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out each time, and never saved. | A table: the step's name, with [fields of its own](#run-steps) |
@@ -397,20 +397,19 @@ If it's on hold: nothing of this flow goes out until it's let go, whoever or wha
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `since` * | Since when. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
-| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. | `agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins) |
+| `by` * | Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows. If a person wants it held that the agent holds already, that person stands here from then on. | `agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `why` * | Why, in a sentence for a person. | Text, up to 1,000 characters |
 
 <a id="run-stopped"></a>
 
 ### Run: `stopped`
 
-If someone stopped it: when, who, and whether the sermon isn't to be posted.
+If someone stopped it: when, and who.
 
-| Field | What it's for | What you can write | If left out |
-| --- | --- | --- | --- |
-| `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |  |
-| `by` * | Who said so. | `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |  |
-| `not_to_be_posted` | Whether they answered "No, don't post this sermon". Then a clip of it that's from another flow is held, and they're asked whether it should go out anyway. It doesn't count anymore once this flow is started for the sermon again. | `true` or `false` | `false` |
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `by` * | Who said so. | `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |
 
 <a id="run-started"></a>
 
@@ -547,10 +546,10 @@ Something that ChurchKit asked people. An approval is about what one step made o
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `question` * | The question's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, put it off or stop the flow<br>`stuck`: A flow can't go on, because nobody has answered or something doesn't come. The admins hear it once, and say how to go on: fix it, later, or cancel<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. After a gap, `about` is the list of everything that's held, apart from clips: each clip has a question of its own<br>`look`: The agent can't tell something, like whether a post is there. It says what it tried and what it doesn't know, and the person picks what to do<br>`confirm`: Whether someone means what they asked for, before it's done. Or whether someone with the permission, and otherwise an admin, allows something that someone else asked for and may not do. Nothing is done before the yes<br>`change`: Someone's yes to a flow, a setting or a person that was changed by hand in its file<br>`do`: Something that a person does, like posting a clip on Instagram. The answer says that it's done |
+| `kind` * | What kind of question it is. | `approval`: Someone's yes to what a step made<br>`missing`: Something that only a person can give, like a title<br>`help`: A step has waited too long, like for a recording. The answer can give it, say that it's there now, put it off or stop the flow<br>`stuck`: A flow can't go on, because nobody has answered or something doesn't come. The admins hear it once, and say how to go on: fix it, later, or cancel<br>`choose`: Which one it is, like which of two recordings<br>`held`: Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. After a gap, `about` is the list of everything that's held, apart from clips: each clip has a question of its own, and both are made at the same time<br>`look`: The agent can't tell something, like whether a post is there. It says what it tried and what it doesn't know, and the person picks what to do<br>`confirm`: Whether someone means what they asked for, before it's done. Or whether someone with the permission, and otherwise an admin, allows something that someone else asked for and may not do. Nothing is done before the yes<br>`change`: Someone's yes to a flow, a setting or a person that was changed by hand in its file<br>`do`: Something that a person does, like posting a clip on Instagram. The answer says that it's done |
 | `run` | Which run is waiting for it. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `step` | Which step is waiting for it. | Small letters, digits and hyphens, like `main-channel` |
-| `about` | What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. After a gap, it's the list of everything that's held, apart from clips. | A list. [Each line has fields of its own](#question-about) |
+| `about` | What it's about: each field that the step made on this record, and each one from a step that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. After a gap, it's the list of everything that's held, apart from clips, and each line lets go what it's about. | A list. [Each line has fields of its own](#question-about) |
 | `words` * | What people were asked, as ChurchKit wrote it. If the agent sent it in words of its own, those are with the message. | Text, up to 20,000 characters |
 | `notes` | What people should know before they answer. Tools leave these. | A list. Each one: text, up to 500 characters |
 | `files` | Files that were sent along, like a picture. | A list. Each one: text, up to 500 characters |
@@ -733,7 +732,7 @@ One thing on its way to one configured provider, or one message to one person.
 | `approval` | If the step that sends has an `approval` line: the yes that it has. It only comes into the outbox with it. It's for exactly the versions in `sends`. | [Fields of its own](#outbox-entry-approval) |  |
 | `go_ahead` | What a person has settled about it, like "Send it anyway". That check is skipped, only that one, and only as long as the entry sends exactly these versions. | A list. [Each line has fields of its own](#outbox-entry-go-ahead) |  |
 | `seen_by` | For a post: who is meant to see it. If fewer people can see the one that's there, it isn't finished. | `everyone`: Everyone<br>`people-with-the-link`: Only people who have the link<br>`only-the-church`: Only the church | `everyone` |
-| `late` * | What to do if it's late. | `send`: Send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked<br>`newest`: Send only the newest version of the same thing, like of one bulletin that was corrected. That thing's older versions are closed together with it. Another week's file is another thing, and is never closed by it. On the website, the thing is the page of one sermon<br>`ask`: Hold it as soon as it's late, and ask whether it should still go out |  |
+| `late` * | What to do if it's late. | `send`: Send it when the provider is back. If its words are about a day that has passed, it's held, and someone is asked<br>`newest`: Send only the newest version of the same thing, like of one bulletin that was corrected. That thing's older versions are closed together with it. Another week's file is another thing, and is never closed by it. On the website, the thing is the page of one sermon<br>`ask`: Hold it as soon as it's late, and ask whether it should still go out. Without a day of its own, it's late if it couldn't go out on the day that it was put in |  |
 | `there_already` * | What to do if it's there already. | `once`: Never send it twice<br>`replace`: Put the new one in its place |  |
 | `begun` | What the website said when the sending began. It's saved before the last step, so that a post that broke off can be asked about and gone on with. | [Fields of its own](#outbox-entry-begun) |  |
 | `print` | For a file that was put somewhere: a mark of it. If the one that's there has another mark, someone else changed it, and it's never replaced. | `sha256:` and 64 characters. ChurchKit works it out |  |
@@ -774,7 +773,7 @@ One check.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon still waits for a yes<br>`sermon-not-to-be-posted`: Someone said not to post the clip's sermon, and the clip is from another flow<br>`words-changed`: The clip's words changed in the transcript<br>`too-late`: Its words are about a day that has passed<br>`no-link`: The post that it links to was canceled, taken down or left without a link, so the link will never come<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins |
+| `check` * | Which one. | `hidden`: Someone hid the sermon<br>`sermon-not-ready`: The clip's sermon isn't out yet: it's neither on the website nor posted anywhere<br>`sermon-not-to-be-posted`: Someone said not to post the sermon<br>`words-changed`: The clip changed after its yes, because a word in it, or the sermon's title, passage or speaker was corrected. Or the transcript says something else there now<br>`too-late`: Its words are about a day that has passed<br>`no-link`: The post that it links to was canceled, taken down or left without a link, so the link will never come<br>`fewer-sermons`: The new website has far fewer sermons<br>`rule`: It breaks a rule of the church's own. `rule` says which<br>`there-already`: Nobody can tell whether it's there, and a person said to post it again. It's used up as soon as the sending begins |
 | `rule` | For `rule`: its name. | Small letters, digits and hyphens, like `main-channel` |
 | `person` * | Who said so. | `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `at` * | When. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
@@ -1309,7 +1308,7 @@ What ChurchKit knows about each task in `config/schedule.yaml`. It can't look in
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `tasks` * | Each task. | A table: its name, with [fields of its own](#whats-known-about-the-schedule-tasks) |
-| `gap` | If a flow on the schedule should have started and didn't. Everything that was in the outbox before `seen` is held for as long as this is here, and so is what a run that was open before then would send or ask. It's taken off when a person has said what still matters, or when the agent lets it go with a reason. | [Fields of its own](#whats-known-about-the-schedule-gap) |
+| `gap` | If a flow on the schedule should have started and didn't. Everything that was in the outbox before `seen` is held for as long as this is here, and so is what a run that was open before then would send or ask. Each thing is let go by the answer about it. This is taken off when nothing from before is left that's held, or when the agent lets the gap go with a reason. | [Fields of its own](#whats-known-about-the-schedule-gap) |
 
 <a id="whats-known-about-the-schedule-tasks"></a>
 
@@ -1327,11 +1326,11 @@ One task.
 
 ### What's known about the schedule: `gap`
 
-If a flow on the schedule should have started and didn't. Everything that was in the outbox before `seen` is held for as long as this is here, and so is what a run that was open before then would send or ask. It's taken off when a person has said what still matters, or when the agent lets it go with a reason.
+If a flow on the schedule should have started and didn't. Everything that was in the outbox before `seen` is held for as long as this is here, and so is what a run that was open before then would send or ask. Each thing is let go by the answer about it. This is taken off when nothing from before is left that's held, or when the agent lets the gap go with a reason.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `seen` * | When ChurchKit noticed it. What's put in the outbox after that isn't held, unless it's from a run that was open before then, and that nobody has started again or said to go on with. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
+| `seen` * | When ChurchKit noticed it, with a command or in a worker. What's put in the outbox after that isn't held, unless it's from a run that was open before then, and that nobody has started again or said to go on with. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `missed` * | Each time that one of the church's own tasks should have started and hadn't by the end of that day. `what-is-open` is never here: one missed look is no gap. | A list. [Each line has fields of its own](#whats-known-about-the-schedule-gap-missed) |
 
 <a id="whats-known-about-the-schedule-gap-missed"></a>
