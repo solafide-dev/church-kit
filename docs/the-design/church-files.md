@@ -428,7 +428,7 @@ told_apart_by:
 | `fields` * | Its fields. A field can point to one that ChurchKit has, like a sermon's `title_card` or `posts`, or have a shape of its own. It can't be a recording or a transcript. | A table: the field, and then a JSON Schema with a `description` |  |
 | `needs` * | Fields that every one has. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `told_apart_by` * | Fields that tell one from another. ChurchKit shows them next to the id, and points out two that are the same. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
-| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log are whole, like all others | `repository` |
+| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log have no words | `repository` |
 
 ## A field of the church's own
 
