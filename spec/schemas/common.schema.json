@@ -121,6 +121,15 @@
    ],
    "x-write": "`person.` and their id, like `person.john-carter`"
   },
+  "person_or_system": {
+   "type": "string",
+   "pattern": "^(system|person\\.[a-z0-9]+(-[a-z0-9]+)*)$",
+   "description": "One person. Or `system`: the agent's main chat, if nobody said which person it was. It counts as an admin.",
+   "x-refers-to": [
+    "person"
+   ],
+   "x-write": "`person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins)"
+  },
   "permission": {
    "type": "string",
    "anyOf": [

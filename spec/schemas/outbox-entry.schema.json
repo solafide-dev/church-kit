@@ -71,7 +71,7 @@
    ],
    "properties": {
     "to": {
-     "$ref": "common.schema.json#/$defs/person",
+     "$ref": "common.schema.json#/$defs/person_or_system",
      "description": "Who gets it. Their address is looked up when it's sent."
     },
     "words": {
@@ -243,7 +243,7 @@
       "description": "For `rule`: its name."
      },
      "person": {
-      "$ref": "common.schema.json#/$defs/person",
+      "$ref": "common.schema.json#/$defs/person_or_system",
       "description": "Who said so."
      },
      "at": {
@@ -306,7 +306,7 @@
     },
     {
      "const": "newest",
-     "description": "Send only the newest version of the same thing, like of one bulletin that was corrected. That thing's older versions are closed together with it. Another week's file is another thing, and is never closed by it"
+     "description": "Send only the newest version of the same thing, like of one bulletin that was corrected. That thing's older versions are closed together with it. Another week's file is another thing, and is never closed by it. On the website, the thing is the page of one sermon"
     },
     {
      "const": "ask",

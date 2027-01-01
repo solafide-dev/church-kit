@@ -106,9 +106,9 @@ One sermon that a church preached, or is going to preach.
 | `title_card` | The Sermon Title Card. Each church says what it shows, and not every church has one. It has either `file` or `link`. *It's in a file of its own.* | [Fields of its own](#sermon-title-card) |  |
 | `ai_content` | Whether the recording itself was made or changed with AI, like a test sermon with an AI voice. It's said where a website asks for it. | `true` or `false` | `false` |
 | `service` | The order of service of that day, if the church keeps one. [Open](open-questions.md#links) | The id of a record |  |
-| `page` | The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
+| `page` | The last part of its web address. It's made from the date and the title when the sermon first goes on the website, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |  |
 | `note` | A note to show under the transcript, like "The recording ends early." | Text, up to 500 characters |  |
-| `public` | Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: whatever is still on its way is held, and that person is asked. [Open](open-questions.md#when-shown) | `true` or `false` |  |
+| `public` | Whether the website shows it. ChurchKit sets it to `true` when the website's entry for this sermon goes out, and not before. If a person sets it to `false`, the sermon is hidden: its page is gone, whatever is still on its way is held, and that person is asked. If a person sets it to `true` again, its entry goes into the outbox, and the page is back once that has gone out. By itself, `true` puts nothing online. [Open](open-questions.md#when-shown) | `true` or `false` |  |
 | `goes_out` | When its posts go out: from this moment on. If the provider is down then, they go out when it's back, unless their words are about a day that has passed. | An ISO 8601 date and time with its offset, like `2026-03-11T12:00:00-05:00` |  |
 | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder, the one that the work is done with. | A list. [Each line has fields of its own](#sermon-media) |  |
 | `transcript` | What was said, with times. The sentences are in [a file of their own](#transcript). *It's in a file of its own.* | [Fields of its own](#sermon-transcript) |  |
@@ -156,8 +156,8 @@ Everywhere the recording exists: a livestream, an episode, the original in a fol
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `id` | What this copy is called in the record, like `stream` or `episode`. ChurchKit makes one up if it's left out. | Small letters, digits and hyphens, like `main-channel` |  |
-| `at` * | Where it is: the id of a configured provider, or any other name. | Text, up to 80 characters |  |
+| `id` | What this copy is called in the record. It's the id of the configured provider that brought it in or that posted it, like `youtube-public` or `main-channel`, so a flow can name it. A second one from the same provider has `-2` at the end. | Small letters, digits and hyphens, like `main-channel` |  |
+| `at` * | Where it is: the id of the configured provider that brought it in or that posted it, or any other name. | Text, up to 80 characters |  |
 | `kind` | Whether it's sound or a video. | One of `audio`, `video` |  |
 | `link` | Its page: where a person opens it. | An address that starts with `https://` |  |
 | `file_link` | The address of the sound file itself, which the website can play. | An address that starts with `https://` |  |
@@ -1101,7 +1101,7 @@ What each field remembers next to its value: which version it is, who or what ma
 | `version` * | Which version of the field this is. It goes up by one each time the field changes. | A whole number from 1 |  |
 | `print` | A mark of exactly what this version says. | `sha256:` and 64 characters. ChurchKit works it out |  |
 | `by` * | Who or what did it. | `person`: Somebody at the church<br>`agent`: The church's agent<br>`helper`: A helper<br>`tool`: Code, with no AI and no person<br>`hand`: Someone changed the file, and ChurchKit doesn't know who |  |
-| `who` | The person, if a person gave it. | `person.` and their id, like `person.john-carter` |  |
+| `who` | The person, if a person gave it. | `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |  |
 | `tool` | The tool that made it, if one did. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |  |
 | `model` | The AI model, if one was used. | Text, up to 80 characters |  |
 | `churchkit` | The version of ChurchKit that saved it. After an update, that's how to find what an older one made. | Text, up to 20 characters |  |
@@ -1121,7 +1121,7 @@ What one person wanted.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `person` * | Who. | `person.` and their id, like `person.john-carter` |
+| `person` * | Who. | `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `words` * | What they said, word for word. If they only picked an answer, it's the words of that answer. | Text, up to 5,000 characters |
 | `version` * | The version that they were looking at. | A whole number from 1 |
 
@@ -1134,7 +1134,7 @@ Where its yes stands. If the step has an `approval` line, it's here from the mom
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `state` * | Where it stands. | `asked`: It needs a yes, and people are being asked<br>`yes`: It has every yes it needs<br>`change`: Someone wants it to be different<br>`canceled`: Someone doesn't want it at all. A later yes, or a wish for something different, takes it up again |
-| `by` | Everyone whose yes counts for it. | A list. Each one: `person.` and their id, like `person.john-carter` |
+| `by` | Everyone whose yes counts for it. | A list. Each one: `person.` and their id, like `person.john-carter`, or `system` for [the agent's main chat](people.md#the-admins) |
 | `version` * | The version that they were shown. | A whole number from 1 |
 | `at` * | When this last changed. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `question` | The question. The log has everyone's words. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |

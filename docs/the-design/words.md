@@ -44,6 +44,7 @@ Each word means one thing, everywhere in ChurchKit.
 | **Sermon Title Card** | The picture that stands for one sermon, like in front of its video. Each church says what it shows, and not every church has one | [The look](look.md) |
 | **Skill** | A page that teaches the agent which command to use | [The agent](agent.md#skills) |
 | **Step** | One line in a flow: a tool, its settings, what this church wants to wait for, and who has to say yes | [Flows](flows.md) |
+| **`system`** | Whoever writes in the agent's main chat, if nobody has said which person it is. It counts as an admin | [People](people.md#the-admins) |
 | **Test** | Something short that's made for it, like a video of a few seconds. Setting up a provider ends with posting it and deleting it again, and that shows that the provider works | [Tools and providers](tools.md#setting-one-up) |
 | **There** | A field is there if it's filled in, fits its schema, has every yes that it needs, and isn't out of date | [What ChurchKit keeps](data.md#when-a-field-is-there) |
 | **Tool** | Does one thing, like `transcribe` | [Tools and providers](tools.md) |

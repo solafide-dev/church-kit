@@ -16,6 +16,7 @@ Some parts of a tool take judgment or a pair of hands: writing a summary, design
 **These follow from that, or rest on a line that the maintainer was shown and didn't name. They can still be turned down:**
 
 - If a helper's three answers don't fit, the agent gets the task, with three tries of its own.
+- An answer that comes after the task's time is up counts, if nobody has done the task meanwhile.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -312,7 +313,7 @@ Work that's only words, like a summary, can't be looked up anywhere. That's what
 | `taken` | The agent or a helper has it, since when, and for how long it may. If it sends nothing, any chat of the agent can go on with it. If it sends something, nobody else gets it |
 | `done` | The answer fit, and it was used. If the next part can't use it, it's `taken` again |
 | `failed` | It couldn't be done, or three answers didn't fit. If a helper had it, the agent gets the task. If the agent had it, the step has failed |
-| `withdrawn` | What it was based on changed, or its time ran out. An answer isn't used, and a new task takes its place |
+| `withdrawn` | What it was based on changed, or its time ran out. If something changed, an answer isn't used, and a new task takes its place. If only its time ran out, [an answer can still count](#where-a-task-can-be) |
 
 **If the agent disappears partway,** ChurchKit can't see that. It only sees that there's no answer. So each task has a time limit that the tool sets.
 
@@ -320,9 +321,9 @@ Work that's only words, like a summary, can't be looked up anywhere. That's what
 - **If the task sends something,** it isn't there until the time is up. Another chat of the agent could be posting the video at that very moment.
 - **After that,** the task is `withdrawn`, and the step can be done again, with a new code. If the task was to send something, whoever takes it up always looks first whether it's there. Only when it isn't does anyone get a new task.
 
-**An answer can come late.** The code says which task it belongs to, so it still counts the next day or in another chat, as long as the task wasn't withdrawn.
+**An answer can come late.** The code says which task it belongs to, so it still counts the next day or in another chat. That's also so after its time is up, if nobody has done the task meanwhile. If someone else has just begun it with a new code, the first answer that fits is taken, and the other task is withdrawn.
 
-**An answer to a withdrawn task** isn't used. But if it says that something was sent, ChurchKit looks, because it may really be there. If the old version is up, it isn't changed by itself. The agent says so, and [a person picks](flows.md#when-a-flow-is-finished) whether it should be.
+**An answer to a task that was withdrawn because something changed** isn't used, and neither is one that comes after someone else has done the task. But if it says that something was sent, ChurchKit looks, because it may really be there. If the old version is up, it isn't changed by itself. The agent says so, and [a person picks](flows.md#when-a-flow-is-finished) whether it should be.
 
 ## Runbooks and notes
 

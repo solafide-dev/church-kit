@@ -38,6 +38,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - A flow isn't finished while it's on hold, or while something of it waits for a person's answer.
 - A finished flow that's started again on the same record goes on with the same id. One that was stopped begins anew.
 - A finished flow can be put on hold, too. Then it isn't finished until it's let go.
+- Where only the agent can look whether something is there, it decides when it looks again.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -210,7 +211,7 @@ A tool that only adds a line to a list isn't one of these. When `post-video` add
 **The agent starts a flow.** ChurchKit is a program that only does something when a command is run. So there are two ways:
 
 - **A task on the agent's own schedule,** like "every Sunday at three". It wakes the agent and says what it's responsible for now. The agent runs `churchkit flow start sunday --record sermon/today --from schedule.sunday`, and [is responsible for the flow until it's done](agent.md#how-it-drives-a-flow). It does what needs it, and comes back when there's more.
-- **A person who asks for it.** The agent does the same.
+- **A person who asks for it.** The agent does the same. Handing in a recording is enough for that: if no flow works on that sermon yet, [the agent starts it for them](approvals.md#whose-it-is-and-where-it-goes), and they need no permission.
 
 **A flow doesn't say when it runs.** That's in [`config/schedule.yaml`](church-files.md#the-schedule), next to everything else that the agent should have on its schedule:
 
@@ -363,7 +364,7 @@ Sunday's flow starts at three, and the recording isn't in the folder yet. That i
 
 - **`retry_every`** is how long it waits before it looks again. If code does the looking, that's done [in the background](running.md#a-step-that-looks-again), with nobody there.
 - **If only the agent can look,** like in a browser, each look costs a part of what the church pays for its AI. So the agent decides [when it looks again](running.md#waiting).
-- **`help_after`** is when a person is asked for help, once. It goes on looking in the meantime. If that person doesn't answer either, [the flow is stuck](#when-a-flow-is-stuck). On a step that waits for a yes or an answer, it's when the admins hear that it's stuck. Without it, the agent decides when to ask.
+- **`help_after`** is when a person is asked for help, once. It goes on looking in the meantime. If that person doesn't answer either, [the flow is stuck](#when-a-flow-is-stuck). On a step that waits for a yes or an answer, it's when the admins hear that it's stuck. Without it, the agent decides when to ask, with `churchkit message new --kind help`.
 - **`ask`** says who. Without it, it's the admins.
 
 The person can [send the file, say that it's there now, say "later", or cancel this week](approvals.md#when-a-step-needs-help).
@@ -387,6 +388,7 @@ churchkit flow hold 7c31 --from agent --reason "The transcript says Saul, and th
 ```
 
 - **Nothing of that flow goes out** until it's let go, whoever or whatever would send it: a step of the flow, a task on the schedule like [`post-a-clip`](clips.md#posting-them-on-their-days), or someone who asks for it in a chat. What the flow made counts, and not who sends it. What doesn't go out is still made.
+- **It's the same for the website.** If the sermon isn't on it yet, it stays off, whatever else is published or saved. If it's there already, its page stays [as it is](website.md#which-sermons-are-on-it), and a correction waits.
 - **A sermon's clips are held with it.** A clip goes out only if no flow that made something of it is on hold, and none that works on its sermon.
 - **A finished flow can be put on hold, too,** like the one for clips, whose clips still wait for their day. Then it isn't finished anymore until it's let go.
 - **If the agent did it, the admins hear it right away:** [which flow, why, and what the agent is doing about it](lists.md#on-hold).
@@ -480,7 +482,7 @@ What a tool only may find doesn't count. If the pastor writes the summary, the s
 ### When a step is skipped
 
 - Someone canceled it, or took what it would send out of the outbox.
-- It needs or requires something that was canceled, so that will never come. Nobody is asked about it. Only what's finished and waits for nothing but the link of a canceled post [is held, and someone is asked](#steps-after-one-that-sends).
+- It needs or requires something that was canceled, so that will never come. Nobody is asked about it. That's also so for a step that tells someone. If the video is canceled, nobody is told that it's up. Whoever canceled it hears [what else falls away, and who now isn't told](approvals.md#after-a-no). Only a finished post, or the website, that waits for nothing but the link of a canceled post [is held, and someone is asked](#steps-after-one-that-sends).
 - It's about a clip that [isn't posted there](#when-it-goes-out-and-where-it-goes).
 - Its result would stay on this computer, and nothing that's left to do needs it, like the recording of a sermon that has its transcript.
 
@@ -508,7 +510,7 @@ The same goes for a message that came up along the way, like that a new version 
 
 **After that, only what someone picks is done again.** Say the title is corrected on Wednesday, and everything went out on Sunday. The title is right from then on, and so is the sermon's page on the website. Then ChurchKit says what still shows the old one, and offers to change it: "The Sermon Title Card, the title on YouTube and the post on Facebook. Should I change those too?" It never changes a post by itself, because people have already seen it and shared it.
 
-**The website is the exception.** It always shows the last version. If something changes that a sermon's page shows, the website is [published again](website.md#when-its-published), whether a flow is running or not.
+**The website is the exception.** It shows the last version that has gone out. If something changes that a sermon's page there shows, the website is [published again](website.md#when-its-published), whether a flow is running or not.
 
 **If something can still change, the flow starts more than once.** A bulletin's flow can start on Thursday and again on Saturday evening, both times for Sunday. The second time, it goes on with the same service: the order is read again, and only what has changed is made again and asked about again.
 
@@ -558,7 +560,7 @@ A link is data like anything else. Say YouTube can't be reached, and the video i
 - **A step that needs it goes into the outbox, too, and waits there.** If the Facebook post should link to the video, it says so with the setting `links_to: main-channel.post-video`. Its entry is sent once the video is up. The flow doesn't wait for either one.
 - **A step that could use it goes on without it.** The website shows the sermon without a player. When the video is up, the page gets it.
 
-If a church would rather hold the website until the video is up, it says so. Then the website waits in the outbox for the link:
+If a church would rather hold the website until the video is up, it says so. Then this sermon's page waits in the outbox for the link, and [nothing else puts it online](website.md#which-sermons-are-on-it):
 
 ```yaml as=flow.steps
 - name: website
@@ -654,7 +656,7 @@ ChurchKit checks them before anything is sent. If a sermon breaks one, that serm
 Sometimes a sermon will never be finished: the recording is lost, or nobody wants it posted. `churchkit flow stop` takes it off. So does the answer ["No, don't post this sermon"](approvals.md#what-it-says) to a question about it.
 
 - What was done stays.
-- What still waits in the outbox is taken out. Only something that's being sent at that moment can't be stopped.
+- What still waits in the outbox is taken out. Only something that's being sent at that moment can't be stopped. If the website's entry was still there, the sermon [isn't on the website](website.md#which-sermons-are-on-it), and no other sermon brings it there.
 - Open questions are closed, and everyone who was asked hears [that they don't have to answer](lists.md#not-needed-anymore). A yes that still comes in counts for what that person saw, and starts nothing.
 - Something that someone turned down, or hasn't said yes to, [stays held](approvals.md#what-cant-be-sent).
 - If they said "No, don't post this sermon", a clip of it from another flow is held as well, and [they're asked about it](approvals.md#when-something-looks-off).

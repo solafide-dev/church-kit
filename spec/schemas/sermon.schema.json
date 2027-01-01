@@ -199,7 +199,7 @@
   },
   "page": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The last part of its web address. It's made from the date and the title when the sermon is first shown, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`.",
+   "description": "The last part of its web address. It's made from the date and the title when the sermon first goes on the website, like `2026-03-08-the-good-shepherd`, and never changes after that. A second one with the same address gets `-2`.",
    "x-given": "churchkit"
   },
   "note": {
@@ -211,7 +211,7 @@
   },
   "public": {
    "type": "boolean",
-   "description": "Whether the website may show it. Without it, nobody has said so yet. If a person sets it to `false`, the sermon is hidden: whatever is still on its way is held, and that person is asked.",
+   "description": "Whether the website shows it. ChurchKit sets it to `true` when the website's entry for this sermon goes out, and not before. If a person sets it to `false`, the sermon is hidden: its page is gone, whatever is still on its way is held, and that person is asked. If a person sets it to `true` again, its entry goes into the outbox, and the page is back once that has gone out. By itself, `true` puts nothing online.",
    "x-open": [
     "when-shown"
    ]
@@ -233,13 +233,13 @@
     "properties": {
      "id": {
       "$ref": "common.schema.json#/$defs/id",
-      "description": "What this copy is called in the record, like `stream` or `episode`. ChurchKit makes one up if it's left out."
+      "description": "What this copy is called in the record. It's the id of the configured provider that brought it in or that posted it, like `youtube-public` or `main-channel`, so a flow can name it. A second one from the same provider has `-2` at the end."
      },
      "at": {
       "type": "string",
       "minLength": 1,
       "maxLength": 80,
-      "description": "Where it is: the id of a configured provider, or any other name."
+      "description": "Where it is: the id of the configured provider that brought it in or that posted it, or any other name."
      },
      "kind": {
       "enum": [

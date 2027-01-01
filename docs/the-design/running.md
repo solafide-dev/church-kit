@@ -19,6 +19,7 @@ A flow says what a church wants. This page is about how it gets done: what a com
 
 - Steps that are code run side by side where they can.
 - A worker that was cut off is started again once by itself. After that, the agent decides.
+- The agent can put a message in its own words, as long as everything to approve is in it. What a preacher, a hymn or a person said stays exact.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -57,10 +58,10 @@ sequenceDiagram
 
 ### What each command does
 
-1. **It looks whether there was a gap.** That's so if a flow on the schedule should have started and didn't. One missed look at what's open is no gap. Then it says so, and since when, and what was in the outbox before that [is held](outbox.md#if-there-was-a-gap). The agent [asks once what still matters](agent.md#after-a-long-time), or lets it go on purpose, with a reason, if the gap doesn't matter. There's no fixed number of days for that: the agent decides whether to ask.
+1. **It looks whether there was a gap.** That's so if a flow on the schedule should have started and didn't. One missed look at what's open is no gap. Then it says so, and since when, and what was in the outbox before that [is held](outbox.md#if-there-was-a-gap). So is what a run from before the gap would send or ask from now on. The agent [asks once what still matters](agent.md#after-a-long-time), or lets it go on purpose, with a reason, if the gap doesn't matter. There's no fixed number of days for that: the agent decides whether to ask.
 2. **It catches up.** If a worker was cut off, because the computer restarted, it saves what's finished and starts the rest over, [once](#tries). It sees which steps have waited longer than their `help_after`. If it's been more than ten minutes, it brings in what was saved to the church's repository from outside, like by a person on GitHub.
 3. **It does its own thing,** like checking an agent task that's handed in.
-4. **It starts every step that's code and can run now.** If a flow is [on hold](flows.md#when-a-flow-is-on-hold), nothing of it that goes out is started.
+4. **It starts every step that's code and can run now.** If a flow is [on hold](flows.md#when-a-flow-is-on-hold), nothing of it that goes out is started. After a gap, the code of a run from before it finishes its work, like a video, and nothing of that goes out or is asked about.
 5. **It answers** with where the flow stands.
 
 Once a day, the first command also starts a worker that cleans up `work/`, looks for a new version, and tries a save again that didn't work.
@@ -341,10 +342,12 @@ Big files are only there for the work. **Seven days after everything from a serm
 | --- | --- |
 | The recording, the longer one that it was cut from, the evened-out sound and the video. The video and the sound of each clip, also of one that was canceled | 7 days after everything from that sermon has been posted |
 | Anything that's waiting in the outbox | Until its entry is closed |
+| The copies that went along with a message, in `work/messages/` | As long as the big files of the sermon that it was about. If it was about none, 30 days after it was sent, or after its question is closed |
+| A recording that came in and isn't with a sermon yet | Until someone has said which one it's for, or that it isn't for the church |
 | What people are choosing from, like three pictures. It's in `data/versions/` | As long as [the question's file](approvals.md#the-questions-file) is there |
-| The folder of a worker or an agent task | 30 days after its result was saved. If the step failed, until it has been done |
+| The folder of a worker or an agent task | 30 days after its result was saved. If the step failed, until it has been done. A recording, a video or a sound in it goes with the sermon's other big files |
 
-`work/` can also be deleted by hand when nothing is running. What's missing is made again when something needs it.
+**To make room by hand,** the evened-out sound, a video that ChurchKit made, and a clip's video and sound can go, if nothing is running, nothing of that sermon waits in the outbox, and its recording is still there. They're made again when something needs them. **Nobody deletes a recording by hand, or all of `work/`.** What's there can be the only copy, and nothing can make that again. That's also so for the longer recording that one was cut from, for one that came by email and isn't with a sermon yet, and for what an admin said to keep. An admin can have an only copy deleted, and [is asked about it](lists.md#only-copy).
 
 ## Helpers
 

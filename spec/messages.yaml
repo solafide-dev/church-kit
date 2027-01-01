@@ -16,7 +16,7 @@ messages:
       - {says: "One thing about one part of it, like \"The YouTube text is good, Facebook is too long\"", meaning: change, does: "It's handed in once for each part, with `--about`. The part that's good has its yes, and only the other one is done over"}
       - {says: "2, or what should be different", meaning: change, does: "Their words are kept with that version, and the step does it over"}
       - {says: "If the message says that another one is picked after a no, like for a clip: 2 or a plain no, with nothing about what should be different", meaning: no, does: "That clip is canceled, and [another part is picked](clips.md#when-someone-says-no-to-a-clip)"}
-      - {says: "3, or a clear cancel", meaning: stop, does: "[Exactly what that answer says](approvals.md#what-it-says) is canceled. \"Don't post this sermon\" stops the whole flow for it, and nothing of it goes out. One that names only a clip or a post cancels only that, and if they name one post of several, it's handed in with `--about`. What can't be done without it is skipped, and nobody is asked about that, [apart from a finished post that would have linked to it](approvals.md#after-a-no). They hear what was stopped"}
+      - {says: "3, or a clear cancel", meaning: stop, does: "[Exactly what that answer says](approvals.md#what-it-says) is canceled. \"Don't post this sermon\" stops the whole flow for it, and nothing of it goes out. One that names only a clip or a post cancels only that, and if they name one post of several, it's handed in with `--about`. What can't be done without it is skipped, and nobody is asked about that, [apart from a finished post that would have linked to it](approvals.md#after-a-no). They hear what was stopped, what else falls away with it, and who now isn't told"}
       - {says: "\"Let me think about it\", or \"Later\"", meaning: later, does: "Nothing changes, and the question stays open. The agent decides when to bring it up again"}
       - {says: "Yes, with the exact words that should be there", meaning: yes, does: "The words are put in, and that version has their yes"}
     words: |
@@ -227,6 +227,7 @@ messages:
       3 - Don't post it
   - name: help
     subject: "I need a hand: {record}"
+    agent_decides: true
     to: Whoever the step names under `ask`. Without it, the admins
     when: A step has waited longer than its `help_after`, or the agent decides that it has waited long enough. If it goes to the admins, it's the only message that they get about it
     kind: help
@@ -280,7 +281,7 @@ messages:
 
       {each field, as it is now and as it would be}
 
-      This would be made again: {what}. The sermon's page on the website shows it then, too.
+      This would be made again: {what}. The sermon's page on the website shows it then, too{if its flow is on hold: ", once that's let go"}.
 
       This is posted already, and I won't change it unless you say so: {each post that would still show the old one, by its name, like "the video on YouTube"}.
 
@@ -293,7 +294,7 @@ messages:
       I won't change anything until you say so.
   - name: may-they
     subject: "Is this okay? {who} asked for something"
-    to: Whoever has the permission that it takes. If nobody has it, the admins
+    to: Whoever has every permission that it takes. If nobody has all of them, the admins
     when: Someone asked for something that takes a permission, and they don't have it. That's for a flow, a setting and a person, and for everything else that takes one. Nothing is changed before the yes. One yes is enough
     kind: confirm
     answers:

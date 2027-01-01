@@ -33,7 +33,7 @@
    "$ref": "common.schema.json#/$defs/by"
   },
   "who": {
-   "$ref": "common.schema.json#/$defs/person",
+   "$ref": "common.schema.json#/$defs/person_or_system",
    "description": "The person, if a person gave it."
   },
   "tool": {
@@ -118,7 +118,7 @@
     ],
     "properties": {
      "person": {
-      "$ref": "common.schema.json#/$defs/person",
+      "$ref": "common.schema.json#/$defs/person_or_system",
       "description": "Who."
      },
      "words": {
@@ -171,7 +171,7 @@
      "type": "array",
      "description": "Everyone whose yes counts for it.",
      "items": {
-      "$ref": "common.schema.json#/$defs/person"
+      "$ref": "common.schema.json#/$defs/person_or_system"
      },
      "uniqueItems": true
     },

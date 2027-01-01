@@ -293,6 +293,8 @@ ChurchKit saves right after each thing that it sends, when a flow is over, when 
 
 > **Open:** [What stops a save, and what doesn't?](open-questions.md#saving)
 
+**Saving puts nothing online that's held.** If GitHub makes the website when something is saved, it goes only by [what has gone out](website.md#which-sermons-are-on-it).
+
 **A recording is only on the computer it's on.** Saving doesn't protect it. If the church doesn't want to lose one, it keeps a copy somewhere else.
 
 ## The schemas
@@ -314,7 +316,7 @@ A schema can't know whether `role.eldar` is a role that this church has. So a se
 People and agents can open these files. ChurchKit finds out in two ways:
 
 - **`churchkit check`** reads everything, says what's wrong and in which file, and changes nothing. It also runs before each save.
-- **A file that's broken only stops what needs it.** One sermon with a missing comma doesn't stop the others. Until it's fixed, the website shows that sermon's last version that could be read.
+- **A file that's broken only stops what needs it.** One sermon with a missing comma doesn't stop the others. Until it's fixed, that sermon's page on the website stays as it last went out.
 
 **A flow, a setting or a person** that was changed by hand doesn't count until [someone who may](people.md#permissions) has said yes to the change. Until then, [the version that was agreed to](people.md#how-a-change-waits-for-its-yes) is used. Something new isn't used at all until then. In `custom/`, it's the same for a skill, a rule, and a provider that sends something. Everything else there sends nothing, and needs no yes.
 

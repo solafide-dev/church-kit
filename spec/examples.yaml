@@ -7,7 +7,7 @@ examples:
   - {name: podcast, works_on: sermon, what: "Every morning, it takes the next new episode of the church's podcast: a transcript, a summary and a page, and it can go to YouTube too", was: [website, podcast-to-video]}
   - {name: archive, works_on: sermon, what: "One old recording: a transcript, a summary and a page. For a whole folder, a short script starts it once for each", was: [archive]}
   - {name: fill-gaps, works_on: sermon, what: "Sermons that are here already, and lack a transcript, a summary or a Sermon Title Card. It's for one of them, and a short script starts it once for each", was: [fill-gaps]}
-  - {name: clips, works_on: sermon, what: "A few short clips from one sermon, each with one yes for the clip and its words. The agent or a task on the schedule starts it once the sermon has its transcript, and another task posts them"}
+  - {name: clips, works_on: sermon, what: "A few short clips from one sermon, each with one yes for the clip and its words. A task on the schedule or a person starts it once the sermon has its transcript, and another task posts them"}
   - {name: service, works_on: service, what: "In development: the order of service, a bulletin and slides", was: [service]}
   - {name: songs, works_on: church, what: "In development: the church's songs, brought in from where they're kept", was: [songs]}
   - {name: new-look, works_on: church, what: "In development: the whole website made again, after the church's look changed"}

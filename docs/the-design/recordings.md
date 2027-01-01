@@ -18,6 +18,7 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 
 - A date or someone's word says which sermon a recording belongs to. Without either, the agent asks.
 - Something that was posted, like an episode, has the day it was posted as its date. If its own name or description says when it was preached, it's that day. Nobody is asked.
+- A copy in `sermon.media` has the id of the provider that brought it in or posted it.
 
 > **Carried over.** The rest comes from how it is today, with the names of this design. We haven't gone over it for The Design yet. These parts of it were changed, so don't take them for how the program works now:
 >
@@ -97,6 +98,7 @@ What someone or something has given first stays. If one step finds several at th
 | **Speaker** | A person. The name of the file. The Sermon Title Card, if someone at the church made it. The website it was posted on. The church's usual preacher, if the tool has that setting |
 
 - **The name of a file only counts for more than its date** if the church has said how its files are named, with `name_pattern`. Otherwise, a sermon would be called "Sunday service". When old recordings come in, a file whose name doesn't fit the pattern still counts if it begins with a date.
+- **The title and the description of an episode or a video** come from where it was posted, and that takes no setting. `name_pattern` is only for the names of files.
 - **A description on YouTube or a podcast** that begins like `John Smith - Matthew 12:15-21` gives the speaker and the passage.
 - **A sermon can have no speaker.** Then nothing names anyone: not the Sermon Title Card, the summary, the posts or the website.
 
@@ -108,11 +110,12 @@ The same sermon can exist in many places: the livestream of the whole service, t
 
 ```json as=sermon.media
 [
-  { "id": "stream", "at": "main-channel", "kind": "video", "link": "https://www.youtube.com/watch?v=abc123XYZ_0", "id_there": "abc123XYZ_0", "duration": 5402.0, "sermon_bounds": { "start": 1680, "end": 4092.5 }, "play": false },
-  { "id": "video", "at": "main-channel", "kind": "video", "link": "https://www.youtube.com/watch?v=def456XYZ_0", "id_there": "def456XYZ_0", "duration": 2412.5, "sermon_bounds": { "start": 0, "end": 2412.5 } }
+  { "id": "youtube-public", "at": "youtube-public", "kind": "video", "link": "https://www.youtube.com/watch?v=abc123XYZ_0", "id_there": "abc123XYZ_0", "duration": 5402.0, "sermon_bounds": { "start": 1680, "end": 4092.5 }, "play": false },
+  { "id": "main-channel", "at": "main-channel", "kind": "video", "link": "https://www.youtube.com/watch?v=def456XYZ_0", "id_there": "def456XYZ_0", "duration": 2412.5, "sermon_bounds": { "start": 0, "end": 2412.5 } }
 ]
 ```
 
+- **A copy's id is the id of the provider that brought it in or posted it.** Here, `youtube-public` found the livestream, and `main-channel` posted the sermon. So the id is the same every week, and a flow can name it. A second copy from the same provider has `-2` at the end.
 - **Every time is in seconds.** The transcript, the sections, the subtitles and a clip's stretch all count on one copy, which the transcript names in `timed_on`.
 - **Each copy says where the sermon is in it,** in its own seconds. That's always there: 0 and the last second if nothing is cut. Until someone knows how long a copy is, it has no end. For any other copy, ChurchKit adds the difference between the two starts. That's how a click on a sentence of the transcript plays the right moment, no matter which copy is playing.
 - **`play: false`** keeps the website from playing a copy.
@@ -195,7 +198,17 @@ flowchart TD
 - **It can be cut again.** The sentences that were left out are in `data/versions/`, and the longer recording stays in `work/` until [it's cleaned up](running.md#what-stays-in-work). So a new start or end takes no new transcript, and corrections stay.
 - **A sermon that's posted already isn't cut again,** unless someone says so.
 
-Then the church's own video goes up, and `hide-post` can hide the livestream. Some churches keep the whole service up on purpose, so the church is asked once, when that tool is set up.
+Then the church's own video goes up, and `hide-post` can hide the livestream. The step names the copy by [its id](#several-copies-one-clock), and waits until the sermon's own video is there:
+
+```yaml as=flow.steps
+- name: hide-stream
+  tool: main-channel.hide-post
+  settings:
+    copy: youtube-public
+  requires: [sermon.posts.main-channel.post-video.link]
+```
+
+Some churches keep the whole service up on purpose, so the church is asked once, when that tool is set up.
 
 > **Open:** [Who says yes to a cut, and what do they see?](open-questions.md#cut-yes)
 

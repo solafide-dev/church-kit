@@ -326,7 +326,7 @@
    "default": false
   },
   "late": {
-   "description": "If it sends: what to do when it's late. A church can change this.",
+   "description": "If it sends: what to do when it's late. That's only so if it has a day of its own, or if its words are about one. A church can change this.",
    "oneOf": [
     {
      "const": "send",
@@ -357,7 +357,7 @@
   },
   "people_see_it": {
    "type": "boolean",
-   "description": "Whether people will see what it makes. The skill for flows asks about an approval for these.",
+   "description": "Whether people will see what it makes. The skill for writing flows asks about an approval for these.",
    "default": false
   },
   "question": {

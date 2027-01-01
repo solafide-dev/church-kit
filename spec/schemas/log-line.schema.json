@@ -176,11 +176,11 @@
   "who": {
    "type": "string",
    "description": "Who or what did it.",
-   "x-write": "A person like `person.john-carter`, a task on the schedule like `schedule.sunday`, `agent`, `churchkit`, the id of a helper, `makers` for the people who make ChurchKit, or `hand` if someone changed the file and nobody knows who",
+   "x-write": "A person like `person.john-carter`, a task on the schedule like `schedule.sunday`, `system` for [the agent's main chat](people.md#the-admins) if nobody said who it was, `agent`, `churchkit`, the id of a helper, `makers` for the people who make ChurchKit, or `hand` if someone changed the file and nobody knows who",
    "pattern": "^((person|schedule)\\.)?[a-z0-9]+(-[a-z0-9]+)*$"
   },
   "to": {
-   "$ref": "common.schema.json#/$defs/person",
+   "$ref": "common.schema.json#/$defs/person_or_system",
    "description": "For a question or a message: who it went to."
   },
   "tool": {
@@ -209,7 +209,7 @@
    "description": "How ChurchKit knows: like `gmail 18e2f0`, the message that it was in, or `agent task 5b07`."
   },
   "brought_by": {
-   "$ref": "common.schema.json#/$defs/person",
+   "$ref": "common.schema.json#/$defs/person_or_system",
    "description": "If someone else brought what they said: who."
   },
   "code": {

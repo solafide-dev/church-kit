@@ -1,6 +1,6 @@
 name: chat
 title: The agent's main chat
-about: The chat that people write to the agent in. Whoever writes there counts as an admin.
+about: The chat that people write to the agent in. Whoever writes there counts as an admin, and is written down as `system` if nobody has said who it is.
 tools:
   send-message: {done_by: agent, takes: use-a-connection, message_ids: false}
   read-replies: {done_by: agent, takes: use-a-connection}

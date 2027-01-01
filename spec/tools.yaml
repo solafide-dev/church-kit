@@ -12,7 +12,6 @@ groups:
         reads: [sermons]
         gives: [record.recording]
         may_give: [record.date, record.title, record.speaker, record.passage, record.description, record.title_card]
-        only_with: {record.title: {name_pattern: given}, record.passage: {name_pattern: given}}
         adds: [record.media]
         remade_with: []
         provider_does:
@@ -35,6 +34,7 @@ groups:
           since: {type: string, format: date, description: "Leave out everything from before this day. Without it, nothing is left out.", x-write: "A date, like `2026-01-01`"}
           limit: {type: integer, minimum: 1, default: 1, description: "If the tool is used by itself, or in a flow for the church as a whole: the most new sermons at one time. Files come in with the oldest first, and what's posted already with the newest first. A flow that began with `--record new` always takes one, and that's the oldest new one, whatever this says."}
         rules:
+          - What the source itself says, like an episode's title and its description, is taken without any setting. Of a file's name, only the date counts, unless `name_pattern` says more.
           - The date of something that was posted, like an episode, is the day it was posted. If its own name or description says on which day it was preached, it's that one.
           - If a sermon with the same title is there already, within a week of that day, ask whether it's the same one.
         returns:
@@ -566,7 +566,7 @@ groups:
         remade_with: []
         settings:
           of: {$ref: "common.schema.json#/$defs/tool", description: "Whose post: the tool that posted it."}
-          copy: {type: string, description: "For a livestream, or anything else that ChurchKit didn't post: which one, by its id in `sermon.media`."}
+          copy: {type: string, description: "For a livestream, or anything else that ChurchKit didn't post: which one, by its id in `sermon.media`. That's the id of the provider that brought it in, like `youtube-public`."}
           action: {enum: [unlist, private, delete], default: unlist, description: "`unlist`: people with the link can still open it. `private`: only the church can. `delete`: it's gone for good. An admin can ask for that, and the agent asks once more before it does it."}
           last_one: {type: boolean, default: false, description: "Whether it may hide the last place where the sermon can be played."}
         sends: true
@@ -581,7 +581,7 @@ groups:
     tools:
       - name: make-website
         title: Make the website
-        about: Makes the church's sermon website from everything that may be on it. Of a recording of a whole service, it shows only the sermon. It changes nothing online.
+        about: Makes the church's sermon website from [what has gone out](website.md#which-sermons-are-on-it) of every sermon. Of a recording of a whole service, it shows only the sermon. It changes nothing online.
         works_on: [church]
         reads: [sermons, topics, look, church]
         gives: [record.sermon_website]
@@ -613,6 +613,8 @@ groups:
         uses: [sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.media, sermon.title_card, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, church.sermon_website]
         gives: [sermon.public, sermon.page]
         changes: [church.sermon_website]
+        rules:
+          - A sermon is on the website [once its own entry has gone out, and not before](website.md#which-sermons-are-on-it). Then a copy of what its page shows is put in `data/website/`, and the website is made from these copies. Nothing that's held is ever on it.
         remade_with: [sermon.title, sermon.date, sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.media, sermon.title_card, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, sermon.public, topics, church, named]
         settings:
           fewer: {type: boolean, default: false, description: "Whether to publish even if the new website has far fewer sermons than the one that's up. It's for one time, when that's on purpose."}

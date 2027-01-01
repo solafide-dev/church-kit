@@ -30,6 +30,8 @@ This page explains what an agent has to be able to do, how it drives a flow, wha
 
 - If the agent can't watch for an answer, it decides when to look again.
 - That a saved date has no task yet is only noticed for the church's own kinds of record, like a retreat.
+- If someone hands in a recording and no flow works on that sermon, the agent starts the flow, and nobody needs a permission for that.
+- After a change of agents, a question that's still open is asked again through the new one.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -104,7 +106,7 @@ ChurchKit does everything that's code, by itself, and side by side where it can.
 
 The agent looks at what was made, and not only at whether it's done. If it thinks "I think the transcript is wrong here," it brings that up with the admins, with `churchkit message new --kind noticed`. What it looks at, and what counts as wrong, is up to the agent.
 
-**What the agent does on its own has `--from agent`,** like `churchkit flow hold`, `churchkit flow let-go`, `churchkit flow redo` and `churchkit transcript correct`. Without it, ChurchKit would write down that an admin said so.
+**What the agent does on its own has `--from agent`,** like `churchkit flow hold`, `churchkit flow let-go`, `churchkit flow redo` and `churchkit transcript correct`. So has `churchkit flow start`, if it's for [a recording that someone handed in](approvals.md#whose-it-is-and-where-it-goes). Without it, ChurchKit would write down that an admin said so.
 
 **If it's wrong enough, it puts the flow on hold,** with `churchkit flow hold` and the reason. Nothing of that flow goes out until it's let go. What doesn't go out is still made. The admins hear [why, and what the agent is doing about it](lists.md#on-hold).
 
@@ -140,7 +142,8 @@ ChurchKit does every step that's plain code, by itself. You do the ones that tak
 a website or a person.
 
 To begin, run `churchkit flow start FLOW --record RECORD`. If a task on your schedule told
-you to, add `--from schedule.NAME`, with the name of that task. The answer has `run`, the
+you to, add `--from schedule.NAME`, with the name of that task. If it's for a recording that
+someone handed in, add `--from agent` and `--for` with that person. The answer has `run`, the
 id of this run. Every other command about it takes that id. If it's going already, run
 `churchkit flow status RUN`. Without an id, that shows everything that's open.
 
@@ -172,7 +175,9 @@ one that counts.
    enough, run `churchkit flow hold RUN --from agent --reason WORDS`. Nothing of the flow
    goes out then. If a name was misheard, correct it yourself, with
    `churchkit transcript correct RECORD --from agent --wrong WORDS --right WORDS`, and
-   wherever else it stands, the summary too. When it's put right, run
+   wherever else it stands, like in the summary, with
+   `churchkit record set RECORD --from agent --field summary --value WORDS`. Without
+   `--from agent`, it would count as an admin's word. When it's put right, run
    `churchkit flow let-go RUN --from agent --reason WORDS`, and say what you found and did.
    What a person put on hold, only a person lets go.
 7. When `needs_you` is empty and the flow isn't over, watch the file in `watch` if you can,
@@ -181,11 +186,15 @@ one that counts.
 8. If someone in `asked` has `answer_comes_to: you`, only you can see the reply. Look in
    that connection while you wait, and each time you come back. When there's an answer, run
    `when_answered` with their exact words, and with the address and the id of the message
-   that they're in. If they said something different about one part, like the words for one
+   that they're in. If it was written in your main chat and you don't know by whom, add
+   `--from system`. If they said something different about one part, like the words for one
    page, run it once for each part, with `--about`.
 9. If there's nothing new, decide when to look again. Put a reminder on your schedule with
    the words in `come_back`, and stop. Its time says when something could be there next.
-10. If it's been waiting too long, and the admins haven't heard it yet, tell them once with
+10. If something doesn't come, like the recording, ask for help once, when you think it's
+    time: `churchkit message new --kind help --about run/RUN --step STEP`. It goes to whoever
+    the flow names. If that doesn't help, or nobody answers something else, and the admins
+    haven't heard it yet, tell them once with
     `churchkit message new --kind stuck --about run/RUN --step STEP --words WHY`. If the
     step works on several records, add `--record` with the one that's stuck. It asks them how
     to go on: fix it, later, or cancel it. When to bring it up again is up to you. Never drop
@@ -449,7 +458,7 @@ Put these on your schedule. Then run churchkit schedule updated
 
 ### When the schedule starts something
 
-Nobody is in the chat then, so nobody can be asked whether it's right. That isn't needed either: the church said yes to this task when it went on the list. So the agent says that it comes from the schedule:
+Nobody is in the chat then, so nobody can be asked whether it's right. That isn't needed either: the church said yes to this task when it went on the list. There's one exception: a task for a record with a date, like a retreat, [the agent puts on the list itself](#what-should-be-on-it), or gives a new time. It follows from the date that someone saved, and it counts like the others. So the agent says that it comes from the schedule:
 
 ```text
 churchkit schedule started post-a-clip
@@ -474,7 +483,7 @@ A church can change when each one runs. The one from ChurchKit has to stay.
 
 Say the agent was gone for two months. Eight Sundays didn't happen, videos are waiting in the outbox, and nobody remembers what they were asked in January.
 
-**ChurchKit notices it by the schedule:** a flow that should have started didn't. One missed look at what's open is no sign, and there's no fixed number of days. ChurchKit doesn't read the prompts, so every task of the church's own counts here, and only `what-is-open` doesn't. From then on, what was in the outbox before [is held](outbox.md#if-there-was-a-gap), and `churchkit outbox send` leaves it there and says so. Since when, and what didn't start on which day, is in `data/schedule.json`, and `churchkit schedule show` says it.
+**ChurchKit notices it by the schedule:** a flow that should have started didn't. One missed look at what's open is no sign, and there's no fixed number of days. ChurchKit doesn't read the prompts, so every task of the church's own counts here, and only `what-is-open` doesn't. From then on, what was in the outbox before [is held](outbox.md#if-there-was-a-gap), and `churchkit outbox send` leaves it there and says so. The code of a run that was open may still finish its work, like a video. What that run would then send or ask is held, too. Since when, and what didn't start on which day, is in `data/schedule.json`, and `churchkit schedule show` says it.
 
 **Before the agent goes on with any of that, it asks once what still matters.** Only if the gap doesn't matter, like one Sunday with the computer off, it lets it go on purpose, with `churchkit outbox let-go --from agent` and a reason that's in the log. Otherwise, it asks with `churchkit message new --kind what-still-matters`, and until there's an answer, nothing from before is sent, ended or asked about. The admins get [one list](lists.md#what-still-matters):
 
@@ -508,6 +517,6 @@ A church can switch to another agent. If ChurchKit is there already, the new one
 
 **Then it tries what it can do,** [as at setup](#what-it-has-to-be-able-to-do). What worked is written into [`config/agent.yaml`](church-files.md#the-agent), in the place of what the old agent could do: which agent it is, what it can do, what it's connected to, and how long it can wait for a command. So ChurchKit doesn't count on a background that this agent doesn't have. If a helper on the list was a session of the old agent, the new one asks the church what should take its place.
 
-ChurchKit lists the providers that have to be set up again. For each one, it knows [what it took](tools.md#setting-one-up), and what this church did the last time: which account, which choices, and when a key ends. The keys themselves are never written down, so each one is made again. People who were reached through the old agent, like by its mailbox, are written to through the new one from then on.
+ChurchKit lists the providers that have to be set up again. For each one, it knows [what it took](tools.md#setting-one-up), and what this church did the last time: which account, which choices, and when a key ends. The keys themselves are never written down, so each one is made again. People who were reached through the old agent, like by its mailbox, are written to through the new one from then on. **A question that went out through the old one and is still open is asked again through the new one,** because the new agent can't see an answer that lands in the old mailbox. Each one is in `needs_you` as a new message.
 
 Flows, approvals and the log stay as they are. If the computer is a new one, too, [it's told that it's the church's now](setup.md#on-another-computer).

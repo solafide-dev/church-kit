@@ -314,7 +314,7 @@
    ],
    "properties": {
     "person": {
-     "$ref": "common.schema.json#/$defs/person",
+     "$ref": "common.schema.json#/$defs/person_or_system",
      "description": "Who asked."
     },
     "by": {
@@ -339,9 +339,9 @@
   },
   "people": {
    "type": "array",
-   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. With the rule `all`, it takes everyone here. Someone who gets the role later isn't needed, and neither is someone who doesn't have it anymore.",
+   "description": "Everyone whom the rule named when the question was asked. If the rule or a role changes meanwhile, a yes from whoever can approve now counts, and it still takes as many as the step asks for. A yes that was given stays, also if that person loses the role later. With the rule `all`, it takes everyone here. Someone who gets the role later isn't needed, and neither is someone who doesn't have it anymore.",
    "items": {
-    "$ref": "common.schema.json#/$defs/person"
+    "$ref": "common.schema.json#/$defs/person_or_system"
    },
    "uniqueItems": true
   },
@@ -364,7 +364,7 @@
       "description": "The id of this message at ChurchKit. Each person's message has one of its own."
      },
      "person": {
-      "$ref": "common.schema.json#/$defs/person",
+      "$ref": "common.schema.json#/$defs/person_or_system",
       "description": "Who."
      },
      "by": {
@@ -513,11 +513,11 @@
     ],
     "properties": {
      "person": {
-      "$ref": "common.schema.json#/$defs/person",
+      "$ref": "common.schema.json#/$defs/person_or_system",
       "description": "Who."
      },
      "brought_by": {
-      "$ref": "common.schema.json#/$defs/person",
+      "$ref": "common.schema.json#/$defs/person_or_system",
       "description": "If someone else brought their answer: who. It counts."
      },
      "by": {

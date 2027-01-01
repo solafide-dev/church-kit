@@ -21,6 +21,7 @@ ChurchKit asks people for a yes, or for something that's missing. To do that, it
 
 - Changing a service, a song or a clip without having been asked takes a permission, like changing a sermon does.
 - Handing in a recording takes none. Besides changing a record, the permissions are only for flows, people, settings, new versions, posting, and tools that send something.
+- After a yes, nobody gets a message that it's settled. That's also so for the other way, if someone was asked by two at the same time.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -78,7 +79,7 @@ roles:
 - **A role can do two things.** A flow can ask everyone who has it, with `role.elder`. And it can bring [permissions](#permissions), under `may`. Here, every elder can correct a sermon. A pastor has no permission because of that role alone.
 - **`role.elder` is everyone with that role,** whatever else they may do. One elder who also takes care of the flows is asked like every other elder, and that yes counts the same.
 - **`admin` is always there.** An admin has every permission, also one that a later version adds. A church doesn't write `admin` into the list, and can't change what it means.
-- **Everyone who has the role can answer,** and so can someone who became an elder after the question was asked. What counts is who can approve it now.
+- **Everyone who has the role can answer,** and so can someone who became an elder after the question was asked. What counts is who can approve it at the moment when they answer. If someone loses the role later, their yes stays.
 - **A role that isn't on the list is a mistake.** ChurchKit finds `role.eldar` when it checks a flow, and says so.
 
 **What someone does on one day isn't a role.** Who runs the slides this Sunday is in [the order of service](services.md#the-order-of-service), under `serving`. A flow can't ask "whoever does the slides that day" for now. That comes later. Until then, a flow names a role or a person. Reminding everyone who serves is a flow of the church's own.
@@ -108,7 +109,9 @@ Anyone who reads `office@example.org` can answer as whoever is saved with it. Ch
 
 **Whoever writes to the agent in its main chat counts as an admin.** It's the one place where ChurchKit doesn't need an address to know who's talking. So a church always has someone who can decide, even if nobody else is an admin anymore.
 
-If several people share that chat, each of them counts as an admin, and the log can't tell them apart. ChurchKit says so once, at setup.
+**If nobody has said which person it was, it's written down as `system`,** everywhere that a person could stand: in the log, with a yes, with a field, and in a run that someone started, stopped or put on hold. `system` counts as an admin, and as one person. If the agent knows who it was, `--from` says so, and that person is written down. If nobody else is an admin, what goes to the admins goes to the main chat, and `system` is who was asked. In a message, its name is "Admin".
+
+If several people share that chat, each of them counts as an admin, and the log can't tell them apart. It says `system` for all of them, unless they say who they are. ChurchKit says so once, at setup.
 
 ## Permissions
 
@@ -123,7 +126,7 @@ A **permission** is something that a person can be allowed to do. [The list of c
 | `change-setting` | Change settings and providers, the church's look, its own rules, and its own tools that send something. Take a new version |
 | `change-person` | Change people, roles and permissions |
 
-**Everything else takes none.** Anyone whom ChurchKit knows can hand in a recording. [It's shown first](approvals.md#what-comes-in-without-being-asked), like everything. If it comes from someone who can't approve it, it still needs the yes that [the step asks for](approvals.md#when-a-person-gives-it).
+**Everything else takes none.** Anyone whom ChurchKit knows can hand in a recording. If a flow has to start for it, [the agent does that](approvals.md#whose-it-is-and-where-it-goes), and that takes none either. [It's shown first](approvals.md#what-comes-in-without-being-asked), like everything. If it comes from someone who can't approve it, it still needs the yes that [the step asks for](approvals.md#when-a-person-gives-it).
 
 **There are two ways to have one.** It comes with a role, or one person has it. Mark Jones is an elder, takes care of the flows, and can have something posted, too:
 
@@ -149,7 +152,7 @@ With the roles from above, he can correct a sermon, change a flow, start or stop
 
 ### How a change waits for its yes
 
-A flow, a setting or a person can be changed at any time, by the agent or by hand. So can what the church made itself in `custom/`. The change doesn't count until someone with [the permission](#permissions) for it has said yes: `change-flow` for a flow or the schedule, `change-person` for a person or a role, and `change-setting` for the rest. Until then, everything goes on the way it was. If a file was changed by hand, [whoever may say yes to that is asked](lists.md#change-waits). If someone asks the agent for a change that they may not make, no file is changed yet, and [that's asked first](#what-people-can-ask-the-agent-for).
+A flow, a setting or a person can be changed at any time, by the agent or by hand. So can what the church made itself in `custom/`. The change doesn't count until someone with [the permission](#permissions) for it has said yes: `change-flow` for a flow or the schedule, `change-person` for a person or a role, and `change-setting` for the rest. Until then, everything goes on the way it was. Only a task for a record with a date, or a new time for it, [the agent adds itself](agent.md#what-should-be-on-it), and that counts right away. If a file was changed by hand, [whoever may say yes to that is asked](lists.md#change-waits). If someone asks the agent for a change that they may not make, no file is changed yet, and [that's asked first](#what-people-can-ask-the-agent-for).
 
 **In `custom/`, that's only so for a skill, a rule, and a provider that sends something.** A skill takes an admin's yes. Everything else there runs as it is, like a program that draws the Sermon Title Card. What it makes still gets the yes that the flow asks for, and putting it into a flow is a change to that flow.
 
@@ -186,9 +189,9 @@ Anyone can write to the agent's mailbox. That doesn't mean that the agent does w
 
 - **An admin can ask for anything,** by any way that's saved for them. Whoever writes in the agent's main chat counts as one.
 - **Someone else can ask for what their permissions allow,** and for everything that takes none. Paul Reed is an elder, and here, elders have `change-sermon`. So he can write that a passage is wrong, and he can't have a flow changed.
-- **If someone asks for what they may not do,** nothing is done yet, and it isn't refused and forgotten either: the agent passes the wish on, and [whoever has that permission is asked](lists.md#may-they). If nobody has it, the admins are. One yes is enough, and then it's done. So if Paul wants a flow changed, Mark is asked, because he's the flow manager. A church that wants someone to be able to do it without that gives them the permission.
+- **If someone asks for what they may not do,** nothing is done yet, and it isn't refused and forgotten either: the agent passes the wish on, and [whoever has that permission is asked](lists.md#may-they). If it takes more than one, like making Sam an elder, it's whoever has all of them: `change-person`, and here `change-sermon`, which elders have. If nobody has, the admins are asked. One yes is enough, and then it's done. So if Paul wants a flow changed, Mark is asked, because he's the flow manager. A church that wants someone to be able to do it without that gives them the permission.
 - **Whatever is allowed is still confirmed first.** [Nothing is done](approvals.md#what-comes-in-without-being-asked) before the person has seen what would change.
-- **Only an admin can ask for these:** sending something private, spending money, or deleting something. Before anything is gone for good, the agent asks once. If ChurchKit asked about it already, like about [an only copy](lists.md#only-copy), "Delete it" is enough.
+- **Only an admin can ask for these:** sending something private, spending money, or deleting something. (Taking someone off this list is different. That takes `change-person`.) Before anything is gone for good, the agent asks once. If ChurchKit asked about it already, like about [an only copy](lists.md#only-copy), "Delete it" is enough.
 
 A sender can be faked. So a request counts only if it comes from an address that's saved for that person. The agent hands in where it came from, with `--by`, `--address` and `--message-id`, in every command that has `--from`. ChurchKit compares the address each time, and does nothing if it doesn't fit. Without doing anything yet, `churchkit permission check` answers whether that person may. What someone asked for gets a line in the log, whatever became of it.
 

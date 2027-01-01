@@ -90,7 +90,7 @@
      "description": "When."
     },
     "by": {
-     "$ref": "common.schema.json#/$defs/person",
+     "$ref": "common.schema.json#/$defs/person_or_system",
      "description": "Who said yes to it."
     },
     "how": {

@@ -647,9 +647,9 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `who` | Who posts it. | `person.` and their id, like `person.john-carter` | It has to be given |
+| `who` | Who posts it. Each of them is asked, and one who says that it's up is enough. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | It has to be given |
 
-**How it's checked:** code looks. Can that person be reached in a way that brings an answer back?
+**How it's checked:** code looks. Can everyone under `who` be reached in a way that brings an answer back?
 
 **What else to know:**
 
@@ -780,7 +780,7 @@ Only for `ingest-recording` with this provider:
 
 ## chat
 
-**The agent's main chat.** The chat that people write to the agent in. Whoever writes there counts as an admin.
+**The agent's main chat.** The chat that people write to the agent in. Whoever writes there counts as an admin, and is written down as `system` if nobody has said who it is.
 
 | | |
 | --- | --- |
@@ -1168,9 +1168,9 @@ Only for `ingest-recording` with this provider:
 **What else to know:**
 
 - For the key, `churchkit setup run website` has to allow deploy keys in the whole organization. That turns every older one there on again, so it lists them first.
-- The step saves the work, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up.
+- When the entry goes out, the sermon's copy is put in `data/website/` and the work is saved, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up.
 - If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved.
-- With this one, saving is publishing. Nobody looks at exactly that website before it's online. GitHub makes it from the agreed look, in `data/agreed/look/`. So a new look that has no yes yet can be saved, and isn't online.
+- With this one, saving is publishing. Nobody looks at exactly that website before it's online. GitHub makes it from the agreed look, in `data/agreed/look/`. So a new look that has no yes yet can be saved, and isn't online. Of a sermon, it takes only what's in `data/website/`. So one that's held in the outbox isn't online either, whatever else is saved.
 - GitHub's run doesn't put a website online that has far fewer sermons than the one that's up. Someone is asked first.
 - Nobody can read the key back, so it can't be tried from the church's computer.
 

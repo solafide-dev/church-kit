@@ -84,7 +84,7 @@
     },
     {
      "const": "withdrawn",
-     "description": "What it was based on changed, or its time ran out"
+     "description": "What it was based on changed, or its time ran out. If only its time ran out, an answer still counts if nobody has done the task meanwhile"
     }
    ]
   },
@@ -100,7 +100,7 @@
   },
   "until": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "How long they have. After that, it's withdrawn, and the step can be done again."
+   "description": "How long they have. After that, it's withdrawn, and the step can be done again. An answer that comes later still counts if nobody has done it meanwhile."
   },
   "tries": {
    "type": "integer",
@@ -132,7 +132,7 @@
     ],
     "properties": {
      "person": {
-      "$ref": "common.schema.json#/$defs/person",
+      "$ref": "common.schema.json#/$defs/person_or_system",
       "description": "Who."
      },
      "words": {

@@ -41,6 +41,8 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - What the flow needs from a person, like the title, the passage and the preacher, is asked for together, at the start.
 - After the yes to a change that someone asked for, one command does it. If they wrote by email or over Muse Network, that command needs the message that it came in, and ChurchKit holds its address to the ones that are saved for them.
 - "Cancel it" on one stuck clip cancels only that clip, and not the whole flow.
+- If someone cancels a post, a message that was to tell someone about it isn't sent. Whoever canceled it hears who now isn't told.
+- A yes stays, also if whoever gave it loses the role before the others have answered.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -127,7 +129,7 @@ If the answers don't come, [the admins hear that the flow is stuck](#when-nobody
 ### How the yeses are counted
 
 - **Each person counts once.** Someone who's both an elder and an admin gives one of the two yeses, not both.
-- **It takes that many different people.** If the line or a role changes after people were asked, a yes from whoever can approve it now counts. The number stays: where two were needed, it still takes two. With the rule `all`, it's everyone who had the role when the question was asked. Someone who gets it in the meantime isn't needed, and neither is someone who doesn't have it anymore.
+- **It takes that many different people.** If the line or a role changes after people were asked, a yes from whoever can approve it now counts. A yes that was given before stays, also if that person doesn't have the role anymore: it was right when it was given. The number stays: where two were needed, it still takes two. With the rule `all`, it's everyone who had the role when the question was asked. Someone who gets it in the meantime isn't needed, and neither is someone who doesn't have it anymore.
 - **What counts is the last clear answer of each person.**
 - **One no holds it,** however many yeses there are.
 - **When there are enough, it's settled.** The others get no message about that.
@@ -211,7 +213,7 @@ A message that only tells someone something looks the same. It has no `when_answ
 ### How the answer comes back
 
 - **If only the agent can see it,** like in its own mailbox, `asked` says `answer_comes_to: you`. The agent watches for the answer there if it can. If it can't, [it decides when to look again](running.md#waiting). Then it runs `when_answered` with the exact words.
-- **It has to say where the answer came from,** with `--by`, `--address` and `--message-id`. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, the answer doesn't count. Where messages have no id, like in Muse Network, the provider says so, and the log says that there was none. What's said in the agent's main chat needs none of the three.
+- **It has to say where the answer came from,** with `--by`, `--address` and `--message-id`. ChurchKit compares the address with the ones that are saved for that person. If it isn't one of them, the answer doesn't count. Where messages have no id, like in Muse Network, the provider says so, and the log says that there was none. What's said in the agent's main chat needs none of the three. If nobody has said who it was there, it's [`system`](people.md#the-admins).
 - **If ChurchKit can read that mailbox by itself,** the answer shows up in `needs_you` with the words filled in. The agent only says what they mean.
 - **It doesn't matter which chat of the agent hears it.** John may answer in another one than the one that asked. `churchkit flow status` shows there, too, who was asked what, and what to run. Whoever is waiting for the flow in the other chat notices it right away.
 
@@ -238,7 +240,7 @@ Each person gets a message of their own. It goes through [the outbox](outbox.md)
 
 Outside a flow, the agent tells someone something with `churchkit message new --to person.ada-vale --words WORDS`.
 
-**Some of ChurchKit's messages go out when the agent decides,** like that [a flow is stuck](lists.md#stuck), that [something looks wrong](lists.md#noticed), or that [it needs a code](lists.md#code-needed). It's the same command, with `--kind`:
+**Some of ChurchKit's messages go out when the agent decides,** like that [a step needs help](lists.md#help), that [a flow is stuck](lists.md#stuck), that [something looks wrong](lists.md#noticed), or that [it needs a code](lists.md#code-needed). It's the same command, with `--kind`:
 
 ```text
 churchkit message new --kind stuck --about run/7c31 --step title-card --words "Nobody has answered about the Sermon Title Card"
@@ -374,9 +376,9 @@ People mean one of three things, and each one is other work:
 - **Something was made,** like a Sermon Title Card, a summary or a clip: it means "not like this", and the step tries again. That's true even if someone else has said yes. A plain no to a clip, with nothing about what should be different, means that [another part is picked](clips.md#when-someone-says-no-to-a-clip). If that happens a second time, the agent asks whether they want clips from this sermon at all.
 - **Something is about to go out,** like a post with [a last look](#on-a-step-that-sends) or a message to people: a plain "no" could be either one. So the agent asks once: "Should I change something, or not send it at all?"
 
-**A clear cancel is done right away.** "No, cancel the post" is its own confirmation, and so is picking that answer from the list. Nobody is asked again. The agent says what it stopped and what still goes out: "The YouTube video is canceled. The Facebook post still goes out at noon." How much is canceled is [what the answer says](#what-it-says).
+**A clear cancel is done right away.** "No, cancel the post" is its own confirmation, and so is picking that answer from the list. Nobody is asked again. The agent says what it stopped and what still goes out: "The YouTube video is canceled. The Facebook post still goes out at noon. Ada Vale was to hear when the video is up, and now she won't." How much is canceled is [what the answer says](#what-it-says).
 
-**What can't be done without it is skipped,** and nobody is asked about that. There's one exception: what's finished, has every yes that it needs, and only waited for the link of the canceled post. It's held, and [someone is asked](#when-something-looks-off) whether it should go out without the link.
+**What can't be done without it is skipped,** and nobody is asked about that. That's also so for a message that tells someone about it, in a step or in the outbox already. The answer to whoever canceled it says what else falls away, and who now isn't told. There's one exception: a finished post, or the website, that has every yes that it needs and only waited for the link of the canceled post. It's held, and [someone is asked](#when-something-looks-off) whether it should go out without the link.
 
 **Someone can change their mind about it.** `churchkit feedback add` takes what was canceled up again, with what should be different. So does a yes from whoever canceled it, or an override by an admin. If the whole flow was stopped, that run is over, and someone has to [start it again](flows.md#taking-a-sermon-off-a-flow).
 
@@ -411,8 +413,10 @@ Someone who signs as John from another address isn't John, and the answer doesn'
 The agent watches for replies if it can, and otherwise decides when to look. [A few times a day](agent.md#a-few-looks-a-day), each mailbox is also read as a whole, so nothing gets lost. By email, only a reply to one of ChurchKit's own messages counts as an answer. [What someone writes without being asked](#what-comes-in-without-being-asked) is confirmed first. If someone just writes "Looks good" in the chat, the agent hands it in right away:
 
 ```text
-churchkit message answered 5e1c --meaning yes --their-words "Looks good"
+churchkit message answered 5e1c --from system --meaning yes --their-words "Looks good"
 ```
+
+`system` is [the main chat](people.md#the-admins), if nobody has said which person it was. If the agent knows who it was, it names them.
 
 If an answer is only about one part of what the step made, `--about` has the name of that field, like `--about posts.church-page.post-message.words`. If someone says something different about each part, the command is run once for each. `--chose 3` says which of three pictures they took. Without `--from`, the answer is from the person whom the message went to. If someone else answered, `--from` says who. If someone else brought that person's answer, `--brought-by` says who. For everything that wasn't said in the agent's main chat, [`--by`, `--address` and `--message-id`](lists.md#commands) say where it came from. It's the same in every other command that has `--from`, like `churchkit record set` or `churchkit person change`.
 
@@ -597,7 +601,7 @@ So Paul's "Yes" the next day finds its question, also in a chat that knows nothi
 
 If the person can also approve what they were shown, their yes is the approval too. Nobody is asked twice.
 
-**If someone asks for something that they may not do,** the command does nothing yet. It makes a question to whoever has the permission that it takes, and to the admins if nobody has it. It answers with the message to send, in [the same form](#how-a-message-goes-out) as every other. Say Paul Reed writes: "Please add Grace Lee. She's new in the office, grace@example.org." The agent has shown him what it would do, and he said yes. But he doesn't have the permission `change-person`, and here, nobody but the admins has it:
+**If someone asks for something that they may not do,** the command does nothing yet. It makes a question to whoever has the permission that it takes, or all of them if it takes several, and to the admins if nobody has. It answers with the message to send, in [the same form](#how-a-message-goes-out) as every other. Say Paul Reed writes: "Please add Grace Lee. She's new in the office, grace@example.org." The agent has shown him what it would do, and he said yes. But he doesn't have the permission `change-person`, and here, nobody but the admins has it:
 
 ```text
 $ churchkit person add --name "Grace Lee" --role office --reach gmail=grace@example.org --from person.paul-reed --by gmail --address ADDRESS --message-id ID
@@ -643,13 +647,18 @@ It stays the same question. Ada sees the new change and says yes to that.
 
 1. **May they do this?** Anyone whom ChurchKit knows can hand in a recording. Giving or changing anything else on a sermon without having been asked takes `change-sermon`, and it's the same for a service, a song and a clip. Changing a flow, a person or a setting, taking a new version, or posting something takes [a permission](people.md#permissions), too. If someone doesn't have it, nothing is done yet, and it isn't forgotten: the agent passes the wish on, and [whoever has that permission is asked](lists.md#may-they). If nobody has it, the admins are. One yes is enough.
 2. **Which sermon is it for?** A recording goes by [the same rules as everywhere](recordings.md#which-sermon-it-goes-to): the sermon that's waiting for one, a new one, or a question.
-3. **Is a flow working on that sermon?** Then it goes on, because what it needs is there now. If not, the agent starts the flow for it. If more than one could be meant, it asks.
+3. **Is a flow working on that sermon?** Then it goes on, because what it needs is there now. If not, the agent starts the flow for it, with `churchkit flow start`, `--from agent`, and `--for` with the person who handed in the recording. That takes no permission, neither the agent's nor theirs, and the run says that the agent started it, and for whom. If more than one flow could be meant, it asks.
 
 If the field came from a step with an `approval` line, the new version needs that yes again. If the person who asked can't give it, ChurchKit asks whoever can.
 
 ## When a step needs help
 
-A step like the one that brings in the recording can say [how long it waits](flows.md#when-something-isnt-there-yet) before it asks someone, and whom. If it doesn't, the agent decides when, and the admins are asked. It goes on looking in the meantime.
+A step like the one that brings in the recording can say [how long it waits](flows.md#when-something-isnt-there-yet) before it asks someone, and whom. If it names no time, the agent decides when. If it names nobody, the admins are asked. It goes on looking in the meantime. The agent sends the question with this:
+
+```text
+churchkit message new --kind help --about run/7c31 --step recording
+```
+
 
 | They say | What happens |
 | --- | --- |

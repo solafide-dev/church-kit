@@ -72,9 +72,9 @@
     },
     "by": {
      "type": "string",
-     "pattern": "^(agent|person\\.[a-z0-9]+(-[a-z0-9]+)*)$",
+     "pattern": "^(agent|system|person\\.[a-z0-9]+(-[a-z0-9]+)*)$",
      "description": "Who put it on hold. What the agent held, it can let go itself. What a person held, only a person lets go: an admin, or someone who may run flows.",
-     "x-write": "`agent`, or a person like `person.ada-vale`"
+     "x-write": "`agent`, a person like `person.ada-vale`, or `system` for [the agent's main chat](people.md#the-admins)"
     },
     "why": {
      "type": "string",
@@ -99,7 +99,7 @@
      "description": "When."
     },
     "by": {
-     "$ref": "common.schema.json#/$defs/person",
+     "$ref": "common.schema.json#/$defs/person_or_system",
      "description": "Who said so."
     },
     "not_to_be_posted": {
@@ -113,6 +113,21 @@
    "type": "object",
    "description": "How it began.",
    "additionalProperties": false,
+   "if": {
+    "properties": {
+     "by": {
+      "const": "agent"
+     }
+    },
+    "required": [
+     "by"
+    ]
+   },
+   "then": {
+    "required": [
+     "for"
+    ]
+   },
    "required": [
     "at",
     "by"
@@ -124,9 +139,13 @@
     },
     "by": {
      "type": "string",
-     "pattern": "^(schedule|person)\\.[a-z0-9]+(-[a-z0-9]+)*$",
-     "description": "The task on the schedule that started it, or the person who asked for it.",
-     "x-write": "`schedule.` and the task's name, like `schedule.sunday`, or a person like `person.ada-vale`"
+     "pattern": "^(system|agent|(schedule|person)\\.[a-z0-9]+(-[a-z0-9]+)*)$",
+     "description": "The task on the schedule that started it, or the person who asked for it. `system` is the agent's main chat, if nobody said who it was. It's `agent` only if the agent started it for someone who handed in a recording, and `for` says who.",
+     "x-write": "`schedule.` and the task's name, like `schedule.sunday`, a person like `person.ada-vale`, `system`, or `agent`"
+    },
+    "for": {
+     "$ref": "common.schema.json#/$defs/person_or_system",
+     "description": "If the agent started it for someone's recording: who handed it in."
     }
    }
   },

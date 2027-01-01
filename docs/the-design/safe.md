@@ -85,7 +85,7 @@ A sermon can have [`ai_content`](records.md#sermon). It's for a recording with a
 
 ## What's only done on an admin's word
 
-- **Deleting a post or anything else, spending money, or sending something private.** Any admin can ask for it, and the agent asks once before something is gone for good. No [permission](people.md#permissions) hands this to someone who isn't an admin. That's about what someone asks for. An answer to a question that ChurchKit asked isn't a request: if it asks an admin [what to do with an only copy](lists.md#only-copy), the admin can say "Delete it."
+- **Deleting a post or anything else, spending money, or sending something private.** Any admin can ask for it, and the agent asks once before something is gone for good. No [permission](people.md#permissions) hands this to someone who isn't an admin. There's one exception: whoever has `change-person` can [take someone off the list of people](people.md#when-someone-leaves). That's about what someone asks for. An answer to a question that ChurchKit asked isn't a request: if it asks an admin [what to do with an only copy](lists.md#only-copy), the admin can say "Delete it."
 
 And this holds for everyone:
 
@@ -159,7 +159,7 @@ If a name should never have been on the website, or someone is in danger, taking
 1. hide the sermon, or take the sentence out of the transcript,
 2. take the recording down everywhere it was posted, with `hide-post`,
 3. publish the website again, and make its public repository new, since old versions can stay reachable for a while,
-4. take it out of `data/versions/`, out of the agent tasks and workers' folders in `work/`, and out of the log, where the words are replaced with `[left out]`,
+4. take it out of `data/versions/` and `data/website/`, out of the agent tasks and workers' folders in `work/`, and out of the log, where the words are replaced with `[left out]`,
 5. ask the search engines to forget the page.
 
 It's still in the history of the church's own private repository. The agent says that too.
