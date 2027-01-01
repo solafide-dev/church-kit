@@ -30,6 +30,7 @@ Most of the time, nobody notices it. Something goes in, and a moment later it's 
 - What a run from before a gap would send is held, too, even if its video was only finished after that.
 - Something is late only if it has a day of its own, or if its words are about one. Where a church has set `late: ask`, it's also late if it couldn't go out on the day that it was put in.
 - After a gap, each thing is let go by the answer about it.
+- If something is held that people were asked to post by hand, they hear that they don't have to, and are asked again if it may go out after all.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -166,6 +167,8 @@ ChurchKit checks all of it every time, even if the entry has been waiting for we
 12. **Is it there already?** [How ChurchKit looks](#is-it-there-already) is further down.
 
 **A message about a post goes with that post.** As long as the post is held, the message waits, and nobody is asked about the message by itself. If the post is taken out, so is the message.
+
+**What people were asked to [post by hand](provider-list.md#by-hand) isn't out until one of them says that it's up.** If something on this list holds it before that, like because someone said not to post the sermon, they hear [that they don't have to](lists.md#not-needed-anymore). If it may go out after all, they're asked again.
 
 **The website is made whole, and a sermon that isn't online yet stays off as long as its entry waits here.** [`sermon.public`](website.md#which-sermons-are-on-it) is only set when that entry goes out, after all of these checks. So it isn't online because another sermon was published, or because something was saved.
 

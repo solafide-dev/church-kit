@@ -72,7 +72,7 @@ messages:
   - name: not-needed-anymore
     subject: "You don't have to answer: {record}"
     to: Everyone who was asked and hasn't answered
-    when: "Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message. There's one exception: if several people were asked to [post something by hand](#please-post) and one says that it's up, the others hear that it's done"
+    when: "Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, something that they were to post by hand [is held](outbox.md#before-anything-is-sent), or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message. There's one exception: if several people were asked to [post something by hand](#please-post) and one says that it's up, the others hear that it's done"
     words: |
       You don't have to answer my question about the {field} for {record} anymore: {why}.
   - name: not-needed-there

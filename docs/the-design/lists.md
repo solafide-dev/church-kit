@@ -404,7 +404,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### not-needed-anymore
 
-**When:** Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message. There's one exception: if several people were asked to [post something by hand](#please-post) and one says that it's up, the others hear that it's done. **To:** everyone who was asked and hasn't answered.
+**When:** Nobody has to answer anymore, because the flow was stopped, what it was about was canceled, something that they were to post by hand [is held](outbox.md#before-anything-is-sent), or the question goes to someone else now. Not after someone else's yes, and not if someone else gave what was asked for: then nobody gets a message. There's one exception: if several people were asked to [post something by hand](#please-post) and one says that it's up, the others hear that it's done. **To:** everyone who was asked and hasn't answered.
 
 > **You don't have to answer: {record}**
 >
