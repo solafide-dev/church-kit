@@ -2,9 +2,9 @@
 
 # Open questions
 
-What isn't decided yet: 36 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
+What isn't decided yet: 38 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.
 
-**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 25, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. 19 are new, and say so.
+**11 of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other 27, the maintainer's yes is enough, and nothing of them is built before that. Most of those follow from what was decided, or they're how ChurchKit works today. 19 are new, and say so.
 
 A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.
 
@@ -172,6 +172,18 @@ Known already: YouTube takes a short test, and throws away a video of more than 
 
 *This one has to be talked over.* On [Tools and providers](tools.md).
 
+<a id="second-way"></a>
+
+### Can a church have a second way for when the first one fails?
+
+YouTube's page changed, and the agent can't post there anymore. There's another provider that could.
+
+**Decided before:** A provider never tries a second way by itself. "A custom step in a flow could always do fallbacks anyway if a church really needs that" (57). The admins hear when a second way was used, and why.
+
+**Proposed:** The church can also change the provider under the same id. What's waiting then goes out the new way.
+
+*A yes is enough.* On [Tools and providers](tools.md).
+
 <a id="tool-code"></a>
 
 ### How is a tool's own code written?
@@ -204,6 +216,18 @@ The pastor asks for a lighter background. This card is made again. Next week's i
 
 *A yes is enough. It isn't how it works today.* *The proposal isn't on the pages yet.* On [The church's look](look.md), [Tools and providers](tools.md).
 
+<a id="no-tool-fits"></a>
+
+### What does the agent do if no tool can do what someone asks?
+
+"Put the retreat flyer on Facebook."
+
+**Decided before:** "It should write a tool to do it that is reusable", and not do things "by hand" over and over (11).
+
+**Proposed:** It says so. If an admin says yes, it does it by hand once, and writes it down with `churchkit log add`. If it will come up again, it builds a tool for it.
+
+*A yes is enough.* On [Tools and providers](tools.md).
+
 ## People and approvals
 
 <a id="messages"></a>
@@ -234,7 +258,7 @@ Someone who may not change flows asks for a change, and no admin answers. Today,
 
 **Decided before:** For a skill of the church's own, "a change takes an admin's yes" (108).
 
-**Proposed:** It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so does a provider that sends something. Everything else there runs as it is.
+**Proposed:** It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so do a rule, because it changes what goes out, and a provider that sends something. Everything else there runs as it is.
 
 *A yes is enough. It isn't how it works today.* On [People](people.md), [What ChurchKit writes while it works](work-files.md).
 
@@ -372,11 +396,9 @@ Of a recording of a whole service, the page shows only the sermon. The prayers f
 
 A name that never should have been said, or someone in danger. Hiding the page isn't enough. Old versions, work folders and the history of a repository keep it.
 
-**Decided before:** "I don't think being in git history is a huge deal either way" (94). "Logs should have it all" (47).
+**Proposed:** The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. Only for this, and for a key or a password that got in, is a line of the log changed: the words are replaced with `[left out]`.
 
-**Proposed:** The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. It's taken out of everything that's public. The private log stays as it is, apart from a key or a password that got in.
-
-*A yes is enough. It isn't how it works today.* On [What it never does, and what stays private](safe.md).
+*A yes is enough. It isn't how it works today.* On [What it never does, and what stays private](safe.md), [What ChurchKit writes while it works](work-files.md).
 
 ## Put off for now
 
@@ -404,9 +426,9 @@ Two things that the old guides promised aren't in The Design: a list of events o
 
 *A yes is enough.* On [Flows](flows.md).
 
-## Parts that are in development
+## Parts that nobody has gone over
 
-These aren't the core. Their pages say what each one is for, and how it is today. Each one is gone over when its turn comes, and needs a talk of its own.
+These pages say how it is today. Each one needs a talk of its own. Services, songs, bulletins, slides, the look and the website are in development: they aren't the core, and each one is gone over when its turn comes.
 
 <a id="recordings"></a>
 
@@ -422,7 +444,7 @@ Where details come from, cutting, clips, and hundreds of old sermons.
 
 Eight tools and three kinds of records are written down as they are today, and nobody has looked at how they fit with flows that go by data.
 
-**Ideas for later.** These were rules until December 2026. They aren't any more, and they're listed so that they don't get lost: an order of service written down from a document, a photo or words in the chat (`write-down-service`). A saved order that others begin from (`begin-service`, and a command that saves one). Which service to read, by its day or its name (`read-service`). The sermon's title, passage and preacher taken from the service of that day, and a question if two services don't agree (`details-from-service`). What was really sung, and which songs haven't been sung for a while (`keep-what-was-sung`, and a way to look for them). A song that's here already is known again, and only certain songs are brought in, by title (`import-songs`). The bulletin's paper, hymn numbers and which hymnal, readings in full or only the reference, who leads, and when people stand, sit or kneel (`make-bulletin`). Notes for those who lead are never printed. Which arrangement of a song goes into the file for OpenLP (`make-openlp`).
+**Ideas for later.** These were rules until December 2026. They aren't any more, and they're listed so that they don't get lost: an order of service written down from a document, a photo or words in the chat, where a line's label is the church's own words, exactly (`write-down-service`). That the words of a song, a prayer or a creed are never written from memory is no idea: it [still holds](safe.md). A saved order that others begin from (`begin-service`, and a command that saves one). Which service to read, by its day or its name (`read-service`). The sermon's title, passage and preacher taken from the service of that day, and a question if two services don't agree (`details-from-service`). What was really sung, and which songs haven't been sung for a while (`keep-what-was-sung`, and a way to look for them). A song that's here already is known again, and only certain songs are brought in, by title (`import-songs`). The bulletin's paper, hymn numbers and which hymnal, readings in full or only the reference, who leads, and when people stand, sit or kneel (`make-bulletin`). Notes for those who lead are never printed. Which arrangement of a song goes into the file for OpenLP (`make-openlp`).
 
 *This one has to be talked over.* On [Lists](lists.md), [Smaller files, field by field](made-files.md), [Services, songs, bulletins and slides](services.md), [The list of tools](tool-list.md).
 

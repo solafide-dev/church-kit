@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "topics.schema.json",
  "title": "The church's topics",
- "description": "The topics that sermons are sorted by, in groups. A sermon can only have topics from this list.",
+ "description": "The topics that sermons are sorted by, in groups. A topic that a sermon has and that isn't on this list is only pointed out.",
  "x-status": "today",
  "x-format": "json",
  "x-writer": "The church, and ChurchKit if the church lets it add one",

@@ -425,6 +425,7 @@
     {
      "label": "Call to worship",
      "kind": "response",
+     "posture": "stand",
      "words": [
       {
        "who": "leader",

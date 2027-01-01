@@ -301,7 +301,7 @@ Writes the words for each post, and a title for each one that has a title, all o
 | **Uses, if it's there** | `record.summary`, `record.transcript`, `record.speaker`, `record.passage`, `record.sections` |
 | **Makes** | `record.posts.{for}.words` |
 | **Makes if it can** | `record.posts.{for}.title` |
-| **Made again if one of these changes** | `record.title`, `record.passage`, `record.speaker`, `record.summary` |
+| **Made again if one of these changes** | `record.title`, `record.passage`, `record.speaker`, `record.summary`, `record.recording.fingerprint` |
 | **What people are asked** | "Are these posts okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `write-posts` |
@@ -382,15 +382,16 @@ Saves one frame of the recording as the Sermon Title Card. It's for a church who
 
 ### make-video
 
-Makes the video that goes out. For a sermon that was filmed, it puts the evened-out sound with the film. For a sound recording, it puts the sound with the Sermon Title Card. A church without one gets no video from sound, and hears that when its flow is shown.
+Makes the video that goes out. For a sermon that was filmed, it puts the evened-out sound with the film. For a sound recording, it puts the sound with the Sermon Title Card, or with one fixed picture that the church has saved. If a flow would make such a video and has neither, ChurchKit says so before it runs.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon` |
 | **Needs** | `record.recording` |
-| **Needs in one case** | `record.title_card`, if `record.recording.kind` is `audio` |
+| **Needs in one case** | `record.title_card`, if `record.recording.kind` is `audio` and `picture` is left out |
 | **Uses, if it's there** | `record.leveled`, `record.title_card` |
 | **Makes** | `record.video` |
+| **Also reads** | the files that the church keeps for this provider, in `resources/` |
 | **Made again if one of these changes** | `record.recording`, `record.leveled`, `record.title_card` |
 | **What people are asked** | "Is this video okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
@@ -398,12 +399,15 @@ Makes the video that goes out. For a sermon that was filmed, it puts the evened-
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
+| `picture` | For a sound recording: one fixed picture that the church has saved, a file in `resources/churchkit/`. Every video from sound then shows it, in the place of the Sermon Title Card. | Text, up to 300 characters | Nothing |
 | `width` | How wide, in pixels. | A whole number from 640 to 3840 | `1920` |
 | `height` | How high, in pixels. | A whole number from 360 to 2160 | `1080` |
 | `rate` | Frames a second. | A whole number from 1 to 60 | `30` |
 | `keyframe_seconds` | How many seconds there can be between two full frames. Spotify refuses 15 and more. | A whole number from 1 to 14 | `10` |
 
 ## Clips
+
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
 ### find-clips
 
@@ -560,6 +564,8 @@ Writes a few words for each post of a clip, and a title for each one that has a 
 | `per_post` | For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it. | A table: the tool that posts it, like `main-channel.post-video`, with `voice`, `title` | Nothing |
 
 ## Services and songs
+
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
 
 ### read-service
 
@@ -895,6 +901,8 @@ Hides a post, or takes it down. One of `of` and `copy` says which one. Who can s
 
 ## The website
 
+> **In development.** This isn't the core. It's gone over when its turn comes, and until then, it says what this is for and how it is today.
+
 ### make-website
 
 Makes the church's sermon website from everything that may be on it. Of a recording of a whole service, it shows only the sermon. It changes nothing online.
@@ -928,7 +936,7 @@ Makes the church's sermon website from everything that may be on it. Of a record
 
 ### publish-website
 
-Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online. A change to the church's look isn't put online by itself.
+Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online. If something that it shows is corrected later, it goes out again by itself, also after the flow is finished. A change to the church's look isn't put online by itself.
 
 | | |
 | --- | --- |
@@ -938,7 +946,7 @@ Makes the website if something on it changed, and puts it online in place of the
 | **Makes** | `sermon.public`, `sermon.page` |
 | **Changes** | `church.sermon_website` |
 | **Made again if one of these changes** | `sermon.title`, `sermon.date`, `sermon.summary`, `sermon.topics`, `sermon.sections`, `sermon.transcript`, `sermon.media`, `sermon.title_card`, `sermon.speaker`, `sermon.passage`, `sermon.topical`, `sermon.description`, `sermon.note`, `sermon.public`, the church's list of topics, the church's settings, like its name and its time zone, whatever its settings name |
-| **If it's late** | `newest`: Send only the newest of its kind, and close the older ones with it |
+| **If it's late** | `newest`: Send only the newest version of the same thing, like of one bulletin that was corrected, and close that thing's older versions with it. Another week's file is another thing, and is never closed by it |
 | **If it's there already** | `replace`: Put the new one in its place |
 | **What people are asked** | "Can this go on the website?" |
 | **Offered by** | [`folder`](provider-list.md#folder), [`github-pages-action`](provider-list.md#github-pages-action), [`github-pages-token`](provider-list.md#github-pages-token), [`github-pages`](provider-list.md#github-pages) |
@@ -950,13 +958,13 @@ Makes the website if something on it changed, and puts it online in place of the
 
 ### rebuild-website
 
-Tells the program that makes the church's main website to run again, so that new sermon pages show up there. It's there when the main website serves the same `made.json`.
+Tells the program that makes the church's main website to run again, so that new and corrected sermon pages show up there. It's there when the main website serves the same `made.json`.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon`, `church` |
 | **Needs** | `sermon.page`, `church.sermon_website` |
-| **If it's late** | `newest`: Send only the newest of its kind, and close the older ones with it |
+| **If it's late** | `newest`: Send only the newest version of the same thing, like of one bulletin that was corrected, and close that thing's older versions with it. Another week's file is another thing, and is never closed by it |
 | **If it's there already** | `replace`: Put the new one in its place |
 | **Offered by** | [`church-website-hook`](provider-list.md#church-website-hook), [`church-website-key`](provider-list.md#church-website-key) |
 | **Before 0.12** | New |
@@ -965,13 +973,13 @@ Tells the program that makes the church's main website to run again, so that new
 
 ### put-file
 
-Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`.
+Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`. If it's late, only the newest version of that one file is sent. Another week's file is sent too.
 
 | | |
 | --- | --- |
 | **Works on** | Any kind of record that has these fields |
 | **Needs** | `{what}` |
-| **If it's late** | `newest`: Send only the newest of its kind, and close the older ones with it |
+| **If it's late** | `newest`: Send only the newest version of the same thing, like of one bulletin that was corrected, and close that thing's older versions with it. Another week's file is another thing, and is never closed by it |
 | **If it's there already** | `replace`: Put the new one in its place |
 | **To look whether it's there** | [`list-files`](#list-files) |
 | **What people are asked** | "Can this file go out?" |
@@ -1037,7 +1045,7 @@ Tells people something, like that a sermon is online. Nobody has to answer. Each
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `to` | Who hears it. | A list like `[role.elder]` or `[role.elder, person.ada-vale]` | It has to be given |
-| `words` | What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The step waits for each field that it names, like the link of a video. If that can't come because a provider is down, they hear now that it's late, and get this message when it's there. | Text, up to 20,000 characters | It has to be given |
+| `words` | What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. If one isn't, ChurchKit refuses the flow before it runs, and says which one is missing. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there. | Text, up to 20,000 characters | It has to be given |
 | `subject` | The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words. | Text, up to 200 characters | Nothing |
 | `files` | Files that go with it. The message waits for each field that's named. | A list. Each one: a field like `service.bulletin`, or a path in the church's folder | Nothing |
 

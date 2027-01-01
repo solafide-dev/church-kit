@@ -43,8 +43,8 @@ groups:
       - {path: data/log/<year>-<month>.jsonl, what: "The log, one line for each thing that happened", schema: log-line}
       - {path: data/versions/<kind>/<id>/<field>/, what: "Older versions of words and pictures, like `title_card/1.jpg`, and what each one was drawn from, like `title_card/2/card.typ`. Also what people are choosing from right now"}
       - {path: data/providers/<id>.json, what: "How a provider is doing", schema: provider-state}
-      - {path: data/agreed/<kind>/<id>.json, what: "A flow, a setting, a person, a design, a skill of the church's own, or a provider of its own that sends something, as someone said yes to it", schema: agreed}
-      - {path: data/agreed/custom/, what: "The files of those skills and providers as they were when someone said yes to them. These are the ones that count. Everything else in `custom/` runs as it is"}
+      - {path: data/agreed/<kind>/<id>.json, what: "A flow, a setting, a person, a design, a skill or a rule of the church's own, or a provider of its own that sends something, as someone said yes to it", schema: agreed}
+      - {path: data/agreed/custom/, what: "The files of those skills, rules and providers as they were when someone said yes to them. These are the ones that count. Everything else in `custom/` runs as it is"}
       - {path: data/schedule.json, what: When everything on the schedule last ran, schema: schedule-state}
       - {path: data/churchkit.json, what: "Which form the data is in, and what the agent has caught up with", schema: version-state}
       - {path: data/reports/<code>.json, what: "A report to the people who make ChurchKit", schema: report}

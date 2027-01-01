@@ -119,10 +119,13 @@ def test_a_run_and_its_answer_can_wait_for_a_record():
     assert not fits("flow-answer.schema.json", {k: v for k, v in answer.items() if k != "name"})  # a record has a name
 
 
-def test_no_clip_goes_out_ahead_of_its_sermon_by_itself():
+def test_a_clip_can_say_that_it_goes_out_ahead_and_to_fewer_places():
+    """Nothing of it is the default: a clip that doesn't say so waits for its sermon, and goes everywhere its flow says."""
     clip = SCHEMAS["clip.schema.json"]["examples"][0]
-    assert fits("clip.schema.json", clip)
-    assert not fits("clip.schema.json", {**clip, "ahead": True})
+    assert fits("clip.schema.json", clip) and SCHEMAS["clip.schema.json"]["properties"]["ahead"]["default"] is False
+    assert fits("clip.schema.json", {**clip, "ahead": True, "goes_to": ["church-page.post-story"]})
+    assert not fits("clip.schema.json", {**clip, "ahead": "yes"}) and not fits("clip.schema.json", {**clip, "goes_to": []})
+    assert not fits("sermon.schema.json", {**SCHEMAS["sermon.schema.json"]["examples"][0], "goes_to": ["main-channel"]})
 
 
 @pytest.mark.parametrize("value, right", [("5m", True), ("3h", True), ("5h30m", True), ("2d", True), ("2d12h", True), ("PT5M", False), ("", False), ("m", False), ("30m5h", False), ("5 m", False), ("10M", False)])
@@ -133,8 +136,9 @@ def test_a_length_of_time_is_a_number_and_a_letter(value, right):
 def test_a_flow_has_no_end_of_its_own():
     flow = SCHEMAS["flow.schema.json"]["examples"][0]
     assert fits("flow.schema.json", flow)
-    for gone in ({"max_copies": 1}, {"when_full": "replace"}, {"give_up_after": "6d"}, {"ahead": True}):
+    for gone in ({"max_copies": 1}, {"when_full": "replace"}, {"give_up_after": "6d"}):
         assert not fits("flow.schema.json", {**flow, **gone})
+    assert fits("flow.schema.json", {**flow, "ahead": True})  # only for a church that wants its clips out first
 
 
 def test_one_yes_can_cover_what_another_step_made():

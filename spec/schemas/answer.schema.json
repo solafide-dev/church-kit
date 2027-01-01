@@ -122,7 +122,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 2000,
-   "description": "Anything that looked wrong while you did it, like a different preacher than the one who's named. Don't correct it by yourself. If it's serious, the agent puts the flow on hold with `churchkit flow hold`."
+   "description": "Anything that looked wrong while you did it, like a different preacher than the one who's named. A person gets to see it. Don't correct it by yourself. If it's serious, the agent puts the flow on hold with `churchkit flow hold`."
   }
  },
  "examples": [

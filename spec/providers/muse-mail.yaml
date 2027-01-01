@@ -10,7 +10,7 @@ address: {about: Their email address., pattern: "^[^@ ]+@[^@ ]+$"}
 set_up:
   - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat.", for: [send-message, read-replies]}
 settings:
-  subject: {type: string, maxLength: 60, description: "How the subject of each message starts, if the church wants that, so that people find them."}
+  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them."}
 check: {done_by: agent, asks: "Are we still connected to the mailbox?", answers: {connected: {about: "Yes, or what's wrong."}}}
 costs: {money: free}
 notes:

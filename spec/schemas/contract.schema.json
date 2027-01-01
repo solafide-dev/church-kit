@@ -82,8 +82,8 @@
    },
    "additionalProperties": {
     "type": "object",
-    "description": "The case: a field, and what it says.",
-    "x-write": "a field and what it says, like `{ record.recording.kind: audio }`",
+    "description": "The case: a field and what it says, and a setting and its value.",
+    "x-write": "a field and what it says, like `{ record.recording.kind: audio }`. A setting stands there with its value, or with `left-out` if it isn't given. All of it has to be so",
     "minProperties": 1
    },
    "x-key": "the field"
@@ -229,7 +229,7 @@
   },
   "begins": {
    "type": "string",
-   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole.",
+   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. If it needs nothing, it can also be a step in a flow for the church as a whole. For songs and services, it then takes everything that's new. The recordings in a folder are ingested one after another.",
    "x-refers-to": [
     "kind"
    ],
@@ -293,7 +293,7 @@
   },
   "rules": {
    "type": "array",
-   "description": "What always holds for the one who does it. They're in every agent task that's written from this contract, whoever offers the tool. What a church may choose itself is a setting, and no rule.",
+   "description": "What always holds for the one who does it. They're in every agent task that's written from this contract, whoever offers the tool.",
    "items": {
     "type": "string",
     "minLength": 1,
@@ -329,7 +329,7 @@
     },
     {
      "const": "newest",
-     "description": "Send only the newest of its kind, and close the older ones with it"
+     "description": "Send only the newest version of the same thing, like of one bulletin that was corrected, and close that thing's older versions with it. Another week's file is another thing, and is never closed by it"
     },
     {
      "const": "ask",

@@ -132,7 +132,7 @@ Two kinds are still missing here: a new session of the agent itself, and an AI o
 | ↳ `draw` | Code | Makes the PDF, and checks that every line of the service is on it. |
 | [`make-slides`](tool-list.md#make-slides) | Code and the agent. Needs typst |  |
 | ↳ `design` | The agent, with files | Designs them. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
-| ↳ `draw` | Code | Makes the slides, in the form that the tool gives. |
+| ↳ `draw` | Code | Makes the slides, in the form that the tool gives, and checks that no slide has more words than people can read. |
 | [`make-openlp`](tool-list.md#make-openlp) | Code |  |
 | [`make-website`](tool-list.md#make-website) | Code |  |
 | [`notify`](tool-list.md#notify) | Code |  |
@@ -855,7 +855,7 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `subject` | How the subject of each message starts, if the church wants that, so that people find them. | Text, up to 60 characters | Nothing |
+| `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
 
 **How it's checked:** the agent is asked. Are we still connected to the mailbox? It passes if the answer is filled in.
 
@@ -888,7 +888,7 @@ Only for `ingest-recording` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `subject` | How the subject of each message starts, if the church wants that, so that people find them. | Text, up to 60 characters | Nothing |
+| `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
 
 **How it's checked:** the agent is asked. Are we still connected, and which account is it? It passes if `account` is the `account`.
 
@@ -920,7 +920,7 @@ Only for `ingest-recording` with this provider:
 | `address` | The address that it sends from, like `office@example.org`. | Text, up to 200 characters | It has to be given |
 | `server` | The server's name, like `smtp.example.org`. | Text, up to 200 characters | It has to be given |
 | `port` | The server's port. | A whole number from 1 to 65535 | `587` |
-| `subject` | How the subject of each message starts, if the church wants that, so that people find them. | Text, up to 60 characters | Nothing |
+| `subject` | How the subject of each message starts. | Text, up to 60 characters | `Sermons` |
 
 **How it's checked:** code looks. Does the server take the address and the password? Nothing is sent.
 

@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "log-line.schema.json",
  "title": "Log line",
- "description": "One thing that happened. A line is never changed or removed. The one exception is a key or a password that got in.",
+ "description": "One thing that happened. A line is never removed, and it's only changed if something in it has to be gone for good.",
  "x-status": "partly",
  "x-explained": "log.md",
  "x-kept": "data/log/<year>-<month>.jsonl",
@@ -161,7 +161,7 @@
     },
     {
      "const": "emptied",
-     "description": "A key or a password was taken out of another line. `line` says which one"
+     "description": "The words of another line were taken out for good, because of a name that never should have been said, someone in danger, or a key or a password. `line` says which one"
     },
     {
      "const": "requested",
@@ -199,7 +199,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 20000,
-   "description": "Exactly what someone said, or why something happened. Only a key or a password in it is replaced with `[left out]`."
+   "description": "Exactly what someone said, or why something happened. A key or a password in it is replaced with `[left out]`. So are the words if something [has to be gone for good](open-questions.md#gone-for-good). Nothing else is."
   },
   "handed_in_by": {
    "type": "string",

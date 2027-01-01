@@ -64,6 +64,14 @@
    "exclusiveMinimum": 0,
    "description": "How long it is planned to take, in minutes."
   },
+  "posture": {
+   "enum": [
+    "stand",
+    "sit",
+    "kneel"
+   ],
+   "description": "What the people are asked to do. It's only kept here, and nothing prints it."
+  },
   "direction": {
    "type": "string",
    "minLength": 1,
@@ -286,7 +294,7 @@
      }
     }
    },
-   "description": "Where it is in the hymnals the people hold. Printed."
+   "description": "Where it is in the hymnals the people hold."
   },
   "tune": {
    "type": "object",
@@ -320,7 +328,8 @@
    "kind": "scripture",
    "passage": "Psalm 23",
    "version": "BSB",
-   "led_by": "Mia Lund"
+   "led_by": "Mia Lund",
+   "posture": "stand"
   }
  ]
 }

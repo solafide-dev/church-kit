@@ -134,7 +134,7 @@
   },
   "notes": {
    "type": "array",
-   "description": "What the tool noticed. The agent gets it, and brings up what looks wrong.",
+   "description": "What the tool noticed, for a person to know before they say yes. The agent gets it too, and brings up what looks wrong.",
    "items": {
     "type": "object",
     "description": "One note.",

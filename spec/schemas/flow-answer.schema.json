@@ -625,7 +625,7 @@
      "about": "the Sermon Title Card for The Good Shepherd",
      "person": "person.john-carter",
      "name": "John Carter",
-     "by": "muse-network",
+     "by": "gmail",
      "at": "2026-03-08T16:06:31-05:00",
      "answer_comes_to": "you",
      "when_answered": [
@@ -638,7 +638,7 @@
       "--their-words",
       "WORDS",
       "--by",
-      "muse-network",
+      "gmail",
       "--address",
       "ADDRESS"
      ]
@@ -751,7 +751,7 @@
      "needs": [
       "sermon.video",
       "sermon.subtitles",
-      "sermon.posts.youtube.post-video.words"
+      "sermon.posts.main-channel.post-video.words"
      ]
     },
     {
@@ -760,7 +760,7 @@
      "state": "not-yet",
      "needs": [
       "sermon.title_card",
-      "sermon.posts.facebook.post-message.words"
+      "sermon.posts.church-page.post-message.words"
      ]
     },
     {

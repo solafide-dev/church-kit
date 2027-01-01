@@ -148,7 +148,7 @@ groups:
         uses: [record.summary, record.transcript, record.speaker, record.passage, record.sections]
         gives: ["record.posts.{for}.words"]
         may_give: ["record.posts.{for}.title"]
-        remade_with: [record.title, record.passage, record.speaker, record.summary]
+        remade_with: [record.title, record.passage, record.speaker, record.summary, record.recording.fingerprint]
         settings:
           for: {type: array, minItems: 1, uniqueItems: true, items: {$ref: "common.schema.json#/$defs/tool"}, description: "Which posts to write for, by the tool that posts them, like `main-channel.post-video`."}
           voice: {type: string, maxLength: 1000, description: "How the posts sound, in the church's words. The agent asks for it at setup, and shows an example."}
@@ -202,14 +202,16 @@ groups:
         was: [grab-frame]
       - name: make-video
         title: Make the video
-        about: "Makes the video that goes out. For a sermon that was filmed, it puts the evened-out sound with the film. For a sound recording, it puts the sound with the Sermon Title Card. A church without one gets no video from sound, and hears that when its flow is shown."
+        about: "Makes the video that goes out. For a sermon that was filmed, it puts the evened-out sound with the film. For a sound recording, it puts the sound with the Sermon Title Card, or with one fixed picture that the church has saved. If a flow would make such a video and has neither, ChurchKit says so before it runs."
         works_on: [sermon]
         needs: [record.recording]
-        needs_when: {record.title_card: {record.recording.kind: audio}}
+        needs_when: {record.title_card: {record.recording.kind: audio, picture: left-out}}
         uses: [record.leveled, record.title_card]
+        reads: [files]
         gives: [record.video]
         remade_with: [record.recording, record.leveled, record.title_card]
         settings:
+          picture: {type: string, minLength: 1, maxLength: 300, description: "For a sound recording: one fixed picture that the church has saved, a file in `resources/churchkit/`. Every video from sound then shows it, in the place of the Sermon Title Card."}
           width: {type: integer, minimum: 640, maximum: 3840, default: 1920, description: "How wide, in pixels."}
           height: {type: integer, minimum: 360, maximum: 2160, default: 1080, description: "How high, in pixels."}
           rate: {type: integer, minimum: 1, maximum: 60, default: 30, description: Frames a second.}
@@ -219,6 +221,7 @@ groups:
         was: [make-video]
 
   - title: Clips
+    in_development: true
     tools:
       - name: find-clips
         title: Find clips
@@ -330,6 +333,7 @@ groups:
         was: [write-clip-posts]
 
   - title: Services and songs
+    in_development: true
     tools:
       - name: read-service
         title: Read the order of service
@@ -566,6 +570,7 @@ groups:
         was: [hide-stream]
 
   - title: The website
+    in_development: true
     tools:
       - name: make-website
         title: Make the website
@@ -595,7 +600,7 @@ groups:
         was: [make-website]
       - name: publish-website
         title: Publish the website
-        about: "Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online. A change to the church's look isn't put online by itself."
+        about: "Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online. If something that it shows is corrected later, it goes out again by itself, also after the flow is finished. A change to the church's look isn't put online by itself."
         works_on: [sermon, church]
         needs: [sermon.title, sermon.date]
         uses: [sermon.summary, sermon.topics, sermon.sections, sermon.transcript, sermon.media, sermon.title_card, sermon.speaker, sermon.passage, sermon.topical, sermon.description, sermon.note, church.sermon_website]
@@ -611,7 +616,7 @@ groups:
         was: [send, make-website]
       - name: rebuild-website
         title: Have the church's main website built again
-        about: Tells the program that makes the church's main website to run again, so that new sermon pages show up there. It's there when the main website serves the same `made.json`.
+        about: Tells the program that makes the church's main website to run again, so that new and corrected sermon pages show up there. It's there when the main website serves the same `made.json`.
         works_on: [sermon, church]
         needs: [sermon.page, church.sermon_website]
         remade_with: [church.sermon_website]
@@ -623,7 +628,7 @@ groups:
     tools:
       - name: put-file
         title: Put a file somewhere
-        about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`.
+        about: Puts something that ChurchKit made where people need it, like a bulletin in a shared folder. The file's name [begins with the date and says what it's of](outbox.md#what-a-file-is-called), like `2026-03-08-bulletin.pdf`. If it's late, only the newest version of that one file is sent. Another week's file is sent too.
         works_on: [any]
         needs: ["{what}"]
         remade_with: ["{what}"]
@@ -661,7 +666,7 @@ groups:
         remade_with: []
         settings:
           to: {$ref: "common.schema.json#/$defs/anyone", description: Who hears it.}
-          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. The step waits for each field that it names, like the link of a video. If that can't come because a provider is down, they hear now that it's late, and get this message when it's there."}
+          words: {type: string, minLength: 1, maxLength: 20000, description: "What it says. `{name}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. Each field that it names, like the link of a video, also has to be under `requires` on the step, and the step waits for it there. If one isn't, ChurchKit refuses the flow before it runs, and says which one is missing. If a field can't come because a provider is down, they hear now that it's late, and get this message when it's there."}
           subject: {type: string, maxLength: 200, description: "The subject, for a mailbox. Where there's none, like in a chat, it's left out. Without it, a mailbox gets the first words."}
           files: {type: array, items: {anyOf: [{$ref: "common.schema.json#/$defs/field"}, {type: string, pattern: "^(data|work)/", description: A path.}], x-write: "A field like `service.bulletin`, or a path in the church's folder"}, description: "Files that go with it. The message waits for each field that's named."}
         must_set: [to, words]

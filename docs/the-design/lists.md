@@ -100,7 +100,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `person list [--asked] [--picture]` | Shows who's who. With `--asked`, who's asked what, for all flows and all changes. With `--picture`, it draws it. | None | `people`, `who`, `map` |
 | `person show PERSON` | Shows one person: their roles, how they're reached, and everything they may do, with where it comes from | None | New |
 | `person add --name NAME [--role ROLE] [--reach WAY=ADDRESS] [--from PERSON]` | Writes someone down. Their id is made from the name. `--role` and `--reach` can be there several times. | `change-person` | `people` |
-| `person change PERSON [--name NAME] [--add-role ROLE] [--remove-role ROLE] [--add-permission PERMISSION] [--remove-permission PERMISSION] [--add-reach WAY=ADDRESS] [--remove-reach WAY] [--from PERSON]` | Changes someone. Nobody can give what they don't have themselves. | `change-person`, and everything that the other person may do | New |
+| `person change PERSON [--name NAME] [--add-role ROLE] [--remove-role ROLE] [--add-permission PERMISSION] [--remove-permission PERMISSION] [--add-reach WAY=ADDRESS] [--remove-reach WAY] [--first-reach WAY] [--every-way VALUE] [--add-called NAME] [--remove-called NAME] [--from PERSON]` | Changes someone. `--first-reach` says which way is tried first, and the others stay in their order. `--every-way` is `true` or `false`: whether they're asked by every way at the same time. `--add-called` adds another name that the church uses for them, like "Pastor John". Nobody can give what they don't have themselves. | `change-person`, and everything that the other person may do | New |
 | `person remove PERSON [--from PERSON]` | Takes someone off. | `change-person`, and everything that the other person may do | New |
 | `person import --file PATH [--from PERSON]` | Brings in a list of people from a table | `change-person` | `people` |
 | `person find --words WORDS` | Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it | None | `people` |
@@ -109,17 +109,18 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Thos
 | `role change ROLE [--called NAME] [--add-permission PERMISSION] [--remove-permission PERMISSION] [--from PERSON]` | Changes a role. `role remove` takes one off the list, after it has shown who has it and which flows ask it. | `change-person`, and every permission that the role has or gets | New |
 | `permission list` | Lists every permission: what it allows, which commands take it, and who has it | None | New |
 | `permission check PERMISSION --from PERSON` | Says whether someone may do something, and whether the message came from them. | None | `may`, `requests` |
-| `change list` | Lists changes that someone without the permission asked for, and that wait for a yes: to flows, settings, people, the church's own skills, and its own providers that send something. `change show` has the details of one. | None | `agree` |
+| `change list` | Lists changes that someone without the permission asked for, and that wait for a yes: to flows, settings, people, the church's own skills and rules, and its own providers that send something. `change show` has the details of one. | None | `agree` |
 
 ### The church's settings and what it adds
 
 | Command | What it does | Permission | Before 0.12 |
 | --- | --- | --- | --- |
-| `setting list [--of PART]` | Lists every setting, what it is now, and what it could be. `--of` is `church`, `agent` or a tool, like `churchkit.make-title-card`. | None | New |
+| `setting list [--of PART]` | Lists every setting, what it is now, and what it could be. `--of` is `church`, `people`, `agent` or a tool, like `churchkit.make-title-card`. | None | New |
 | `setting show SETTING` | Shows one: what it does, what it is, where that comes from, and what it could be | None | New |
-| `setting set SETTING --value VALUE [--from PERSON]` | Changes a setting, like `church.time_zone`, `agent.waits` or `churchkit.make-title-card.way`. It's checked first. The agent shows the change and asks. `setting unset` takes it out, so that what ChurchKit comes with counts again. | `change-setting` | New |
+| `setting set SETTING --value VALUE [--from PERSON]` | Changes a setting, like `church.time_zone`, `people.look_up_in`, `agent.waits` or `churchkit.make-title-card.way`. It's checked first. The agent shows the change and asks. `setting unset` takes it out, so that what ChurchKit comes with counts again. | `change-setting` | New |
 | `field list [--kind KIND]` | Lists every field of every record, with what can be written in it. `field show` has the details of one. | None | `pieces` |
-| `field write FIELD --file PATH [--from PERSON]` | Adds a field of the church's own, or changes one. `field remove` takes it off. It's the same with `kind write` for a kind of record, and `rule write` for a rule. Each of them has `list`, `show` and `remove`. | `change-setting` | New |
+| `field write FIELD --file PATH [--from PERSON]` | Adds a field of the church's own, or changes one. `field remove` takes it off. It's the same with `kind write` for a kind of record, and with `block write` for a block of the bulletin, whose schema is next to its file. Each of them has `list`, `show` and `remove`. They send nothing, so they take no permission. | None | New |
+| `rule write RULE --file PATH [--from PERSON]` | Adds a rule of the church's own, or changes one. It takes a permission, because a rule changes what goes out. `rule list` shows all of them, `rule show` one, and `rule remove` takes one off. | `change-setting` | New |
 | `skill write SKILL --file PATH [--from PERSON]` | Adds a skill of the church's own, or changes one, and links it to where the agent looks. Each change takes an admin's yes. `skill list` shows all of them, `skill show` one, and `skill remove` takes one off. | `change-setting` | New |
 | `schedule show` | Lists everything that should be on the agent's own schedule: when, and with which words. It says first what's new or has changed, and what didn't start. | None | New |
 | `schedule set NAME [--cron CRON] [--at MOMENT] [--prompt WORDS] [--from PERSON]` | Adds a task to that list, or changes one. `schedule remove` takes one off. | `change-flow` | New |
@@ -209,8 +210,8 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `data/log/<year>-<month>.jsonl` | The log, one line for each thing that happened | [Log line](work-files.md#log-line) |
 | `data/versions/<kind>/<id>/<field>/` | Older versions of words and pictures, like `title_card/1.jpg`, and what each one was drawn from, like `title_card/2/card.typ`. Also what people are choosing from right now |  |
 | `data/providers/<id>.json` | How a provider is doing | [How a provider is doing](work-files.md#how-a-provider-is-doing) |
-| `data/agreed/<kind>/<id>.json` | A flow, a setting, a person, a design, a skill of the church's own, or a provider of its own that sends something, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
-| `data/agreed/custom/` | The files of those skills and providers as they were when someone said yes to them. These are the ones that count. Everything else in `custom/` runs as it is |  |
+| `data/agreed/<kind>/<id>.json` | A flow, a setting, a person, a design, a skill or a rule of the church's own, or a provider of its own that sends something, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
+| `data/agreed/custom/` | The files of those skills, rules and providers as they were when someone said yes to them. These are the ones that count. Everything else in `custom/` runs as it is |  |
 | `data/schedule.json` | When everything on the schedule last ran | [What's known about the schedule](work-files.md#whats-known-about-the-schedule) |
 | `data/churchkit.json` | Which form the data is in, and what the agent has caught up with | [What this church has taken in](work-files.md#what-this-church-has-taken-in) |
 | `data/reports/<code>.json` | A report to the people who make ChurchKit | [Report](work-files.md#report) |
@@ -240,7 +241,7 @@ What has to run regularly, whatever flows a church has. [The agent](agent.md#the
 
 | Name | Cron | What the agent is told | What it's for |
 | --- | --- | --- | --- |
-| `what-is-open` | `0 8,12,17 * * *` | Look at whatever ChurchKit has open, and do what needs you now. If there's nothing, say nothing. Use the skill churchkit-flows. | A few looks a day, at times that the church sets. It finds what's open or new: a flow that needs the agent, a question without an answer, something in the outbox, mail that came in, a sign-in that has to be checked, a save that didn't work, a new version |
+| `what-is-open` | `0 8,12,17 * * *` | Look at whatever ChurchKit has open, and do what needs you now. If there's nothing, say nothing. Use the skill churchkit-flows. | A few looks a day, at times that the church sets. It finds what's open or new: a flow that needs the agent, a question without an answer, something in the outbox, mail that came in, a sign-in that has to be checked, a save that didn't work, a new version. Once a week, it also has the agent compare its own schedule with the church's list |
 
 ## Skills
 
@@ -253,7 +254,7 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | `flows` | A flow has to run, one that the agent is responsible for is still open, or someone answers something that ChurchKit asked. [It's written out](agent.md#the-skill-for-flows) | `flow start`, `flow status`, `flow do`, `flow wait`, `flow redo`, `flow stop`, `flow hold`, `flow let-go`, `task finished`, `task failed`, `message show`, `message sent`, `message failed`, `message answered`, `feedback add` |
 | `writing-flows` | Someone wants something done every week, or done differently. First, it has the agent read what each tool needs and makes, and notice if the same piece of information can come from two steps. It asks who should approve what people will see, and what a step should wait for | `flow list`, `flow show`, `flow write`, `flow set`, `flow add-step`, `flow rename`, `flow put-away`, `tool list`, `tool show`, `change list` |
 | `correcting` | Someone gives something, or says that a title, a name or a post is wrong. It shows what it is now and what it would be, and waits for a yes. Then the sermon and its page are right, and it lists what still shows the old one. The person picks what else to change | `record new`, `record set`, `record unset`, `feedback add`, `transcript correct`, `topic rename`, `tool use` |
-| `scheduling` | A command says that something has to go on the schedule, or someone asks whether everything is on it. It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once | `schedule show`, `schedule set`, `schedule updated`, `schedule started` |
+| `scheduling` | A command says that something has to go on the schedule, someone asks whether everything is on it, or it's time to compare the two, like once a week. It uses the agent's own scheduled tasks, the ones that repeat and the ones that run once | `schedule show`, `schedule set`, `schedule updated`, `schedule started` |
 | `ingesting` | Someone hands over a recording, or old ones should be brought in. For a folder, the agent brings in one file after the other, and asks if it gets stuck. For many old sermons, a short script starts a small flow once for each one | `tool use`, `tool show`, `provider list`, `message answered` |
 | `finding` | "When did we last preach on Romans?" "Who approved that?" | `record find`, `record show`, `log show`, `log add` |
 | `using-tools` | Someone wants one thing done, like one clip or this week's bulletin. What there is to know about each tool is in the tool itself | `tool use`, `tool list`, `tool show`, `record find`, `message new` |
@@ -262,10 +263,10 @@ The names have `churchkit-` in front of them where the agent sees them, so that 
 | `questions` | Someone should be asked or told something, or a message has come in | `message list`, `message new`, `message answered`, `permission check`, `tool use` |
 | `people` | Someone new, a new address, a role, or "Can Sam ask for that?" | `person list`, `person add`, `person change`, `role list`, `role add`, `role change`, `permission list`, `permission check`, `change list` |
 | `look` | How something looks | `look status`, `look show`, `look begin`, `look add`, `look remember`, `look approve` |
-| `building` | The church needs something that ChurchKit doesn't have, or asks what else it can do. It looks first at what others have shared | `report find`, `report send`, `tool show`, `field write`, `skill write`, `provider write`, `runbook write`, `check` |
+| `building` | The church needs something that ChurchKit doesn't have, or asks what else it can do. It looks first at what others have shared | `report find`, `report send`, `tool show`, `field write`, `rule write`, `skill write`, `provider write`, `runbook write`, `check` |
 | `trouble` | Something failed | `flow status`, `worker show`, `provider check`, `check`, `report send` |
-| `setup` | ChurchKit is new here, or this agent is | `setup next`, `setup run`, `check`, `provider add`, `setting set` |
-| `updates` | There's a new version | `version show`, `version update`, `version updated`, `change list`, `check` |
+| `setup` | ChurchKit is new here, or this agent is. At the end, the agent compares its own schedule with the church's list, and fixes what's missing | `setup next`, `setup run`, `check`, `provider add`, `setting set`, `schedule show`, `schedule updated` |
+| `updates` | There's a new version. After each update, the agent compares its own schedule with the church's list, and fixes what's missing | `version show`, `version update`, `version updated`, `change list`, `check`, `schedule show`, `schedule updated` |
 
 ### Where the old skills went
 
@@ -383,6 +384,19 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > The {what changed} for {record} has changed, so I'm making the {field} again. You don't have to answer my last message. You'll get the new one when it's ready.
 
+### changed-after-your-yes
+
+**When:** Something changed that already had its yes, and they aren't asked about the new one, like when an elder corrects a word. **To:** everyone whose yes it had, apart from whoever changed it.
+
+> **Something you said yes to has changed: {record}**
+>
+> Hi {name}! You said yes to the {field} for {record}, and {who} has changed it since.
+>
+> It said: {before}
+> Now it says: {now}
+>
+> You don't have to do anything. If it isn't right, tell me.
+
 ### answered-the-old-one
 
 **When:** Someone answered about a version that isn't used anymore. **To:** whoever answered.
@@ -408,13 +422,17 @@ It's the same question as in [`approval`](#approval), with the same answers.
 > **Yes or no? {record}**
 >
 > Hi {name}, I got a yes and a no from you about the {field} for {record}. Which one counts?
+>
+> Reply with a number, or in your own words:
+> 1 - The yes
+> 2 - The no
 
 **Kind of question:** `approval`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| The yes | `yes` | That one counts, and the other one doesn't |
-| The no | `change` | The same, the other way around |
+| 1, the yes | `yes` | That one counts, and the other one doesn't |
+| 2, the no | `change` | The same, the other way around |
 
 ### change-or-cancel
 
@@ -460,7 +478,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### stuck
 
-**When:** A flow can't go on, because nobody has answered, too few people can be reached, or something doesn't come. It goes out once, after the step's `help_after` or when the agent decides. When to bring it up again is up to the agent. **To:** the admins.
+**When:** A flow can't go on, because nobody has answered, too few people can be reached, or something doesn't come. It goes out once, after the step's `help_after` or when the agent decides. If the admins themselves were asked for what's missing, with [`help`](#help) or [`missing`](#missing), that was their message, and they don't get this one too. When to bring it up again is up to the agent. **To:** the admins.
 
 > **This is stuck: {record}**
 >
@@ -489,15 +507,20 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > {who} wrote about the {field} for {record}: "{words}"
 >
-> It's already up: {link}. Should I change it there, or hide it?
+> It's already up: {link}. What should I do?
+>
+> Reply with a number, or in your own words:
+> 1 - Change it there. Tell me what it should say
+> 2 - Hide it
+> 3 - Leave it the way it is
 
 **Kind of question:** `held`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| Change it there, and what it should say | `change` | `change-post` brings the new words. It takes someone who has the permission `post` |
-| Hide it | `stop` | `hide-post` hides it. That takes the same permission |
-| Leave it | `no` | It stays the way it is |
+| 1, and what it should say | `change` | `change-post` brings the new words. It takes someone who has the permission `post` |
+| 2 | `stop` | `hide-post` hides it. That takes the same permission |
+| 3 | `no` | It stays the way it is |
 
 ### missing
 
@@ -516,7 +539,7 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 ### help
 
-**When:** A step has waited longer than its `help_after`, or the agent decides that it has waited long enough. **To:** whoever the step names under `ask`. Without it, the admins.
+**When:** A step has waited longer than its `help_after`, or the agent decides that it has waited long enough. If it goes to the admins, it's the only message that they get about it. **To:** whoever the step names under `ask`. Without it, the admins.
 
 > **I need a hand: {record}**
 >
@@ -658,17 +681,21 @@ It's the same question as in [`approval`](#approval), with the same answers.
 > **The old one has gone out: {record}**
 >
 > There's a new {field} for {record}, because {why}. The old one went out by email to {who has it}. Should I send them the new one?
+>
+> Reply with a number, or in your own words:
+> 1 - Yes, send it to them
+> 2 - No, leave it
 
 **Kind of question:** `held`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| Yes | `yes` | The new one goes to the same people |
-| No | `no` | Nobody gets it. The old one stays the last that they have |
+| 1 | `yes` | The new one goes to the same people |
+| 2 | `no` | Nobody gets it. The old one stays the last that they have |
 
 ### change-waits
 
-**When:** Someone wants to change a flow, a setting, a person, a skill of the church's own, or a provider of its own that sends something, and may not do that themselves. **To:** whoever may say yes to it.
+**When:** Someone wants to change a flow, a setting, a person, a skill or a rule of the church's own, or a provider of its own that sends something, and may not do that themselves. **To:** whoever may say yes to it.
 
 > **Is this change okay? {what}**
 >
@@ -727,15 +754,20 @@ It's the same question as in [`approval`](#approval), with the same answers.
 >
 > I've put {flow} for {record} on hold, because {why}. Nothing of it goes out for now.
 >
-> {what the agent is doing about it, like "I'm correcting the name in the transcript, and then I'll let it go again."} If you see it differently, tell me.
+> {what the agent is doing about it, like "I'm correcting the name in the transcript, and then I'll let it go again."}
+>
+> If you see it differently, reply with a number, or in your own words:
+> 1 - Let it go out as it is
+> 2 - Change something first. Tell me what
+> 3 - Cancel it
 
 **Kind of question:** `held`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| It can go out as it is | `yes` | The flow is let go with `churchkit flow let-go` |
-| What should be different | `change` | It's corrected, and gets every yes again that it needs. Then the flow is let go |
-| Not at all | `stop` | The flow is stopped |
+| 1 | `yes` | The flow is let go with `churchkit flow let-go` |
+| 2, and what should be different | `change` | It's corrected, and gets every yes again that it needs. Then the flow is let go |
+| 3 | `stop` | The flow is stopped |
 
 ### let-go
 
@@ -817,18 +849,22 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 > **A post is gone: {record}**
 >
-> The post of {record} isn't on {provider} anymore. Did someone take it down on purpose? If so, I'll leave it. If not, I can post it again.
+> The post of {record} isn't on {provider} anymore. Did someone take it down on purpose?
+>
+> Reply with a number, or in your own words:
+> 1 - Yes. Leave it
+> 2 - No. Post it again
 
 **Kind of question:** `look`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| Yes, on purpose | `yes` | It's left, and the link is taken off the record |
-| No | `no` | It's put in the outbox again. ChurchKit looks once more before it's sent |
+| 1 | `yes` | It's left, and the link is taken off the record |
+| 2 | `no` | It's put in the outbox again. ChurchKit looks once more before it's sent |
 
 ### looks-off
 
-**When:** Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for what is too late for its day, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own. **To:** whoever caused it, or an admin.
+**When:** Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for what is too late for its day, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also when nothing has run for a while and several are waiting. **To:** whoever caused it, or an admin.
 
 > **Should this go out? {record}**
 >
@@ -856,14 +892,19 @@ It's the same question as in [`approval`](#approval), with the same answers.
 > The words in the clip {record} changed. It said: "{before}" Now it says: "{now}"
 >
 > It isn't going out until someone has looked. Is it still okay?
+>
+> Reply with a number, or in your own words:
+> 1 - Yes
+> 2 - No, change it. Tell me what
+> 3 - Don't use this clip
 
 **Kind of question:** `held`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| It's still okay | `yes` | The yes counts for what it says now, and it can go out. The entry keeps that |
-| What should be different | `change` | The clip is made again, and shown |
-| Don't use it | `stop` | The clip is canceled |
+| 1 | `yes` | The yes counts for what it says now, and it can go out. The entry keeps that |
+| 2, and what should be different | `change` | The clip is made again, and shown |
+| 3 | `stop` | The clip is canceled |
 
 ### plain-design
 
@@ -892,24 +933,28 @@ It's the same question as in [`approval`](#approval), with the same answers.
 
 > **Nobody is "{role}" anymore**
 >
-> {what} asks for a yes from {role}, and nobody has that role anymore. Who should I ask instead?
+> {what} asks for a yes from {role}, and nobody has that role anymore. Whom should I ask instead?
+>
+> Reply with a number, or in your own words:
+> 1 - Ask someone else. Tell me who
+> 2 - Nobody. I'll ask an admin each time
 
 **Kind of question:** `missing`
 
 | They say | Meaning | What it does |
 | --- | --- | --- |
-| Who to ask | `found` | The flow or the setting is changed, and shown first |
-| Nobody | `no` | It stays, and an admin is asked each time |
+| 1, and whom to ask | `found` | The flow or the setting is changed, and shown first |
+| 2 | `no` | It stays, and an admin is asked each time |
 
 ### what-still-matters
 
-**When:** Something on the schedule didn't start, or nothing has run for a while. The agent asks once. **To:** the admins.
+**When:** Something on the schedule didn't start, or nothing has run for a while. The agent asks once. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off). **To:** the admins.
 
 > **What still matters?**
 >
 > I haven't worked on this since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 >
-> {a list with numbers: what's waiting to go out and the day it's from, which flows are still open and what they wait for, and what should have started and didn't}
+> {a list with numbers, without clips: what's waiting to go out and the day it's from, which flows are still open and what they wait for, and what should have started and didn't}
 >
 > Reply with the numbers that I should still do, or in your own words. The rest stays as it is until you say so.
 
@@ -1077,7 +1122,7 @@ Every setting that isn't here kept its name.
 | `ask` | `churchkit.ask`, a step that says who gives it |
 | `missing` | `churchkit.ask`, a step that says who gives it |
 | `expects` | Gone. A sermon that lacks something waits for it, and the others go on |
-| `ahead` | Gone. If the sermon isn't out yet, the agent asks before a clip goes out |
+| `ahead` | The same, for a flow that makes clips. Each clip gets the field `ahead` from it |
 | `[steps.<id>]` | A line in the list `steps`, with a `name` |
 | `tool` | `tool`, with the provider in front of it: `whisper.transcribe` |
 | `pause` | `approval`, on the step that makes what's approved. The question comes from the tool |
@@ -1091,7 +1136,7 @@ Every setting that isn't here kept its name.
 | `what` | The setting `what` of `put-file` |
 | `to` | The provider in front of the tool, or the setting `to` of `notify` |
 | `gives` | Gone. The tools are smaller now, like `find-sermon` for just the start and the end |
-| `only_when_named` | Gone |
+| `only_when_named` | Gone. `goes_to` on a clip says where it's posted |
 | `says` | Gone. The picture of a flow uses the names of the steps and the titles of the tools |
 | `note` | `about` for the whole flow. For one step, a line that begins with `#` |
 
@@ -1114,7 +1159,6 @@ Every field that isn't here kept its name.
 | `picture` of a sermon | `title_card` |
 | `filled` in a transcript | `heard_again` |
 | `sermon_bounds` of a sermon | `sermon_bounds` of each copy in `media` |
-| `posture` in a line of a service | Gone for now, like `sung` |
 
 ## Small shapes
 

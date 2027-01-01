@@ -53,8 +53,10 @@ steps:
     settings:
       for:
         - youtube.post-video
+      from_transcript: true
     requires:
       - sermon.transcript
+      - sermon.passage
     approval:
       who:
         - role.elder
@@ -64,12 +66,13 @@ steps:
       - sermon.posts.youtube.post-video.words
 ```
 
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `title` * | What people call it. | Text, up to 120 characters |
-| `about` | What it's for, in a sentence. | Text, up to 300 characters |
-| `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |
-| `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `title` * | What people call it. | Text, up to 120 characters |  |
+| `about` | What it's for, in a sentence. | Text, up to 300 characters |  |
+| `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |  |
+| `ahead` | For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it. Without it, such a clip is held, and someone is asked first. | `true` or `false` | `false` |
+| `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |  |
 
 <a id="flow-steps"></a>
 
@@ -84,7 +87,7 @@ One step.
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
 | `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.songs` |
 | `retry_every` | If the tool finds nothing yet, like no recording: how long ChurchKit waits before it looks again, in the background, as long as the flow is open. If only the agent can look, the agent decides when. Without it, it's looked for again each time the agent comes back to the flow. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
-| `help_after` | If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. Without it, the agent decides when to ask, and when to say that it's stuck. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
+| `help_after` | If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. If the admins were the ones who were asked, they don't get a second message about it. Without it, the agent decides when to ask, and when to say that it's stuck. | A number and `m`, `h` or `d`, put together from large to small, like `5m`, `5h30m` or `2d` |
 | `ask` | Who is asked for help. Without it, the admins are. | [Fields of its own](church-files.md#who-is-asked) |
 | `approval` | Who has to say yes to what the step made before it's done. One yes covers all of it. Without it, nobody is asked. | [Fields of its own](#flow-steps-approval) |
 
@@ -108,7 +111,8 @@ Who has to say yes to what the step made before it's done. One yes covers all of
 - Every step in `requires` is in the same flow, and no two steps wait for each other.
 - What a tool needs is made by a step, is on the record already, or is asked for by a step with `churchkit.ask`. If ChurchKit sees none of these, `churchkit flow show` says so. The flow can still start. It gets stuck there, and the admins hear it.
 - No two steps always make the same field.
-- A step with `ask` has `help_after`.
+- Every field that the words of a message name, like `{sermon.title}`, is one that the step needs, or it's under `requires`. If not, ChurchKit refuses the flow before it runs, and says which field is missing.
+- A step that makes a video from sound alone has something to show: the Sermon Title Card, or the fixed picture in its setting `picture`. If the flow has neither, ChurchKit says so before it runs. A film needs neither.
 - Everyone in `approval` and `ask` exists: a role from the church's list, or a person.
 - Every field in `covers` is made by another step of the same flow, for the same kind of record, and that step has no `approval`.
 
@@ -424,7 +428,7 @@ told_apart_by:
 | `fields` * | Its fields. A field can point to one that ChurchKit has, like a sermon's `title_card` or `posts`, or have a shape of its own. It can't be a recording or a transcript. | A table: the field, and then a JSON Schema with a `description` |  |
 | `needs` * | Fields that every one has. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `told_apart_by` * | Fields that tell one from another. ChurchKit shows them next to the id, and points out two that are the same. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
-| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log have no words | `repository` |
+| `kept` | Where the records are kept. | `repository`: With everything else, in `data/own/`<br>`computer`: Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its lines in the log are whole, like all others | `repository` |
 
 ## A field of the church's own
 

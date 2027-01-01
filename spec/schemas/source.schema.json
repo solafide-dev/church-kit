@@ -196,7 +196,7 @@
    "by": "agent",
    "tool": "churchkit.make-title-card",
    "churchkit": "0.12.0",
-   "at": "2026-03-08T17:52:00Z",
+   "at": "2026-03-08T21:58:40Z",
    "made_from": {
     "sermon.title": 1,
     "sermon.passage": 1,
@@ -208,11 +208,11 @@
    "approval": {
     "state": "yes",
     "by": [
-     "person.ada-vale"
+     "person.john-carter"
     ],
     "version": 2,
-    "at": "2026-03-08T18:05:12Z",
-    "question": "91c0"
+    "at": "2026-03-08T22:05:12Z",
+    "question": "a3e1"
    }
   }
  ]

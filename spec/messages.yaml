@@ -56,6 +56,17 @@ messages:
     when: Something changed while they were being asked, like the title, and it's being made again
     words: |
       The {what changed} for {record} has changed, so I'm making the {field} again. You don't have to answer my last message. You'll get the new one when it's ready.
+  - name: changed-after-your-yes
+    subject: "Something you said yes to has changed: {record}"
+    to: Everyone whose yes it had, apart from whoever changed it
+    when: Something changed that already had its yes, and they aren't asked about the new one, like when an elder corrects a word
+    words: |
+      Hi {name}! You said yes to the {field} for {record}, and {who} has changed it since.
+
+      It said: {before}
+      Now it says: {now}
+
+      You don't have to do anything. If it isn't right, tell me.
   - name: answered-the-old-one
     subject: "A newer one is coming: {record}"
     to: Whoever answered
@@ -75,10 +86,14 @@ messages:
     when: A yes and a no came in from the same person at about the same time
     kind: approval
     answers:
-      - {says: "The yes", meaning: yes, does: "That one counts, and the other one doesn't"}
-      - {says: "The no", meaning: change, does: "The same, the other way around"}
+      - {says: "1, the yes", meaning: yes, does: "That one counts, and the other one doesn't"}
+      - {says: "2, the no", meaning: change, does: "The same, the other way around"}
     words: |
       Hi {name}, I got a yes and a no from you about the {field} for {record}. Which one counts?
+
+      Reply with a number, or in your own words:
+      1 - The yes
+      2 - The no
   - name: change-or-cancel
     subject: "Change it, or don't send it? {record}"
     to: Whoever answered
@@ -114,7 +129,7 @@ messages:
   - name: stuck
     subject: "This is stuck: {record}"
     to: The admins
-    when: A flow can't go on, because nobody has answered, too few people can be reached, or something doesn't come. It goes out once, after the step's `help_after` or when the agent decides. When to bring it up again is up to the agent
+    when: A flow can't go on, because nobody has answered, too few people can be reached, or something doesn't come. It goes out once, after the step's `help_after` or when the agent decides. If the admins themselves were asked for what's missing, with [`help`](#help) or [`missing`](#missing), that was their message, and they don't get this one too. When to bring it up again is up to the agent
     kind: stuck
     answers:
       - {says: "1, and what's missing, or whom to ask", meaning: found, does: "It's saved, or that person is asked, and the flow goes on"}
@@ -135,13 +150,18 @@ messages:
     when: Someone says no, or wants a change, after it went out
     kind: held
     answers:
-      - {says: "Change it there, and what it should say", meaning: change, does: "`change-post` brings the new words. It takes someone who has the permission `post`"}
-      - {says: "Hide it", meaning: stop, does: "`hide-post` hides it. That takes the same permission"}
-      - {says: "Leave it", meaning: no, does: "It stays the way it is"}
+      - {says: "1, and what it should say", meaning: change, does: "`change-post` brings the new words. It takes someone who has the permission `post`"}
+      - {says: "2", meaning: stop, does: "`hide-post` hides it. That takes the same permission"}
+      - {says: "3", meaning: no, does: "It stays the way it is"}
     words: |
       {who} wrote about the {field} for {record}: "{words}"
 
-      It's already up: {link}. Should I change it there, or hide it?
+      It's already up: {link}. What should I do?
+
+      Reply with a number, or in your own words:
+      1 - Change it there. Tell me what it should say
+      2 - Hide it
+      3 - Leave it the way it is
 
   # ---- asking for something else
   - name: missing
@@ -157,7 +177,7 @@ messages:
   - name: help
     subject: "I need a hand: {record}"
     to: Whoever the step names under `ask`. Without it, the admins
-    when: A step has waited longer than its `help_after`, or the agent decides that it has waited long enough
+    when: A step has waited longer than its `help_after`, or the agent decides that it has waited long enough. If it goes to the admins, it's the only message that they get about it
     kind: help
     answers:
       - {says: "1, with the file or its name", meaning: found, does: "It's saved with the sermon, and the flow goes on"}
@@ -268,16 +288,20 @@ messages:
     when: Something that went out by email was made again
     kind: held
     answers:
-      - {says: "Yes", meaning: yes, does: "The new one goes to the same people"}
-      - {says: "No", meaning: no, does: "Nobody gets it. The old one stays the last that they have"}
+      - {says: "1", meaning: yes, does: "The new one goes to the same people"}
+      - {says: "2", meaning: no, does: "Nobody gets it. The old one stays the last that they have"}
     words: |
       There's a new {field} for {record}, because {why}. The old one went out by email to {who has it}. Should I send them the new one?
+
+      Reply with a number, or in your own words:
+      1 - Yes, send it to them
+      2 - No, leave it
 
   # ---- telling someone
   - name: change-waits
     subject: "Is this change okay? {what}"
     to: Whoever may say yes to it
-    when: Someone wants to change a flow, a setting, a person, a skill of the church's own, or a provider of its own that sends something, and may not do that themselves
+    when: Someone wants to change a flow, a setting, a person, a skill or a rule of the church's own, or a provider of its own that sends something, and may not do that themselves
     kind: change
     answers:
       - {says: "Yes", meaning: yes, does: "The change counts from now on. What was already waiting for someone's yes goes on waiting"}
@@ -323,13 +347,18 @@ messages:
     when: The agent put a flow on hold, because something looks wrong
     kind: held
     answers:
-      - {says: "It can go out as it is", meaning: yes, does: "The flow is let go with `churchkit flow let-go`"}
-      - {says: "What should be different", meaning: change, does: "It's corrected, and gets every yes again that it needs. Then the flow is let go"}
-      - {says: "Not at all", meaning: stop, does: "The flow is stopped"}
+      - {says: "1", meaning: yes, does: "The flow is let go with `churchkit flow let-go`"}
+      - {says: "2, and what should be different", meaning: change, does: "It's corrected, and gets every yes again that it needs. Then the flow is let go"}
+      - {says: "3", meaning: stop, does: "The flow is stopped"}
     words: |
       I've put {flow} for {record} on hold, because {why}. Nothing of it goes out for now.
 
-      {what the agent is doing about it, like "I'm correcting the name in the transcript, and then I'll let it go again."} If you see it differently, tell me.
+      {what the agent is doing about it, like "I'm correcting the name in the transcript, and then I'll let it go again."}
+
+      If you see it differently, reply with a number, or in your own words:
+      1 - Let it go out as it is
+      2 - Change something first. Tell me what
+      3 - Cancel it
   - name: let-go
     subject: "It goes on: {record}"
     to: Whoever heard that it was on hold
@@ -392,14 +421,18 @@ messages:
     when: A post isn't there anymore
     kind: look
     answers:
-      - {says: "Yes, on purpose", meaning: yes, does: "It's left, and the link is taken off the record"}
-      - {says: "No", meaning: no, does: "It's put in the outbox again. ChurchKit looks once more before it's sent"}
+      - {says: "1", meaning: yes, does: "It's left, and the link is taken off the record"}
+      - {says: "2", meaning: no, does: "It's put in the outbox again. ChurchKit looks once more before it's sent"}
     words: |
-      The post of {record} isn't on {provider} anymore. Did someone take it down on purpose? If so, I'll leave it. If not, I can post it again.
+      The post of {record} isn't on {provider} anymore. Did someone take it down on purpose?
+
+      Reply with a number, or in your own words:
+      1 - Yes. Leave it
+      2 - No. Post it again
   - name: looks-off
     subject: "Should this go out? {record}"
     to: Whoever caused it, or an admin
-    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for what is too late for its day, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own
+    when: Something has every yes that it needs, and still doesn't look right. [These are the cases](approvals.md#when-something-looks-off). It's also for what is too late for its day, and for a post whose link will never come, because the other post was canceled. Each clip has a message of its own, also when nothing has run for a while and several are waiting
     kind: held
     answers:
       - {says: "1", meaning: yes, does: "It's sent. The entry keeps [that they settled this](outbox.md#when-a-person-says-go-ahead)"}
@@ -418,13 +451,18 @@ messages:
     when: The transcript now says something else in a clip that has its yes and hasn't gone out
     kind: held
     answers:
-      - {says: "It's still okay", meaning: yes, does: "The yes counts for what it says now, and it can go out. The entry keeps that"}
-      - {says: "What should be different", meaning: change, does: "The clip is made again, and shown"}
-      - {says: "Don't use it", meaning: stop, does: "The clip is canceled"}
+      - {says: "1", meaning: yes, does: "The yes counts for what it says now, and it can go out. The entry keeps that"}
+      - {says: "2, and what should be different", meaning: change, does: "The clip is made again, and shown"}
+      - {says: "3", meaning: stop, does: "The clip is canceled"}
     words: |
       The words in the clip {record} changed. It said: "{before}" Now it says: "{now}"
 
       It isn't going out until someone has looked. Is it still okay?
+
+      Reply with a number, or in your own words:
+      1 - Yes
+      2 - No, change it. Tell me what
+      3 - Don't use this clip
   - name: plain-design
     subject: "The design doesn't work this time: {record}"
     to: Whoever approved the design, or an admin
@@ -447,14 +485,18 @@ messages:
     when: A flow or a setting names a role that nobody has
     kind: missing
     answers:
-      - {says: "Who to ask", meaning: found, does: "The flow or the setting is changed, and shown first"}
-      - {says: "Nobody", meaning: no, does: "It stays, and an admin is asked each time"}
+      - {says: "1, and whom to ask", meaning: found, does: "The flow or the setting is changed, and shown first"}
+      - {says: "2", meaning: no, does: "It stays, and an admin is asked each time"}
     words: |
-      {what} asks for a yes from {role}, and nobody has that role anymore. Who should I ask instead?
+      {what} asks for a yes from {role}, and nobody has that role anymore. Whom should I ask instead?
+
+      Reply with a number, or in your own words:
+      1 - Ask someone else. Tell me who
+      2 - Nobody. I'll ask an admin each time
   - name: what-still-matters
     subject: "What still matters?"
     to: The admins
-    when: Something on the schedule didn't start, or nothing has run for a while. The agent asks once
+    when: Something on the schedule didn't start, or nothing has run for a while. The agent asks once. Clips aren't in it, because each clip that waits has [a message of its own](#looks-off)
     kind: held
     answers:
       - {says: "The numbers that still matter, like \"1 and 3\"", meaning: yes, does: "With `--chose 1 --chose 3`: those go on. What they didn't mention stays held"}
@@ -462,7 +504,7 @@ messages:
     words: |
       I haven't worked on this since {day}. Before I go on, I'd like to know what still matters. I haven't sent anything.
 
-      {a list with numbers: what's waiting to go out and the day it's from, which flows are still open and what they wait for, and what should have started and didn't}
+      {a list with numbers, without clips: what's waiting to go out and the day it's from, which flows are still open and what they wait for, and what should have started and didn't}
 
       Reply with the numbers that I should still do, or in your own words. The rest stays as it is until you say so.
   - name: key-got-out

@@ -14,7 +14,7 @@ groups:
   - {id: agent, title: "The agent, setup and updates"}
   - {id: church, title: A church's work}
   - {id: later, title: Put off for now, about: "These have been talked about, and put off. Until they come up again, it stays as it is today."}
-  - {id: never, title: Parts that are in development, about: "These aren't the core. Their pages say what each one is for, and how it is today. Each one is gone over when its turn comes, and needs a talk of its own."}
+  - {id: never, title: Parts that nobody has gone over, about: "These pages say how it is today. Each one needs a talk of its own. Services, songs, bulletins, slides, the look and the website are in development: they aren't the core, and each one is gone over when its turn comes."}
 
 questions:
 
@@ -106,6 +106,12 @@ questions:
     decided: "\"I'm thinking that we don't do special treatment on a flow, but I think a tool that 'configured a provider' should come with verification steps that it is setup. For YouTube this could be a short test video. Same for things like reels that could then be deleted after.\" It has to be talked over: \"Agent driven provider configuration defined by each provider\" (143)."
     proposed: "Each provider brings its own steps, and the last ones post something short that's made for it and deleted afterward. To talk over: what each provider has to show, who looks at it, and what happens where nothing can be hidden or deleted."
     also: "Known already: YouTube takes a short test, and throws away a video of more than 15 minutes if the channel isn't verified. So a short test alone doesn't show that a whole sermon can go up."
+  second-way:
+    group: tools
+    title: Can a church have a second way for when the first one fails?
+    why: "YouTube's page changed, and the agent can't post there anymore. There's another provider that could."
+    decided: "A provider never tries a second way by itself. \"A custom step in a flow could always do fallbacks anyway if a church really needs that\" (57). The admins hear when a second way was used, and why."
+    proposed: "The church can also change the provider under the same id. What's waiting then goes out the new way."
   tool-code:
     group: tools
     new: true
@@ -127,6 +133,13 @@ questions:
     why: "The pastor asks for a lighter background. This card is made again. Next week's is dark again."
     proposed: "The agent asks: \"Should I remember this for the next ones?\" After a yes, it's kept with the tool, in their own words, and goes along with every later task. Today, that exists only for the look."
 
+  no-tool-fits:
+    group: tools
+    title: What does the agent do if no tool can do what someone asks?
+    why: "\"Put the retreat flyer on Facebook.\""
+    decided: "\"It should write a tool to do it that is reusable\", and not do things \"by hand\" over and over (11)."
+    proposed: "It says so. If an admin says yes, it does it by hand once, and writes it down with `churchkit log add`. If it will come up again, it builds a tool for it."
+
   # ------------------------------------------------------------------ people and approvals
   messages:
     group: people
@@ -145,7 +158,7 @@ questions:
     new: true
     title: What happens to a change that nobody has said yes to?
     why: "Someone who may not change flows asks for a change, and no admin answers. Today, it waits forever, and nobody is told."
-    proposed: "It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so does a provider that sends something. Everything else there runs as it is."
+    proposed: "It's asked like every other question. If nobody answers, the admins hear once that it waits, and the agent never drops it. Until the yes, the version that was agreed to is used. Of what's in `custom/`, a skill takes a yes, and so do a rule, because it changes what goes out, and a provider that sends something. Everything else there runs as it is."
     decided: "For a skill of the church's own, \"a change takes an admin's yes\" (108)."
 
   # ------------------------------------------------------------------ running and sending
@@ -225,8 +238,7 @@ questions:
     new: true
     title: How is something taken away for good?
     why: "A name that never should have been said, or someone in danger. Hiding the page isn't enough. Old versions, work folders and the history of a repository keep it."
-    proposed: "The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. It's taken out of everything that's public. The private log stays as it is, apart from a key or a password that got in."
-    decided: "\"I don't think being in git history is a huge deal either way\" (94). \"Logs should have it all\" (47)."
+    proposed: "The agent goes through every place with an admin, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. Only for this, and for a key or a password that got in, is a line of the log changed: the words are replaced with `[left out]`."
 
   # ------------------------------------------------------------------ parts that nobody has gone over
   recordings:
@@ -239,7 +251,7 @@ questions:
     talk: true
     title: What's still missing about services, songs, bulletins and slides?
     why: "Eight tools and three kinds of records are written down as they are today, and nobody has looked at how they fit with flows that go by data."
-    also: "**Ideas for later.** These were rules until December 2026. They aren't any more, and they're listed so that they don't get lost: an order of service written down from a document, a photo or words in the chat (`write-down-service`). A saved order that others begin from (`begin-service`, and a command that saves one). Which service to read, by its day or its name (`read-service`). The sermon's title, passage and preacher taken from the service of that day, and a question if two services don't agree (`details-from-service`). What was really sung, and which songs haven't been sung for a while (`keep-what-was-sung`, and a way to look for them). A song that's here already is known again, and only certain songs are brought in, by title (`import-songs`). The bulletin's paper, hymn numbers and which hymnal, readings in full or only the reference, who leads, and when people stand, sit or kneel (`make-bulletin`). Notes for those who lead are never printed. Which arrangement of a song goes into the file for OpenLP (`make-openlp`)."
+    also: "**Ideas for later.** These were rules until December 2026. They aren't any more, and they're listed so that they don't get lost: an order of service written down from a document, a photo or words in the chat, where a line's label is the church's own words, exactly (`write-down-service`). That the words of a song, a prayer or a creed are never written from memory is no idea: it [still holds](safe.md). A saved order that others begin from (`begin-service`, and a command that saves one). Which service to read, by its day or its name (`read-service`). The sermon's title, passage and preacher taken from the service of that day, and a question if two services don't agree (`details-from-service`). What was really sung, and which songs haven't been sung for a while (`keep-what-was-sung`, and a way to look for them). A song that's here already is known again, and only certain songs are brought in, by title (`import-songs`). The bulletin's paper, hymn numbers and which hymnal, readings in full or only the reference, who leads, and when people stand, sit or kneel (`make-bulletin`). Notes for those who lead are never printed. Which arrangement of a song goes into the file for OpenLP (`make-openlp`)."
   look:
     group: never
     talk: true

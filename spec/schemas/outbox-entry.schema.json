@@ -298,7 +298,7 @@
     },
     {
      "const": "newest",
-     "description": "Send only the newest of its kind. The older ones are closed together with it"
+     "description": "Send only the newest version of the same thing, like of one bulletin that was corrected. That thing's older versions are closed together with it. Another week's file is another thing, and is never closed by it"
     },
     {
      "const": "ask",

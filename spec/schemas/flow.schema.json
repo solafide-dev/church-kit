@@ -14,7 +14,8 @@
   "Every step in `requires` is in the same flow, and no two steps wait for each other.",
   "What a tool needs is made by a step, is on the record already, or is asked for by a step with `churchkit.ask`. If ChurchKit sees none of these, `churchkit flow show` says so. The flow can still start. It gets stuck there, and the admins hear it.",
   "No two steps always make the same field.",
-  "A step with `ask` has `help_after`.",
+  "Every field that the words of a message name, like `{sermon.title}`, is one that the step needs, or it's under `requires`. If not, ChurchKit refuses the flow before it runs, and says which field is missing.",
+  "A step that makes a video from sound alone has something to show: the Sermon Title Card, or the fixed picture in its setting `picture`. If the flow has neither, ChurchKit says so before it runs. A film needs neither.",
   "Everyone in `approval` and `ask` exists: a role from the church's list, or a person.",
   "Every field in `covers` is made by another step of the same flow, for the same kind of record, and that step has no `approval`."
  ],
@@ -47,6 +48,11 @@
     "kind"
    ],
    "x-write": "`sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own"
+  },
+  "ahead": {
+   "type": "boolean",
+   "description": "For a flow that makes clips: whether they can go out before their sermon has its yeses, like clips that invite people for Sunday. Each clip that the flow begins gets [`ahead`](records.md#clip) from it. Without it, such a clip is held, and someone is asked first.",
+   "default": false
   },
   "steps": {
    "type": "array",
@@ -97,7 +103,7 @@
      },
      "help_after": {
       "$ref": "common.schema.json#/$defs/duration",
-      "description": "If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. Without it, the agent decides when to ask, and when to say that it's stuck."
+      "description": "If it's still waiting after this time: someone is asked for help, once, and it goes on looking. If they don't answer either, the admins hear that the flow is stuck. If the admins were the ones who were asked, they don't get a second message about it. Without it, the agent decides when to ask, and when to say that it's stuck."
      },
      "ask": {
       "$ref": "asking.schema.json",
@@ -196,10 +202,12 @@
      "settings": {
       "for": [
        "youtube.post-video"
-      ]
+      ],
+      "from_transcript": true
      },
      "requires": [
-      "sermon.transcript"
+      "sermon.transcript",
+      "sermon.passage"
      ],
      "approval": {
       "who": [

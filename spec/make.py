@@ -459,12 +459,12 @@ def tool_page() -> str:
         out += ["", f"**{group['title']}**", "", "| Tool | What it does | Offered by |", "| --- | --- | --- |"]
         out += [f"| [`{t['name']}`](#{t['name']}) | {t['title']} | {', '.join(f'[`{p}`](provider-list.md#{p})' for p in offered[t['name']])} |" for t in group["tools"]]
     for group in TOOL_LIST["groups"]:
-        out += ["", f"## {group['title']}"]
+        out += ["", f"## {group['title']}"] + (["", STATUS["in-development"]] if group.get("in_development") else [])
         for t in group["tools"]:
             out += ["", f"### {t['name']}", "", t["about"], "", "| | |", "| --- | --- |"]
             for key, title in ROWS:
                 if key == "needs_when" and t.get(key):
-                    out.append(f"| **{title}** | " + "; ".join(f"`{f}`, if {' and '.join(f'`{c}` is `{v}`' for c, v in held.items())}" for f, held in t[key].items()) + " |")
+                    out.append(f"| **{title}** | " + "; ".join(f"`{f}`, if {' and '.join(f'`{c}` is left out' if v == 'left-out' else f'`{c}` is `{v}`' for c, v in held.items())}" for f, held in t[key].items()) + " |")
                 elif t.get(key):
                     out.append(f"| **{title}** | {'Any kind of record that has these fields' if t[key] == ['any'] else code([t[key]] if isinstance(t[key], str) else t[key])} |")
             if t.get("only_with"):
@@ -778,8 +778,6 @@ def flow_problems(flow: dict) -> list[str]:
         for key in contract.get("must_set", []):
             if key not in step.get("settings", {}) and key not in World.given.get(step["tool"], ()):
                 out.append(f"{step['name']}: '{key}' has to be given")
-        if "ask" in step and "help_after" not in step:
-            out.append(f"{step['name']}: it says who is asked for help, and not after how long")
         for f in [] if brings_new else contract.get("gives", []):
             for n in spread(f, step, kind):
                 if n in made:
@@ -795,12 +793,26 @@ def flow_problems(flow: dict) -> list[str]:
             elif f.split(".")[0] != works_with_kind(step["tool"], flow_kind):
                 out.append(f"{step['name']}: its approval covers {f}, which is on another kind of record")
     may = {n for s in flow["steps"] for key in ("may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, works_with_kind(s["tool"], flow_kind))}
+    asked_for = {f for s in flow["steps"] if s["tool"] == "churchkit.ask" for f in s.get("settings", {}).get("for", [])}
     for step in flow["steps"]:
         kind = works_with_kind(step["tool"], flow_kind)
         for f in TOOLS[step["tool"].split(".")[1]].get("needs", []):
             for n in spread(f, step, kind):
                 if n not in made and n not in may and "{" not in n and n.startswith(kind + ".") and only_churchkit(n):
                     out.append(f"{step['name']} needs {n}, and nothing makes it")
+        for f, case in TOOLS[step["tool"].split(".")[1]].get("needs_when", {}).items():
+            given = {*step.get("settings", {}), *World.given.get(step["tool"], ())}
+            film = any(s.get("settings", {}).get("want") == "video" for s in flow["steps"])
+            if any(v == "left-out" and k in given for k, v in case.items()) or case.get("record.recording.kind") == "audio" and film:
+                continue
+            for n in spread(f, step, kind):
+                if n not in made and n not in asked_for and n not in step.get("requires", []):
+                    out.append(f"{step['name']} needs {n} in one case ({', '.join(f'{k}: {v}' for k, v in case.items())}), and nothing makes it")
+        has = {n for f in TOOLS[step["tool"].split(".")[1]].get("needs", []) for n in spread(f, step, kind)} | set(step.get("requires", []))
+        for key in ("words", "subject"):
+            for n in re.findall(r"\{([a-z][a-z-]*(?:\.[a-z0-9_-]+)+)\}", str(step.get("settings", {}).get(key, ""))):
+                if n not in has:
+                    out.append(f"{step['name']}: its {key} name {n}, which it neither needs nor requires")
         for r in step.get("requires", []):
             if r.startswith("step."):
                 if r[5:] not in names:
@@ -1085,7 +1097,7 @@ def check_words() -> None:
 # What The Design had before, and has in no place anymore. Only the list of what became of the old may name it.
 GONE = {"a title": r"(?<![\w.])title\.[a-z]", "`titles`": r"^titles:|\"titles\": \[", "`counts_as`": r"counts[_ ]as:|counts_as", "who-may": r"who-may",
         "a role of one day": r"role\.(preacher|slides|everyone|media|music)\b", "a sermon's picture": r"(sermon|record)\.picture\b|make-picture|data/pictures", "a length of time in ISO 8601": r"\bP(T?\d+[WDHM])+\b",
-        "a name that's gone": r"\b(do_now|ask_after|give_up_after|max_copies|when_full|if_nobody_answers|in_turn|goes_to|quiet_hours|agent_only|ai_note|can_approve|replace-admin|every-morning|reach-owner|(?<!from-)saved-order|change-look|has_to_say_yes)\b", "an old command": r"\b(flow (answer|again|continue)|question (ask|sent|answer)|outbox sent)\b"}
+        "a name that's gone": r"\b(do_now|ask_after|give_up_after|max_copies|when_full|if_nobody_answers|in_turn|quiet_hours|agent_only|ai_note|can_approve|replace-admin|every-morning|reach-owner|(?<!from-)saved-order|change-look|has_to_say_yes)\b", "where one sermon goes": r"\bsermon\.goes_to\b|`goes_to`\]\(flows\.md", "an old command": r"\b(flow (answer|again|continue)|question (ask|sent|answer)|outbox sent)\b"}
 
 
 def check_gone() -> None:

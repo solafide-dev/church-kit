@@ -8,7 +8,7 @@
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
-  "An answer counts only if it came from the address that's saved for that person."
+  "An answer that comes in a message counts only if it's from an address that's saved for whoever wrote it. It also counts if it's said in the agent's main chat, or if someone else who's known brings it, and then `brought_by` says who."
  ],
  "type": "object",
  "additionalProperties": false,
@@ -52,7 +52,7 @@
     },
     {
      "const": "held",
-     "description": "Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. If nothing has run for a while, `about` is the list of everything that's held"
+     "description": "Something looked off or is too late, like a clip of a sermon that was hidden. The answer sends it, puts it right or leaves it out. If nothing has run for a while, `about` is the list of everything that's held, apart from clips: each clip has a question of its own"
     },
     {
      "const": "look",
@@ -82,7 +82,7 @@
   },
   "about": {
    "type": "array",
-   "description": "What it's about: each field that the step made on this record, and each one that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. If nothing has run for a while, it's the list of everything that's held.",
+   "description": "What it's about: each field that the step made on this record, and each one that its `approval` covers, one line for each. One yes covers all of them, and an answer can also be about one. If nothing has run for a while, it's the list of everything that's held, apart from clips.",
    "items": {
     "type": "object",
     "description": "One thing.",
@@ -723,7 +723,7 @@
     {
      "person": "person.john-carter",
      "by": "gmail",
-     "at": "2026-03-08T21:40:12Z",
+     "at": "2026-03-08T21:52:12Z",
      "words": "Can you use a lighter background?",
      "says": [
       {

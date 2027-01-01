@@ -492,7 +492,7 @@
      "description": "The name of the file, in the record's own folder in `work/`."
     }
    },
-   "description": "The video that goes out. `make-video` makes it, from the film or from the Sermon Title Card, with the evened-out sound.",
+   "description": "The video that goes out. `make-video` makes it, from the film, or from the Sermon Title Card or the church's fixed picture, with the evened-out sound.",
    "x-kept": "this computer"
   },
   "subtitles": {
@@ -615,7 +615,7 @@
       "words": "Jesus knows his sheep by name.",
       "link": "https://www.youtube.com/watch?v=abc123XYZ_0",
       "id_there": "abc123XYZ_0",
-      "went_out": "2026-03-08T18:22:41Z",
+      "went_out": "2026-03-08T22:22:41Z",
       "media": "main-channel"
      }
     },
@@ -637,7 +637,7 @@
      "by": "agent",
      "tool": "churchkit.make-title-card",
      "churchkit": "0.12.0",
-     "at": "2026-03-08T17:52:00Z",
+     "at": "2026-03-08T21:58:40Z",
      "made_from": {
       "sermon.title": 1,
       "sermon.passage": 1,
@@ -646,11 +646,11 @@
      "approval": {
       "state": "yes",
       "by": [
-       "person.ada-vale"
+       "person.john-carter"
       ],
       "version": 2,
-      "at": "2026-03-08T18:05:12Z",
-      "question": "91c0"
+      "at": "2026-03-08T22:05:12Z",
+      "question": "a3e1"
      }
     }
    }

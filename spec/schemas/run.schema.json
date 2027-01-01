@@ -248,7 +248,7 @@
   },
   "notes": {
    "type": "array",
-   "description": "What tools and the agent noticed. The agent gets them, and brings up what looks wrong.",
+   "description": "What tools and the agent noticed. Each one is shown with every question about something that was made from its field. The agent gets them too, and brings up what looks wrong.",
    "items": {
     "type": "object",
     "description": "One note.",
@@ -286,7 +286,7 @@
    "flow": "sunday",
    "flow_print": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
    "record": "sermon/6f1c2a9e-3b74-4c1d-9a52-0e8d7b41f3c6",
-   "state": "waiting",
+   "state": "running",
    "started": {
     "at": "2026-03-08T20:00:04Z",
     "by": "schedule.sunday"
@@ -302,15 +302,11 @@
      }
     },
     "title-card": {
-     "state": "waiting",
-     "since": "2026-03-08T21:06:31Z",
-     "codes": [
-      "91c0"
-     ],
+     "state": "done",
+     "since": "2026-03-08T22:05:12Z",
      "made": {
-      "sermon.title_card": 1
-     },
-     "why": "Waiting for a yes from an elder"
+      "sermon.title_card": 2
+     }
     },
     "youtube": {
      "state": "outbox",
@@ -319,6 +315,13 @@
       "c2d8"
      ],
      "why": "YouTube is signed out"
+    },
+    "website": {
+     "state": "working",
+     "since": "2026-03-08T22:20:05Z",
+     "codes": [
+      "d31e"
+     ]
     }
    },
    "notes": [
