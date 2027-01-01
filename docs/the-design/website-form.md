@@ -2,7 +2,7 @@
 
 This page is a contract with a program that isn't ChurchKit's: the one that builds the church's main website. It says exactly what ChurchKit gives it when the sermon pages go inside that website, and what it has to do with that. [The website](website.md#inside-the-churchs-own-website) has the rest.
 
-> **Carried over.** This is form 1, as it is today. Nothing in it changes with this design.
+> **In development.** This isn't the core. It's gone over when its turn comes. This is form 1, as it is today, and nothing in it changes with this design.
 
 ChurchKit makes the content of each page. Your website adds its own header, menu, footer, colors and
 fonts. Everything is in one folder, `inside/`, and ChurchKit replaces the whole folder each time, so never edit anything in it.
@@ -61,6 +61,8 @@ exception is `html` in `must_show`. `top.html` and `main.html` are HTML, and saf
 
 ## `site.json`
 
+[Its schema, field by field](made-files.md#the-pages-without-a-frame-all-of-them)
+
 | Key | What it holds |
 | --- | --- |
 | `form` | The number of this form: `1`. |
@@ -76,6 +78,8 @@ exception is `html` in `must_show`. `top.html` and `main.html` are HTML, and saf
 
 ## `pages.json`
 
+[Its schema, field by field](made-files.md#the-pages-without-a-frame-each-page)
+
 | Key | What it holds |
 | --- | --- |
 | `path` | Its folder in `pages/`: `sermon/2026-03-08-the-good-shepherd/`, or `""` for the first one. |
@@ -85,12 +89,14 @@ exception is `html` in `must_show`. `top.html` and `main.html` are HTML, and saf
 | `section` | The `kind` of the section it belongs to, to mark in a menu. |
 | `sermon` | For a sermon's page: its `id` in `sermons.json`. |
 | `title`, `description` | For the head of the page. The title is without the website's name. |
-| `picture` | The sermon's own picture, for link previews, or `""`: use your website's own then. |
+| `picture` | The Sermon Title Card, for link previews, or `""` if the sermon has none: use your website's own then. |
 | `scripts` | What makes the player or the search work. |
 
 Link previews, icons and the site map are your website's to make. Leave a page out of the site map while its `canonical` is not on your website.
 
 ## `sermons.json`
+
+[Its schema, field by field](made-files.md#the-pages-without-a-frame-each-sermon)
 
 `id`, `href`, `title`, `date` (`2026-03-08`), `date_text` (`March 8, 2026`), `speaker`, `passage`, `passage_href` (its place in the
 Scripture index), `summary`, `topics`, `picture`, `minutes`, and:
@@ -98,7 +104,7 @@ Scripture index), `summary`, `topics`, `picture`, `minutes`, and:
 - `plays`: `"video"`, `"audio"`, or `""` for one that is only there to read, and `action`, the word for a button to it: "Watch", "Listen" or "Read".
 - `players`: how it can be played, the church's first choice first: `kind` (`audio` or `youtube`), `url`, `id` (YouTube's), `offset`, `label`.
 
-What is not known is `""`, an empty list, or `null` for `minutes`. `picture` may be an address on another website, such as a video's thumbnail.
+What is not known is `""`, an empty list, or `null` for `minutes`. `picture` is the Sermon Title Card, which not every church has. It may be an address on another website, such as a video's thumbnail.
 
 ## Its look
 
