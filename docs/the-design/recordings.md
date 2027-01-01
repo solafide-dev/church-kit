@@ -50,8 +50,8 @@ What it goes by, in this order:
 
 - **What someone said** when they handed it over, after [they've confirmed it](approvals.md#what-comes-in-without-being-asked).
 - **A date in the name of the file,** or the day that the source gives. That has to be the sermon's day. If the source gives a title, that has to fit too.
+- **For something that was posted, like an episode,** the day it was posted is the date, in the church's time zone. If its own name or description has the day it was preached, that one counts. Nobody is asked. But if a sermon with the same title is there already, within a week of that day, the agent asks whether it's the same one. Nothing is joined, and nothing is there twice, without someone's word.
 - **If there's no date, and nobody has said which one it is, the agent asks.** The day that a file was put there doesn't decide it.
-- **For something that was posted, like an episode,** the source says when it was posted, and not when it was preached. So that day doesn't decide it either.
 
 It asks if that sermon has a recording already, if there are two on that day, or if the title is a different one.
 
